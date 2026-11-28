@@ -350,5 +350,74 @@
       ]
     ]
   ],
-  "vectors_sha256": "356ae36c69498e4d9be95e517c8a6b6483739eab372ae4f3c23e82c1cdf67f2b"
+  "saf_gated_junk_rejected": null,
+  "saf_gated_decided": 1,
+  "saf_gated_decided_tau": 80,
+  "saf_gated_defers_below": null,
+  "saf_gated_below_tau": 81,
+  "saf_gated_defers_wrong_loop": null,
+  "saf_gated_wrong_loop_tau": 63,
+  "saf_gated_defers_no_calib": null,
+  "saf_unsafe_interpret": 1,
+  "saf_unsafe_admissible": true,
+  "saf_unsafe_not_safe": false,
+  "saf_unsafe_successors": [
+    [
+      1,
+      true
+    ],
+    [
+      3,
+      false
+    ]
+  ],
+  "saf_all_successors": [
+    [
+      true,
+      false,
+      true
+    ],
+    [
+      true,
+      false,
+      true
+    ],
+    [
+      true,
+      true,
+      true
+    ],
+    [
+      false,
+      true,
+      true
+    ]
+  ],
+  "saf_decided_admissible": [
+    [
+      true,
+      true,
+      null,
+      null
+    ],
+    [
+      true,
+      null,
+      null,
+      null
+    ],
+    [
+      true,
+      null,
+      true,
+      null
+    ],
+    [
+      true,
+      null,
+      true,
+      null
+    ]
+  ],
+  "vectors_sha256": "f0aaad19d88a48c04aa5cc16878466173fe7a8a2cef76c9a54056a0b3a0b7823"
 }

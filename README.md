@@ -134,19 +134,20 @@ payload and provenance types differ); the production adapter is built
 on top of the family and bridge-integrated (Phase B, #18–#23 — see
 Version history).
 
-## Proof audit (current as of v2.3, re-verified 2026-11-28)
+## Proof audit (current as of v2.4, re-verified 2026-11-28)
 
-All 232 named top-level declarations of the library (`Basic`, `Defer`,
-`Loop`, `QTypes`, `Supervise/Domain`) were checked with `#print axioms`:
-every checked dependency set is a subset of
+All 246 named top-level declarations of the library (`Basic`, `Defer`,
+`Loop`, `QTypes`, `Supervise/Domain`, `Supervise/Safety`) were checked
+with `#print axioms`: every checked dependency set is a subset of
 `[propext, Quot.sound, Classical.choice]` — **no `sorryAx`, no new
 axioms**. Zero `sorry`/`admit` in any module. (The count is the
 reproducible grep-based tally of named declarations; the v2.1 entry's
-"199" used an older, lower tally of `QTypes`.) The count and the suite
-number were re-verified against the current tree after the A2 slice
-(233 top-level declarations including the two anonymous `Inhabited`
-instances; 30 tests). Full `lake build` PASS;
-full conformance suite (30 tests, INCLUDING the Lean export — no
+"199" used an older, lower tally of `QTypes`; the two anonymous
+`Inhabited` instances are not named and take the top-level count to
+248.) The count and the suite number were re-verified against the
+current tree after the A3 slice (248 top-level declarations including
+the two anonymous `Inhabited` instances; 31 tests). Full `lake build`
+PASS; full conformance suite (31 tests, INCLUDING the Lean export — no
 `--fast`) passes with exit 0; both CI jobs green. Scope boundary: the
 formal claims are the ones named in this README; conformance tests
 mirror them in Python and are differential (frozen == Lean == Python).
@@ -281,7 +282,7 @@ run recorded in CI logs.
 
 ```
 lake build                                # the proofs (zero errors)
-python3 conformance/conformance.py        # 30 tests incl. the Lean export, exit 0
+python3 conformance/conformance.py        # 31 tests incl. the Lean export, exit 0
 python3 conformance/conformance.py --fast # skip the Lean export
 ```
 
@@ -318,6 +319,44 @@ failure outcome fails conformance even if all three layers agree), and
 `test_supervise_rejects` mirrors the construction-time obligations as a
 validator (each malformed system raises).
 
+## Supervisory layer, part 2 (A3): the safety theorems
+
+`TypedDecision/Supervise/Safety.lean` (#27) proves the three guarantees
+of the design note over the A2 domain. `safe_actions_only`: a DECIDED
+(non-deferred) action is admissible — with the instantiation's
+coherence (`InterpretCoherent`: whatever `interpret` licenses is
+admissible) as an OBLIGATION, the mirror of `sel_min` on `ActResponse`;
+the demo discharges it (`demo_interpret_coherent`). `all_successors_safe`:
+stepping through a `SafeAction` lands in an invariant state — the
+induction step the bounded execution of #28 will iterate; the demo
+instantiation is quantified over the model carrying a FAILURE successor,
+so the guarantee is not vacuous. `defer_on_uncertainty` (the D2
+bridge): the supervisor's observation carries the gate's `Option`
+verdict (`gatedInterpret`); an abstention — below τ, wrong loop, or no
+calibration record — PROPAGATES as a deferral and can never be silently
+repaired into an action (`gated_never_decides_on_abstention` plus the
+per-cause mirrors `gated_defers_below` / `gated_defers_wrong_loop` /
+`gated_defers_no_calib`); the rfl-bridges `gated_on_decided` /
+`gated_on_abstention` pin the single-source discipline. The rejection
+witness (`demo_gated_rejection_witness`) shows the converse direction:
+even a DECIDED gate cannot force an action on junk — the gate's payload
+never bypasses the interpretation map.
+
+Conformance (frozen keys `saf_*`, pin `f0aaad19…`): the export computes
+every verdict through the proved definitions (`supervise`,
+`gatedInterpret`, `gateLoop`) — the decided case at the boundary
+(τ = conf(5), payload = the action), the below-τ case at conf(5)+1, the
+WRONG-LOOP case at conf(8)−1 against the loop-8 response (τ-isolating:
+the threshold alone would decide), the no-record case, and the
+rejected-unsafe case (deploy-from-ready: interpretable AND admissible —
+it would execute absent the supervisor — but NOT safe, with the failure
+successor visible in its successor table). The Python mirror
+(`test_supervise_safety_golden`) is written independently from the
+documented semantics, asserts the τ-isolation setup on ITS OWN engine
+readouts, re-derives the all-successors and decided-admissible tables
+from the mirror tables, and ties `sup_safe` = admissible AND
+all-successors-invariant back to the A2 frozen table.
+
 ## Scope — read before citing
 
 * This is a spec artifact: it proves properties of the **specification**.
@@ -339,6 +378,23 @@ validator (each malformed system raises).
 
 ## Version history
 
+* **v2.4** (2026-11-28, #27 A3): the safety theorems —
+  `TypedDecision/Supervise/Safety.lean`: `safe_actions_only`
+  (`InterpretCoherent` as an instantiation obligation, demo
+  discharged), `all_successors_safe` (the invariance induction step,
+  instantiated over the failure-carrying model), and
+  `defer_on_uncertainty` — `gatedInterpret` carries the gate's `Option`
+  verdict with the proposal, abstention (below τ / wrong loop / no
+  record) propagates as a deferral and is never repaired into an
+  action; rfl-bridges pin the single-source discipline. Conformance:
+  fourteen frozen `saf_*` keys computed through the proved definitions
+  (decided-at-boundary / below-τ / τ-isolating wrong-loop / no-record /
+  rejected-unsafe with the failure successor / all-successors and
+  decided-admissible tables), canonical freeze (no-drift asserted,
+  sha `f0aaad19…`), independent Python mirror with τ-isolating setup
+  asserts (`test_supervise_safety_golden`); suite 30 → 31 tests;
+  proof-audit recount (246 named declarations, full `#print axioms`
+  sweep, zero `sorryAx`).
 * **v2.3** (2026-11-28, #26 A2): the supervisory domain as code —
   `TypedDecision/Supervise/Domain.lean`: `DecisionSystem` (List carriers,
   D1/D4 obligations as construction-time fields), `SafeAction`, the demo
@@ -497,6 +553,10 @@ longer holds fails the build loudly instead of silently drifting.
   #26): `DecisionSystem` (nondeterministic transition relation, D1/D4
   obligations as construction-time fields), `SafeAction`, the demo
   deploy pipeline with non-vacuity witnesses, `demoSafeB`/`demoSafe_iff`
+* `TypedDecision/Supervise/Safety.lean` — the safety theorems (A3,
+  #27): `safe_actions_only`, `all_successors_safe`,
+  `defer_on_uncertainty` (`gatedInterpret`), per-cause deferral mirrors,
+  the demo instantiations incl. the gated rejection witness
 * `test-vectors/tier1.json` — frozen Tier-1 vectors (sha256-pinned)
 * `conformance/gen_vectors.py` — derives and freezes the vectors (run once)
 * `conformance/ExportVectors.lean` — computes expected values from the Lean definitions

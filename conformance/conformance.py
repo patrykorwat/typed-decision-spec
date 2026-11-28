@@ -370,6 +370,9 @@ def test_lean_export_matches_frozen() -> None:
     # is a gap even with Python<->frozen PASS)
     for k in sorted(kk for kk in V if kk.startswith("sup_")):
         assert lean[k] == V[k], f"Lean {k} != frozen"
+    # the SAFETY layer (A3) — every saf_* key crosses the same bridge
+    for k in sorted(kk for kk in V if kk.startswith("saf_")):
+        assert lean[k] == V[k], f"Lean {k} != frozen"
     # the exported probs are the response's own (binResponseOf_probs twin)
     for probs, conf in zip(lean["probs_trace"], lean["conf_trace"]):
         assert conf == max(probs), "Lean: conf != max(probs)"
@@ -2228,6 +2231,135 @@ def test_supervise_rejects() -> None:
         raise AssertionError(f"malformed system not rejected: {name}")
 
 
+# ---------------------------------------------------------------------------
+# The safety layer (A3, TypedDecision/Supervise/Safety.lean). The mirror
+# below is written INDEPENDENTLY from the documented semantics of
+# `gatedInterpret` (a DECIDED gate forwards to the interpretation map; an
+# abstention — below τ / wrong loop / no record — propagates as a
+# deferral and is never repaired into an action), over the same
+# independently-written SUP_* tables. The frozen saf_* keys pin the Lean
+# side (computed through supervise / gatedInterpret / gateLoop in
+# ExportVectors.lean, never a literal).
+
+def _mirror_gate_loop(calib_loop, calib_tau, resp_loop, resp_conf):
+    """Mirror of gateLoop: the calibration applies at ITS loop only and
+    decides iff tau <= conf; None (no record) never decides. Returns the
+    Decision payload (an int) or None."""
+    if calib_loop is None:
+        return None
+    if calib_loop != resp_loop:
+        return None
+    return calib_tau if calib_tau <= resp_conf else None
+
+
+def _gated_interpret(state, obs, verdict):
+    """Mirror of gatedInterpret: the gate's Option verdict travels WITH
+    the proposal; none propagates, some forwards to the interpretation
+    map (which may still refuse). Returns an action NAME or None."""
+    if verdict is None:
+        return None
+    return SUP_INTERPRET[(state, obs)]
+
+
+def test_supervise_safety_golden() -> None:
+    """The A3 safety vectors: frozen == the independently computed Python
+    expectation, with the τ-isolating setup asserts (the wrong-loop and
+    below-τ abstentions must be caused by the stated cause, not by a
+    threshold that would abstain anyway) and the non-vacuity witnesses
+    (the failure successor, the refused junk under a DECIDED gate)."""
+    eng = ReferenceEngine(V["state"])
+    conf5, conf8 = eng.conf_at(5), eng.conf_at(8)
+    # -- the DECIDED path: τ at the loop-5 confidence (the boundary) --
+    tau = V["saf_gated_decided_tau"]
+    assert type(tau) is int and tau == conf5, (
+        "test setup: the decided case's τ must equal the loop-5 "
+        f"confidence ({conf5}) — the boundary that decides")
+    verdict = _mirror_gate_loop(5, tau, 5, conf5)
+    assert verdict is not None, "test setup: the gate must decide at τ = conf"
+    assert _gated_interpret("ready", "oDeploy", verdict) == "deploy", (
+        "mirror: a decided gate forwards to the interpretation map")
+    assert V["saf_gated_decided"] == SUP_ACTIONS.index("deploy"), (
+        "a decided gate must forward to interpret (payload = the action)")
+    # -- BELOW τ: the abstention propagates as a deferral --
+    tau = V["saf_gated_below_tau"]
+    assert type(tau) is int and tau == min(conf5 + 1, 100) and tau > conf5, (
+        "test setup: the below-τ case must genuinely exclude "
+        f"(τ = conf5+1 = {conf5 + 1})")
+    assert _mirror_gate_loop(5, tau, 5, conf5) is None, (
+        "test setup: the mirror gate must abstain below τ")
+    assert V["saf_gated_defers_below"] is None, (
+        "below-τ must defer, never act (gateLoop_defers_below propagates)")
+    # -- WRONG LOOP: τ-isolating — the threshold alone WOULD decide --
+    tau = V["saf_gated_wrong_loop_tau"]
+    assert type(tau) is int and tau == conf8 - 1 and tau <= conf8, (
+        "test setup: τ must decide at loop 8 were the index ignored")
+    assert _mirror_gate_loop(8, tau, 8, conf8) is not None, (
+        "test setup: the threshold rule alone would decide at loop 8")
+    assert _mirror_gate_loop(3, tau, 8, conf8) is None, (
+        "the loop check, not the threshold, must cause the abstention")
+    assert V["saf_gated_defers_wrong_loop"] is None, (
+        "wrong loop must defer (wrong_loop_structural propagates)")
+    # -- NO CALIBRATION RECORD: deferral, even at a maximal confidence --
+    assert _mirror_gate_loop(None, None, 5, conf5) is None
+    assert _gated_interpret("ready", "oDeploy", None) is None
+    assert V["saf_gated_defers_no_calib"] is None, (
+        "no record must defer (no_calib_structural propagates)")
+    # -- the REJECTED-JUNK witness: a DECIDED gate cannot force an action --
+    assert _gated_interpret("ready", "oJunk", 0) is None, (
+        "test setup: interpret must refuse junk (the witness is real)")
+    assert V["saf_gated_junk_rejected"] is None, (
+        "a decided gate must not force an action on junk")
+    # -- the UNSAFE case: deploy-from-ready WOULD execute absent the
+    #    safety layer, but its successor set carries a failure outcome --
+    assert V["saf_unsafe_interpret"] == SUP_ACTIONS.index("deploy"), (
+        "the unsafe action would execute absent the supervisor")
+    assert V["saf_unsafe_admissible"] is True, (
+        "the unsafe action is admissible (the gap SafeAction closes)")
+    assert V["saf_unsafe_not_safe"] is False, (
+        "the unsafe action is NOT safe")
+    succ = V["saf_unsafe_successors"]
+    want_succ = [[SUP_STATES.index(s2), SUP_INVARIANT[s2]]
+                 for s2 in SUP_TRANSITION[("ready", "deploy")]]
+    assert succ == want_succ, "successor table != independent expectation"
+    assert [SUP_STATES.index("failed"), False] in succ, (
+        "the failure successor must be present (non-vacuity)")
+    # -- the all-successors table: frozen == derived from the mirror
+    #    tables (vacuously true where nothing is modeled); the A2 safe
+    #    table must equal admissible AND all-successors-invariant --
+    want_all = [[all(SUP_INVARIANT[s2]
+                     for s2 in SUP_TRANSITION.get((s, a), []))
+                 for a in SUP_ACTIONS] for s in SUP_STATES]
+    assert V["saf_all_successors"] == want_all, (
+        "all-successors table != independent expectation")
+    want_safe = [[SUP_ADMISSIBLE[(s, a)] and want_all[i][j]
+                  for j, a in enumerate(SUP_ACTIONS)]
+                 for i, s in enumerate(SUP_STATES)]
+    assert V["sup_safe"] == want_safe, (
+        "sup_safe != admissible AND all-successors-invariant")
+    # -- safe_actions_only, computed per (state, observation): a DECIDED
+    #    action is admissible (demo_interpret_coherent), junk defers --
+    want_da = [[(SUP_ADMISSIBLE[(s, SUP_INTERPRET[(s, o)])]
+                 if SUP_INTERPRET[(s, o)] is not None else None)
+                for o in SUP_OBS] for s in SUP_STATES]
+    assert V["saf_decided_admissible"] == want_da, (
+        "decided-admissible table != independent expectation")
+    decided = [c for row in V["saf_decided_admissible"] for c in row
+               if c is not None]
+    assert decided, "non-vacuity: the interpretation must decide somewhere"
+    assert all(c is True for c in decided), (
+        "every decided action must be admissible (safe_actions_only)")
+    # -- strict types in the new keys (bool is a subclass of int) --
+    for row in V["saf_all_successors"]:
+        for flag in row:
+            assert type(flag) is bool, f"not a bool: {flag!r}"
+    for row in V["saf_decided_admissible"]:
+        for c in row:
+            assert c is None or type(c) is bool, f"bad cell: {c!r}"
+    for row in V["saf_unsafe_successors"]:
+        assert type(row[0]) is int and type(row[1]) is bool, (
+            f"bad successor entry: {row!r}")
+
+
 def test_reference_matches_frozen_trace() -> None:
     ref = ReferenceEngine(V["state"])
     got = [ref.conf_at(t) for t in range(1, SPEC_T + 1)]
@@ -2366,6 +2498,7 @@ def main() -> int:
         test_adapter_multi,
         test_supervise_golden,
         test_supervise_rejects,
+        test_supervise_safety_golden,
         test_reference_matches_frozen_trace,
         test_ishard_matches_frozen_and_boundary,
         test_gate_matches_frozen_and_boundary,

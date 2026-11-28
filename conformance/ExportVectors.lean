@@ -1,6 +1,7 @@
 import TypedDecision.Loop
 import TypedDecision.QTypes
 import TypedDecision.Supervise.Domain
+import TypedDecision.Supervise.Safety
 
 open TypedDecision QTypes
 
@@ -175,6 +176,26 @@ def main (args : List String) : IO UInt32 := do
     -- List String toString drops the quotes; re-add them for valid JSON
     let gatesQ := toString (gates.map (fun s => "\"" ++ s ++ "\""))
     let labelsQ := toString (["alpha", "beta", "gamma"].map (fun s => "\"" ++ s ++ "\""))
+    -- SAFETY-layer (A3) calibrations and serializers, needed by the
+    -- export keys below: τ_dec = conf(5) (the boundary that decides at
+    -- its own loop), τ_above = conf(5)+1 (genuinely below), calibD
+    -- (loop 3, conf(8)-1) against the loop-8 response (the τ-isolating
+    -- wrong-loop case), and the no-record case.
+    let lr5 : LoopResponse := binLoopResponse read F H0 5 QType.choice
+    let conf5 := binConf read F H0 5
+    -- τ_dec = conf(5) via min (the boundary that decides at its own
+    -- loop), τ_above = conf(5)+1 via min (genuinely above conf → defer);
+    -- both certs mirror the existing τ₂ pattern (Nat.min_le_*)
+    let tauDec := min conf5 100
+    have hcertDec : tauDec ≤ 100 := Nat.min_le_right conf5 100
+    let tauAbove := min (conf5 + 1) 100
+    have hcertAbove : tauAbove ≤ 100 := Nat.min_le_right (conf5 + 1) 100
+    let calibDec : Calib := ⟨QType.choice, tauDec, 5, hcertDec⟩
+    let calibAbove : Calib := ⟨QType.choice, tauAbove, 5, hcertAbove⟩
+    let gi (v : Decision) : String :=
+      match gatedInterpret demoSystem SysState.ready (SysObs.oDeploy, v) with
+      | some a => toString (supActionIdx a)
+      | none => "null"
     let j := "{\"conf_trace\": " ++ toString trace
       ++ ", \"reinjected_raw_trace\": " ++ toString reinj
       ++ ", \"is_hard_K2\": " ++ toString hard
@@ -323,6 +344,46 @@ def main (args : List String) : IO UInt32 := do
              | none => "null"))))
       ++ ", \"sup_safe\": " ++ toString ((allSupStates.map
            (fun s => allSupActions.map (fun a => demoSafeB s a))))
+      -- the SAFETY layer (A3): every verdict COMPUTED through the
+      -- Safety-module definitions (supervise / gatedInterpret / gateLoop)
+      -- and the demo tables — zero literals (calibrations bound above).
+      ++ ", \"saf_gated_junk_rejected\": " ++ (match
+           gatedInterpret demoSystem SysState.ready (SysObs.oJunk, some 0) with
+           | some a => toString (supActionIdx a) | none => "null")
+      ++ ", \"saf_gated_decided\": " ++ gi (gateLoop calibDec lr5)
+      ++ ", \"saf_gated_decided_tau\": " ++ toString tauDec
+      ++ ", \"saf_gated_defers_below\": " ++ gi (gateLoop calibAbove lr5)
+      ++ ", \"saf_gated_below_tau\": " ++ toString tauAbove
+      ++ ", \"saf_gated_defers_wrong_loop\": " ++ gi (gateLoop calibD lr8)
+      ++ ", \"saf_gated_wrong_loop_tau\": " ++ toString (conf8 - 1)
+      ++ ", \"saf_gated_defers_no_calib\": " ++ gi (gateOptLoop none lr5)
+      ++ ", \"saf_unsafe_interpret\": " ++ (match
+           supervise demoSystem SysState.ready SysObs.oDeploy with
+           | some a => toString (supActionIdx a) | none => "null")
+      ++ ", \"saf_unsafe_admissible\": " ++ toString (demoAdmissibleB SysState.ready SysAction.deploy)
+      ++ ", \"saf_unsafe_not_safe\": " ++ toString (demoSafeB SysState.ready SysAction.deploy)
+      ++ ", \"saf_unsafe_successors\": " ++ ("[" ++
+           String.intercalate "," ((demoSystem.transition SysState.ready
+             SysAction.deploy).map (fun s' =>
+               "[" ++ toString (supStateIdx s') ++ "," ++
+               toString (demoInvariantB s') ++ "]")) ++ "]")
+      -- all-successors: for every (state, action), do ALL modeled
+      -- successors preserve the invariant (vacuously true where nothing
+      -- is modeled — the safe table ties it to admissibility)
+      ++ ", \"saf_all_successors\": " ++ ("[" ++
+           String.intercalate "," ((allSupStates.map (fun s =>
+             allSupActions.map (fun a =>
+               toString ((demoSystem.transition s a).all demoInvariantB))))
+             |>.map (fun row => "[" ++ String.intercalate "," row ++ "]")) ++ "]")
+      -- safe_actions_only, computed per (state, observation): a DECIDED
+      -- action is admissible (demo_interpret_coherent), junk → null
+      ++ ", \"saf_decided_admissible\": " ++ ("[" ++
+           String.intercalate "," ((allSupStates.map (fun s =>
+             allSupObs.map (fun o =>
+               match demoSystem.interpret s o with
+               | some a => toString (demoAdmissibleB s a)
+               | none => "null")))
+             |>.map (fun row => "[" ++ String.intercalate "," row ++ "]")) ++ "]")
       ++ "}"
     IO.println j
     return 0
