@@ -1,5 +1,6 @@
 import TypedDecision.Loop
 import TypedDecision.QTypes
+import TypedDecision.Supervise.Domain
 
 open TypedDecision QTypes
 
@@ -30,6 +31,39 @@ Prints one JSON object on stdout.
 open TypedDecision
 
 def parseNat (s : String) : Nat := s.toNat!
+
+/-! ## Supervisory-domain export helpers (v2.3)
+
+Name/index serializers for the demo vocabulary. The INDEX ORDER is fixed
+here and mirrored (independently written) by the Python side; the frozen
+tables pin the Lean side, so a vocab reorder breaks conformance loudly. -/
+
+def supStateIdx : SysState → Nat
+  | .ready => 0 | .deploying => 1 | .live => 2 | .failed => 3
+
+def supActionIdx : SysAction → Nat
+  | .hold => 0 | .deploy => 1 | .rollback => 2
+
+def supObsIdx : SysObs → Nat
+  | .oHold => 0 | .oDeploy => 1 | .oRollback => 2 | .oJunk => 3
+
+def allSupStates : List SysState :=
+  [SysState.ready, SysState.deploying, SysState.live, SysState.failed]
+
+def allSupActions : List SysAction :=
+  [SysAction.hold, SysAction.deploy, SysAction.rollback]
+
+def allSupObs : List SysObs :=
+  [SysObs.oHold, SysObs.oDeploy, SysObs.oRollback, SysObs.oJunk]
+
+def supName : SysState → String
+  | .ready => "ready" | .deploying => "deploying" | .live => "live" | .failed => "failed"
+
+def supAName : SysAction → String
+  | .hold => "hold" | .deploy => "deploy" | .rollback => "rollback"
+
+def supOName : SysObs → String
+  | .oHold => "oHold" | .oDeploy => "oDeploy" | .oRollback => "oRollback" | .oJunk => "oJunk"
 
 /-- Serialize a `Decision` (`Option Nat`) the way the Python mirror
 speaks: `"argmax"` for `some _`, `"none"` for `none`. -/
@@ -268,6 +302,27 @@ def main (args : List String) : IO UInt32 := do
            | some _ => "decided" | none => "none") ++ "\""
       ++ ", \"tool_gate_payload_boundary\": " ++ (match gateTool ⟨100, by decide, 2⟩ demoToolRespBnd with
            | some t => "\"" ++ t ++ "\"" | none => "null")
+      -- the SUPERVISORY domain (v2.3): the demo DecisionSystem's raw
+      -- tables, read from the CONSTRUCTED demoSystem projections (the
+      -- rfl-bridges pin them to the demo functions; the safe table is
+      -- demoSafeB — by demoSafe_iff it IS SafeAction, not a parallel def)
+      ++ ", \"sup_states\": " ++ toString (allSupStates.map (fun s => "\"" ++ supName s ++ "\""))
+      ++ ", \"sup_actions\": " ++ toString (allSupActions.map (fun a => "\"" ++ supAName a ++ "\""))
+      ++ ", \"sup_observations\": " ++ toString (allSupObs.map (fun o => "\"" ++ supOName o ++ "\""))
+      ++ ", \"sup_proposals\": " ++ toString ((allSupStates.map
+           (fun s => (demoSystem.proposals s).map supObsIdx)))
+      ++ ", \"sup_admissible\": " ++ toString ((allSupStates.map
+           (fun s => allSupActions.map (fun a => demoAdmissibleB s a))))
+      ++ ", \"sup_invariant\": " ++ toString (allSupStates.map (fun s => demoInvariantB s))
+      ++ ", \"sup_transition\": " ++ toString ((allSupStates.map
+           (fun s => allSupActions.map (fun a => (demoSystem.transition s a).map supStateIdx))))
+      ++ ", \"sup_interpret\": " ++ toString ((allSupStates.map
+           (fun s => allSupObs.map (fun o =>
+             match demoSystem.interpret s o with
+             | some a => toString (supActionIdx a)
+             | none => "null"))))
+      ++ ", \"sup_safe\": " ++ toString ((allSupStates.map
+           (fun s => allSupActions.map (fun a => demoSafeB s a))))
       ++ "}"
     IO.println j
     return 0

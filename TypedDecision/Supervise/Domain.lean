@@ -203,6 +203,35 @@ theorem demoSystem_proposals (s : SysState) :
 theorem demoSystem_invariantB (s : SysState) :
     demoInvariantB s = true ↔ demoSystem.invariant s := Iff.rfl
 
+/-! ### Bool mirror of SafeAction (the conformance single source)
+
+The export cannot evaluate a `Prop`, so the demo carries a Bool mirror of
+`SafeAction` — with an iff-bridge proving the mirror IS the predicate, not
+a parallel definition (same discipline as the `demoInvariantB` bridge:
+trace, export and theorems cannot disagree). -/
+
+/-- Bool mirror of `SafeAction` on the demo system: admissible AND every
+modeled successor preserves the invariant. -/
+def demoSafeB (s : SysState) (a : SysAction) : Bool :=
+  demoAdmissibleB s a && (demoTransition s a).all demoInvariantB
+
+/-- The Bool mirror is the predicate, not a parallel definition. -/
+theorem demoSafe_iff (s : SysState) (a : SysAction) :
+    demoSafeB s a = true ↔ SafeAction demoSystem s a := by
+  constructor
+  · intro h
+    simp only [demoSafeB, Bool.and_eq_true, List.all_eq_true] at h
+    refine ⟨h.1, ?_⟩
+    intro s' hs'
+    exact h.2 s' hs'
+  · intro h
+    rcases h with ⟨hadm, hsafe⟩
+    have h1 : demoAdmissibleB s a = true := hadm
+    have h2 : (demoTransition s a).all demoInvariantB = true :=
+      List.all_eq_true.mpr (fun s' hs' => hsafe s' hs')
+    show (demoAdmissibleB s a && (demoTransition s a).all demoInvariantB) = true
+    rw [h1, h2]; rfl
+
 /-! ### Non-vacuity witnesses (named lemmas, concrete terms) -/
 
 /-- A FAILURE outcome is modeled and reachable: deploy from `ready` may

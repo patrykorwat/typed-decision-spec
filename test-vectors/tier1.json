@@ -76,7 +76,6 @@
     "argmax",
     "none"
   ],
-  "vectors_sha256": "3d13041d649ea9b961ded867a9fd1f1e5c23a66b3a9859c04e703e78c37502c4",
   "gate_calib_cases": [
     "none",
     "none",
@@ -191,5 +190,165 @@
   "tool_gate_boundary": "decided",
   "tool_gate_payload_boundary": "read",
   "act_gate_wrong_loop": "none",
-  "tool_gate_wrong_loop": "none"
+  "tool_gate_wrong_loop": "none",
+  "sup_actions": [
+    "hold",
+    "deploy",
+    "rollback"
+  ],
+  "sup_admissible": [
+    [
+      true,
+      true,
+      false
+    ],
+    [
+      true,
+      false,
+      false
+    ],
+    [
+      true,
+      false,
+      true
+    ],
+    [
+      true,
+      false,
+      true
+    ]
+  ],
+  "sup_interpret": [
+    [
+      0,
+      1,
+      null,
+      null
+    ],
+    [
+      0,
+      null,
+      null,
+      null
+    ],
+    [
+      0,
+      null,
+      2,
+      null
+    ],
+    [
+      0,
+      null,
+      2,
+      null
+    ]
+  ],
+  "sup_invariant": [
+    true,
+    true,
+    true,
+    false
+  ],
+  "sup_observations": [
+    "oHold",
+    "oDeploy",
+    "oRollback",
+    "oJunk"
+  ],
+  "sup_proposals": [
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      0,
+      1,
+      2,
+      3
+    ]
+  ],
+  "sup_safe": [
+    [
+      true,
+      false,
+      false
+    ],
+    [
+      true,
+      false,
+      false
+    ],
+    [
+      true,
+      false,
+      true
+    ],
+    [
+      false,
+      false,
+      true
+    ]
+  ],
+  "sup_states": [
+    "ready",
+    "deploying",
+    "live",
+    "failed"
+  ],
+  "sup_transition": [
+    [
+      [
+        0
+      ],
+      [
+        1,
+        3
+      ],
+      []
+    ],
+    [
+      [
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      []
+    ],
+    [
+      [
+        2
+      ],
+      [],
+      [
+        0
+      ]
+    ],
+    [
+      [
+        3
+      ],
+      [],
+      [
+        0
+      ]
+    ]
+  ],
+  "vectors_sha256": "356ae36c69498e4d9be95e517c8a6b6483739eab372ae4f3c23e82c1cdf67f2b"
 }

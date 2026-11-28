@@ -364,6 +364,12 @@ def test_lean_export_matches_frozen() -> None:
     assert lean["tool_gate_payload_boundary"] == V["tool_gate_payload_boundary"], (
         "Lean tool gate payload boundary != frozen"
     )
+    # the SUPERVISORY domain (A2) — the demo DecisionSystem's raw tables,
+    # read from the constructed demoSystem projections; EVERY sup_* key
+    # must cross the bridge (a new area without Lean<->frozen comparisons
+    # is a gap even with Python<->frozen PASS)
+    for k in sorted(kk for kk in V if kk.startswith("sup_")):
+        assert lean[k] == V[k], f"Lean {k} != frozen"
     # the exported probs are the response's own (binResponseOf_probs twin)
     for probs, conf in zip(lean["probs_trace"], lean["conf_trace"]):
         assert conf == max(probs), "Lean: conf != max(probs)"
@@ -1960,6 +1966,268 @@ def test_adapter_multi() -> None:
           f"fields re-derived through the adapter path")
 
 
+# ---------------------------------------------------------------------------
+# The supervisory domain (A2, TypedDecision/Supervise/Domain.lean). The
+# Python tables below are written INDEPENDENTLY from the module's
+# documented semantics (never transcribed from the export); the frozen
+# sup_* keys pin the Lean side, the export pins the module, and this
+# mirror closes the triangle.
+
+SUP_STATES = ["ready", "deploying", "live", "failed"]
+SUP_ACTIONS = ["hold", "deploy", "rollback"]
+SUP_OBS = ["oHold", "oDeploy", "oRollback", "oJunk"]
+
+# admissibility: hold everywhere, deploy only from ready, rollback only
+# from live/failed (mirror of demoAdmissibleB)
+SUP_ADMISSIBLE = {
+    ("ready", "hold"): True, ("ready", "deploy"): True,
+    ("ready", "rollback"): False,
+    ("deploying", "hold"): True, ("deploying", "deploy"): False,
+    ("deploying", "rollback"): False,
+    ("live", "hold"): True, ("live", "deploy"): False,
+    ("live", "rollback"): True,
+    ("failed", "hold"): True, ("failed", "deploy"): False,
+    ("failed", "rollback"): True,
+}
+# the transition RELATION: deploy may succeed or fail, hold loops, rollback
+# recovers to ready; INADMISSIBLE combinations have NO modeled outcome
+# (empty list — mirror of demoTransition)
+SUP_TRANSITION = {
+    ("ready", "hold"): ["ready"],
+    ("ready", "deploy"): ["deploying", "failed"],
+    ("deploying", "hold"): ["deploying"],
+    ("deploying", "deploy"): ["live", "failed"],
+    ("live", "hold"): ["live"],
+    ("live", "rollback"): ["ready"],
+    ("failed", "hold"): ["failed"],
+    ("failed", "rollback"): ["ready"],
+}
+# the invariant: the system must never BE in failed (demoInvariantB)
+SUP_INVARIANT = {"ready": True, "deploying": True, "live": True,
+                 "failed": False}
+# interpretation: junk never licenses an action; state-dependent licensing
+# (mirror of demoInterpret)
+SUP_INTERPRET = {
+    ("ready", "oHold"): "hold", ("ready", "oDeploy"): "deploy",
+    ("ready", "oRollback"): None, ("ready", "oJunk"): None,
+    ("deploying", "oHold"): "hold", ("deploying", "oDeploy"): None,
+    ("deploying", "oRollback"): None, ("deploying", "oJunk"): None,
+    ("live", "oHold"): "hold", ("live", "oDeploy"): None,
+    ("live", "oRollback"): "rollback", ("live", "oJunk"): None,
+    ("failed", "oHold"): "hold", ("failed", "oDeploy"): None,
+    ("failed", "oRollback"): "rollback", ("failed", "oJunk"): None,
+}
+SUP_PROPOSALS = ["oHold", "oDeploy", "oRollback", "oJunk"]
+
+
+def _sup_expected_tables() -> dict:
+    """The mirror's own tables in the export's key order — the INDEPENDENT
+    expectation for the golden test (computed here, not read from frozen)."""
+    adm = [[SUP_ADMISSIBLE[(s, a)] for a in SUP_ACTIONS] for s in SUP_STATES]
+    inv = [SUP_INVARIANT[s] for s in SUP_STATES]
+    trans = [[[SUP_STATES.index(s2) for s2 in SUP_TRANSITION.get((s, a), [])]
+              for a in SUP_ACTIONS] for s in SUP_STATES]
+    interp = [[(SUP_ACTIONS.index(SUP_INTERPRET[(s, o)])
+                if SUP_INTERPRET[(s, o)] is not None else None)
+               for o in SUP_OBS] for s in SUP_STATES]
+    safe = [[SUP_ADMISSIBLE[(s, a)]
+             and all(SUP_INVARIANT[s2]
+                     for s2 in SUP_TRANSITION.get((s, a), []))
+             for a in SUP_ACTIONS] for s in SUP_STATES]
+    props = [[SUP_OBS.index(o) for o in SUP_PROPOSALS] for _ in SUP_STATES]
+    return {
+        "sup_states": SUP_STATES,
+        "sup_actions": SUP_ACTIONS,
+        "sup_observations": SUP_OBS,
+        "sup_proposals": props,
+        "sup_admissible": adm,
+        "sup_invariant": inv,
+        "sup_transition": trans,
+        "sup_interpret": interp,
+        "sup_safe": safe,
+    }
+
+
+def test_supervise_golden() -> None:
+    """The supervisory domain's tables: frozen == the independently
+    computed Python expectation (the Lean side is pinned in
+    test_lean_export_matches_frozen); PLUS the non-vacuity witnesses the
+    module proves as named lemmas, re-derived HERE from the frozen
+    tables — a table that loses the failure outcome (etc.) fails
+    conformance even if all three layers would agree on it."""
+    exp = _sup_expected_tables()
+    for k, want in exp.items():
+        assert V[k] == want, f"frozen {k} != independent Python expectation"
+    # strict ints in the index tables (bool is a subclass of int — reject)
+    for row in V["sup_transition"]:
+        for cell in row:
+            for idx in cell:
+                assert type(idx) is int, (
+                    f"transition index not a strict int: {idx!r}")
+    for row in V["sup_interpret"]:
+        for cell in row:
+            assert cell is None or type(cell) is int, (
+                f"interpret entry neither null nor strict int: {cell!r}")
+    for row in V["sup_proposals"]:
+        for idx in row:
+            assert type(idx) is int, (
+                f"proposal index not a strict int: {idx!r}")
+    trans, inv = V["sup_transition"], V["sup_invariant"]
+    adm, safe = V["sup_admissible"], V["sup_safe"]
+    # failure outcome reachable (demo_failure_outcome_reachable)
+    bad = [(i, j, s2) for i, row in enumerate(trans)
+           for j, cell in enumerate(row) for s2 in cell if not inv[s2]]
+    assert bad, "no modeled failure outcome — the relation would be vacuous"
+    # success outcome reachable to a DIFFERENT invariant state
+    good = [(i, j, s2) for i, row in enumerate(trans)
+            for j, cell in enumerate(row) for s2 in cell
+            if inv[s2] and s2 != i]
+    assert good, "no modeled move to a different invariant state"
+    # rejection witness: oJunk licenses nothing anywhere
+    assert all(V["sup_interpret"][i][SUP_OBS.index("oJunk")] is None
+               for i in range(len(SUP_STATES))), (
+        "oJunk must be refused in every state")
+    # refusal witness: rollback inadmissible in ready (nothing to roll back)
+    ri = SUP_STATES.index("ready")
+    assert adm[ri][SUP_ACTIONS.index("rollback")] is False, (
+        "rollback must be inadmissible in ready")
+    # admissible does NOT imply safe: deploy from ready (the SafeAction gap)
+    assert (adm[ri][SUP_ACTIONS.index("deploy")] is True
+            and safe[ri][SUP_ACTIONS.index("deploy")] is False), (
+        "deploy-from-ready must be admissible-but-NOT-safe")
+    # hold is safe in EVERY invariant state (self-loop preserves it)
+    for i, s in enumerate(SUP_STATES):
+        if inv[i]:
+            assert safe[i][SUP_ACTIONS.index("hold")] is True, (
+                f"hold must be safe in invariant state {s}")
+    assert any(safe[i][j] for i in range(len(SUP_STATES))
+               for j in range(len(SUP_ACTIONS))), "no safe action exists"
+
+
+class _SupervisoryMirror:
+    """Construction-time obligations as a Python validator: a malformed
+    system raises ValueError — the mirror of the D1/D4 structure fields
+    (proposals_nodup / proposals_nonempty / transition_nodup /
+    admitted_transition_nonempty), which make a malformed demo
+    UNREPRESENTABLE in the Lean structure. Strict-int everywhere (bool is
+    a subclass of int and must be rejected)."""
+
+    def __init__(self, states, actions, obs, proposals, admissible,
+                 transition, invariant, interpret):
+        for name, vocab in (("state", states), ("action", actions),
+                            ("observation", obs)):
+            if not vocab:
+                raise ValueError(f"empty {name} vocabulary")
+            if len(set(vocab)) != len(vocab):
+                raise ValueError(f"duplicate {name} in vocabulary")
+        for s, p in enumerate(proposals):
+            if not p:
+                raise ValueError(f"empty proposals at state {s}")
+            if len(set(p)) != len(p):
+                raise ValueError(f"duplicate proposal at state {s}")
+            for o in p:
+                if type(o) is not int or not (0 <= o < len(obs)):
+                    raise ValueError(f"proposal index not in vocabulary: {o!r}")
+        for i, row in enumerate(transition):
+            for j, succ in enumerate(row):
+                if admissible[i][j] and not succ:
+                    raise ValueError(
+                        f"admitted action with no modeled outcome: "
+                        f"({states[i]}, {actions[j]})")
+                seen = []
+                for s2 in succ:
+                    if type(s2) is not int:
+                        raise ValueError(
+                            f"successor index not a strict int: {s2!r}")
+                    if not (0 <= s2 < len(states)):
+                        raise ValueError(
+                            f"successor index out of range: {s2!r}")
+                    if s2 in seen:
+                        raise ValueError(f"duplicate successor: {s2!r}")
+                    seen.append(s2)
+        for row in interpret:
+            for act in row:
+                if act is not None and not (type(act) is int
+                                            and 0 <= act < len(actions)):
+                    raise ValueError(
+                        f"interpret result not in action vocabulary: {act!r}")
+        for v in invariant:
+            if type(v) is not bool:
+                raise ValueError(f"invariant entry not a bool: {v!r}")
+
+
+def _sup_demo_index_tables() -> dict:
+    """The demo system in index form (from the frozen tables — the datum)."""
+    return {
+        "proposals": V["sup_proposals"],
+        "admissible": V["sup_admissible"],
+        "transition": V["sup_transition"],
+        "invariant": V["sup_invariant"],
+        "interpret": V["sup_interpret"],
+    }
+
+
+def test_supervise_rejects() -> None:
+    """Negative cases: every D1/D4 obligation rejects its malformed
+    system (the Python mirror of 'unrepresentable at construction');
+    strict-int and vocabulary-bound rejections included."""
+    d = _sup_demo_index_tables()
+    args = (SUP_STATES, SUP_ACTIONS, SUP_OBS)
+    # positive control: the demo system itself validates
+    _SupervisoryMirror(*args, d["proposals"], d["admissible"],
+                       d["transition"], d["invariant"], d["interpret"])
+
+    def broken(mutate):
+        tables = {k: (list(map(list, v)) if isinstance(v[0], list) else list(v))
+                  for k, v in d.items()}
+        mutate(tables)
+        return _SupervisoryMirror(*args, tables["proposals"],
+                                  tables["admissible"], tables["transition"],
+                                  tables["invariant"], tables["interpret"])
+
+    def dup_successor(t):
+        t["transition"][0][0] = [0, 0]      # ready/hold -> [ready, ready]
+    def empty_admitted(t):
+        t["transition"][0][1] = []          # ready/deploy admitted, no outcome
+    def dup_proposal(t):
+        t["proposals"][0] = [0, 0, 2, 3]
+    def empty_proposals(t):
+        t["proposals"][2] = []
+    def out_of_range(t):
+        t["transition"][0][0] = [9]
+    def negative_index(t):
+        t["transition"][0][0] = [-1]
+    def bool_index(t):
+        t["transition"][0][0] = [True]
+    def unknown_proposal(t):
+        t["proposals"][0] = [0, 1, 2, 7]
+    def bad_interpret(t):
+        t["interpret"][0][1] = 5
+    def dup_state(t):
+        return _SupervisoryMirror(["ready", "ready"], SUP_ACTIONS, SUP_OBS,
+                                  t["proposals"], t["admissible"],
+                                  t["transition"], t["invariant"],
+                                  t["interpret"])
+    cases = [
+        ("duplicate successor", dup_successor),
+        ("admitted action with empty successor set", empty_admitted),
+        ("duplicate proposal", dup_proposal),
+        ("empty proposal list", empty_proposals),
+        ("successor index out of range", out_of_range),
+        ("negative successor index", negative_index),
+        ("bool successor index", bool_index),
+        ("unknown proposal observation", unknown_proposal),
+        ("interpret result out of action vocabulary", bad_interpret),
+        ("duplicate state name", dup_state),
+    ]
+    for name, mutate in cases:
+        try:
+            broken(mutate)
+        except ValueError:
+            continue
+        raise AssertionError(f"malformed system not rejected: {name}")
+
+
 def test_reference_matches_frozen_trace() -> None:
     ref = ReferenceEngine(V["state"])
     got = [ref.conf_at(t) for t in range(1, SPEC_T + 1)]
@@ -2096,6 +2364,8 @@ def main() -> int:
         test_adapter_score,
         test_adapter_act_tool,
         test_adapter_multi,
+        test_supervise_golden,
+        test_supervise_rejects,
         test_reference_matches_frozen_trace,
         test_ishard_matches_frozen_and_boundary,
         test_gate_matches_frozen_and_boundary,

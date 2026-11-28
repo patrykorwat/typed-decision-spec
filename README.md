@@ -134,17 +134,19 @@ payload and provenance types differ); the production adapter is built
 on top of the family and bridge-integrated (Phase B, #18–#23 — see
 Version history).
 
-## Proof audit (current as of v2.1, re-verified 2026-11-28)
+## Proof audit (current as of v2.3, re-verified 2026-11-28)
 
-All 199 top-level declarations of the library (`Basic`, `Defer`,
-`Loop`, `QTypes`) were checked with `#print axioms`: every checked
-dependency set is a subset of
+All 232 named top-level declarations of the library (`Basic`, `Defer`,
+`Loop`, `QTypes`, `Supervise/Domain`) were checked with `#print axioms`:
+every checked dependency set is a subset of
 `[propext, Quot.sound, Classical.choice]` — **no `sorryAx`, no new
-axioms**. Zero `sorry`/`admit` in any module. The count and the suite
-number were re-verified against the current tree after Phase B (which
-changed no Lean code: 199 declarations, 28 tests). Full `lake build`
-PASS;
-full conformance suite (28 tests, INCLUDING the Lean export — no
+axioms**. Zero `sorry`/`admit` in any module. (The count is the
+reproducible grep-based tally of named declarations; the v2.1 entry's
+"199" used an older, lower tally of `QTypes`.) The count and the suite
+number were re-verified against the current tree after the A2 slice
+(233 top-level declarations including the two anonymous `Inhabited`
+instances; 30 tests). Full `lake build` PASS;
+full conformance suite (30 tests, INCLUDING the Lean export — no
 `--fast`) passes with exit 0; both CI jobs green. Scope boundary: the
 formal claims are the ones named in this README; conformance tests
 mirror them in Python and are differential (frozen == Lean == Python).
@@ -279,9 +281,42 @@ run recorded in CI logs.
 
 ```
 lake build                                # the proofs (zero errors)
-python3 conformance/conformance.py        # 28 tests incl. the Lean export, exit 0
+python3 conformance/conformance.py        # 30 tests incl. the Lean export, exit 0
 python3 conformance/conformance.py --fast # skip the Lean export
 ```
+
+## Supervisory layer, part 1 (A2): the demo DecisionSystem
+
+`TypedDecision/Supervise/Domain.lean` (#26) implements the layer that
+answers a different question than the response gates: not "is this
+response conformant?" but "can any behavior of the model and
+environment, within the declared model, violate the system's rules?" —
+over a NONDETERMINISTIC transition RELATION (`transition` returns the
+set of possible successors; no weights, no probabilities — `Response.probs`
+is NEVER a transition kernel). `DecisionSystem` carries the D1/D4
+non-vacuity obligations as CONSTRUCTION-TIME fields (`proposals_nodup`,
+`proposals_nonempty`, `transition_nodup`, `admitted_transition_nonempty`):
+a duplicate successor, an empty proposal list, or an ADMITTED action with
+no modeled outcome is unrepresentable — the mirror of the `labels_nodup`
+discipline. `SafeAction` = admissible AND every modeled successor
+preserves the invariant; the demo deploy pipeline proves the gap
+CONCRETE (`demo_deploy_not_safe_ready`: deploy from `ready` may land in
+`failed`) and carries the non-vacuity witnesses as named lemmas (failure
+and success outcomes reachable, a refusal, a rejection, hold safe in
+every invariant state).
+
+Conformance (frozen keys `sup_*`, sha-pinned in `tier1.json`): the export
+reads the raw tables (vocabularies, proposals, admissibility, invariant,
+transition, interpretation) from the CONSTRUCTED `demoSystem` projections
+— the `rfl`-bridges pin them to the demo functions — plus the safe table
+from `demoSafeB`, which `demoSafe_iff` proves IS `SafeAction` (a Bool
+mirror with a bridge, not a parallel definition). The Python mirror
+writes its tables INDEPENDENTLY from the documented semantics and closes
+the triangle; `test_supervise_golden` additionally re-derives the
+non-vacuity witnesses FROM the frozen tables (a table that loses the
+failure outcome fails conformance even if all three layers agree), and
+`test_supervise_rejects` mirrors the construction-time obligations as a
+validator (each malformed system raises).
 
 ## Scope — read before citing
 
@@ -304,6 +339,18 @@ python3 conformance/conformance.py --fast # skip the Lean export
 
 ## Version history
 
+* **v2.3** (2026-11-28, #26 A2): the supervisory domain as code —
+  `TypedDecision/Supervise/Domain.lean`: `DecisionSystem` (List carriers,
+  D1/D4 obligations as construction-time fields), `SafeAction`, the demo
+  deploy pipeline (`demoSystem`) with the non-vacuity witnesses as named
+  lemmas, and `demoSafeB` with the `demoSafe_iff` bridge (the export's
+  Bool mirror IS the predicate). Conformance: nine frozen `sup_*` keys
+  (Lean export from the constructed `demoSystem` → frozen via the
+  canonical procedure, pin `356ae36c…`), an independently written Python
+  mirror, `test_supervise_golden` (tables + witnesses re-derived from the
+  frozen data), `test_supervise_rejects` (the obligations as a validator);
+  suite 28 → 30 tests; proof-audit count re-verified (232 named
+  declarations, all axiom sets ⊆ [propext, Quot.sound, Classical.choice]).
 * **v2.1** (2026-11-28, #18–#23 Phase B — recorded as ONE merged entry
   with per-slice SHAs, per the recorded choice): the production Python
   reference adapter, built dispatch-keyed over `ResponseFor` and
@@ -446,6 +493,10 @@ longer holds fails the build loudly instead of silently drifting.
 * `TypedDecision/Basic.lean` — response contract (declared options, K ≥ 2, normalization)
 * `TypedDecision/Defer.lean` — gating, deferral, threshold separation
 * `TypedDecision/Loop.lean` — looped engines (System 1.5), calibration binding
+* `TypedDecision/Supervise/Domain.lean` — the supervisory domain (A2,
+  #26): `DecisionSystem` (nondeterministic transition relation, D1/D4
+  obligations as construction-time fields), `SafeAction`, the demo
+  deploy pipeline with non-vacuity witnesses, `demoSafeB`/`demoSafe_iff`
 * `test-vectors/tier1.json` — frozen Tier-1 vectors (sha256-pinned)
 * `conformance/gen_vectors.py` — derives and freezes the vectors (run once)
 * `conformance/ExportVectors.lean` — computes expected values from the Lean definitions
