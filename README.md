@@ -419,16 +419,24 @@ confidence confusion). The committed report lives at
 `docs/reports/eval-selective-risk-2026-11-28.md` (+ JSON twin) with the
 explicit "what these numbers do NOT license" section: none of these
 numbers is a theorem, nothing here enters Lean or the frozen vectors,
-and no threshold is certified (the exchangeability assumptions of
-Learn-then-Test / conformal risk control are stated, not assumed).
+and no threshold is certified for production use. Every reported
+decision — headline and sweep — is made through the adapter's honest
+call sites; three noise/confidence regimes keep the curves falsifiable
+(BASE ±16 — under which binary risk at τ ≥ 67 is zero by construction
+of the noise bound; HEAVY ±45 — flips possible at any confidence;
+CORRELATED confidence for score/act/tool — derived from the noisy
+signal's own margin, alongside the independent-stream baseline), plus a
+deterministic Learn-then-Test comparison (Bonferroni over the τ grid,
+Clopper-Pearson bounds) under a stated exchangeability idealization.
 Headline at the pinned operating point (τ = 75, calib loop 5): the
 binary family shows the risk-coverage trade-off (choice error 0.075
-ungated → 0.000 decided at ~51.5% coverage; noul and multi per-label
-likewise), while score/act/tool — whose confidence is a SEPARATE
-quantity on its own stream, exactly as the Lean contracts record — show
-gate coverage without a modeled risk benefit; whether a real engine's
-confidence tracks its selection accuracy is an empirical calibration
-question, not a contract property.
+ungated → 0.000 decided at ~51.5% coverage in the base regime; 0.21 →
+0.10 in the heavy regime; noul and multi per-label likewise; correlated
+act 0.085 → 0.000, tool 0.20 → 0.048), while the independent-confidence
+baseline rows for score/act/tool show gate coverage without a modeled
+risk benefit; whether a real engine's confidence tracks its selection
+accuracy is an empirical calibration question, not a contract
+property.
 
 ## Scope — read before citing
 
@@ -451,6 +459,32 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.6.1** (2026-11-28, #29 review round): all five P1 findings of the
+  independent judge audit of the eval harness fixed, plus the
+  recommended gaps — every reported decision (headline AND sweep) now
+  goes through the adapter's honest call sites (decided status and
+  payload from the return values, no bare threshold comparisons); the
+  noul wrong-loop check uses its OWN `qtype: noul` calibration (the old
+  shared choice-calibration made it vacuous) and score/act/tool gained
+  wrong-loop checks; `decide_multi` is actually exercised and the multi
+  gate is described as the bare-threshold lift with NO loop binding
+  (the misleading untested wrong-loop counter removed); payload checks
+  assert the CALL SITE's returned payload (score against an
+  independently recomputed EV floor, not the response's own
+  `exact_num`); the base ±16 regime's by-construction binary zero at
+  τ ≥ 67 is stated as such and complemented by a HEAVY ±45 regime and a
+  CORRELATED-confidence regime for score/act/tool (margin-derived), so
+  the curves are falsifiable; a deterministic Learn-then-Test
+  comparison (Bonferroni over the τ grid, Clopper-Pearson bounds) runs
+  under a stated exchangeability idealization (multi certifies τ = 70;
+  the empty sets are the honest finite-sample outcome at N = 200); the
+  report cites the exact frozen-vector sha256, seed prefix, noise
+  formula and both artifacts; "what these numbers do NOT license"
+  extended (zero-observed-risk ≠ zero risk, multi has no loop binding,
+  independent-baseline is not evidence about real engines, single
+  calibration loop and fixed vocabularies). Determinism re-verified
+  (byte-identical reruns); suite 32/32 with full Lean export PASS;
+  zero Lean/frozen change.
 * **v2.6** (2026-11-28, #29 — eval harness, docs + standalone script,
   zero Lean/frozen/suite change): the empirical layer the external
   review asked for — `conformance/eval_harness.py` (deterministic,

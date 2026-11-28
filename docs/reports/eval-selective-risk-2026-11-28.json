@@ -16,8 +16,17 @@
       "T": 8,
       "calibration_threshold": 75
     },
-    "eval_engine": "clean readout + deterministic sha256-derived perturbation in [-16,+16] per (question tag, loop)",
-    "ground_truth": "clean engine's argmax / min exact cost / max tool score at the calibration loop (defined by construction)"
+    "frozen_vectors_sha256": "ad5d039b65fbcf729e674882ac4bf5c9b164b0f08ff282fe491703c3a08cc320",
+    "seed_prefix": "eval-2026-11-28",
+    "noise_formula": "sha256('{tag}|noise|{loop}') first 8 hex, mod (2*bound+1) - bound; base bound 16, heavy bound 45",
+    "eval_engine": "clean readout + deterministic sha256-derived perturbation per (question tag, loop); heavy regime uses a separate state prefix and a +/-45 bound",
+    "confidence_regimes": {
+      "binary_family": "the gated confidence IS the margin of the same distribution the prediction is computed from",
+      "scalar_independent": "own hash stream ({tag}|conf), independent of the selection signal (baseline)",
+      "scalar_correlated": "the noisy signal's own margin plus small noise ({tag}|cm) — the mechanism the binary family has intrinsically"
+    },
+    "ground_truth": "clean engine's argmax / min exact cost / max tool score at the calibration loop (defined by construction)",
+    "pipeline": "predictions built through adapter.build; EVERY reported decision (headline and sweep) made through the honest call sites adapter.decide / decide_score / decide_act / decide_tool / decide_multi — decided status and payload taken from the call sites' return values"
   },
   "dataset": {
     "n_binary": 200,
@@ -45,6 +54,21 @@
       40,
       100
     ],
+    "tau_grid": [
+      0,
+      25,
+      40,
+      50,
+      60,
+      70,
+      75,
+      80,
+      85,
+      90,
+      95,
+      100
+    ],
+    "alpha_ltt": 0.05,
     "deterministic": true,
     "rng": "none"
   },
@@ -57,6 +81,17 @@
       "selective_risk": 0.0,
       "ungated_risk": 0.075,
       "risk_reduction": 0.075,
+      "tau": 75,
+      "calib_loop": 5
+    },
+    "choice_heavy": {
+      "n": 200,
+      "decided": 119,
+      "coverage": 0.595,
+      "abstention_rate": 0.405,
+      "selective_risk": 0.1008,
+      "ungated_risk": 0.21,
+      "risk_reduction": 0.1092,
       "tau": 75,
       "calib_loop": 5
     },
@@ -82,6 +117,17 @@
       "tau": 75,
       "calib_loop": 5
     },
+    "score_mae_corr": {
+      "n": 200,
+      "decided": 52,
+      "coverage": 0.26,
+      "abstention_rate": 0.74,
+      "selective_risk": 5.3077,
+      "ungated_risk": 4.995,
+      "risk_reduction": -0.3127,
+      "tau": 75,
+      "calib_loop": 5
+    },
     "act": {
       "n": 200,
       "decided": 102,
@@ -90,6 +136,17 @@
       "selective_risk": 0.1078,
       "ungated_risk": 0.085,
       "risk_reduction": -0.0228,
+      "tau": 75,
+      "calib_loop": 5
+    },
+    "act_corr": {
+      "n": 200,
+      "decided": 69,
+      "coverage": 0.345,
+      "abstention_rate": 0.655,
+      "selective_risk": 0.0,
+      "ungated_risk": 0.085,
+      "risk_reduction": 0.085,
       "tau": 75,
       "calib_loop": 5
     },
@@ -104,6 +161,17 @@
       "tau": 75,
       "calib_loop": 5
     },
+    "tool_corr": {
+      "n": 200,
+      "decided": 83,
+      "coverage": 0.415,
+      "abstention_rate": 0.585,
+      "selective_risk": 0.0482,
+      "ungated_risk": 0.2,
+      "risk_reduction": 0.1518,
+      "tau": 75,
+      "calib_loop": 5
+    },
     "multi_per_label": {
       "n": 400,
       "decided": 211,
@@ -112,6 +180,17 @@
       "selective_risk": 0.0,
       "ungated_risk": 0.09,
       "risk_reduction": 0.09,
+      "tau": 75,
+      "calib_loop": 5
+    },
+    "multi_heavy_per_label": {
+      "n": 400,
+      "decided": 218,
+      "coverage": 0.545,
+      "abstention_rate": 0.455,
+      "selective_risk": 0.0826,
+      "ungated_risk": 0.2375,
+      "risk_reduction": 0.1549,
       "tau": 75,
       "calib_loop": 5
     }
@@ -191,6 +270,154 @@
         "n_decided": 13
       }
     ],
+    "choice_heavy": [
+      {
+        "tau": 0,
+        "coverage": 1.0,
+        "risk": 0.21,
+        "n_decided": 200
+      },
+      {
+        "tau": 25,
+        "coverage": 1.0,
+        "risk": 0.21,
+        "n_decided": 200
+      },
+      {
+        "tau": 40,
+        "coverage": 1.0,
+        "risk": 0.21,
+        "n_decided": 200
+      },
+      {
+        "tau": 50,
+        "coverage": 1.0,
+        "risk": 0.21,
+        "n_decided": 200
+      },
+      {
+        "tau": 60,
+        "coverage": 0.835,
+        "risk": 0.1737,
+        "n_decided": 167
+      },
+      {
+        "tau": 70,
+        "coverage": 0.685,
+        "risk": 0.1387,
+        "n_decided": 137
+      },
+      {
+        "tau": 75,
+        "coverage": 0.595,
+        "risk": 0.1008,
+        "n_decided": 119
+      },
+      {
+        "tau": 80,
+        "coverage": 0.535,
+        "risk": 0.0654,
+        "n_decided": 107
+      },
+      {
+        "tau": 85,
+        "coverage": 0.435,
+        "risk": 0.0345,
+        "n_decided": 87
+      },
+      {
+        "tau": 90,
+        "coverage": 0.38,
+        "risk": 0.0263,
+        "n_decided": 76
+      },
+      {
+        "tau": 95,
+        "coverage": 0.325,
+        "risk": 0.0,
+        "n_decided": 65
+      },
+      {
+        "tau": 100,
+        "coverage": 0.27,
+        "risk": 0.0,
+        "n_decided": 54
+      }
+    ],
+    "noul": [
+      {
+        "tau": 0,
+        "coverage": 1.0,
+        "risk": 0.09,
+        "n_decided": 200
+      },
+      {
+        "tau": 25,
+        "coverage": 1.0,
+        "risk": 0.09,
+        "n_decided": 200
+      },
+      {
+        "tau": 40,
+        "coverage": 1.0,
+        "risk": 0.09,
+        "n_decided": 200
+      },
+      {
+        "tau": 50,
+        "coverage": 1.0,
+        "risk": 0.09,
+        "n_decided": 200
+      },
+      {
+        "tau": 60,
+        "coverage": 0.82,
+        "risk": 0.0122,
+        "n_decided": 164
+      },
+      {
+        "tau": 70,
+        "coverage": 0.64,
+        "risk": 0.0,
+        "n_decided": 128
+      },
+      {
+        "tau": 75,
+        "coverage": 0.515,
+        "risk": 0.0,
+        "n_decided": 103
+      },
+      {
+        "tau": 80,
+        "coverage": 0.4,
+        "risk": 0.0,
+        "n_decided": 80
+      },
+      {
+        "tau": 85,
+        "coverage": 0.305,
+        "risk": 0.0,
+        "n_decided": 61
+      },
+      {
+        "tau": 90,
+        "coverage": 0.22,
+        "risk": 0.0,
+        "n_decided": 44
+      },
+      {
+        "tau": 95,
+        "coverage": 0.155,
+        "risk": 0.0,
+        "n_decided": 31
+      },
+      {
+        "tau": 100,
+        "coverage": 0.09,
+        "risk": 0.0,
+        "n_decided": 18
+      }
+    ],
     "multi_per_label": [
       {
         "tau": 0,
@@ -264,35 +491,617 @@
         "risk": 0.0,
         "n_decided": 51
       }
+    ],
+    "multi_heavy_per_label": [
+      {
+        "tau": 0,
+        "coverage": 1.0,
+        "risk": 0.2375,
+        "n_decided": 400
+      },
+      {
+        "tau": 25,
+        "coverage": 1.0,
+        "risk": 0.2375,
+        "n_decided": 400
+      },
+      {
+        "tau": 40,
+        "coverage": 1.0,
+        "risk": 0.2375,
+        "n_decided": 400
+      },
+      {
+        "tau": 50,
+        "coverage": 1.0,
+        "risk": 0.2375,
+        "n_decided": 400
+      },
+      {
+        "tau": 60,
+        "coverage": 0.83,
+        "risk": 0.1867,
+        "n_decided": 332
+      },
+      {
+        "tau": 70,
+        "coverage": 0.64,
+        "risk": 0.1328,
+        "n_decided": 256
+      },
+      {
+        "tau": 75,
+        "coverage": 0.545,
+        "risk": 0.0826,
+        "n_decided": 218
+      },
+      {
+        "tau": 80,
+        "coverage": 0.455,
+        "risk": 0.0495,
+        "n_decided": 182
+      },
+      {
+        "tau": 85,
+        "coverage": 0.3925,
+        "risk": 0.0318,
+        "n_decided": 157
+      },
+      {
+        "tau": 90,
+        "coverage": 0.3275,
+        "risk": 0.0,
+        "n_decided": 131
+      },
+      {
+        "tau": 95,
+        "coverage": 0.28,
+        "risk": 0.0,
+        "n_decided": 112
+      },
+      {
+        "tau": 100,
+        "coverage": 0.2175,
+        "risk": 0.0,
+        "n_decided": 87
+      }
+    ],
+    "score_mae": [
+      {
+        "tau": 0,
+        "coverage": 1.0,
+        "risk": 4.995,
+        "n_decided": 200
+      },
+      {
+        "tau": 25,
+        "coverage": 1.0,
+        "risk": 4.995,
+        "n_decided": 200
+      },
+      {
+        "tau": 40,
+        "coverage": 0.985,
+        "risk": 5.0152,
+        "n_decided": 197
+      },
+      {
+        "tau": 50,
+        "coverage": 0.9,
+        "risk": 5.0167,
+        "n_decided": 180
+      },
+      {
+        "tau": 60,
+        "coverage": 0.75,
+        "risk": 4.8333,
+        "n_decided": 150
+      },
+      {
+        "tau": 70,
+        "coverage": 0.61,
+        "risk": 4.9016,
+        "n_decided": 122
+      },
+      {
+        "tau": 75,
+        "coverage": 0.515,
+        "risk": 4.8544,
+        "n_decided": 103
+      },
+      {
+        "tau": 80,
+        "coverage": 0.43,
+        "risk": 5.1047,
+        "n_decided": 86
+      },
+      {
+        "tau": 85,
+        "coverage": 0.335,
+        "risk": 5.0,
+        "n_decided": 67
+      },
+      {
+        "tau": 90,
+        "coverage": 0.225,
+        "risk": 4.9556,
+        "n_decided": 45
+      },
+      {
+        "tau": 95,
+        "coverage": 0.16,
+        "risk": 5.1562,
+        "n_decided": 32
+      },
+      {
+        "tau": 100,
+        "coverage": 0.07,
+        "risk": 5.5,
+        "n_decided": 14
+      }
+    ],
+    "score_mae_corr": [
+      {
+        "tau": 0,
+        "coverage": 1.0,
+        "risk": 4.995,
+        "n_decided": 200
+      },
+      {
+        "tau": 25,
+        "coverage": 1.0,
+        "risk": 4.995,
+        "n_decided": 200
+      },
+      {
+        "tau": 40,
+        "coverage": 0.965,
+        "risk": 5.0,
+        "n_decided": 193
+      },
+      {
+        "tau": 50,
+        "coverage": 0.85,
+        "risk": 4.9941,
+        "n_decided": 170
+      },
+      {
+        "tau": 60,
+        "coverage": 0.625,
+        "risk": 5.128,
+        "n_decided": 125
+      },
+      {
+        "tau": 70,
+        "coverage": 0.405,
+        "risk": 4.9753,
+        "n_decided": 81
+      },
+      {
+        "tau": 75,
+        "coverage": 0.26,
+        "risk": 5.3077,
+        "n_decided": 52
+      },
+      {
+        "tau": 80,
+        "coverage": 0.195,
+        "risk": 5.6923,
+        "n_decided": 39
+      },
+      {
+        "tau": 85,
+        "coverage": 0.14,
+        "risk": 5.2857,
+        "n_decided": 28
+      },
+      {
+        "tau": 90,
+        "coverage": 0.11,
+        "risk": 5.5455,
+        "n_decided": 22
+      },
+      {
+        "tau": 95,
+        "coverage": 0.06,
+        "risk": 6.5,
+        "n_decided": 12
+      },
+      {
+        "tau": 100,
+        "coverage": 0.055,
+        "risk": 6.7273,
+        "n_decided": 11
+      }
+    ],
+    "act": [
+      {
+        "tau": 0,
+        "coverage": 1.0,
+        "risk": 0.085,
+        "n_decided": 200
+      },
+      {
+        "tau": 25,
+        "coverage": 1.0,
+        "risk": 0.085,
+        "n_decided": 200
+      },
+      {
+        "tau": 40,
+        "coverage": 0.985,
+        "risk": 0.0863,
+        "n_decided": 197
+      },
+      {
+        "tau": 50,
+        "coverage": 0.93,
+        "risk": 0.0914,
+        "n_decided": 186
+      },
+      {
+        "tau": 60,
+        "coverage": 0.835,
+        "risk": 0.1018,
+        "n_decided": 167
+      },
+      {
+        "tau": 70,
+        "coverage": 0.605,
+        "risk": 0.0992,
+        "n_decided": 121
+      },
+      {
+        "tau": 75,
+        "coverage": 0.51,
+        "risk": 0.1078,
+        "n_decided": 102
+      },
+      {
+        "tau": 80,
+        "coverage": 0.4,
+        "risk": 0.1375,
+        "n_decided": 80
+      },
+      {
+        "tau": 85,
+        "coverage": 0.26,
+        "risk": 0.1346,
+        "n_decided": 52
+      },
+      {
+        "tau": 90,
+        "coverage": 0.195,
+        "risk": 0.1282,
+        "n_decided": 39
+      },
+      {
+        "tau": 95,
+        "coverage": 0.11,
+        "risk": 0.0909,
+        "n_decided": 22
+      },
+      {
+        "tau": 100,
+        "coverage": 0.075,
+        "risk": 0.0667,
+        "n_decided": 15
+      }
+    ],
+    "act_corr": [
+      {
+        "tau": 0,
+        "coverage": 1.0,
+        "risk": 0.085,
+        "n_decided": 200
+      },
+      {
+        "tau": 25,
+        "coverage": 0.675,
+        "risk": 0.0222,
+        "n_decided": 135
+      },
+      {
+        "tau": 40,
+        "coverage": 0.545,
+        "risk": 0.0,
+        "n_decided": 109
+      },
+      {
+        "tau": 50,
+        "coverage": 0.49,
+        "risk": 0.0,
+        "n_decided": 98
+      },
+      {
+        "tau": 60,
+        "coverage": 0.43,
+        "risk": 0.0,
+        "n_decided": 86
+      },
+      {
+        "tau": 70,
+        "coverage": 0.35,
+        "risk": 0.0,
+        "n_decided": 70
+      },
+      {
+        "tau": 75,
+        "coverage": 0.345,
+        "risk": 0.0,
+        "n_decided": 69
+      },
+      {
+        "tau": 80,
+        "coverage": 0.335,
+        "risk": 0.0,
+        "n_decided": 67
+      },
+      {
+        "tau": 85,
+        "coverage": 0.315,
+        "risk": 0.0,
+        "n_decided": 63
+      },
+      {
+        "tau": 90,
+        "coverage": 0.26,
+        "risk": 0.0,
+        "n_decided": 52
+      },
+      {
+        "tau": 95,
+        "coverage": 0.2,
+        "risk": 0.0,
+        "n_decided": 40
+      },
+      {
+        "tau": 100,
+        "coverage": 0.165,
+        "risk": 0.0,
+        "n_decided": 33
+      }
+    ],
+    "tool": [
+      {
+        "tau": 0,
+        "coverage": 1.0,
+        "risk": 0.2,
+        "n_decided": 200
+      },
+      {
+        "tau": 25,
+        "coverage": 1.0,
+        "risk": 0.2,
+        "n_decided": 200
+      },
+      {
+        "tau": 40,
+        "coverage": 0.995,
+        "risk": 0.201,
+        "n_decided": 199
+      },
+      {
+        "tau": 50,
+        "coverage": 0.925,
+        "risk": 0.1946,
+        "n_decided": 185
+      },
+      {
+        "tau": 60,
+        "coverage": 0.83,
+        "risk": 0.1867,
+        "n_decided": 166
+      },
+      {
+        "tau": 70,
+        "coverage": 0.655,
+        "risk": 0.1832,
+        "n_decided": 131
+      },
+      {
+        "tau": 75,
+        "coverage": 0.55,
+        "risk": 0.1818,
+        "n_decided": 110
+      },
+      {
+        "tau": 80,
+        "coverage": 0.445,
+        "risk": 0.1798,
+        "n_decided": 89
+      },
+      {
+        "tau": 85,
+        "coverage": 0.35,
+        "risk": 0.1571,
+        "n_decided": 70
+      },
+      {
+        "tau": 90,
+        "coverage": 0.28,
+        "risk": 0.1607,
+        "n_decided": 56
+      },
+      {
+        "tau": 95,
+        "coverage": 0.17,
+        "risk": 0.1176,
+        "n_decided": 34
+      },
+      {
+        "tau": 100,
+        "coverage": 0.11,
+        "risk": 0.1818,
+        "n_decided": 22
+      }
+    ],
+    "tool_corr": [
+      {
+        "tau": 0,
+        "coverage": 1.0,
+        "risk": 0.2,
+        "n_decided": 200
+      },
+      {
+        "tau": 25,
+        "coverage": 1.0,
+        "risk": 0.2,
+        "n_decided": 200
+      },
+      {
+        "tau": 40,
+        "coverage": 0.99,
+        "risk": 0.202,
+        "n_decided": 198
+      },
+      {
+        "tau": 50,
+        "coverage": 0.89,
+        "risk": 0.1685,
+        "n_decided": 178
+      },
+      {
+        "tau": 60,
+        "coverage": 0.715,
+        "risk": 0.1119,
+        "n_decided": 143
+      },
+      {
+        "tau": 70,
+        "coverage": 0.54,
+        "risk": 0.0926,
+        "n_decided": 108
+      },
+      {
+        "tau": 75,
+        "coverage": 0.415,
+        "risk": 0.0482,
+        "n_decided": 83
+      },
+      {
+        "tau": 80,
+        "coverage": 0.305,
+        "risk": 0.0492,
+        "n_decided": 61
+      },
+      {
+        "tau": 85,
+        "coverage": 0.265,
+        "risk": 0.0189,
+        "n_decided": 53
+      },
+      {
+        "tau": 90,
+        "coverage": 0.185,
+        "risk": 0.0,
+        "n_decided": 37
+      },
+      {
+        "tau": 95,
+        "coverage": 0.135,
+        "risk": 0.0,
+        "n_decided": 27
+      },
+      {
+        "tau": 100,
+        "coverage": 0.085,
+        "risk": 0.0,
+        "n_decided": 17
+      }
     ]
+  },
+  "threshold_comparison_ltt": {
+    "method": "Learn-then-Test over the tau grid: for EACH threshold a Clopper-Pearson (1 - ALPHA/K) upper bound on the calibration decided-subset error rate (K = |grid| = 12, Bonferroni — family-wise risk level ALPHA without ordering assumptions); a threshold qualifies iff its bound <= ALPHA, and the qualifying threshold with the LARGEST coverage is selected. No qualifying threshold = the EMPTY SET. Deterministic even/odd calibration/test split.",
+    "idealization": "exchangeability of the hash-derived units — a MODELING CHOICE (deterministic hashing of unique tags gives computationally i.i.d.-looking units); it does NOT certify tau on real traffic",
+    "results": {
+      "choice": {
+        "selected_tau": null,
+        "qualifying_count": 0,
+        "calib_decided": 0,
+        "calib_ucb": null,
+        "test_coverage": 0.0,
+        "test_risk": null,
+        "alpha": 0.05,
+        "grid_k": 12
+      },
+      "choice_heavy": {
+        "selected_tau": null,
+        "qualifying_count": 0,
+        "calib_decided": 0,
+        "calib_ucb": null,
+        "test_coverage": 0.0,
+        "test_risk": null,
+        "alpha": 0.05,
+        "grid_k": 12
+      },
+      "multi_per_label": {
+        "selected_tau": 70,
+        "qualifying_count": 2,
+        "calib_decided": 127,
+        "calib_ucb": 0.0422,
+        "test_coverage": 0.61,
+        "test_risk": 0.0,
+        "alpha": 0.05,
+        "grid_k": 12
+      },
+      "act_corr": {
+        "selected_tau": null,
+        "qualifying_count": 0,
+        "calib_decided": 0,
+        "calib_ucb": null,
+        "test_coverage": 0.0,
+        "test_risk": null,
+        "alpha": 0.05,
+        "grid_k": 12
+      },
+      "tool_corr": {
+        "selected_tau": null,
+        "qualifying_count": 0,
+        "calib_decided": 0,
+        "calib_ucb": null,
+        "test_coverage": 0.0,
+        "test_risk": null,
+        "alpha": 0.05,
+        "grid_k": 12
+      }
+    }
   },
   "structural_checks": {
     "binary_wrong_loop_decisions_choice": {
       "honest_wrong_loop_decisions": 0,
-      "naive_conf_only_exposure": 94
+      "naive_conf_only_exposure": 94,
+      "positive_control_decided": 103
     },
     "binary_wrong_loop_decisions_noul": {
       "honest_wrong_loop_decisions": 0,
-      "naive_conf_only_exposure": 112
-    },
-    "multi_wrong_loop_exposure_per_label": {
-      "honest_wrong_loop_decisions": 0,
-      "naive_conf_only_exposure": 228
+      "naive_conf_only_exposure": 112,
+      "positive_control_decided": 103
     },
     "score_payload": {
       "payload_recomputes": 103,
       "payload_is_conf": 0,
-      "decided": 103
+      "decided": 103,
+      "positive_control_decided": 103,
+      "wrong_loop_decisions": 0,
+      "wrong_loop_conf_exposure": 102
     },
     "act_payload": {
       "payload_is_action": 102,
-      "decided": 102
+      "decided": 102,
+      "positive_control_decided": 102,
+      "wrong_loop_decisions": 0,
+      "wrong_loop_conf_exposure": 107
     },
     "tool_payload": {
       "payload_is_tool": 110,
-      "decided": 110
+      "decided": 110,
+      "positive_control_decided": 110,
+      "wrong_loop_decisions": 0,
+      "wrong_loop_conf_exposure": 106
     },
-    "note": "honest_wrong_loop_decisions MUST be 0 (the loop binding is proved in Lean: wrong_loop_never_decides); naive_conf_only_exposure counts what a conf-only call site would decide — the misuse the contract prevents"
+    "multi_note": "the multi gate is adapter.decide_multi — the bare-threshold pointwise lift with NO loop binding and NO calibration object (binary-only K = 2, recorded design); nothing here prevents a decision on any readout by loop matching, so no wrong-loop counter is reported for multi",
+    "note": "honest_wrong_loop_decisions / wrong_loop_decisions MUST be 0 (the loop binding is proved in Lean: wrong_loop_never_decides); *_conf_exposure counts what a conf-only call site would decide — the misuse the contract prevents; positive_control_decided > 0 proves the same call site DOES decide in-loop responses"
   },
-  "not_certified": "Learn-then-Test / conformal-risk-control were NOT run: they certify a threshold under EXCHANGEABILITY of the evaluation units; this dataset's perturbation terms are a deterministic function of the question tag, so exchangeability is not assumed and NO threshold is certified here"
+  "not_certified": "The LTT comparison above runs under a stated EXCHANGEABILITY idealization; it does not certify tau on real traffic. Conformal risk control was not run. NO threshold is certified for production use: the pinned tau = 75 remains a calibration INPUT."
 }
