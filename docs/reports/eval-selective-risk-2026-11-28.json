@@ -23,15 +23,15 @@
     "confidence_regimes": {
       "binary_family": "the gated confidence IS the margin of the same distribution the prediction is computed from",
       "scalar_independent": "own hash stream ({tag}|conf), independent of the selection signal (baseline)",
-      "scalar_correlated": "the noisy signal's own margin plus small noise ({tag}|cm) — the mechanism the binary family has intrinsically"
+      "scalar_correlated": "the noisy signal's own margin plus small noise ({tag}|cm) — the mechanism the binary family has intrinsically; NOTE: conditioning on a large noisy margin induces a winner's-curse selection effect, so correlated score rows carry that caveat"
     },
     "ground_truth": "clean engine's argmax / min exact cost / max tool score at the calibration loop (defined by construction)",
-    "pipeline": "predictions built through adapter.build; EVERY reported decision (headline and sweep) made through the honest call sites adapter.decide / decide_score / decide_act / decide_tool / decide_multi — decided status and payload taken from the call sites' return values"
+    "pipeline": "predictions built through adapter.build; EVERY reported decision (headline and sweep) made through the honest call sites adapter.decide / decide_score / decide_act / decide_tool / decide_multi — decided status taken from the call sites' return values; every scalar payload the call sites return is asserted against an independent recomputation, and the binary call site's argmax-marker payload is checked on every deciding call; the scored prediction is the adapter-built response (argmax/value/selected)"
   },
   "dataset": {
-    "n_binary": 200,
-    "n_scalar": 200,
-    "n_multi_systems": 100,
+    "n_binary": 500,
+    "n_scalar": 500,
+    "n_multi_systems": 200,
     "multi_labels": [
       "licensing",
       "zoning",
@@ -69,128 +69,140 @@
       100
     ],
     "alpha_ltt": 0.05,
+    "delta_ltt": 0.05,
     "deterministic": true,
     "rng": "none"
   },
   "headline": {
     "choice": {
-      "n": 200,
-      "decided": 103,
-      "coverage": 0.515,
-      "abstention_rate": 0.485,
+      "n": 500,
+      "decided": 254,
+      "coverage": 0.508,
+      "abstention_rate": 0.492,
       "selective_risk": 0.0,
-      "ungated_risk": 0.075,
-      "risk_reduction": 0.075,
+      "ungated_risk": 0.088,
+      "risk_reduction": 0.088,
       "tau": 75,
       "calib_loop": 5
     },
     "choice_heavy": {
-      "n": 200,
-      "decided": 119,
-      "coverage": 0.595,
-      "abstention_rate": 0.405,
-      "selective_risk": 0.1008,
-      "ungated_risk": 0.21,
-      "risk_reduction": 0.1092,
+      "n": 500,
+      "decided": 297,
+      "coverage": 0.594,
+      "abstention_rate": 0.406,
+      "selective_risk": 0.0842,
+      "ungated_risk": 0.216,
+      "risk_reduction": 0.1318,
       "tau": 75,
       "calib_loop": 5
     },
     "noul": {
-      "n": 200,
-      "decided": 103,
-      "coverage": 0.515,
-      "abstention_rate": 0.485,
+      "n": 500,
+      "decided": 255,
+      "coverage": 0.51,
+      "abstention_rate": 0.49,
       "selective_risk": 0.0,
-      "ungated_risk": 0.09,
-      "risk_reduction": 0.09,
+      "ungated_risk": 0.096,
+      "risk_reduction": 0.096,
+      "tau": 75,
+      "calib_loop": 5
+    },
+    "noul_heavy": {
+      "n": 500,
+      "decided": 259,
+      "coverage": 0.518,
+      "abstention_rate": 0.482,
+      "selective_risk": 0.1081,
+      "ungated_risk": 0.22,
+      "risk_reduction": 0.1119,
       "tau": 75,
       "calib_loop": 5
     },
     "score_mae": {
-      "n": 200,
-      "decided": 103,
-      "coverage": 0.515,
-      "abstention_rate": 0.485,
-      "selective_risk": 4.8544,
-      "ungated_risk": 4.995,
-      "risk_reduction": 0.1406,
+      "n": 500,
+      "decided": 255,
+      "coverage": 0.51,
+      "abstention_rate": 0.49,
+      "selective_risk": 5.0471,
+      "ungated_risk": 4.844,
+      "risk_reduction": -0.2031,
       "tau": 75,
       "calib_loop": 5
     },
     "score_mae_corr": {
-      "n": 200,
-      "decided": 52,
-      "coverage": 0.26,
-      "abstention_rate": 0.74,
-      "selective_risk": 5.3077,
-      "ungated_risk": 4.995,
-      "risk_reduction": -0.3127,
+      "n": 500,
+      "decided": 133,
+      "coverage": 0.266,
+      "abstention_rate": 0.734,
+      "selective_risk": 4.9624,
+      "ungated_risk": 4.844,
+      "risk_reduction": -0.1184,
       "tau": 75,
       "calib_loop": 5
     },
     "act": {
-      "n": 200,
-      "decided": 102,
-      "coverage": 0.51,
-      "abstention_rate": 0.49,
-      "selective_risk": 0.1078,
-      "ungated_risk": 0.085,
-      "risk_reduction": -0.0228,
+      "n": 500,
+      "decided": 266,
+      "coverage": 0.532,
+      "abstention_rate": 0.468,
+      "selective_risk": 0.0865,
+      "ungated_risk": 0.082,
+      "risk_reduction": -0.0045,
       "tau": 75,
       "calib_loop": 5
     },
     "act_corr": {
-      "n": 200,
-      "decided": 69,
-      "coverage": 0.345,
-      "abstention_rate": 0.655,
+      "n": 500,
+      "decided": 183,
+      "coverage": 0.366,
+      "abstention_rate": 0.634,
       "selective_risk": 0.0,
-      "ungated_risk": 0.085,
-      "risk_reduction": 0.085,
+      "ungated_risk": 0.082,
+      "risk_reduction": 0.082,
       "tau": 75,
       "calib_loop": 5
     },
     "tool": {
-      "n": 200,
-      "decided": 110,
-      "coverage": 0.55,
-      "abstention_rate": 0.45,
-      "selective_risk": 0.1818,
-      "ungated_risk": 0.2,
-      "risk_reduction": 0.0182,
+      "n": 500,
+      "decided": 266,
+      "coverage": 0.532,
+      "abstention_rate": 0.468,
+      "selective_risk": 0.1654,
+      "ungated_risk": 0.18,
+      "risk_reduction": 0.0146,
       "tau": 75,
       "calib_loop": 5
     },
     "tool_corr": {
-      "n": 200,
-      "decided": 83,
-      "coverage": 0.415,
-      "abstention_rate": 0.585,
-      "selective_risk": 0.0482,
-      "ungated_risk": 0.2,
-      "risk_reduction": 0.1518,
+      "n": 500,
+      "decided": 191,
+      "coverage": 0.382,
+      "abstention_rate": 0.618,
+      "selective_risk": 0.0419,
+      "ungated_risk": 0.18,
+      "risk_reduction": 0.1381,
       "tau": 75,
       "calib_loop": 5
     },
     "multi_per_label": {
-      "n": 400,
-      "decided": 211,
-      "coverage": 0.5275,
-      "abstention_rate": 0.4725,
+      "n": 800,
+      "decided": 409,
+      "coverage": 0.5112,
+      "abstention_rate": 0.4888,
       "selective_risk": 0.0,
-      "ungated_risk": 0.09,
-      "risk_reduction": 0.09,
+      "ungated_risk": 0.1025,
+      "risk_reduction": 0.1025,
       "tau": 75,
       "calib_loop": 5
     },
     "multi_heavy_per_label": {
-      "n": 400,
-      "decided": 218,
-      "coverage": 0.545,
-      "abstention_rate": 0.455,
-      "selective_risk": 0.0826,
+      "n": 800,
+      "decided": 438,
+      "coverage": 0.5475,
+      "abstention_rate": 0.4525,
+      "selective_risk": 0.0753,
       "ungated_risk": 0.2375,
-      "risk_reduction": 0.1549,
+      "risk_reduction": 0.1622,
       "tau": 75,
       "calib_loop": 5
     }
@@ -200,296 +212,370 @@
       {
         "tau": 0,
         "coverage": 1.0,
-        "risk": 0.075,
-        "n_decided": 200
+        "risk": 0.088,
+        "n_decided": 500
       },
       {
         "tau": 25,
         "coverage": 1.0,
-        "risk": 0.075,
-        "n_decided": 200
+        "risk": 0.088,
+        "n_decided": 500
       },
       {
         "tau": 40,
         "coverage": 1.0,
-        "risk": 0.075,
-        "n_decided": 200
+        "risk": 0.088,
+        "n_decided": 500
       },
       {
         "tau": 50,
         "coverage": 1.0,
-        "risk": 0.075,
-        "n_decided": 200
+        "risk": 0.088,
+        "n_decided": 500
       },
       {
         "tau": 60,
-        "coverage": 0.81,
-        "risk": 0.0309,
-        "n_decided": 162
+        "coverage": 0.838,
+        "risk": 0.0406,
+        "n_decided": 419
       },
       {
         "tau": 70,
-        "coverage": 0.65,
+        "coverage": 0.632,
         "risk": 0.0,
-        "n_decided": 130
+        "n_decided": 316
       },
       {
         "tau": 75,
-        "coverage": 0.515,
+        "coverage": 0.508,
+        "risk": 0.0,
+        "n_decided": 254
+      },
+      {
+        "tau": 80,
+        "coverage": 0.408,
+        "risk": 0.0,
+        "n_decided": 204
+      },
+      {
+        "tau": 85,
+        "coverage": 0.294,
+        "risk": 0.0,
+        "n_decided": 147
+      },
+      {
+        "tau": 90,
+        "coverage": 0.206,
         "risk": 0.0,
         "n_decided": 103
       },
       {
-        "tau": 80,
-        "coverage": 0.43,
-        "risk": 0.0,
-        "n_decided": 86
-      },
-      {
-        "tau": 85,
-        "coverage": 0.3,
-        "risk": 0.0,
-        "n_decided": 60
-      },
-      {
-        "tau": 90,
-        "coverage": 0.185,
-        "risk": 0.0,
-        "n_decided": 37
-      },
-      {
         "tau": 95,
-        "coverage": 0.095,
+        "coverage": 0.126,
         "risk": 0.0,
-        "n_decided": 19
+        "n_decided": 63
       },
       {
         "tau": 100,
-        "coverage": 0.065,
+        "coverage": 0.072,
         "risk": 0.0,
-        "n_decided": 13
+        "n_decided": 36
       }
     ],
     "choice_heavy": [
       {
         "tau": 0,
         "coverage": 1.0,
-        "risk": 0.21,
-        "n_decided": 200
+        "risk": 0.216,
+        "n_decided": 500
       },
       {
         "tau": 25,
         "coverage": 1.0,
-        "risk": 0.21,
-        "n_decided": 200
+        "risk": 0.216,
+        "n_decided": 500
       },
       {
         "tau": 40,
         "coverage": 1.0,
-        "risk": 0.21,
-        "n_decided": 200
+        "risk": 0.216,
+        "n_decided": 500
       },
       {
         "tau": 50,
         "coverage": 1.0,
-        "risk": 0.21,
-        "n_decided": 200
+        "risk": 0.216,
+        "n_decided": 500
       },
       {
         "tau": 60,
-        "coverage": 0.835,
-        "risk": 0.1737,
-        "n_decided": 167
+        "coverage": 0.828,
+        "risk": 0.1643,
+        "n_decided": 414
       },
       {
         "tau": 70,
-        "coverage": 0.685,
-        "risk": 0.1387,
-        "n_decided": 137
+        "coverage": 0.668,
+        "risk": 0.1198,
+        "n_decided": 334
       },
       {
         "tau": 75,
-        "coverage": 0.595,
-        "risk": 0.1008,
-        "n_decided": 119
+        "coverage": 0.594,
+        "risk": 0.0842,
+        "n_decided": 297
       },
       {
         "tau": 80,
-        "coverage": 0.535,
-        "risk": 0.0654,
-        "n_decided": 107
+        "coverage": 0.52,
+        "risk": 0.0538,
+        "n_decided": 260
       },
       {
         "tau": 85,
-        "coverage": 0.435,
-        "risk": 0.0345,
-        "n_decided": 87
+        "coverage": 0.43,
+        "risk": 0.0279,
+        "n_decided": 215
       },
       {
         "tau": 90,
-        "coverage": 0.38,
-        "risk": 0.0263,
-        "n_decided": 76
+        "coverage": 0.362,
+        "risk": 0.011,
+        "n_decided": 181
       },
       {
         "tau": 95,
-        "coverage": 0.325,
+        "coverage": 0.302,
         "risk": 0.0,
-        "n_decided": 65
+        "n_decided": 151
       },
       {
         "tau": 100,
-        "coverage": 0.27,
+        "coverage": 0.25,
         "risk": 0.0,
-        "n_decided": 54
+        "n_decided": 125
       }
     ],
     "noul": [
       {
         "tau": 0,
         "coverage": 1.0,
-        "risk": 0.09,
-        "n_decided": 200
+        "risk": 0.096,
+        "n_decided": 500
       },
       {
         "tau": 25,
         "coverage": 1.0,
-        "risk": 0.09,
-        "n_decided": 200
+        "risk": 0.096,
+        "n_decided": 500
       },
       {
         "tau": 40,
         "coverage": 1.0,
-        "risk": 0.09,
-        "n_decided": 200
+        "risk": 0.096,
+        "n_decided": 500
       },
       {
         "tau": 50,
         "coverage": 1.0,
-        "risk": 0.09,
-        "n_decided": 200
+        "risk": 0.096,
+        "n_decided": 500
       },
       {
         "tau": 60,
-        "coverage": 0.82,
-        "risk": 0.0122,
-        "n_decided": 164
+        "coverage": 0.8,
+        "risk": 0.0225,
+        "n_decided": 400
       },
       {
         "tau": 70,
-        "coverage": 0.64,
+        "coverage": 0.606,
         "risk": 0.0,
-        "n_decided": 128
+        "n_decided": 303
       },
       {
         "tau": 75,
-        "coverage": 0.515,
+        "coverage": 0.51,
         "risk": 0.0,
-        "n_decided": 103
+        "n_decided": 255
       },
       {
         "tau": 80,
         "coverage": 0.4,
         "risk": 0.0,
-        "n_decided": 80
+        "n_decided": 200
       },
       {
         "tau": 85,
-        "coverage": 0.305,
+        "coverage": 0.278,
+        "risk": 0.0,
+        "n_decided": 139
+      },
+      {
+        "tau": 90,
+        "coverage": 0.192,
+        "risk": 0.0,
+        "n_decided": 96
+      },
+      {
+        "tau": 95,
+        "coverage": 0.122,
         "risk": 0.0,
         "n_decided": 61
       },
       {
-        "tau": 90,
-        "coverage": 0.22,
+        "tau": 100,
+        "coverage": 0.068,
         "risk": 0.0,
-        "n_decided": 44
+        "n_decided": 34
+      }
+    ],
+    "noul_heavy": [
+      {
+        "tau": 0,
+        "coverage": 1.0,
+        "risk": 0.22,
+        "n_decided": 500
+      },
+      {
+        "tau": 25,
+        "coverage": 1.0,
+        "risk": 0.22,
+        "n_decided": 500
+      },
+      {
+        "tau": 40,
+        "coverage": 1.0,
+        "risk": 0.22,
+        "n_decided": 500
+      },
+      {
+        "tau": 50,
+        "coverage": 1.0,
+        "risk": 0.22,
+        "n_decided": 500
+      },
+      {
+        "tau": 60,
+        "coverage": 0.83,
+        "risk": 0.2,
+        "n_decided": 415
+      },
+      {
+        "tau": 70,
+        "coverage": 0.618,
+        "risk": 0.1359,
+        "n_decided": 309
+      },
+      {
+        "tau": 75,
+        "coverage": 0.518,
+        "risk": 0.1081,
+        "n_decided": 259
+      },
+      {
+        "tau": 80,
+        "coverage": 0.454,
+        "risk": 0.0529,
+        "n_decided": 227
+      },
+      {
+        "tau": 85,
+        "coverage": 0.4,
+        "risk": 0.035,
+        "n_decided": 200
+      },
+      {
+        "tau": 90,
+        "coverage": 0.34,
+        "risk": 0.0176,
+        "n_decided": 170
       },
       {
         "tau": 95,
-        "coverage": 0.155,
+        "coverage": 0.284,
         "risk": 0.0,
-        "n_decided": 31
+        "n_decided": 142
       },
       {
         "tau": 100,
-        "coverage": 0.09,
+        "coverage": 0.214,
         "risk": 0.0,
-        "n_decided": 18
+        "n_decided": 107
       }
     ],
     "multi_per_label": [
       {
         "tau": 0,
         "coverage": 1.0,
-        "risk": 0.09,
-        "n_decided": 400
+        "risk": 0.1025,
+        "n_decided": 800
       },
       {
         "tau": 25,
         "coverage": 1.0,
-        "risk": 0.09,
-        "n_decided": 400
+        "risk": 0.1025,
+        "n_decided": 800
       },
       {
         "tau": 40,
         "coverage": 1.0,
-        "risk": 0.09,
-        "n_decided": 400
+        "risk": 0.1025,
+        "n_decided": 800
       },
       {
         "tau": 50,
         "coverage": 1.0,
-        "risk": 0.09,
-        "n_decided": 400
+        "risk": 0.1025,
+        "n_decided": 800
       },
       {
         "tau": 60,
-        "coverage": 0.81,
-        "risk": 0.0123,
-        "n_decided": 324
+        "coverage": 0.8213,
+        "risk": 0.0381,
+        "n_decided": 657
       },
       {
         "tau": 70,
-        "coverage": 0.6225,
+        "coverage": 0.605,
         "risk": 0.0,
-        "n_decided": 249
+        "n_decided": 484
       },
       {
         "tau": 75,
-        "coverage": 0.5275,
+        "coverage": 0.5112,
         "risk": 0.0,
-        "n_decided": 211
+        "n_decided": 409
       },
       {
         "tau": 80,
-        "coverage": 0.44,
+        "coverage": 0.4175,
         "risk": 0.0,
-        "n_decided": 176
+        "n_decided": 334
       },
       {
         "tau": 85,
-        "coverage": 0.3575,
+        "coverage": 0.3237,
         "risk": 0.0,
-        "n_decided": 143
+        "n_decided": 259
       },
       {
         "tau": 90,
-        "coverage": 0.26,
+        "coverage": 0.2263,
         "risk": 0.0,
-        "n_decided": 104
+        "n_decided": 181
       },
       {
         "tau": 95,
-        "coverage": 0.195,
+        "coverage": 0.1562,
         "risk": 0.0,
-        "n_decided": 78
+        "n_decided": 125
       },
       {
         "tau": 100,
-        "coverage": 0.1275,
+        "coverage": 0.1087,
         "risk": 0.0,
-        "n_decided": 51
+        "n_decided": 87
       }
     ],
     "multi_heavy_per_label": [
@@ -497,532 +583,533 @@
         "tau": 0,
         "coverage": 1.0,
         "risk": 0.2375,
-        "n_decided": 400
+        "n_decided": 800
       },
       {
         "tau": 25,
         "coverage": 1.0,
         "risk": 0.2375,
-        "n_decided": 400
+        "n_decided": 800
       },
       {
         "tau": 40,
         "coverage": 1.0,
         "risk": 0.2375,
-        "n_decided": 400
+        "n_decided": 800
       },
       {
         "tau": 50,
         "coverage": 1.0,
         "risk": 0.2375,
-        "n_decided": 400
+        "n_decided": 800
       },
       {
         "tau": 60,
-        "coverage": 0.83,
-        "risk": 0.1867,
-        "n_decided": 332
+        "coverage": 0.8275,
+        "risk": 0.1888,
+        "n_decided": 662
       },
       {
         "tau": 70,
-        "coverage": 0.64,
-        "risk": 0.1328,
-        "n_decided": 256
+        "coverage": 0.6362,
+        "risk": 0.1238,
+        "n_decided": 509
       },
       {
         "tau": 75,
-        "coverage": 0.545,
-        "risk": 0.0826,
-        "n_decided": 218
+        "coverage": 0.5475,
+        "risk": 0.0753,
+        "n_decided": 438
       },
       {
         "tau": 80,
-        "coverage": 0.455,
-        "risk": 0.0495,
-        "n_decided": 182
+        "coverage": 0.4637,
+        "risk": 0.0431,
+        "n_decided": 371
       },
       {
         "tau": 85,
-        "coverage": 0.3925,
-        "risk": 0.0318,
-        "n_decided": 157
+        "coverage": 0.4037,
+        "risk": 0.031,
+        "n_decided": 323
       },
       {
         "tau": 90,
-        "coverage": 0.3275,
-        "risk": 0.0,
-        "n_decided": 131
+        "coverage": 0.3325,
+        "risk": 0.0038,
+        "n_decided": 266
       },
       {
         "tau": 95,
         "coverage": 0.28,
         "risk": 0.0,
-        "n_decided": 112
+        "n_decided": 224
       },
       {
         "tau": 100,
-        "coverage": 0.2175,
+        "coverage": 0.2238,
         "risk": 0.0,
-        "n_decided": 87
+        "n_decided": 179
       }
     ],
     "score_mae": [
       {
         "tau": 0,
         "coverage": 1.0,
-        "risk": 4.995,
-        "n_decided": 200
+        "risk": 4.844,
+        "n_decided": 500
       },
       {
         "tau": 25,
         "coverage": 1.0,
-        "risk": 4.995,
-        "n_decided": 200
+        "risk": 4.844,
+        "n_decided": 500
       },
       {
         "tau": 40,
-        "coverage": 0.985,
-        "risk": 5.0152,
-        "n_decided": 197
+        "coverage": 0.978,
+        "risk": 4.8732,
+        "n_decided": 489
       },
       {
         "tau": 50,
-        "coverage": 0.9,
-        "risk": 5.0167,
-        "n_decided": 180
+        "coverage": 0.898,
+        "risk": 4.9087,
+        "n_decided": 449
       },
       {
         "tau": 60,
-        "coverage": 0.75,
-        "risk": 4.8333,
-        "n_decided": 150
+        "coverage": 0.764,
+        "risk": 4.856,
+        "n_decided": 382
       },
       {
         "tau": 70,
         "coverage": 0.61,
-        "risk": 4.9016,
-        "n_decided": 122
+        "risk": 4.9344,
+        "n_decided": 305
       },
       {
         "tau": 75,
-        "coverage": 0.515,
-        "risk": 4.8544,
-        "n_decided": 103
+        "coverage": 0.51,
+        "risk": 5.0471,
+        "n_decided": 255
       },
       {
         "tau": 80,
-        "coverage": 0.43,
-        "risk": 5.1047,
-        "n_decided": 86
+        "coverage": 0.428,
+        "risk": 5.0888,
+        "n_decided": 214
       },
       {
         "tau": 85,
-        "coverage": 0.335,
-        "risk": 5.0,
-        "n_decided": 67
+        "coverage": 0.318,
+        "risk": 4.9434,
+        "n_decided": 159
       },
       {
         "tau": 90,
-        "coverage": 0.225,
-        "risk": 4.9556,
-        "n_decided": 45
+        "coverage": 0.22,
+        "risk": 4.8818,
+        "n_decided": 110
       },
       {
         "tau": 95,
-        "coverage": 0.16,
-        "risk": 5.1562,
-        "n_decided": 32
+        "coverage": 0.142,
+        "risk": 4.6761,
+        "n_decided": 71
       },
       {
         "tau": 100,
-        "coverage": 0.07,
-        "risk": 5.5,
-        "n_decided": 14
+        "coverage": 0.074,
+        "risk": 4.7027,
+        "n_decided": 37
       }
     ],
     "score_mae_corr": [
       {
         "tau": 0,
         "coverage": 1.0,
-        "risk": 4.995,
-        "n_decided": 200
+        "risk": 4.844,
+        "n_decided": 500
       },
       {
         "tau": 25,
         "coverage": 1.0,
-        "risk": 4.995,
-        "n_decided": 200
+        "risk": 4.844,
+        "n_decided": 500
       },
       {
         "tau": 40,
-        "coverage": 0.965,
-        "risk": 5.0,
-        "n_decided": 193
+        "coverage": 0.974,
+        "risk": 4.8665,
+        "n_decided": 487
       },
       {
         "tau": 50,
-        "coverage": 0.85,
-        "risk": 4.9941,
-        "n_decided": 170
+        "coverage": 0.86,
+        "risk": 4.886,
+        "n_decided": 430
       },
       {
         "tau": 60,
-        "coverage": 0.625,
-        "risk": 5.128,
-        "n_decided": 125
+        "coverage": 0.646,
+        "risk": 4.9009,
+        "n_decided": 323
       },
       {
         "tau": 70,
-        "coverage": 0.405,
-        "risk": 4.9753,
-        "n_decided": 81
+        "coverage": 0.388,
+        "risk": 4.9433,
+        "n_decided": 194
       },
       {
         "tau": 75,
-        "coverage": 0.26,
-        "risk": 5.3077,
-        "n_decided": 52
+        "coverage": 0.266,
+        "risk": 4.9624,
+        "n_decided": 133
       },
       {
         "tau": 80,
-        "coverage": 0.195,
-        "risk": 5.6923,
-        "n_decided": 39
+        "coverage": 0.21,
+        "risk": 5.1333,
+        "n_decided": 105
       },
       {
         "tau": 85,
-        "coverage": 0.14,
-        "risk": 5.2857,
-        "n_decided": 28
+        "coverage": 0.16,
+        "risk": 5.0875,
+        "n_decided": 80
       },
       {
         "tau": 90,
-        "coverage": 0.11,
-        "risk": 5.5455,
-        "n_decided": 22
+        "coverage": 0.106,
+        "risk": 5.3774,
+        "n_decided": 53
       },
       {
         "tau": 95,
-        "coverage": 0.06,
-        "risk": 6.5,
-        "n_decided": 12
+        "coverage": 0.058,
+        "risk": 6.1724,
+        "n_decided": 29
       },
       {
         "tau": 100,
-        "coverage": 0.055,
-        "risk": 6.7273,
-        "n_decided": 11
+        "coverage": 0.04,
+        "risk": 6.45,
+        "n_decided": 20
       }
     ],
     "act": [
       {
         "tau": 0,
         "coverage": 1.0,
-        "risk": 0.085,
-        "n_decided": 200
+        "risk": 0.082,
+        "n_decided": 500
       },
       {
         "tau": 25,
         "coverage": 1.0,
-        "risk": 0.085,
-        "n_decided": 200
+        "risk": 0.082,
+        "n_decided": 500
       },
       {
         "tau": 40,
-        "coverage": 0.985,
-        "risk": 0.0863,
-        "n_decided": 197
+        "coverage": 0.98,
+        "risk": 0.0796,
+        "n_decided": 490
       },
       {
         "tau": 50,
-        "coverage": 0.93,
-        "risk": 0.0914,
-        "n_decided": 186
+        "coverage": 0.91,
+        "risk": 0.0835,
+        "n_decided": 455
       },
       {
         "tau": 60,
-        "coverage": 0.835,
-        "risk": 0.1018,
-        "n_decided": 167
+        "coverage": 0.814,
+        "risk": 0.0909,
+        "n_decided": 407
       },
       {
         "tau": 70,
-        "coverage": 0.605,
-        "risk": 0.0992,
-        "n_decided": 121
+        "coverage": 0.62,
+        "risk": 0.0903,
+        "n_decided": 310
       },
       {
         "tau": 75,
-        "coverage": 0.51,
-        "risk": 0.1078,
-        "n_decided": 102
+        "coverage": 0.532,
+        "risk": 0.0865,
+        "n_decided": 266
       },
       {
         "tau": 80,
-        "coverage": 0.4,
-        "risk": 0.1375,
-        "n_decided": 80
+        "coverage": 0.418,
+        "risk": 0.0909,
+        "n_decided": 209
       },
       {
         "tau": 85,
-        "coverage": 0.26,
-        "risk": 0.1346,
-        "n_decided": 52
+        "coverage": 0.292,
+        "risk": 0.0959,
+        "n_decided": 146
       },
       {
         "tau": 90,
-        "coverage": 0.195,
-        "risk": 0.1282,
-        "n_decided": 39
+        "coverage": 0.218,
+        "risk": 0.1009,
+        "n_decided": 109
       },
       {
         "tau": 95,
-        "coverage": 0.11,
-        "risk": 0.0909,
-        "n_decided": 22
+        "coverage": 0.142,
+        "risk": 0.0986,
+        "n_decided": 71
       },
       {
         "tau": 100,
-        "coverage": 0.075,
-        "risk": 0.0667,
-        "n_decided": 15
+        "coverage": 0.086,
+        "risk": 0.093,
+        "n_decided": 43
       }
     ],
     "act_corr": [
       {
         "tau": 0,
         "coverage": 1.0,
-        "risk": 0.085,
-        "n_decided": 200
+        "risk": 0.082,
+        "n_decided": 500
       },
       {
         "tau": 25,
-        "coverage": 0.675,
-        "risk": 0.0222,
-        "n_decided": 135
+        "coverage": 0.694,
+        "risk": 0.0173,
+        "n_decided": 347
       },
       {
         "tau": 40,
-        "coverage": 0.545,
-        "risk": 0.0,
-        "n_decided": 109
+        "coverage": 0.558,
+        "risk": 0.0072,
+        "n_decided": 279
       },
       {
         "tau": 50,
         "coverage": 0.49,
-        "risk": 0.0,
-        "n_decided": 98
+        "risk": 0.0082,
+        "n_decided": 245
       },
       {
         "tau": 60,
-        "coverage": 0.43,
+        "coverage": 0.432,
         "risk": 0.0,
-        "n_decided": 86
+        "n_decided": 216
       },
       {
         "tau": 70,
-        "coverage": 0.35,
+        "coverage": 0.372,
         "risk": 0.0,
-        "n_decided": 70
+        "n_decided": 186
       },
       {
         "tau": 75,
-        "coverage": 0.345,
+        "coverage": 0.366,
         "risk": 0.0,
-        "n_decided": 69
+        "n_decided": 183
       },
       {
         "tau": 80,
-        "coverage": 0.335,
+        "coverage": 0.358,
         "risk": 0.0,
-        "n_decided": 67
+        "n_decided": 179
       },
       {
         "tau": 85,
-        "coverage": 0.315,
+        "coverage": 0.33,
         "risk": 0.0,
-        "n_decided": 63
+        "n_decided": 165
       },
       {
         "tau": 90,
-        "coverage": 0.26,
+        "coverage": 0.274,
         "risk": 0.0,
-        "n_decided": 52
+        "n_decided": 137
       },
       {
         "tau": 95,
-        "coverage": 0.2,
+        "coverage": 0.22,
         "risk": 0.0,
-        "n_decided": 40
+        "n_decided": 110
       },
       {
         "tau": 100,
-        "coverage": 0.165,
+        "coverage": 0.182,
         "risk": 0.0,
-        "n_decided": 33
+        "n_decided": 91
       }
     ],
     "tool": [
       {
         "tau": 0,
         "coverage": 1.0,
-        "risk": 0.2,
-        "n_decided": 200
+        "risk": 0.18,
+        "n_decided": 500
       },
       {
         "tau": 25,
         "coverage": 1.0,
-        "risk": 0.2,
-        "n_decided": 200
+        "risk": 0.18,
+        "n_decided": 500
       },
       {
         "tau": 40,
-        "coverage": 0.995,
-        "risk": 0.201,
-        "n_decided": 199
+        "coverage": 0.986,
+        "risk": 0.1826,
+        "n_decided": 493
       },
       {
         "tau": 50,
-        "coverage": 0.925,
-        "risk": 0.1946,
-        "n_decided": 185
+        "coverage": 0.92,
+        "risk": 0.1739,
+        "n_decided": 460
       },
       {
         "tau": 60,
-        "coverage": 0.83,
-        "risk": 0.1867,
-        "n_decided": 166
+        "coverage": 0.806,
+        "risk": 0.1737,
+        "n_decided": 403
       },
       {
         "tau": 70,
-        "coverage": 0.655,
-        "risk": 0.1832,
-        "n_decided": 131
+        "coverage": 0.63,
+        "risk": 0.1714,
+        "n_decided": 315
       },
       {
         "tau": 75,
-        "coverage": 0.55,
-        "risk": 0.1818,
-        "n_decided": 110
+        "coverage": 0.532,
+        "risk": 0.1654,
+        "n_decided": 266
       },
       {
         "tau": 80,
-        "coverage": 0.445,
-        "risk": 0.1798,
-        "n_decided": 89
+        "coverage": 0.426,
+        "risk": 0.1643,
+        "n_decided": 213
       },
       {
         "tau": 85,
-        "coverage": 0.35,
-        "risk": 0.1571,
-        "n_decided": 70
+        "coverage": 0.316,
+        "risk": 0.1772,
+        "n_decided": 158
       },
       {
         "tau": 90,
-        "coverage": 0.28,
-        "risk": 0.1607,
-        "n_decided": 56
+        "coverage": 0.228,
+        "risk": 0.193,
+        "n_decided": 114
       },
       {
         "tau": 95,
-        "coverage": 0.17,
-        "risk": 0.1176,
-        "n_decided": 34
+        "coverage": 0.128,
+        "risk": 0.2031,
+        "n_decided": 64
       },
       {
         "tau": 100,
-        "coverage": 0.11,
-        "risk": 0.1818,
-        "n_decided": 22
+        "coverage": 0.074,
+        "risk": 0.2973,
+        "n_decided": 37
       }
     ],
     "tool_corr": [
       {
         "tau": 0,
         "coverage": 1.0,
-        "risk": 0.2,
-        "n_decided": 200
+        "risk": 0.18,
+        "n_decided": 500
       },
       {
         "tau": 25,
         "coverage": 1.0,
-        "risk": 0.2,
-        "n_decided": 200
+        "risk": 0.18,
+        "n_decided": 500
       },
       {
         "tau": 40,
-        "coverage": 0.99,
-        "risk": 0.202,
-        "n_decided": 198
+        "coverage": 0.974,
+        "risk": 0.1745,
+        "n_decided": 487
       },
       {
         "tau": 50,
-        "coverage": 0.89,
-        "risk": 0.1685,
-        "n_decided": 178
+        "coverage": 0.872,
+        "risk": 0.1468,
+        "n_decided": 436
       },
       {
         "tau": 60,
-        "coverage": 0.715,
-        "risk": 0.1119,
-        "n_decided": 143
+        "coverage": 0.678,
+        "risk": 0.1032,
+        "n_decided": 339
       },
       {
         "tau": 70,
-        "coverage": 0.54,
-        "risk": 0.0926,
-        "n_decided": 108
+        "coverage": 0.474,
+        "risk": 0.0717,
+        "n_decided": 237
       },
       {
         "tau": 75,
-        "coverage": 0.415,
-        "risk": 0.0482,
-        "n_decided": 83
+        "coverage": 0.382,
+        "risk": 0.0419,
+        "n_decided": 191
       },
       {
         "tau": 80,
-        "coverage": 0.305,
-        "risk": 0.0492,
-        "n_decided": 61
+        "coverage": 0.298,
+        "risk": 0.0403,
+        "n_decided": 149
       },
       {
         "tau": 85,
-        "coverage": 0.265,
-        "risk": 0.0189,
-        "n_decided": 53
+        "coverage": 0.25,
+        "risk": 0.024,
+        "n_decided": 125
       },
       {
         "tau": 90,
-        "coverage": 0.185,
+        "coverage": 0.174,
         "risk": 0.0,
-        "n_decided": 37
+        "n_decided": 87
       },
       {
         "tau": 95,
-        "coverage": 0.135,
+        "coverage": 0.124,
         "risk": 0.0,
-        "n_decided": 27
+        "n_decided": 62
       },
       {
         "tau": 100,
-        "coverage": 0.085,
+        "coverage": 0.08,
         "risk": 0.0,
-        "n_decided": 17
+        "n_decided": 40
       }
     ]
   },
   "threshold_comparison_ltt": {
-    "method": "Learn-then-Test over the tau grid: for EACH threshold a Clopper-Pearson (1 - ALPHA/K) upper bound on the calibration decided-subset error rate (K = |grid| = 12, Bonferroni — family-wise risk level ALPHA without ordering assumptions); a threshold qualifies iff its bound <= ALPHA, and the qualifying threshold with the LARGEST coverage is selected. No qualifying threshold = the EMPTY SET. Deterministic even/odd calibration/test split.",
+    "method": "Learn-then-Test over the tau grid: for EACH threshold a Clopper-Pearson (1 - DELTA/K) upper bound on the calibration decided-subset error rate (K = |grid| = 12, Bonferroni union bound — no ordering assumptions; DELTA is the failure probability, ALPHA the target risk level); a threshold qualifies iff its bound <= ALPHA, and the qualifying threshold with the LARGEST coverage is selected. No qualifying threshold = the EMPTY SET. Deterministic split: even/odd index for the per-question datasets, even/odd SYSTEM for multi (all labels of a system stay together — never a label-parity split).",
     "idealization": "exchangeability of the hash-derived units — a MODELING CHOICE (deterministic hashing of unique tags gives computationally i.i.d.-looking units); it does NOT certify tau on real traffic",
     "results": {
       "choice": {
-        "selected_tau": null,
-        "qualifying_count": 0,
-        "calib_decided": 0,
-        "calib_ucb": null,
-        "test_coverage": 0.0,
-        "test_risk": null,
+        "selected_tau": 70,
+        "qualifying_count": 2,
+        "calib_decided": 160,
+        "calib_ucb": 0.0337,
+        "test_coverage": 0.624,
+        "test_risk": 0.0,
         "alpha": 0.05,
+        "delta": 0.05,
         "grid_k": 12
       },
       "choice_heavy": {
@@ -1033,26 +1120,51 @@
         "test_coverage": 0.0,
         "test_risk": null,
         "alpha": 0.05,
+        "delta": 0.05,
+        "grid_k": 12
+      },
+      "noul": {
+        "selected_tau": 70,
+        "qualifying_count": 2,
+        "calib_decided": 145,
+        "calib_ucb": 0.0371,
+        "test_coverage": 0.632,
+        "test_risk": 0.0,
+        "alpha": 0.05,
+        "delta": 0.05,
         "grid_k": 12
       },
       "multi_per_label": {
         "selected_tau": 70,
-        "qualifying_count": 2,
-        "calib_decided": 127,
-        "calib_ucb": 0.0422,
+        "qualifying_count": 4,
+        "calib_decided": 240,
+        "calib_ucb": 0.0226,
         "test_coverage": 0.61,
         "test_risk": 0.0,
         "alpha": 0.05,
+        "delta": 0.05,
+        "grid_k": 12
+      },
+      "multi_heavy_per_label": {
+        "selected_tau": 90,
+        "qualifying_count": 2,
+        "calib_decided": 137,
+        "calib_ucb": 0.0392,
+        "test_coverage": 0.3225,
+        "test_risk": 0.0078,
+        "alpha": 0.05,
+        "delta": 0.05,
         "grid_k": 12
       },
       "act_corr": {
-        "selected_tau": null,
-        "qualifying_count": 0,
-        "calib_decided": 0,
-        "calib_ucb": null,
-        "test_coverage": 0.0,
-        "test_risk": null,
+        "selected_tau": 60,
+        "qualifying_count": 1,
+        "calib_decided": 109,
+        "calib_ucb": 0.049,
+        "test_coverage": 0.428,
+        "test_risk": 0.0,
         "alpha": 0.05,
+        "delta": 0.05,
         "grid_k": 12
       },
       "tool_corr": {
@@ -1063,45 +1175,128 @@
         "test_coverage": 0.0,
         "test_risk": null,
         "alpha": 0.05,
+        "delta": 0.05,
         "grid_k": 12
+      }
+    }
+  },
+  "headline_uncertainty": {
+    "note": "pointwise (non-multiplicity-adjusted) finite-sample uncertainty of each HEADLINE decided subset: for error rates the Clopper-Pearson (1 - 0.05) upper bound; for MAE rows the standard error of the mean",
+    "rows": {
+      "choice": {
+        "metric": "error rate",
+        "n_decided": 254,
+        "errors": 0,
+        "cp_upper": 0.0117
+      },
+      "choice_heavy": {
+        "metric": "error rate",
+        "n_decided": 297,
+        "errors": 25,
+        "cp_upper": 0.1156
+      },
+      "noul": {
+        "metric": "error rate",
+        "n_decided": 255,
+        "errors": 0,
+        "cp_upper": 0.0117
+      },
+      "noul_heavy": {
+        "metric": "error rate",
+        "n_decided": 259,
+        "errors": 28,
+        "cp_upper": 0.1452
+      },
+      "act": {
+        "metric": "error rate",
+        "n_decided": 266,
+        "errors": 23,
+        "cp_upper": 0.1203
+      },
+      "act_corr": {
+        "metric": "error rate",
+        "n_decided": 183,
+        "errors": 0,
+        "cp_upper": 0.0162
+      },
+      "tool": {
+        "metric": "error rate",
+        "n_decided": 266,
+        "errors": 44,
+        "cp_upper": 0.2075
+      },
+      "tool_corr": {
+        "metric": "error rate",
+        "n_decided": 191,
+        "errors": 8,
+        "cp_upper": 0.0743
+      },
+      "multi_per_label": {
+        "metric": "error rate",
+        "n_decided": 409,
+        "errors": 0,
+        "cp_upper": 0.0073
+      },
+      "multi_heavy_per_label": {
+        "metric": "error rate",
+        "n_decided": 438,
+        "errors": 33,
+        "cp_upper": 0.0995
+      },
+      "score_mae": {
+        "metric": "MAE",
+        "n_decided": 255,
+        "mean": 5.0471,
+        "se": 0.2439
+      },
+      "score_mae_corr": {
+        "metric": "MAE",
+        "n_decided": 133,
+        "mean": 4.9624,
+        "se": 0.3456
       }
     }
   },
   "structural_checks": {
     "binary_wrong_loop_decisions_choice": {
       "honest_wrong_loop_decisions": 0,
-      "naive_conf_only_exposure": 94,
-      "positive_control_decided": 103
+      "naive_conf_only_exposure": 257,
+      "positive_control_decided": 254,
+      "payload_marker_ok": 254
     },
     "binary_wrong_loop_decisions_noul": {
       "honest_wrong_loop_decisions": 0,
-      "naive_conf_only_exposure": 112,
-      "positive_control_decided": 103
+      "naive_conf_only_exposure": 275,
+      "positive_control_decided": 255,
+      "payload_marker_ok": 255
     },
     "score_payload": {
-      "payload_recomputes": 103,
-      "payload_is_conf": 0,
-      "decided": 103,
-      "positive_control_decided": 103,
+      "payload_recomputes": 388,
+      "payload_is_conf": 1,
+      "decided": 255,
+      "decided_corr": 133,
+      "positive_control_decided": 255,
       "wrong_loop_decisions": 0,
-      "wrong_loop_conf_exposure": 102
+      "wrong_loop_conf_exposure": 257
     },
     "act_payload": {
-      "payload_is_action": 102,
-      "decided": 102,
-      "positive_control_decided": 102,
+      "payload_is_action": 449,
+      "decided": 266,
+      "decided_corr": 183,
+      "positive_control_decided": 266,
       "wrong_loop_decisions": 0,
-      "wrong_loop_conf_exposure": 107
+      "wrong_loop_conf_exposure": 274
     },
     "tool_payload": {
-      "payload_is_tool": 110,
-      "decided": 110,
-      "positive_control_decided": 110,
+      "payload_is_tool": 457,
+      "decided": 266,
+      "decided_corr": 191,
+      "positive_control_decided": 266,
       "wrong_loop_decisions": 0,
-      "wrong_loop_conf_exposure": 106
+      "wrong_loop_conf_exposure": 242
     },
     "multi_note": "the multi gate is adapter.decide_multi — the bare-threshold pointwise lift with NO loop binding and NO calibration object (binary-only K = 2, recorded design); nothing here prevents a decision on any readout by loop matching, so no wrong-loop counter is reported for multi",
-    "note": "honest_wrong_loop_decisions / wrong_loop_decisions MUST be 0 (the loop binding is proved in Lean: wrong_loop_never_decides); *_conf_exposure counts what a conf-only call site would decide — the misuse the contract prevents; positive_control_decided > 0 proves the same call site DOES decide in-loop responses"
+    "note": "honest_wrong_loop_decisions / wrong_loop_decisions MUST be 0 (the loop binding is proved in Lean: wrong_loop_never_decides); *_conf_exposure counts what a conf-only call site would decide — the misuse the contract prevents (MUST be > 0, so the rejection is genuinely caused by the loop binding and not by low confidence); positive_control_decided > 0 proves the same call site DOES decide in-loop responses; payload_marker_ok / payload_* counts MUST equal the respective decided counts"
   },
   "not_certified": "The LTT comparison above runs under a stated EXCHANGEABILITY idealization; it does not certify tau on real traffic. Conformal risk control was not run. NO threshold is certified for production use: the pinned tau = 75 remains a calibration INPUT."
 }

@@ -426,17 +426,19 @@ call sites; three noise/confidence regimes keep the curves falsifiable
 of the noise bound; HEAVY ±45 — flips possible at any confidence;
 CORRELATED confidence for score/act/tool — derived from the noisy
 signal's own margin, alongside the independent-stream baseline), plus a
-deterministic Learn-then-Test comparison (Bonferroni over the τ grid,
-Clopper-Pearson bounds) under a stated exchangeability idealization.
-Headline at the pinned operating point (τ = 75, calib loop 5): the
-binary family shows the risk-coverage trade-off (choice error 0.075
-ungated → 0.000 decided at ~51.5% coverage in the base regime; 0.21 →
-0.10 in the heavy regime; noul and multi per-label likewise; correlated
-act 0.085 → 0.000, tool 0.20 → 0.048), while the independent-confidence
-baseline rows for score/act/tool show gate coverage without a modeled
-risk benefit; whether a real engine's confidence tracks its selection
-accuracy is an empirical calibration question, not a contract
-property.
+deterministic Learn-then-Test comparison (Bonferroni union bound over
+the τ grid, Clopper-Pearson bounds at δ/K, system-level split for
+multi) under a stated exchangeability idealization, and per-row
+finite-sample uncertainty (CP upper bounds / MAE standard errors).
+Headline at the pinned operating point (τ = 75, calib loop 5; N = 500
+per binary/scalar dataset, 200 multi systems): the binary family shows
+the risk-coverage trade-off (choice error 0.088 ungated → 0.000 decided
+at ~51% coverage in the base regime; 0.216 → 0.084 heavy; noul
+likewise; correlated act 0.082 → 0.000, tool 0.18 → 0.042), while the
+independent-confidence baseline rows for score/act/tool show gate
+coverage without a modeled risk benefit; whether a real engine's
+confidence tracks its selection accuracy is an empirical calibration
+question, not a contract property.
 
 ## Scope — read before citing
 
@@ -459,6 +461,36 @@ property.
 
 ## Version history
 
+* **v2.6.2** (2026-11-28, #29 re-review round): both NEW P1 findings of
+  the judge's re-audit fixed — the risk-coverage Markdown table rebuilt
+  as a standard GFM table with one (coverage, risk) pair per curve
+  (18 columns, header/row parity asserted in code; the old version
+  dropped the risk columns and used invalid `||` dividers), and the LTT
+  de-vacuumed: dataset sizes raised to N = 500 per binary/scalar dataset
+  and 200 multi systems (a 50/50 split at N = 200 made certification
+  mathematically impossible — the 0-error CP bound at δ/K stays above
+  α past 100 calibration units; the report now states the 107-unit hard
+  floor), the multi split moved to the SYSTEM level (the old index-parity
+  split put licensing/budget in calibration and zoning/safety in test),
+  multi-HEAVY included in the LTT table, and δ (failure probability)
+  separated from α (target risk) in notation. Result: choice/noul/multi
+  certify τ = 70 under the stated idealization, multi-HEAVY certifies
+  τ = 90 with a NONZERO bounded test risk (0.0078), act-correlated
+  certifies τ = 60, tool-correlated returns the honest empty set. P2/P3
+  rounds: the binary call site's argmax-marker payload is now checked on
+  every deciding call; scalar payload checks cover BOTH confidence
+  regimes; conf-only-exposure counters asserted > 0 for all five
+  loop-bound contracts and reported for noul/score/act/tool (the
+  rejection is provably caused by the binding, not by low confidence);
+  a finite-sample uncertainty table added (CP upper bounds for error
+  rates, MAE standard errors); empty decided sets render as undefined
+  (—) instead of a silent 0.0000; noul gained its HEAVY regime; the
+  HEAVY-ceiling wording corrected (flips possible up to conf ~94/95,
+  τ = 100 stays zero by construction under ±45); the correlated-score
+  MAE increase explained as a winner's-curse selection effect, not
+  sampling noise; dead fields removed. Determinism re-verified
+  (byte-identical reruns); suite 32/32 with full Lean export PASS; zero
+  Lean/frozen change.
 * **v2.6.1** (2026-11-28, #29 review round): all five P1 findings of the
   independent judge audit of the eval harness fixed, plus the
   recommended gaps — every reported decision (headline AND sweep) now
