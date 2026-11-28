@@ -1,5 +1,6 @@
 import TypedDecision.Loop
 import TypedDecision.QTypes
+import TypedDecision.Supervise.Wire
 
 /-!
 # Contract-schema export (issue #30: Lean as the single source)
@@ -317,6 +318,106 @@ def confCalibEntry (tau loopIdx : Nat) : String :=
       ++ ", " ++ member "loopIdx" (toString loopIdx) ++ "}")
   ++ "}"
 
+/-! ## The supervisory layer (#34 step 2; D-S5/D-S6 of the #33 design note)
+
+The index-table wire encoding is pinned by a FULL-ARITY NAMED-FIELD
+match over `SystemWire` (Wire.lean) — a field rename or removal breaks
+this build. The sample is the CONSTRUCTED `demoWire` serialization: the
+same computations the frozen `sup_*` keys carry. The verdict shape
+follows the `BinaryGateDecision` object-wrapper precedent (the frozen
+`saf_gated_*` keys carry the BARE payload; the def wraps it in the
+`action` field), with samples COMPUTED by real `gateLoop` call sites
+(the frozen `saf_gated_*` shape — deciding at the boundary, deferring
+below τ; the payload of a decided verdict is the base interpretation
+`gated_on_decided`, an abstention defers to null). The exec shapes
+follow the `CostEntry` non-object precedent: the SHAPE lives in the
+generator, the CONTENT here is computed from the SAME demo runs as the
+frozen `exec_*` keys (`boundedRun` / `runTrace`, zero literals). -/
+
+/-- One `Option Nat` cell as raw JSON (an index or `null`). -/
+def optNatJson (c : Option Nat) : String :=
+  match c with | some v => toString v | none => "null"
+
+/-- A JSON array of booleans. -/
+def boolList (l : List Bool) : String :=
+  "[" ++ String.intercalate "," (l.map toString) ++ "]"
+
+/-- The `SupervisorySystem` descriptor from a FULL-ARITY NAMED-FIELD
+match over `SystemWire`; the sample serializes the wire's own tables. -/
+def systemWireEntry (w : SystemWire) : String :=
+  match w with
+  | { states := st, actions := ac, observations := ob, proposals := pr,
+      admissible := ad, invariant := inv, transition := tr,
+      interpret := it, safe := sf } =>
+    "{" ++ member "fields"
+      (fldList [("states", "vocab"), ("actions", "vocab"),
+                ("observations", "vocab"), ("proposals", "index_lists"),
+                ("admissible", "bool_matrix"), ("invariant", "bool_vector"),
+                ("transition", "successor_lists"),
+                ("interpret", "option_index_matrix"),
+                ("safe", "bool_matrix")])
+    ++ ", " ++ member "sample"
+      ("{" ++ member "states" (strList st)
+        ++ ", " ++ member "actions" (strList ac)
+        ++ ", " ++ member "observations" (strList ob)
+        ++ ", " ++ member "proposals"
+          ("[" ++ String.intercalate "," (pr.map natList) ++ "]")
+        ++ ", " ++ member "admissible"
+          ("[" ++ String.intercalate "," (ad.map boolList) ++ "]")
+        ++ ", " ++ member "invariant" (boolList inv)
+        ++ ", " ++ member "transition"
+          ("[" ++ String.intercalate ","
+            (tr.map (fun row =>
+              "[" ++ String.intercalate "," (row.map natList) ++ "]")) ++ "]")
+        ++ ", " ++ member "interpret"
+          ("[" ++ String.intercalate ","
+            (it.map (fun row =>
+              "[" ++ String.intercalate "," (row.map optNatJson) ++ "]")) ++ "]")
+        ++ ", " ++ member "safe"
+          ("[" ++ String.intercalate "," (sf.map boolList) ++ "]")
+        ++ "}")
+    ++ "}"
+
+/-- The `SupervisedVerdict` descriptor (the gated-interpret verdict
+wrapper): the payload of each sample is COMPUTED by `gatedInterpret`
+from the gate decision passed in — the deciding and abstaining cases
+come from real `gateLoop` call sites in `main`. -/
+def verdictEntry (decided abstain : Decision) : String :=
+  "{" ++ member "fields" (fldList [("action", "option_action_index")])
+  ++ ", " ++ member "sample"
+    ("{" ++ member "action"
+      (match gatedInterpret demoSystem SysState.ready (SysObs.oDeploy, decided) with
+       | some a => toString (supActionIdx a) | none => "null") ++ "}")
+  ++ ", " ++ member "abstain_sample"
+    ("{" ++ member "action"
+      (match gatedInterpret demoSystem SysState.ready (SysObs.oDeploy, abstain) with
+       | some a => toString (supActionIdx a) | none => "null") ++ "}")
+  ++ "}"
+
+/-- One bounded-run step on the WIRE: the bare `[stateIndex,
+counterRemaining]` pair (the `execPair` encoding of a `boundedRun`
+result — the frozen `exec_*_run` keys). -/
+def runStepJson (r : SysState × Nat) : String :=
+  "[" ++ toString (supStateIdx r.1) ++ "," ++ toString r.2 ++ "]"
+
+/-- The `BoundedRunStep` descriptor: a non-object def (the `CostEntry`
+precedent — shape in the generator), with the samples computed from the
+same demo runs as the frozen `exec_recovery_run` / `exec_retry_run`. -/
+def runStepEntry (recovery retry : SysState × Nat) : String :=
+  "{" ++ member "kind" (qs "run_step_pair")
+  ++ ", " ++ member "samples"
+    ("[" ++ runStepJson recovery ++ ", " ++ runStepJson retry ++ "]")
+  ++ "}"
+
+/-- The `BoundedRunTrace` descriptor: a bare array of state indices
+(the frozen `exec_runtrace`), sampled from the same demo run as the
+frozen key (`runTrace`, start state included). -/
+def runTraceEntry (tr : List SysState) : String :=
+  "{" ++ member "kind" (qs "state_index_list")
+  ++ ", " ++ member "samples"
+    ("[" ++ natList (tr.map supStateIdx) ++ "]")
+  ++ "}"
+
 def main (_args : List String) : IO UInt32 := do
   -- the constructed demo responses (each a contract's own canonical
   -- demo object — the same witnesses `ResponseFor_inhabited` uses)
@@ -328,6 +429,22 @@ def main (_args : List String) : IO UInt32 := do
   let tool := demoToolResp
   -- the demo calibrations (τ = the pin's operating point 75, loop 5)
   let binCalib : Calib := ⟨QType.choice, 75, 5, by decide⟩
+  -- the SUPERVISED VERDICT call sites (the frozen `saf_gated_*` shape):
+  -- a DECIDING gate at the boundary (τ = the response's OWN confidence —
+  -- the tie demo's conf 50) and an ABSTAINING gate below it (τ = 51);
+  -- the wrapped payload (`verdictEntry`) is computed by `gatedInterpret`
+  -- either way, so the samples carry the same values the frozen keys do
+  let lr5 : LoopResponse := ⟨QType.choice, 5, QTypes.tieResponse⟩
+  let verdictDecided : Decision := gateLoop ⟨QType.choice, 50, 5, by decide⟩ lr5
+  let verdictAbstain : Decision := gateLoop ⟨QType.choice, 51, 5, by decide⟩ lr5
+  -- the EXEC shapes' demo runs: the SAME `boundedRun` / `runTrace` call
+  -- sites the frozen `exec_*` keys export (recovery licenses rollback
+  -- from failed; the retry defers — deploy is not licensed there)
+  let runRecovery : SysState × Nat :=
+    boundedRun demoSystem SysState.failed (fun _ => SysObs.oRollback) 1
+  let runRetry : SysState × Nat :=
+    boundedRun demoSystem SysState.failed (fun _ => SysObs.oDeploy) 1
+  let runTrace2 := runTrace demoSystem SysState.failed (fun _ => SysObs.oRollback) 2
   let j :=
     "{" ++ member "source" (qs "conformance/ExportSchemas.lean")
     ++ ", " ++ member "note"
@@ -385,6 +502,15 @@ def main (_args : List String) : IO UInt32 := do
         ++ ", " ++ member "score" (confCalibEntry 75 5)
         ++ ", " ++ member "act" (confCalibEntry 75 5)
         ++ ", " ++ member "tool" (confCalibEntry 75 5)
+        ++ "}")
+    -- the SUPERVISORY defs (#34): the wire encoding, the verdict wrapper
+    -- and the exec shapes — all samples COMPUTED (see the section note)
+    ++ ", " ++ member "supervisory"
+      ("{" ++ member "supervisory_system" (systemWireEntry demoWire)
+        ++ ", " ++ member "supervised_verdict"
+          (verdictEntry verdictDecided verdictAbstain)
+        ++ ", " ++ member "bounded_run_step" (runStepEntry runRecovery runRetry)
+        ++ ", " ++ member "bounded_run_trace" (runTraceEntry runTrace2)
         ++ "}")
     ++ "}"
   IO.println j
