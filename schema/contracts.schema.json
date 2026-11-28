@@ -719,6 +719,361 @@
           "loopIdx": 5
         }
       ]
+    },
+    "SupervisorySystem": {
+      "type": "object",
+      "properties": {
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "proposals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "admissible": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "boolean"
+            }
+          }
+        },
+        "invariant": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "boolean"
+          }
+        },
+        "transition": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "interpret": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "safe": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "required": [
+        "states",
+        "actions",
+        "observations",
+        "proposals",
+        "admissible",
+        "invariant",
+        "transition",
+        "interpret",
+        "safe"
+      ],
+      "additionalProperties": false,
+      "examples": [
+        {
+          "states": [
+            "ready",
+            "deploying",
+            "live",
+            "failed"
+          ],
+          "actions": [
+            "hold",
+            "deploy",
+            "rollback"
+          ],
+          "observations": [
+            "oHold",
+            "oDeploy",
+            "oRollback",
+            "oJunk"
+          ],
+          "proposals": [
+            [
+              0,
+              1,
+              2,
+              3
+            ],
+            [
+              0,
+              1,
+              2,
+              3
+            ],
+            [
+              0,
+              1,
+              2,
+              3
+            ],
+            [
+              0,
+              1,
+              2,
+              3
+            ]
+          ],
+          "admissible": [
+            [
+              true,
+              true,
+              false
+            ],
+            [
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              false,
+              true
+            ]
+          ],
+          "invariant": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "transition": [
+            [
+              [
+                0
+              ],
+              [
+                1,
+                3
+              ],
+              []
+            ],
+            [
+              [
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              []
+            ],
+            [
+              [
+                2
+              ],
+              [],
+              [
+                0
+              ]
+            ],
+            [
+              [
+                3
+              ],
+              [],
+              [
+                0
+              ]
+            ]
+          ],
+          "interpret": [
+            [
+              0,
+              1,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              2,
+              null
+            ],
+            [
+              0,
+              null,
+              2,
+              null
+            ]
+          ],
+          "safe": [
+            [
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              true
+            ]
+          ]
+        }
+      ]
+    },
+    "SupervisedVerdict": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false,
+      "examples": [
+        {
+          "action": 1
+        },
+        {
+          "action": null
+        }
+      ]
+    },
+    "BoundedRunStep": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "One bounded-run step: the bare [stateIndex, counterRemaining] pair — the execPair encoding of a boundedRun result.",
+      "examples": [
+        [
+          0,
+          1
+        ],
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "BoundedRunTrace": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "A bounded-run trace: state indices, the start state included (runTrace length = budget + 1).",
+      "examples": [
+        [
+          3,
+          0,
+          0
+        ]
+      ]
     }
   }
 }

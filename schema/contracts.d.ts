@@ -159,3 +159,29 @@ export interface ToolCalib {
   /** integer >= 0 */
   loopIdx: number;
 }
+
+export interface SupervisorySystem {
+  // samples (computed in Lean / built by the adapter): {"states": ["ready", "deploying", "live", "failed"], "actions": ["hold", "deploy", "rollback"], "observations": ["oHold", "oDeploy", "oRollback", "oJunk"], "proposals": [[0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3]], "admissible": [[true, true, false], [true, false, false], [true, false, true], [true, false, true]], "invariant": [true, true, true, false], "transition": [[[0], [1, 3], []], [[1], [2, 3], []], [[2], [], [0]], [[3], [], [0]]], "interpret": [[0, 1, null, null], [0, null, null, null], [0, null, 2, null], [0, null, 2, null]], "safe": [[true, false, false], [true, false, false], [true, false, true], [false, false, true]]}
+  states: string[];
+  actions: string[];
+  observations: string[];
+  proposals: number[][];
+  admissible: boolean[][];
+  invariant: boolean[];
+  transition: number[][][];
+  interpret: (number | null)[][];
+  safe: boolean[][];
+}
+
+export interface SupervisedVerdict {
+  // samples (computed in Lean / built by the adapter): {"action": 1}, {"action": null}
+  action: number | null;
+}
+
+/** One bounded-run step: the bare [stateIndex,
+ *  counterRemaining] pair (the execPair encoding of a
+ *  boundedRun result). */
+export type BoundedRunStep = [number, number];
+/** A bounded-run trace: state indices >= 0, the start
+ *  state included (length = budget + 1). */
+export type BoundedRunTrace = number[];
