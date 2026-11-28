@@ -3,6 +3,7 @@ import TypedDecision.QTypes
 import TypedDecision.Supervise.Domain
 import TypedDecision.Supervise.Safety
 import TypedDecision.Supervise.Exec
+import TypedDecision.Supervise.Wire
 
 open TypedDecision QTypes
 
@@ -34,38 +35,11 @@ open TypedDecision
 
 def parseNat (s : String) : Nat := s.toNat!
 
-/-! ## Supervisory-domain export helpers (v2.3)
+/-! ## Supervisory-domain export
 
-Name/index serializers for the demo vocabulary. The INDEX ORDER is fixed
-here and mirrored (independently written) by the Python side; the frozen
+The name/index serializers live in `TypedDecision/Supervise/Wire.lean`
+(#34 step 1: single source, with the faithfulness facts); the frozen
 tables pin the Lean side, so a vocab reorder breaks conformance loudly. -/
-
-def supStateIdx : SysState → Nat
-  | .ready => 0 | .deploying => 1 | .live => 2 | .failed => 3
-
-def supActionIdx : SysAction → Nat
-  | .hold => 0 | .deploy => 1 | .rollback => 2
-
-def supObsIdx : SysObs → Nat
-  | .oHold => 0 | .oDeploy => 1 | .oRollback => 2 | .oJunk => 3
-
-def allSupStates : List SysState :=
-  [SysState.ready, SysState.deploying, SysState.live, SysState.failed]
-
-def allSupActions : List SysAction :=
-  [SysAction.hold, SysAction.deploy, SysAction.rollback]
-
-def allSupObs : List SysObs :=
-  [SysObs.oHold, SysObs.oDeploy, SysObs.oRollback, SysObs.oJunk]
-
-def supName : SysState → String
-  | .ready => "ready" | .deploying => "deploying" | .live => "live" | .failed => "failed"
-
-def supAName : SysAction → String
-  | .hold => "hold" | .deploy => "deploy" | .rollback => "rollback"
-
-def supOName : SysObs → String
-  | .oHold => "oHold" | .oDeploy => "oDeploy" | .oRollback => "oRollback" | .oJunk => "oJunk"
 
 /-- Serialize a `Decision` (`Option Nat`) the way the Python mirror
 speaks: `"argmax"` for `some _`, `"none"` for `none`. -/
