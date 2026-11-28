@@ -499,6 +499,18 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.9** (2026-11-28, #33 — design note only): the supervisory-schema
+  design note `docs/supervisory-schema-design.md` — how the
+  `DecisionSystem` index-table wire encoding gets pipeline-generated
+  schema/type artifacts without a hand-maintained second source: the
+  data-only `SystemWire` descriptor (full-arity named-field match pins
+  the field list), the demo encoding moved into
+  `TypedDecision/Supervise/Wire.lean` as the single source (D-S3),
+  obligation lemmas over the concrete demo vocabulary (D-S4), verdict
+  shapes (`SupervisedVerdict`, `BoundedRunStep`, `BoundedRunTrace` —
+  D-S5), append-only generator extension (D-S6) and honest schema-coverage
+  boundaries (D-S7). No code, no Lean change, no artifact change in this
+  commit; implementation follows the audited note.
 * **v2.8** (2026-11-28, #30): the contract generator — Lean as the
   single source for JSON Schema + TypeScript. `conformance/ExportSchemas.lean`
   emits per-contract field descriptors (`[name, kind]`) from NAMED-FIELD
@@ -857,6 +869,11 @@ longer holds fails the build loudly instead of silently drifting.
   over the gated contracts — recorded decisions D1–D6, non-vacuity
   obligations, slice plan for #26/#27/#28, prior-art positioning
   (LeanGuard et al.)
+* `docs/supervisory-schema-design.md` — the supervisory-schema design
+  note (#33 spike): pinning the `DecisionSystem` index-table wire
+  encoding from the Lean side — the `SystemWire` descriptor, the demo
+  encoding as the single source (D-S1–D-S8), what JSON Schema can and
+  cannot reject for the tables
 * `conformance/eval_harness.py` — the empirical eval harness (#29):
   deterministic risk-coverage evaluation of the gated contracts over
   the reference engine through the production adapter; regenerates the
