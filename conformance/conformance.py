@@ -381,6 +381,67 @@ def test_lean_export_matches_frozen() -> None:
         assert conf == max(probs), "Lean: conf != max(probs)"
 
 
+def test_schema_artifacts_fresh() -> None:
+    """Issue #30: the committed schema artifacts (schema/contracts.*)
+    must equal the ones regenerated from the Lean schema export — Lean is
+    the single source; a hand-edited artifact fails the suite.
+
+    Non-vacuity teeth: the comparator is first run against a corrupted
+    TEMP COPY and must FAIL (a tautological equality would pass forever);
+    the committed files are then compared unmodified. Requires lake (like
+    test_lean_export_matches_frozen — excluded under --fast)."""
+    import tempfile
+    import shutil
+    import gen_schema
+
+    d = gen_schema.lean_descriptor()
+    schema_text, ts_text = gen_schema.render_artifacts(d)
+    # deterministic rendering: a second render is byte-identical
+    again = gen_schema.render_artifacts(d)
+    assert schema_text == again[0] and ts_text == again[1], (
+        "schema rendering is not deterministic")
+    # teeth: a corrupted temp copy must be detected
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        (tmp / gen_schema.SCHEMA_PATH.name).write_text(
+            schema_text.replace('"ChoiceResponse"', '"Corrupted"', 1),
+            encoding="utf-8")
+        (tmp / gen_schema.TS_PATH.name).write_text(ts_text, encoding="utf-8")
+        try:
+            gen_schema.check_artifacts_dir(tmp, gen_schema.SCHEMA_PATH.name,
+                                           gen_schema.TS_PATH.name,
+                                           schema_text, ts_text)
+            raise AssertionError(
+                "schema drift comparator is vacuous — corruption passed")
+        except AssertionError as e:
+            if "vacuous" in str(e):
+                raise
+        # the committed artifacts themselves: byte-identical to the render
+        gen_schema.check_artifacts_dir(gen_schema.SCHEMA_PATH.parent,
+                                       gen_schema.SCHEMA_PATH.name,
+                                       gen_schema.TS_PATH.name,
+                                       schema_text, ts_text)
+        # strict-int semantics: the schema must use "integer" (rejects
+        # booleans in JSON Schema), never the lax "number"
+        schema_doc = json.loads(schema_text)
+        found = []
+
+        def walk(node):
+            if isinstance(node, dict):
+                if node.get("type") == "number":
+                    found.append(node)
+                for v in node.values():
+                    walk(v)
+            elif isinstance(node, list):
+                for v in node:
+                    walk(v)
+
+        walk(schema_doc)
+        assert not found, "schema uses lax 'number' — booleans/floats would pass"
+    finally:
+        shutil.rmtree(tmp)
+
+
 def test_probs_trace_three_way() -> None:
     """Three independent computations of the distributions must agree:
     Python computes them from ITS OWN readout (not from the frozen file),
@@ -2635,6 +2696,7 @@ def main() -> int:
         test_vector_integrity,
         test_encode_matches_frozen,
         test_lean_export_matches_frozen,
+        test_schema_artifacts_fresh,
         test_probs_trace_three_way,
         test_gate_calib_three_way,
         test_loop_response_binding,
@@ -2671,7 +2733,9 @@ def main() -> int:
             print(f"--only {args.only!r}: no test matches", file=sys.stderr)
             return 2
     if args.fast:
-        tests = [t for t in tests if t is not test_lean_export_matches_frozen]
+        tests = [t for t in tests
+                 if t is not test_lean_export_matches_frozen
+                 and t is not test_schema_artifacts_fresh]
 
     failures = 0
     for t in tests:
