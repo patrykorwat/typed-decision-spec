@@ -405,6 +405,31 @@ case discriminating (the retry deferral is caused by the STATE — the same
 budget invariant (0 ≤ count ≤ budget) and strict types in both
 directions.
 
+## Empirical evaluation harness (#29): coverage vs selective risk
+
+`conformance/eval_harness.py` is a deterministic, fully reproducible
+eval script over the reference engine and the production adapter
+(pinned seed/data, no RNG, no clock — a rerun regenerates the report
+byte-identically). It measures whether the contract layer's gating
+reduces concrete error classes: per contract type it reports the
+RISK-COVERAGE TRADE-OFF (selective classification protocol — Chow 1970;
+El-Yaniv & Wiener 2010), never abstention alone, plus structural misuse
+checks (wrong-loop decisions through the honest call sites, payload-vs-
+confidence confusion). The committed report lives at
+`docs/reports/eval-selective-risk-2026-11-28.md` (+ JSON twin) with the
+explicit "what these numbers do NOT license" section: none of these
+numbers is a theorem, nothing here enters Lean or the frozen vectors,
+and no threshold is certified (the exchangeability assumptions of
+Learn-then-Test / conformal risk control are stated, not assumed).
+Headline at the pinned operating point (τ = 75, calib loop 5): the
+binary family shows the risk-coverage trade-off (choice error 0.075
+ungated → 0.000 decided at ~51.5% coverage; noul and multi per-label
+likewise), while score/act/tool — whose confidence is a SEPARATE
+quantity on its own stream, exactly as the Lean contracts record — show
+gate coverage without a modeled risk benefit; whether a real engine's
+confidence tracks its selection accuracy is an empirical calibration
+question, not a contract property.
+
 ## Scope — read before citing
 
 * This is a spec artifact: it proves properties of the **specification**.
@@ -426,6 +451,23 @@ directions.
 
 ## Version history
 
+* **v2.6** (2026-11-28, #29 — eval harness, docs + standalone script,
+  zero Lean/frozen/suite change): the empirical layer the external
+  review asked for — `conformance/eval_harness.py` (deterministic,
+  pinned seed/data, no RNG; imports the conformance pin and the Phase B
+  adapter) and the committed report
+  `docs/reports/eval-selective-risk-2026-11-28.{md,json}`: per-contract
+  risk-coverage trade-off at the pinned operating point (τ = 75, calib
+  loop 5) over 200 items per binary/scalar type and 100 multi systems ×
+  4 labels, plus structural misuse checks (wrong-loop decisions 0
+  through the honest call sites — the `wrong_loop_never_decides` mirror;
+  payload discipline 100%). The binary family shows the selective-risk
+  reduction; score/act/tool show gate coverage without a modeled risk
+  benefit (separate-quantity confidence), stated in the report's
+  "what these numbers do NOT license" section (no certified threshold,
+  exchangeability stated not assumed, no claim enters Lean). The
+  harness is NOT part of the conformance suite (suite stays 32 tests);
+  the eval numbers are empirical prose, never theorems.
 * **v2.5** (2026-11-28, #28 A4): bounded multi-step execution and
   failure recovery — `TypedDecision/Supervise/Exec.lean`: `pick`/`pick_mem`
   (the pinned head resolution of the nondeterministic relation, the hpick
@@ -671,3 +713,11 @@ longer holds fails the build loudly instead of silently drifting.
   over the gated contracts — recorded decisions D1–D6, non-vacuity
   obligations, slice plan for #26/#27/#28, prior-art positioning
   (LeanGuard et al.)
+* `conformance/eval_harness.py` — the empirical eval harness (#29):
+  deterministic risk-coverage evaluation of the gated contracts over
+  the reference engine through the production adapter; regenerates the
+  committed report byte-identically (not part of the conformance suite)
+* `docs/reports/eval-selective-risk-2026-11-28.md` (+ `.json` twin) —
+  the committed eval report (#29): metrics table per contract type,
+  risk-coverage curves, structural misuse checks, "what these numbers
+  do NOT license", reproduction instructions

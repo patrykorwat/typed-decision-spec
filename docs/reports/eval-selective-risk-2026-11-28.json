@@ -1,0 +1,298 @@
+{
+  "protocol": "selective classification (Chow 1970; El-Yaniv & Wiener 2010; Geifman & El-Yaniv 2017): risk-COVERAGE trade-off, never abstention alone",
+  "operating_point": {
+    "tau": 75,
+    "calib_loop": 5,
+    "source": "frozen pin calibration_threshold / *_conf_loop"
+  },
+  "engine": {
+    "reference": "conformance.ReferenceEngine (frozen pin A/B/M/W/R)",
+    "pin": {
+      "A": 1103515245,
+      "B": 12345,
+      "M": 2147483648,
+      "W": 5,
+      "R": 7,
+      "T": 8,
+      "calibration_threshold": 75
+    },
+    "eval_engine": "clean readout + deterministic sha256-derived perturbation in [-16,+16] per (question tag, loop)",
+    "ground_truth": "clean engine's argmax / min exact cost / max tool score at the calibration loop (defined by construction)"
+  },
+  "dataset": {
+    "n_binary": 200,
+    "n_scalar": 200,
+    "n_multi_systems": 100,
+    "multi_labels": [
+      "licensing",
+      "zoning",
+      "budget",
+      "safety"
+    ],
+    "act_actions": [
+      "deploy",
+      "rollback",
+      "hold"
+    ],
+    "tool_vocab": [
+      "deploy",
+      "rollback",
+      "hold",
+      "restart"
+    ],
+    "score_values": [
+      0,
+      40,
+      100
+    ],
+    "deterministic": true,
+    "rng": "none"
+  },
+  "headline": {
+    "choice": {
+      "n": 200,
+      "decided": 103,
+      "coverage": 0.515,
+      "abstention_rate": 0.485,
+      "selective_risk": 0.0,
+      "ungated_risk": 0.075,
+      "risk_reduction": 0.075,
+      "tau": 75,
+      "calib_loop": 5
+    },
+    "noul": {
+      "n": 200,
+      "decided": 103,
+      "coverage": 0.515,
+      "abstention_rate": 0.485,
+      "selective_risk": 0.0,
+      "ungated_risk": 0.09,
+      "risk_reduction": 0.09,
+      "tau": 75,
+      "calib_loop": 5
+    },
+    "score_mae": {
+      "n": 200,
+      "decided": 103,
+      "coverage": 0.515,
+      "abstention_rate": 0.485,
+      "selective_risk": 4.8544,
+      "ungated_risk": 4.995,
+      "risk_reduction": 0.1406,
+      "tau": 75,
+      "calib_loop": 5
+    },
+    "act": {
+      "n": 200,
+      "decided": 102,
+      "coverage": 0.51,
+      "abstention_rate": 0.49,
+      "selective_risk": 0.1078,
+      "ungated_risk": 0.085,
+      "risk_reduction": -0.0228,
+      "tau": 75,
+      "calib_loop": 5
+    },
+    "tool": {
+      "n": 200,
+      "decided": 110,
+      "coverage": 0.55,
+      "abstention_rate": 0.45,
+      "selective_risk": 0.1818,
+      "ungated_risk": 0.2,
+      "risk_reduction": 0.0182,
+      "tau": 75,
+      "calib_loop": 5
+    },
+    "multi_per_label": {
+      "n": 400,
+      "decided": 211,
+      "coverage": 0.5275,
+      "abstention_rate": 0.4725,
+      "selective_risk": 0.0,
+      "ungated_risk": 0.09,
+      "risk_reduction": 0.09,
+      "tau": 75,
+      "calib_loop": 5
+    }
+  },
+  "risk_coverage": {
+    "choice": [
+      {
+        "tau": 0,
+        "coverage": 1.0,
+        "risk": 0.075,
+        "n_decided": 200
+      },
+      {
+        "tau": 25,
+        "coverage": 1.0,
+        "risk": 0.075,
+        "n_decided": 200
+      },
+      {
+        "tau": 40,
+        "coverage": 1.0,
+        "risk": 0.075,
+        "n_decided": 200
+      },
+      {
+        "tau": 50,
+        "coverage": 1.0,
+        "risk": 0.075,
+        "n_decided": 200
+      },
+      {
+        "tau": 60,
+        "coverage": 0.81,
+        "risk": 0.0309,
+        "n_decided": 162
+      },
+      {
+        "tau": 70,
+        "coverage": 0.65,
+        "risk": 0.0,
+        "n_decided": 130
+      },
+      {
+        "tau": 75,
+        "coverage": 0.515,
+        "risk": 0.0,
+        "n_decided": 103
+      },
+      {
+        "tau": 80,
+        "coverage": 0.43,
+        "risk": 0.0,
+        "n_decided": 86
+      },
+      {
+        "tau": 85,
+        "coverage": 0.3,
+        "risk": 0.0,
+        "n_decided": 60
+      },
+      {
+        "tau": 90,
+        "coverage": 0.185,
+        "risk": 0.0,
+        "n_decided": 37
+      },
+      {
+        "tau": 95,
+        "coverage": 0.095,
+        "risk": 0.0,
+        "n_decided": 19
+      },
+      {
+        "tau": 100,
+        "coverage": 0.065,
+        "risk": 0.0,
+        "n_decided": 13
+      }
+    ],
+    "multi_per_label": [
+      {
+        "tau": 0,
+        "coverage": 1.0,
+        "risk": 0.09,
+        "n_decided": 400
+      },
+      {
+        "tau": 25,
+        "coverage": 1.0,
+        "risk": 0.09,
+        "n_decided": 400
+      },
+      {
+        "tau": 40,
+        "coverage": 1.0,
+        "risk": 0.09,
+        "n_decided": 400
+      },
+      {
+        "tau": 50,
+        "coverage": 1.0,
+        "risk": 0.09,
+        "n_decided": 400
+      },
+      {
+        "tau": 60,
+        "coverage": 0.81,
+        "risk": 0.0123,
+        "n_decided": 324
+      },
+      {
+        "tau": 70,
+        "coverage": 0.6225,
+        "risk": 0.0,
+        "n_decided": 249
+      },
+      {
+        "tau": 75,
+        "coverage": 0.5275,
+        "risk": 0.0,
+        "n_decided": 211
+      },
+      {
+        "tau": 80,
+        "coverage": 0.44,
+        "risk": 0.0,
+        "n_decided": 176
+      },
+      {
+        "tau": 85,
+        "coverage": 0.3575,
+        "risk": 0.0,
+        "n_decided": 143
+      },
+      {
+        "tau": 90,
+        "coverage": 0.26,
+        "risk": 0.0,
+        "n_decided": 104
+      },
+      {
+        "tau": 95,
+        "coverage": 0.195,
+        "risk": 0.0,
+        "n_decided": 78
+      },
+      {
+        "tau": 100,
+        "coverage": 0.1275,
+        "risk": 0.0,
+        "n_decided": 51
+      }
+    ]
+  },
+  "structural_checks": {
+    "binary_wrong_loop_decisions_choice": {
+      "honest_wrong_loop_decisions": 0,
+      "naive_conf_only_exposure": 94
+    },
+    "binary_wrong_loop_decisions_noul": {
+      "honest_wrong_loop_decisions": 0,
+      "naive_conf_only_exposure": 112
+    },
+    "multi_wrong_loop_exposure_per_label": {
+      "honest_wrong_loop_decisions": 0,
+      "naive_conf_only_exposure": 228
+    },
+    "score_payload": {
+      "payload_recomputes": 103,
+      "payload_is_conf": 0,
+      "decided": 103
+    },
+    "act_payload": {
+      "payload_is_action": 102,
+      "decided": 102
+    },
+    "tool_payload": {
+      "payload_is_tool": 110,
+      "decided": 110
+    },
+    "note": "honest_wrong_loop_decisions MUST be 0 (the loop binding is proved in Lean: wrong_loop_never_decides); naive_conf_only_exposure counts what a conf-only call site would decide — the misuse the contract prevents"
+  },
+  "not_certified": "Learn-then-Test / conformal-risk-control were NOT run: they certify a threshold under EXCHANGEABILITY of the evaluation units; this dataset's perturbation terms are a deterministic function of the question tag, so exchangeability is not assumed and NO threshold is certified here"
+}
