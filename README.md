@@ -461,6 +461,19 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.7** (2026-11-28, #32 — docs only): the prior-art scan recorded
+  in `docs/related-work.md` — runtime guardrails / verified planning
+  (LeanGuard, Soteria, Agent-C, VEPA, ToolGate, MFOTL/MonPoly — the
+  provenance-binding finding supporting `confidenceLoopIdx`), MDP
+  formalizations (MDPLib, LeanEconomics/DynamicProgramming, the
+  Isabelle AAAI-23 work), and the typed-decision literature — with the
+  positioning statement (none formalizes a typed per-question contract
+  family with confidence/loop-provenance binding and gate semantics as
+  machine-checked Lean + a frozen bridge) and the provenance of the
+  scan itself (Agent-C/VEPA identifiers located and verified during the
+  write-up; MDPLib/LeanEconomics build facts live in the #31 report).
+  Every arXiv ID re-verified against its abstract page. No Lean,
+  frozen, or suite change.
 * **v2.6.2** (2026-11-28, #29 re-review round): both NEW P1 findings of
   the judge's re-audit fixed — the risk-coverage Markdown table rebuilt
   as a standard GFM table with one (coverage, risk) pair per curve
@@ -783,6 +796,10 @@ longer holds fails the build loudly instead of silently drifting.
   deterministic risk-coverage evaluation of the gated contracts over
   the reference engine through the production adapter; regenerates the
   committed report byte-identically (not part of the conformance suite)
+* `docs/related-work.md` — the prior-art scan and positioning claim
+  (#32): runtime guardrails / verified planning for LLM agents, MDP
+  formalizations, the typed-decision literature; every claim checkable
+  against the linked abstract/README
 * `docs/reports/eval-selective-risk-2026-11-28.md` (+ `.json` twin) —
   the committed eval report (#29): metrics table per contract type,
   risk-coverage curves, structural misuse checks, "what these numbers
