@@ -134,21 +134,22 @@ payload and provenance types differ); the production adapter is built
 on top of the family and bridge-integrated (Phase B, #18–#23 — see
 Version history).
 
-## Proof audit (current as of v2.5, re-verified 2026-11-28)
+## Proof audit (current as of v2.10, re-verified 2026-11-28)
 
-All 270 named top-level declarations of the library (`Basic`, `Defer`,
+All 316 named top-level declarations of the library (`Basic`, `Defer`,
 `Loop`, `QTypes`, `Supervise/Domain`, `Supervise/Safety`,
-`Supervise/Exec`) were checked
+`Supervise/Exec`, `Supervise/Wire`) were checked
 with `#print axioms`: every checked dependency set is a subset of
 `[propext, Quot.sound, Classical.choice]` — **no `sorryAx`, no new
 axioms**. Zero `sorry`/`admit` in any module. (The count is the
 reproducible grep-based tally of named declarations; the v2.1 entry's
 "199" used an older, lower tally of `QTypes`; the two anonymous
 `Inhabited` instances are not named and take the top-level count to
-272.) The count and the suite number were re-verified against the
-current tree after the A4 slice (272 top-level declarations including
-the two anonymous `Inhabited` instances; 32 tests). Full `lake build`
-PASS; full conformance suite (32 tests, INCLUDING the Lean export — no
+318.) The Wire module (#34, v2.10) was swept at its own commit
+(24 proofs + the moved/encapsulating defs); `Domain`/`Safety`/`Exec`
+are unchanged since v2.5. The suite count was re-verified against the
+current tree after the #34 slice (33 tests). Full `lake build`
+PASS; full conformance suite (33 tests, INCLUDING the Lean export — no
 `--fast`) passes with exit 0; both CI jobs green. Scope boundary: the
 formal claims are the ones named in this README; conformance tests
 mirror them in Python and are differential (frozen == Lean == Python).
@@ -319,11 +320,37 @@ Not expressible in JSON Schema and instead enforced by the mirrors:
 cross-field bounds (`argmax < len(declared)`), the normalization sums
 (`probs.sum = 100`, `distCostSum = 100`), `conf = probs[argmax]!`,
 `selected`'s membership and optimality (min exact cost + first-declared
-tie-break for act, membership for tool), the multi `len_match` pairing,
-and the calibration/response loop-match rule. The supervisory layer's
-table encoding (the `_SupervisoryMirror` input format) joins via
-#33 — its `DecisionSystem` is a dependent structure over abstract
-types, so the table format needs its own pinning design.
+tie-break for act, membership for tool), the multi `len_match`
+pairing, and the calibration/response loop-match rule.
+
+The supervisory layer joined the same pipeline in #34 (per the #33
+design note): four pipeline-generated defs — `SupervisorySystem` (the
+`DecisionSystem` index-table wire encoding: vocabularies with
+`uniqueItems`/`minLength`, boolean tables that reject 0/1, depth-3
+`uniqueItems` on successor cells, nullable `interpret` via
+`anyOf[integer ≥ 0, null]`), `SupervisedVerdict` (the wrapped gate
+verdict, the `BinaryGateDecision` precedent), and `BoundedRunStep` /
+`BoundedRunTrace` (the `CostEntry` non-object precedent). The embedded
+`SupervisorySystem` sample is the `demoWire` serialization computed in
+Lean — never hand-transcribed tables — and the suite's drift test now
+closes the triangle on the schema side: the frozen `sup_*` tables (as
+assembled by the mirror's key order) validate against the def, EQUAL
+the Lean-embedded sample field-for-field, and equal the Python mirror's
+independent recomputation; the frozen `saf_gated_*` verdicts validate
+wrapped and the frozen `exec_*` shapes validate against the run defs;
+shape-level negative probes (bool/float/string/`-1`/`null` indices,
+0/1 in boolean tables, missing/extra fields, non-unique/empty
+vocabularies, empty proposal rows, duplicate proposal/successor
+indices, flattened transition rows, empty outer tables, wrong-arity
+run steps) are rejected BY THE SCHEMA. What the schema cannot express
+stays mirror-enforced: the tables' cross-field bounds (proposal index
+< observations, successor index < states, interpret index < actions),
+row/column rectilinearity, `admissible ⇒ non-empty transition cell`,
+and the `safe` consistency (`safe[i][j] ↔ admissible ∧
+∀ successors invariant`) — for `safe` this closed a REAL gap (#34):
+`_SupervisoryMirror` now validates an incoming `safe` table against
+its own recomputation, so a forged `safe` (the deploy-from-ready case)
+fails the mirror even though it passes the schema.
 
 ## Supervisory layer, part 1 (A2): the demo DecisionSystem
 
@@ -499,6 +526,32 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.10** (2026-11-28, #34): the supervisory schema artifacts — the
+  #33 design note implemented. New module
+  `TypedDecision/Supervise/Wire.lean`: the data-only `SystemWire`
+  descriptor (the demo encoding MOVED from `ExportVectors.lean` —
+  single source), the D-S3 faithfulness facts (exhaustiveness,
+  index-position coherence, name injectivity, iff-bridges) and D-S4
+  obligation lemmas over the concrete demo vocabulary; the frozen
+  `sup_*`/`exec_*` bytes unchanged (byte-equality vs the pin).
+  `ExportSchemas.lean` gains the supervisory section (full-arity
+  named-field match over `SystemWire`; computed samples from
+  `demoWire`, the frozen-key `gateLoop` call sites and the same demo
+  runs as `exec_*`). `gen_schema.py` renders the four new defs
+  (`SupervisorySystem`, `SupervisedVerdict`, `BoundedRunStep`,
+  `BoundedRunTrace`) with seven new kinds, plus the loud-fail
+  validator guard (`KNOWN_KEYWORDS` — an unrecognized keyword is a
+  validator error) and the audit-found `type: "boolean"` branch (0/1
+  into a boolean table was silently accepted before it). The drift
+  test conforms the supervisory defs (D-S7): frozen `sup_*` == the
+  Lean-embedded sample == the mirror's recomputation, frozen
+  `saf_gated_*`/`exec_*` shapes validate, and 27 shape-level negative
+  probes are rejected by the schema; the mirror now VALIDATES an
+  incoming `safe` table against its recomputation (forged-`safe`
+  negative in `test_supervise_rejects`) — the D-S7 gap closed.
+  Artifacts append-only (zero drift on the 18 existing defs). No
+  `Domain`/`Safety`/`Exec` proof change; frozen vectors and sha pin
+  untouched.
 * **v2.9** (2026-11-28, #33 — design note only): the supervisory-schema
   design note `docs/supervisory-schema-design.md` — how the
   `DecisionSystem` index-table wire encoding gets pipeline-generated
@@ -527,7 +580,8 @@ question, not a contract property.
   regeneration is byte-identical, and a corrupted temp copy of either
   artifact fails. Supervisory-layer (A2–A4) schemas deferred to #33 —
   the `DecisionSystem` wire form is a dependent index-table encoding
-  needing its own pinning design. Suite 32 → 33 tests with the full
+  needing its own pinning design (RESOLVED in v2.10, #34). Suite 32 →
+  33 tests with the full
   Lean export. No Lean module, frozen-vector, or adapter change.
 * **v2.7** (2026-11-28, #32 — docs only): the prior-art scan recorded
   in `docs/related-work.md` — runtime guardrails / verified planning
@@ -822,6 +876,13 @@ longer holds fails the build loudly instead of silently drifting.
   budget theorem), `ScheduleSafe` + `boundedRun_invariant` (invariance),
   `runTrace`, `Recoverable` (constructive recovery) and the computed demo
   witnesses (no silent retry, bound reached exactly)
+* `TypedDecision/Supervise/Wire.lean` — the `SystemWire` index-table
+  encoding (#34, v2.10): the data-only descriptor with the demo
+  encoding as the single source (moved from `ExportVectors.lean`),
+  the D-S3 faithfulness facts (exhaustiveness, index-position
+  coherence, name injectivity, iff-bridges), per-state semantic
+  lookup lemmas and the D-S4 obligation lemmas over the concrete demo
+  vocabulary
 * `test-vectors/tier1.json` — frozen Tier-1 vectors (sha256-pinned)
 * `conformance/gen_vectors.py` — derives and freezes the vectors (run once)
 * `conformance/ExportVectors.lean` — computes expected values from the Lean definitions
@@ -829,11 +890,14 @@ longer holds fails the build loudly instead of silently drifting.
   NAMED-FIELD constructor matches over the constructed demo responses (#30)
 * `conformance/gen_schema.py` — renders `schema/contracts.schema.json` +
   `schema/contracts.d.ts` from the Lean schema export (deterministic;
-  `--check` is the drift mode)
+  `--check` is the drift mode); since #34 also the supervisory defs
+  with the loud-fail validator guard (an unrecognized schema keyword
+  is a validator error, not a silent no-op)
 * `schema/contracts.schema.json` — generated JSON Schema for the six
-  contract responses, gate results and calibrations (#30; do not hand-edit)
+  contract responses, gate results, calibrations and the supervisory
+  wire encoding (#30, supervisory defs #34; do not hand-edit)
 * `schema/contracts.d.ts` — generated TypeScript types mirroring the
-  Python-mirror semantics (#30; do not hand-edit)
+  Python-mirror semantics (#30, supervisory defs #34; do not hand-edit)
 * `conformance/conformance.py` — three-way differential conformance suite
 * `conformance/adapter.py` — Phase B reference adapter (issues #19/#20/#21/#22/#23):
   `build(q, engine_output)` keyed dispatch over ALL SIX branches

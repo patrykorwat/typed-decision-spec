@@ -399,7 +399,15 @@ def test_schema_artifacts_fresh() -> None:
     (iv) non-vacuity teeth: a corrupted TEMP COPY of EITHER artifact must
     fail the comparator the --check CLI path uses;
     (v) no lax "number" type anywhere. Requires lake (like
-    test_lean_export_matches_frozen — excluded under --fast)."""
+    test_lean_export_matches_frozen — excluded under --fast).
+    (vi) the supervisory defs (issue #34, D-S7): the frozen sup_* tables
+    assembled into the wire object validate against SupervisorySystem,
+    EQUAL the Lean-embedded demoWire sample field-for-field and the
+    mirror's independent recomputation (the triangle closes on the schema
+    side); the frozen saf_gated_* verdicts validate (wrapped) against
+    SupervisedVerdict and the frozen exec_* shapes against
+    BoundedRunStep/BoundedRunTrace; shape-level negative probes are
+    rejected BY THE SCHEMA (not only by the mirror)."""
     import tempfile
     import shutil
     from dataclasses import asdict
@@ -494,6 +502,134 @@ def test_schema_artifacts_fresh() -> None:
         {"declared": ["NO", "YES"], "probs": [70, 30], "argmax": 0,
          "conf": 70, "loopIdx": 5}, noul_def)
     assert errs, "schema ACCEPTED the swapped YES/NO pair (declared_pair)"
+
+    # (iii-b) the supervisory defs (issue #34, D-S7). POSITIVE: the frozen
+    # sup_* keys, assembled into the wire object in the schema's own field
+    # order, validate against #/$defs/SupervisorySystem AND equal the
+    # Lean-embedded demoWire sample field-for-field AND equal the mirror's
+    # independently recomputed tables — frozen == sample == mirror, the
+    # triangle closed on the schema side too (`safe` is additionally
+    # asserted against the recomputation, the exact_num pattern). The
+    # frozen saf_gated_* verdicts validate (wrapped per the
+    # BinaryGateDecision precedent) and the frozen exec_* shapes validate
+    # (the CostEntry non-object precedent).
+    sup_def = schema_doc["$defs"]["SupervisorySystem"]
+    wire = {
+        "states": V["sup_states"], "actions": V["sup_actions"],
+        "observations": V["sup_observations"],
+        "proposals": V["sup_proposals"], "admissible": V["sup_admissible"],
+        "invariant": V["sup_invariant"], "transition": V["sup_transition"],
+        "interpret": V["sup_interpret"], "safe": V["sup_safe"],
+    }
+    assert not gen_schema.validate_against_def(
+        wire, "SupervisorySystem", schema_doc), (
+        "frozen sup_* tables do NOT validate against SupervisorySystem")
+    assert wire == sup_def["examples"][0], (
+        "frozen sup_* tables != the Lean-embedded demoWire sample")
+    exp = _sup_expected_tables()
+    for k, want in exp.items():
+        assert wire[k[len("sup_"):]] == want, (
+            f"frozen {k} != the mirror's independent recomputation "
+            "(schema-side triangle)")
+    for key in ("saf_gated_decided", "saf_gated_defers_below",
+                "saf_gated_defers_wrong_loop", "saf_gated_defers_no_calib",
+                "saf_gated_junk_rejected"):
+        errs = gen_schema.validate_against_def(
+            {"action": V[key]}, "SupervisedVerdict", schema_doc)
+        assert not errs, (
+            f"frozen {key} does NOT validate against SupervisedVerdict: "
+            f"{errs}")
+    for key in ("exec_recovery_run", "exec_retry_run", "exec_hold_budget",
+                "exec_defer_budget"):
+        errs = gen_schema.validate_against_def(
+            V[key], "BoundedRunStep", schema_doc)
+        assert not errs, (
+            f"frozen {key} does NOT validate against BoundedRunStep: {errs}")
+    errs = gen_schema.validate_against_def(
+        V["exec_runtrace"], "BoundedRunTrace", schema_doc)
+    assert not errs, (
+        f"exec_runtrace does NOT validate against BoundedRunTrace: {errs}")
+
+    # (iii-c) negative probes rejected BY THE SCHEMA, not only by the
+    # mirror (D-S7): everything shape-level must fail here; what the
+    # schema CANNOT express (cross-field bounds, the safe consistency,
+    # column rectilinearity) stays mirror-enforced — see the generator's
+    # docstring and the README's honesty list.
+    def sup_mutated(mutate):
+        w = json.loads(json.dumps(wire))
+        mutate(w)
+        return w
+
+    sup_negatives = [
+        ("boolean where an index is expected",
+         lambda w: w["transition"][0].__setitem__(0, [True])),
+        ("float index",
+         lambda w: w["transition"][0].__setitem__(0, [0.5])),
+        ("string-typed index",
+         lambda w: w["proposals"][0].__setitem__(0, "0")),
+        ("negative index",
+         lambda w: w["transition"][0].__setitem__(0, [-1])),
+        ("null in a non-nullable index position",
+         lambda w: w["transition"][0].__setitem__(0, [None])),
+        ("0/1 in the admissible table",
+         lambda w: w["admissible"][0].__setitem__(0, 1)),
+        ("0/1 in the invariant table",
+         lambda w: w["invariant"].__setitem__(0, 0)),
+        ("0/1 in the safe table",
+         lambda w: w["safe"][0].__setitem__(0, 0)),
+        ("missing required table",
+         lambda w: w.pop("interpret")),
+        ("extra field",
+         lambda w: w.__setitem__("extra", 1)),
+        ("non-unique vocabulary",
+         lambda w: w.__setitem__("states",
+                                 ["ready", "ready", "live", "failed"])),
+        ("empty vocabulary",
+         lambda w: w.__setitem__("observations", [])),
+        ("empty proposals row",
+         lambda w: w["proposals"].__setitem__(2, [])),
+        ("duplicate proposal index in a row (depth-2 uniqueItems)",
+         lambda w: w["proposals"].__setitem__(0, [0, 0, 2, 3])),
+        ("duplicate successor index in a cell (depth-3 uniqueItems)",
+         lambda w: w["transition"][0].__setitem__(0, [0, 0])),
+        ("wrong nesting (transition row flattened to [int])",
+         lambda w: w["transition"].__setitem__(0, [0, 1, 2])),
+        ("empty outer table",
+         lambda w: w.__setitem__("transition", [])),
+    ]
+    for label, mutate in sup_negatives:
+        errs = gen_schema.validate_against_def(
+            sup_mutated(mutate), "SupervisorySystem", schema_doc)
+        assert errs, f"schema ACCEPTED an invalid system ({label})"
+    # verdict / step / trace negatives (the standalone defs' own bounds)
+    verdict_negatives = [
+        ("negative action index", {"action": -1}),
+        ("boolean action index", {"action": True}),
+        ("extra field in the verdict", {"action": 1, "extra": 2}),
+    ]
+    for label, inst in verdict_negatives:
+        errs = gen_schema.validate_against_def(
+            inst, "SupervisedVerdict", schema_doc)
+        assert errs, f"schema ACCEPTED an invalid verdict ({label})"
+    step_negatives = [
+        ("wrong-arity run step (short)", [0]),
+        ("wrong-arity run step (long)", [0, 1, 2]),
+        ("negative index in a run step", [-1, 0]),
+        ("boolean index in a run step", [True, 0]),
+    ]
+    for label, inst in step_negatives:
+        errs = gen_schema.validate_against_def(
+            inst, "BoundedRunStep", schema_doc)
+        assert errs, f"schema ACCEPTED an invalid run step ({label})"
+    trace_negatives = [
+        ("empty trace", []),
+        ("negative index in a trace", [3, -1, 0]),
+        ("string-typed index in a trace", ["3", 0, 0]),
+    ]
+    for label, inst in trace_negatives:
+        errs = gen_schema.validate_against_def(
+            inst, "BoundedRunTrace", schema_doc)
+        assert errs, f"schema ACCEPTED an invalid trace ({label})"
 
     # (iv) teeth: a corrupted temp copy of EITHER artifact must fail the
     # comparator that the --check CLI path calls
@@ -2280,7 +2416,7 @@ class _SupervisoryMirror:
     a subclass of int and must be rejected)."""
 
     def __init__(self, states, actions, obs, proposals, admissible,
-                 transition, invariant, interpret):
+                 transition, invariant, interpret, safe):
         for name, vocab in (("state", states), ("action", actions),
                             ("observation", obs)):
             if not vocab:
@@ -2321,6 +2457,26 @@ class _SupervisoryMirror:
         for v in invariant:
             if type(v) is not bool:
                 raise ValueError(f"invariant entry not a bool: {v!r}")
+        # issue #34 (D-S7): the mirror now VALIDATES an incoming `safe`
+        # table against its own recomputation (admissible AND
+        # all-successors-invariant) — a forged `safe` used to pass both
+        # schema and mirror; shape mismatches fail the comparison too.
+        if len(safe) != len(admissible):
+            raise ValueError("safe row count != admissible row count")
+        for i, (srow, arow) in enumerate(zip(safe, admissible)):
+            if len(srow) != len(arow):
+                raise ValueError(
+                    f"safe row {i} length != admissible row length")
+            for j, flag in enumerate(srow):
+                if type(flag) is not bool:
+                    raise ValueError(f"safe entry not a bool: {flag!r}")
+            want = [bool(arow[j])
+                    and all(invariant[s2] for s2 in transition[i][j])
+                    for j in range(len(arow))]
+            if srow != want:
+                raise ValueError(
+                    f"forged safe table at row {i} ({states[i]}): {srow} "
+                    f"!= recomputed {want}")
 
 
 def _sup_demo_index_tables() -> dict:
@@ -2331,18 +2487,23 @@ def _sup_demo_index_tables() -> dict:
         "transition": V["sup_transition"],
         "invariant": V["sup_invariant"],
         "interpret": V["sup_interpret"],
+        "safe": V["sup_safe"],
     }
 
 
 def test_supervise_rejects() -> None:
     """Negative cases: every D1/D4 obligation rejects its malformed
     system (the Python mirror of 'unrepresentable at construction');
-    strict-int and vocabulary-bound rejections included."""
+    strict-int and vocabulary-bound rejections included. Issue #34
+    (D-S7): the mirror now receives the `safe` table, so a FORGED safe
+    (inconsistent with admissible ∧ all-successors-invariant) is
+    rejected too — the gap the schema cannot express."""
     d = _sup_demo_index_tables()
     args = (SUP_STATES, SUP_ACTIONS, SUP_OBS)
     # positive control: the demo system itself validates
     _SupervisoryMirror(*args, d["proposals"], d["admissible"],
-                       d["transition"], d["invariant"], d["interpret"])
+                       d["transition"], d["invariant"], d["interpret"],
+                       d["safe"])
 
     def broken(mutate):
         tables = {k: (list(map(list, v)) if isinstance(v[0], list) else list(v))
@@ -2350,7 +2511,8 @@ def test_supervise_rejects() -> None:
         mutate(tables)
         return _SupervisoryMirror(*args, tables["proposals"],
                                   tables["admissible"], tables["transition"],
-                                  tables["invariant"], tables["interpret"])
+                                  tables["invariant"], tables["interpret"],
+                                  tables["safe"])
 
     def dup_successor(t):
         t["transition"][0][0] = [0, 0]      # ready/hold -> [ready, ready]
@@ -2370,11 +2532,19 @@ def test_supervise_rejects() -> None:
         t["proposals"][0] = [0, 1, 2, 7]
     def bad_interpret(t):
         t["interpret"][0][1] = 5
+    def forged_safe_true(t):
+        # deploy-from-ready is admissible but NOT safe (the failure
+        # successor); forging safe[ready][deploy] = True must be caught
+        t["safe"][0][1] = True
+    def non_bool_safe(t):
+        t["safe"][0][0] = 1                   # 0/1 in a boolean table
+    def short_safe_row(t):
+        t["safe"][3] = [False, False]         # row arity != admissible row
     def dup_state(t):
         return _SupervisoryMirror(["ready", "ready"], SUP_ACTIONS, SUP_OBS,
                                   t["proposals"], t["admissible"],
                                   t["transition"], t["invariant"],
-                                  t["interpret"])
+                                  t["interpret"], t["safe"])
     cases = [
         ("duplicate successor", dup_successor),
         ("admitted action with empty successor set", empty_admitted),
@@ -2385,6 +2555,9 @@ def test_supervise_rejects() -> None:
         ("bool successor index", bool_index),
         ("unknown proposal observation", unknown_proposal),
         ("interpret result out of action vocabulary", bad_interpret),
+        ("forged safe table (unsafe action marked safe)", forged_safe_true),
+        ("non-bool entry in the safe table", non_bool_safe),
+        ("safe row arity != admissible row arity", short_safe_row),
         ("duplicate state name", dup_state),
     ]
     for name, mutate in cases:

@@ -69,6 +69,15 @@ normalization sums (probs.sum = 100, distCostSum = 100), the
 selection rules (min exact cost + first-declared tie-break,
 selected ∈ vocabulary), the loop-match rule between a calibration and
 the response it gates, and per-entry cost weights summing to 100.
+For the supervisory tables (#34, D-S7): the vocabulary-relative bounds
+(proposal index < len(observations), successor/step/trace index <
+len(states), verdict action index < len(actions)), the table length
+matches (rows = states) and column rectilinearity (row length =
+len(actions) / len(observations)), `admissible ⇒ non-empty transition
+cell`, and the `safe` consistency (`safe[i][j] ↔ admissible ∧ ∀
+successors invariant`) — the mirror validates an incoming `safe`
+table against its recomputation (a forged `safe` fails the mirror
+even though it passes the schema).
 
 The schema is additionally CONFORMED against real objects: every
 embedded sample (computed in Lean, both the deciding and the abstaining
