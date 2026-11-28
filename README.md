@@ -134,20 +134,21 @@ payload and provenance types differ); the production adapter is built
 on top of the family and bridge-integrated (Phase B, #18–#23 — see
 Version history).
 
-## Proof audit (current as of v2.4, re-verified 2026-11-28)
+## Proof audit (current as of v2.5, re-verified 2026-11-28)
 
-All 246 named top-level declarations of the library (`Basic`, `Defer`,
-`Loop`, `QTypes`, `Supervise/Domain`, `Supervise/Safety`) were checked
+All 270 named top-level declarations of the library (`Basic`, `Defer`,
+`Loop`, `QTypes`, `Supervise/Domain`, `Supervise/Safety`,
+`Supervise/Exec`) were checked
 with `#print axioms`: every checked dependency set is a subset of
 `[propext, Quot.sound, Classical.choice]` — **no `sorryAx`, no new
 axioms**. Zero `sorry`/`admit` in any module. (The count is the
 reproducible grep-based tally of named declarations; the v2.1 entry's
 "199" used an older, lower tally of `QTypes`; the two anonymous
 `Inhabited` instances are not named and take the top-level count to
-248.) The count and the suite number were re-verified against the
-current tree after the A3 slice (248 top-level declarations including
-the two anonymous `Inhabited` instances; 31 tests). Full `lake build`
-PASS; full conformance suite (31 tests, INCLUDING the Lean export — no
+272.) The count and the suite number were re-verified against the
+current tree after the A4 slice (272 top-level declarations including
+the two anonymous `Inhabited` instances; 32 tests). Full `lake build`
+PASS; full conformance suite (32 tests, INCLUDING the Lean export — no
 `--fast`) passes with exit 0; both CI jobs green. Scope boundary: the
 formal claims are the ones named in this README; conformance tests
 mirror them in Python and are differential (frozen == Lean == Python).
@@ -357,6 +358,53 @@ readouts, re-derives the all-successors and decided-admissible tables
 from the mirror tables, and ties `sup_safe` = admissible AND
 all-successors-invariant back to the A2 frozen table.
 
+## Supervisory layer, part 3 (A4): bounded execution and recovery
+
+`TypedDecision/Supervise/Exec.lean` (#28) turns the A3 guarantees into a
+bounded executor over the declared `DecisionSystem`. `pick` is the PINNED
+resolution of the nondeterministic transition relation (the head — a
+relation needs a rule to run; `pick_mem` proves the resolved state is a
+real successor of an admitted action, the hpick discipline). `runStep` is
+the action-layer mirror of `defer_on_uncertainty`: a DEFERRED observation
+holds the state in place and executes nothing (count 0); a decided action
+executes through `pick` (count 1). `boundedRun` mirrors the `Loop`
+module's `iter`: structural recursion on a pinned `Nat` budget, one
+gate-checked observation consumed per step from the schedule — the only
+input stream between steps, no untyped re-injection. `runSteps_le` is the
+budget theorem: a bounded run executes at most `t` actions, by
+construction. `ScheduleSafe` restricts the licensing obligation to the
+observations the schedule can DELIVER (at invariant states), and
+`boundedRun_invariant` is INVARIANCE: from an invariant state, a run
+under a `ScheduleSafe` schedule ends invariant — the iteration of
+`all_successors_safe` over the budget. `Recoverable` makes the D4
+outcome-coverage obligation constructive: from every non-invariant state
+reachable through an admitted action there is a LICENSED one-step path
+back to an invariant state (`demo_recoverable` discharges it for the demo:
+every such state is `failed`, and `oRollback` licenses `rollback` →
+`ready`). The demo witnesses are computed through the REAL definitions
+(the `reinjection_differs` precedent): the recovery run lands in `ready`,
+the retry schedule defers and cannot re-execute the failed deploy
+(`demo_deploy_not_licensed_from_failed` is the structural cause), the two
+runs DIFFER (`demo_recovery_differs_from_retry` — no silent retry), and a
+hold-schedule run reaches its budget exactly.
+
+Conformance (frozen keys `exec_*`, pin `ad5d039b…`): the export computes
+every value through the proved definitions (`boundedRun` / `runStep` /
+`runTrace`, zero literals) — the failure→recovery step
+(`[failed,1] → ready`), the uncontrolled retry (`[failed,0]`, with the
+deploy-not-licensed structural cause exported beside it), the
+no-silent-retry difference, the run REACHING its bound (hold schedule,
+count = budget = 5), the defer-only run (abstention holds the state at
+budget scale, count 0), the visited-state trace (`failed → ready → ready`,
+length = budget + 1), the computed invariance face of
+`demo_boundedRun_invariant`, and the structured recovery-path witness.
+The Python mirror (`test_exec_golden`) implements the bounded run
+independently from the documented semantics, asserts the setup makes each
+case discriminating (the retry deferral is caused by the STATE — the same
+`oDeploy` decides from `ready`), re-derives every frozen value, checks the
+budget invariant (0 ≤ count ≤ budget) and strict types in both
+directions.
+
 ## Scope — read before citing
 
 * This is a spec artifact: it proves properties of the **specification**.
@@ -378,6 +426,28 @@ all-successors-invariant back to the A2 frozen table.
 
 ## Version history
 
+* **v2.5** (2026-11-28, #28 A4): bounded multi-step execution and
+  failure recovery — `TypedDecision/Supervise/Exec.lean`: `pick`/`pick_mem`
+  (the pinned head resolution of the nondeterministic relation, the hpick
+  discipline), `runStep` (a DEFERRED observation holds the state and
+  executes nothing — the action-layer mirror of `defer_on_uncertainty`),
+  `boundedRun` + `runSteps_le` (the budget theorem: at most `t` actions,
+  by construction; one gate-checked observation per step from the
+  schedule — the only input stream, no untyped re-injection),
+  `ScheduleSafe` + `boundedRun_invariant` (INVARIANCE: the iteration of
+  `all_successors_safe` over the budget), `runTrace` + `runTrace_length`,
+  `Recoverable` (the D4 outcome-coverage obligation made constructive)
+  with the demo discharge, and the rfl witnesses (recovery → `ready`,
+  retry defers, `demo_recovery_differs_from_retry` — no silent retry, the
+  hold run reaches its bound). Conformance: ten frozen `exec_*` keys
+  computed through the proved definitions (failure→recovery step, uncontrolled
+  retry with its structural cause, no-silent-retry difference, a run
+  reaching its bound, the defer-only run, the visited-state trace, the
+  computed invariance face, the structured recovery-path witness),
+  canonical freeze (no-drift asserted, sha `ad5d039b…`), independent
+  Python mirror with discriminating-setup asserts and the budget
+  invariant (`test_exec_golden`); suite 31 → 32 tests; proof-audit
+  recount (270 named declarations, zero `sorryAx`).
 * **v2.4** (2026-11-28, #27 A3): the safety theorems —
   `TypedDecision/Supervise/Safety.lean`: `safe_actions_only`
   (`InterpretCoherent` as an instantiation obligation, demo
@@ -557,6 +627,12 @@ longer holds fails the build loudly instead of silently drifting.
   #27): `safe_actions_only`, `all_successors_safe`,
   `defer_on_uncertainty` (`gatedInterpret`), per-cause deferral mirrors,
   the demo instantiations incl. the gated rejection witness
+* `TypedDecision/Supervise/Exec.lean` — bounded execution and recovery
+  (A4, #28): `pick`/`pick_mem` (pinned head resolution), `runStep`
+  (deferral holds, decided executes), `boundedRun` + `runSteps_le` (the
+  budget theorem), `ScheduleSafe` + `boundedRun_invariant` (invariance),
+  `runTrace`, `Recoverable` (constructive recovery) and the computed demo
+  witnesses (no silent retry, bound reached exactly)
 * `test-vectors/tier1.json` — frozen Tier-1 vectors (sha256-pinned)
 * `conformance/gen_vectors.py` — derives and freezes the vectors (run once)
 * `conformance/ExportVectors.lean` — computes expected values from the Lean definitions

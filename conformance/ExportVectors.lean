@@ -2,6 +2,7 @@ import TypedDecision.Loop
 import TypedDecision.QTypes
 import TypedDecision.Supervise.Domain
 import TypedDecision.Supervise.Safety
+import TypedDecision.Supervise.Exec
 
 open TypedDecision QTypes
 
@@ -196,6 +197,23 @@ def main (args : List String) : IO UInt32 := do
       match gatedInterpret demoSystem SysState.ready (SysObs.oDeploy, v) with
       | some a => toString (supActionIdx a)
       | none => "null"
+    -- the EXECUTION layer (A4): bounded runs over the demo system, every
+    -- value COMPUTED through the Exec-module definitions (boundedRun /
+    -- runStep / runTrace), zero literals — the runs are concrete terms
+    let runRecovery : SysState × Nat :=
+      boundedRun demoSystem SysState.failed (fun _ => SysObs.oRollback) 1
+    let runRetry : SysState × Nat :=
+      boundedRun demoSystem SysState.failed (fun _ => SysObs.oDeploy) 1
+    let runHold : SysState × Nat :=
+      boundedRun demoSystem SysState.ready (fun _ => SysObs.oHold) 5
+    let runDefer : SysState × Nat :=
+      boundedRun demoSystem SysState.failed (fun _ => SysObs.oDeploy) 5
+    let runTrace2 :=
+      runTrace demoSystem SysState.failed (fun _ => SysObs.oRollback) 2
+    let execPair (r : SysState × Nat) : String :=
+      "[" ++ toString (supStateIdx r.1) ++ "," ++ toString r.2 ++ "]"
+    let optAct (o : Option SysAction) : String :=
+      match o with | some a => toString (supActionIdx a) | none => "null"
     let j := "{\"conf_trace\": " ++ toString trace
       ++ ", \"reinjected_raw_trace\": " ++ toString reinj
       ++ ", \"is_hard_K2\": " ++ toString hard
@@ -384,6 +402,41 @@ def main (args : List String) : IO UInt32 := do
                | some a => toString (demoAdmissibleB s a)
                | none => "null")))
              |>.map (fun row => "[" ++ String.intercalate "," row ++ "]")) ++ "]")
+      -- the EXECUTION layer (A4): every verdict COMPUTED through the
+      -- Exec-module definitions (boundedRun / runStep / runTrace), zero
+      -- literals — the runs are concrete terms over the demo system
+      ++ ", \"exec_recovery_run\": " ++ execPair runRecovery
+      ++ ", \"exec_retry_run\": " ++ execPair runRetry
+      -- NO-SILENT-RETRY: the two runs differ, computed over the REAL
+      -- boundedRun (the executable twin of demo_recovery_differs_from_retry)
+      ++ ", \"exec_recovery_differs\": " ++ toString (decide (runRecovery ≠ runRetry))
+      -- the failed step cannot re-execute: the deploy observation licenses
+      -- NOTHING in the failure state (the structural cause of the deferral)
+      ++ ", \"exec_deploy_not_licensed\": " ++ optAct
+           (demoSystem.interpret SysState.failed SysObs.oDeploy)
+      -- the bounded run REACHING its bound: one action per hold step,
+      -- final count = budget = 5, final state = ready (hold loops)
+      ++ ", \"exec_hold_budget\": " ++ execPair runHold
+      -- the DEFER-ONLY run: every step defers (deploy not licensed from
+      -- failed), the state is HELD and nothing executes (count 0 < budget 5)
+      ++ ", \"exec_defer_budget\": " ++ execPair runDefer
+      -- the trace of visited states (start included): failed -> ready ->
+      -- ready — the rollback step executes, the second step defers
+      ++ ", \"exec_runtrace\": " ++ toString (runTrace2.map supStateIdx)
+      ++ ", \"exec_runtrace_length\": " ++ toString runTrace2.length
+      -- INVARIANCE computed: the hold-schedule run from the invariant
+      -- `ready` ends in an invariant state (the executable face of
+      -- demo_boundedRun_invariant)
+      ++ ", \"exec_invariant_final\": " ++ toString (demoInvariantB runHold.1)
+      -- the LICENSED RECOVERY PATH from `failed`: the observation is in the
+      -- failure state's proposal vocabulary, licenses rollback, and the
+      -- transition set reaches the invariant `ready`
+      ++ ", \"exec_recovery_path\": [" ++ toString (supObsIdx SysObs.oRollback)
+           ++ "," ++ optAct (demoSystem.interpret SysState.failed SysObs.oRollback)
+           ++ ",[" ++ String.intercalate ","
+             ((demoSystem.transition SysState.failed SysAction.rollback).map
+               (fun s' => toString (supStateIdx s'))) ++ "]"
+           ++ "," ++ toString (demoInvariantB SysState.ready) ++ "]"
       ++ "}"
     IO.println j
     return 0

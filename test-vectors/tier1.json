@@ -419,5 +419,38 @@
       null
     ]
   ],
-  "vectors_sha256": "f0aaad19d88a48c04aa5cc16878466173fe7a8a2cef76c9a54056a0b3a0b7823"
+  "exec_defer_budget": [
+    3,
+    0
+  ],
+  "exec_deploy_not_licensed": null,
+  "exec_hold_budget": [
+    0,
+    5
+  ],
+  "exec_invariant_final": true,
+  "exec_recovery_differs": true,
+  "exec_recovery_path": [
+    2,
+    2,
+    [
+      0
+    ],
+    true
+  ],
+  "exec_recovery_run": [
+    0,
+    1
+  ],
+  "exec_retry_run": [
+    3,
+    0
+  ],
+  "exec_runtrace": [
+    3,
+    0,
+    0
+  ],
+  "exec_runtrace_length": 3,
+  "vectors_sha256": "ad5d039b65fbcf729e674882ac4bf5c9b164b0f08ff282fe491703c3a08cc320"
 }

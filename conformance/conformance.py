@@ -373,6 +373,9 @@ def test_lean_export_matches_frozen() -> None:
     # the SAFETY layer (A3) — every saf_* key crosses the same bridge
     for k in sorted(kk for kk in V if kk.startswith("saf_")):
         assert lean[k] == V[k], f"Lean {k} != frozen"
+    # the EXECUTION layer (A4) — every exec_* key crosses the same bridge
+    for k in sorted(kk for kk in V if kk.startswith("exec_")):
+        assert lean[k] == V[k], f"Lean {k} != frozen"
     # the exported probs are the response's own (binResponseOf_probs twin)
     for probs, conf in zip(lean["probs_trace"], lean["conf_trace"]):
         assert conf == max(probs), "Lean: conf != max(probs)"
@@ -2360,6 +2363,160 @@ def test_supervise_safety_golden() -> None:
             f"bad successor entry: {row!r}")
 
 
+# ---------------------------------------------------------------------------
+# The execution layer (A4, TypedDecision/Supervise/Exec.lean). The mirror
+# below is written INDEPENDENTLY from the documented semantics of the
+# bounded run: one gate-checked observation is consumed per step from the
+# schedule; a DEFERRED observation (the interpretation licenses nothing)
+# HOLDS the state in place and executes nothing; a decided action executes
+# through the HEAD of the successor list (the pinned resolution rule); the
+# run carries the number of EXECUTED actions (deferrals count nothing).
+# The frozen exec_* keys pin the Lean side (computed through boundedRun /
+# runStep / runTrace in ExportVectors.lean, never a literal).
+
+def _mirror_pick(state, action):
+    """Head resolution of the transition relation (mirror of pick): a
+    relation needs a resolution rule to run — the head is the pinned one.
+    For an admitted action the successor list is nonempty (the D4
+    obligation); the fallback branch is the vacuous guard."""
+    succ = SUP_TRANSITION.get((state, action), [])
+    return succ[0] if succ else state
+
+
+def _mirror_run_step(state, obs):
+    """One supervised step (mirror of runStep): deferral holds the state
+    and executes nothing (count 0); a decided action executes (count 1)."""
+    action = SUP_INTERPRET[(state, obs)]
+    if action is None:
+        return state, 0
+    return _mirror_pick(state, action), 1
+
+
+def _mirror_bounded_run(state, schedule, budget):
+    """Bounded run (mirror of boundedRun): at most `budget` steps, one
+    observation consumed per step from `schedule` (the only input stream
+    between steps — no untyped re-injection); returns (final state,
+    executed count)."""
+    count = 0
+    for t in range(budget):
+        state, executed = _mirror_run_step(state, schedule(t))
+        count += executed
+    return state, count
+
+
+def _mirror_run_trace(state, schedule, budget):
+    """The trace of visited states (mirror of runTrace): one entry per
+    step plus the initial state."""
+    trace = [state]
+    for t in range(budget):
+        state, _ = _mirror_run_step(state, schedule(t))
+        trace.append(state)
+    return trace
+
+
+def test_exec_golden() -> None:
+    """The A4 execution vectors: frozen == the independently computed
+    Python expectation, with the setup asserts that make each case
+    DISCRIMINATING (the retry deferral is caused by the STATE, not by the
+    observation; recovery is genuinely licensed), the budget-bound mirror
+    of `runSteps_le`, and strict types/bounds in both directions (bool is
+    a subclass of int and must be rejected)."""
+    # -- setup: the discriminators are real on the mirror tables --
+    assert SUP_INTERPRET[("failed", "oDeploy")] is None, (
+        "test setup: deploy must NOT be licensed from the failure state")
+    assert SUP_INTERPRET[("ready", "oDeploy")] == "deploy", (
+        "test setup: the SAME observation decides from ready — the retry "
+        "deferral is caused by the state, not by the observation")
+    assert SUP_INTERPRET[("failed", "oRollback")] == "rollback", (
+        "test setup: rollback IS licensed from failed — recovery is real")
+    # -- the failure->recovery step (one step, rollback schedule) --
+    recovery = _mirror_bounded_run("failed", lambda i: "oRollback", 1)
+    assert recovery == ("ready", 1), (
+        f"mirror recovery run != (ready, 1): {recovery}")
+    assert V["exec_recovery_run"] == [SUP_STATES.index("ready"), 1], (
+        "frozen recovery run != independent expectation")
+    # -- the uncontrolled retry: the failed step cannot re-execute --
+    retry = _mirror_bounded_run("failed", lambda i: "oDeploy", 1)
+    assert retry == ("failed", 0), f"mirror retry run != (failed, 0): {retry}"
+    assert V["exec_retry_run"] == [SUP_STATES.index("failed"), 0], (
+        "frozen retry run != independent expectation")
+    # -- NO-SILENT-RETRY: the two runs genuinely differ --
+    assert recovery != retry, "no-silent-retry: the runs must differ"
+    assert V["exec_recovery_differs"] is True
+    assert V["exec_deploy_not_licensed"] is None, (
+        "deploy must license nothing in the failure state (the structural "
+        "cause of the deferral)")
+    # -- the bounded run REACHING its bound: one action per step --
+    hold = _mirror_bounded_run("ready", lambda i: "oHold", 5)
+    assert hold == ("ready", 5), f"mirror hold run != (ready, 5): {hold}"
+    assert V["exec_hold_budget"] == [SUP_STATES.index("ready"), 5], (
+        "frozen hold run != independent expectation (count must equal the "
+        "budget — the bound is real, not slack)")
+    # -- the DEFER-ONLY run: abstention holds the state at budget scale --
+    defer5 = _mirror_bounded_run("failed", lambda i: "oDeploy", 5)
+    assert defer5 == ("failed", 0), (
+        f"mirror defer run != (failed, 0): {defer5}")
+    assert V["exec_defer_budget"] == [SUP_STATES.index("failed"), 0]
+    # -- BUDGET THEOREM mirror (runSteps_le): executed <= budget, and the
+    #    count is never negative (the budget invariant is Nat) --
+    for (st, cnt), budget in ((recovery, 1), (retry, 1), (hold, 5),
+                              (defer5, 5)):
+        assert 0 <= cnt <= budget, (
+            f"budget invariant violated: count {cnt} outside [0, {budget}]")
+    # -- the trace: start + one entry per step; step 1 executes (rollback),
+    #    step 2 defers (rollback not licensed from ready) --
+    trace = _mirror_run_trace("failed", lambda i: "oRollback", 2)
+    assert trace == ["failed", "ready", "ready"], (
+        f"mirror trace != [failed, ready, ready]: {trace}")
+    assert V["exec_runtrace"] == [SUP_STATES.index(s) for s in trace], (
+        "frozen trace != independent expectation")
+    assert V["exec_runtrace_length"] == len(trace) == 2 + 1, (
+        "runTrace_length: one state per step plus the start")
+    # -- INVARIANCE computed: the hold run from invariant `ready` ends
+    #    invariant (the executable face of demo_boundedRun_invariant) --
+    assert SUP_INVARIANT[hold[0]] is True, (
+        "mirror invariance: the hold run must end in an invariant state")
+    assert V["exec_invariant_final"] is True
+    # -- the LICENSED RECOVERY PATH, structured vs the mirror tables --
+    obs, act, succs, inv = V["exec_recovery_path"]
+    prop_idx = [SUP_OBS.index(o) for o in SUP_PROPOSALS]
+    assert obs in prop_idx, (
+        "the recovery observation must be in the proposal vocabulary")
+    assert obs == SUP_OBS.index("oRollback")
+    assert act == SUP_ACTIONS.index("rollback"), (
+        "the recovery observation must license rollback in failed")
+    want_succs = [SUP_STATES.index(s2)
+                  for s2 in SUP_TRANSITION[("failed", "rollback")]]
+    assert succs == want_succs, (
+        "recovery successors != the transition relation's own set")
+    assert inv is all(SUP_INVARIANT[s2]
+                      for s2 in SUP_TRANSITION[("failed", "rollback")]), (
+        "the recovery path must land in an invariant state")
+    # -- strict types and bounds in BOTH directions (bool is a subclass
+    #    of int and must be rejected; state indices in vocabulary;
+    #    counts within their pinned budgets) --
+    budgets = {"exec_recovery_run": 1, "exec_retry_run": 1,
+               "exec_hold_budget": 5, "exec_defer_budget": 5}
+    for k, b in budgets.items():
+        pair = V[k]
+        assert (type(pair) is list and len(pair) == 2
+                and type(pair[0]) is int and type(pair[1]) is int), (
+            f"{k} entries must be strict ints: {pair!r}")
+        assert type(pair[0]) is not bool and type(pair[1]) is not bool, (
+            f"{k} must reject bools: {pair!r}")
+        assert 0 <= pair[0] < len(SUP_STATES), (
+            f"{k} state index out of vocabulary: {pair!r}")
+        assert 0 <= pair[1] <= b, (
+            f"{k} count outside [0, budget={b}]: {pair!r}")
+    for k in ("exec_recovery_differs", "exec_invariant_final"):
+        assert type(V[k]) is bool, f"{k} must be a strict bool: {V[k]!r}"
+    assert type(V["exec_runtrace_length"]) is int, (
+        "runtrace length must be a strict int")
+    for cell in V["exec_runtrace"]:
+        assert type(cell) is int and 0 <= cell < len(SUP_STATES), (
+            f"trace entry not a strict in-vocabulary int: {cell!r}")
+
+
 def test_reference_matches_frozen_trace() -> None:
     ref = ReferenceEngine(V["state"])
     got = [ref.conf_at(t) for t in range(1, SPEC_T + 1)]
@@ -2499,6 +2656,7 @@ def main() -> int:
         test_supervise_golden,
         test_supervise_rejects,
         test_supervise_safety_golden,
+        test_exec_golden,
         test_reference_matches_frozen_trace,
         test_ishard_matches_frozen_and_boundary,
         test_gate_matches_frozen_and_boundary,
