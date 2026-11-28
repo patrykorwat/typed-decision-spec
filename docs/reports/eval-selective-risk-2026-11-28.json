@@ -1134,6 +1134,17 @@
         "delta": 0.05,
         "grid_k": 12
       },
+      "noul_heavy": {
+        "selected_tau": null,
+        "qualifying_count": 0,
+        "calib_decided": 0,
+        "calib_ucb": null,
+        "test_coverage": 0.0,
+        "test_risk": null,
+        "alpha": 0.05,
+        "delta": 0.05,
+        "grid_k": 12
+      },
       "multi_per_label": {
         "selected_tau": 70,
         "qualifying_count": 4,
@@ -1187,60 +1198,70 @@
         "metric": "error rate",
         "n_decided": 254,
         "errors": 0,
+        "point": 0.0,
         "cp_upper": 0.0117
       },
       "choice_heavy": {
         "metric": "error rate",
         "n_decided": 297,
         "errors": 25,
+        "point": 0.0842,
         "cp_upper": 0.1156
       },
       "noul": {
         "metric": "error rate",
         "n_decided": 255,
         "errors": 0,
+        "point": 0.0,
         "cp_upper": 0.0117
       },
       "noul_heavy": {
         "metric": "error rate",
         "n_decided": 259,
         "errors": 28,
+        "point": 0.1081,
         "cp_upper": 0.1452
       },
       "act": {
         "metric": "error rate",
         "n_decided": 266,
         "errors": 23,
+        "point": 0.0865,
         "cp_upper": 0.1203
       },
       "act_corr": {
         "metric": "error rate",
         "n_decided": 183,
         "errors": 0,
+        "point": 0.0,
         "cp_upper": 0.0162
       },
       "tool": {
         "metric": "error rate",
         "n_decided": 266,
         "errors": 44,
+        "point": 0.1654,
         "cp_upper": 0.2075
       },
       "tool_corr": {
         "metric": "error rate",
         "n_decided": 191,
         "errors": 8,
+        "point": 0.0419,
         "cp_upper": 0.0743
       },
       "multi_per_label": {
         "metric": "error rate",
         "n_decided": 409,
         "errors": 0,
+        "point": 0.0,
         "cp_upper": 0.0073
       },
       "multi_heavy_per_label": {
         "metric": "error rate",
         "n_decided": 438,
         "errors": 33,
+        "point": 0.0753,
         "cp_upper": 0.0995
       },
       "score_mae": {

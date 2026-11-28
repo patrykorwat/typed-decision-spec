@@ -19,11 +19,12 @@ the production adapter's honest call sites (`adapter.build` +
 `adapter.decide` / `decide_score` / `decide_act` / `decide_tool` /
 `decide_multi`), never through a bare threshold comparison in this
 script: the decided/abstained status comes from the call sites' return
-values, and every scalar payload the call sites return is asserted
-against an independent recomputation (the binary call site's payload is
-the literal argmax marker, which is checked too). The scored prediction
-itself is the adapter-built response (argmax / value / selected), which
-is what the risk metrics consume.
+values, and every scalar payload the call sites return AT THE OPERATING
+POINT is asserted against an independent recomputation (the binary call
+site's payload is the literal argmax marker, checked on every deciding
+in-loop call). The scored prediction itself is the adapter-built
+response (argmax / value / selected), which is what the risk metrics
+consume.
 
 Three noise regimes, so the curves are not predetermined:
 
@@ -37,8 +38,8 @@ Three noise regimes, so the curves are not predetermined:
   flip from p_clean >= 50 reaches at most p_noisy = 5, conf = 95, and
   from p_clean <= 49 at most conf = 94) — so the risk-coverage curve is
   empirically informative from tau = 70 through 95, while tau = 100
-  remains zero by construction (breaking THAT ceiling would need a
-  bound >= 51).
+  remains zero by construction (a bound >= 50 already flips the
+  p_clean = 50 tie side, and >= 51 the p_clean = 49 side).
 - CORRELATED confidence (score/act/tool): the independent-confidence
   baseline models confidence as a stream fully independent of the
   selection signal (the gate then cannot reduce risk except by noise).
@@ -247,9 +248,13 @@ def headline_uncertainty(units, gate, kind: str) -> dict:
     n_dec = len(decided)
     if kind == "err":
         errs = sum(1 for u in decided if not u["correct"])
+        point = errs / n_dec if n_dec else None
+        up = cp_upper(errs, n_dec, DELTA)
+        assert point is None or point <= up, (point, up)
         return {"metric": "error rate", "n_decided": n_dec,
                 "errors": errs,
-                "cp_upper": round(cp_upper(errs, n_dec, DELTA), 4)}
+                "point": None if point is None else round(point, 4),
+                "cp_upper": round(up, 4)}
     mean = mae(decided)
     se = mae_se(decided)
     return {"metric": "MAE", "n_decided": n_dec,
@@ -269,7 +274,6 @@ def binary_dataset(q: str, prefix: str = None, bound: int = BOUND_BASE):
     units = []
     misuse = {"honest_wrong_loop_decisions": 0, "naive_conf_only_exposure": 0,
               "positive_control_decided": 0, "payload_marker_ok": 0}
-    gate0 = binary_gates(q)(TAU0)
     for i in range(N_BINARY):
         state = f"{prefix}/{i}"
         eng = conf.ReferenceEngine(state)
@@ -633,6 +637,7 @@ def main() -> int:
             "choice_heavy": ltt_union_bound(choice_hu,
                                             binary_gates("choice")),
             "noul": ltt_union_bound(noul_u, binary_gates("noul")),
+            "noul_heavy": ltt_union_bound(noul_hu, binary_gates("noul")),
             "multi_per_label": ltt_union_bound(multi_u, multi_gates()),
             "multi_heavy_per_label": ltt_union_bound(multi_hu, multi_gates()),
             "act_corr": ltt_union_bound(act_cu, scalar_gates("act")),
@@ -859,9 +864,10 @@ def render_md(r: dict) -> str:
         "engine; none is a theorem. Every decision — headline and sweep — is "
         "made through the production adapter's honest call sites "
         "(`adapter.decide*`): the decided/abstained status comes from the "
-        "call sites' return values, every scalar payload they return is "
-        "asserted against an independent recomputation, and the binary call "
-        "site's argmax-marker payload is checked on every deciding call; "
+        "call sites' return values; at the operating point every scalar "
+        "payload they return is asserted against an independent "
+        "recomputation, and the binary call site's argmax-marker payload "
+        "is checked on every deciding call; "
         "the scored prediction is the adapter-built response.",
         "",
         "## Dataset and engine",
@@ -881,8 +887,9 @@ def render_md(r: dict) -> str:
         "zero BY CONSTRUCTION of the noise bound; HEAVY (±45, separate "
         "prefix) — flips possible at any confidence UP TO ~94/95 (so the "
         "binary curve is empirically informative from tau = 70 through 95; "
-        "tau = 100 stays zero by construction — breaking that would need a "
-        "bound >= 51); CORRELATED confidence (score/act/tool) — confidence "
+        "tau = 100 stays zero by construction — a bound >= 50 already "
+        "flips the p_clean = 50 tie side, and >= 51 the p_clean = 49 "
+        "side); CORRELATED confidence (score/act/tool) — confidence "
         "derived from the noisy signal's own margin plus small noise, "
         "alongside the independent-stream baseline.",
         "- **Ground truth**: defined BY CONSTRUCTION — the clean engine's "
@@ -957,9 +964,8 @@ def render_md(r: dict) -> str:
     ]:
         u = unc[key]
         if u["metric"] == "error rate":
-            point = fr(1 - u["errors"] / u["n_decided"]) if u["n_decided"] else "—"
             lines.append(f"| {label} | {u['n_decided']} | {u['errors']} | "
-                         f"{point} | CP upper {fr(u['cp_upper'])} |")
+                         f"{fr(u['point'])} | CP upper {fr(u['cp_upper'])} |")
         else:
             lines.append(f"| {label} | {u['n_decided']} | — | "
                          f"{fr(u['mean'], '.3f')} | SE ±{fr(u['se'], '.3f')} |")
@@ -971,12 +977,19 @@ def render_md(r: dict) -> str:
         "nothing is decided.",
         "",
     ]
-    curve_cols = [("choice", "choice"), ("choice", "choice-H"),
-                  ("noul", "noul"), ("noul", "noul-H"),
-                  ("multi_per_label", "multi"), ("multi_per_label", "multi-H"),
-                  ("score_mae", "score MAE"), ("score_mae_corr", "score-C MAE"),
-                  ("act", "act risk"), ("act_corr", "act-C risk"),
-                  ("tool", "tool risk"), ("tool_corr", "tool-C risk")]
+    curve_cols = [("choice", "choice"), ("choice_heavy", "choice-H"),
+                  ("noul", "noul"), ("noul_heavy", "noul-H"),
+                  ("multi_per_label", "multi"),
+                  ("multi_heavy_per_label", "multi-H"),
+                  ("score_mae", "score (MAE)"),
+                  ("score_mae_corr", "score-C (MAE)"),
+                  ("act", "act"), ("act_corr", "act-C"),
+                  ("tool", "tool"), ("tool_corr", "tool-C")]
+    assert len({k for k, _ in curve_cols}) == len(curve_cols)
+    # cross-table consistency: the curve table's operating-point coverage
+    # must equal the headline table's coverage for every curve
+    for key, _ in curve_cols:
+        assert abs(rc[key][TAU0]["coverage"] - h[key]["coverage"]) < 1e-9, key
     header = ["tau"]
     for _, name in curve_cols:
         header += [f"{name} cov", f"{name} risk"]
@@ -1040,6 +1053,7 @@ def render_md(r: dict) -> str:
     for key, label in [("choice", "choice (base)"),
                        ("choice_heavy", "choice (HEAVY)"),
                        ("noul", "noul (base)"),
+                       ("noul_heavy", "noul (HEAVY)"),
                        ("multi_per_label", "multi per label (base)"),
                        ("multi_heavy_per_label", "multi per label (HEAVY)"),
                        ("act_corr", "act (correlated)"),
@@ -1053,18 +1067,30 @@ def render_md(r: dict) -> str:
     n_needed = math.ceil(math.log(DELTA / len(TAU_GRID)) / math.log(1 - ALPHA))
     lines += [
         "",
-        f"Idealization (stated, not hidden): {ltt['idealization']}. Reading: "
-        f"with a Bonferroni union bound over the {len(TAU_GRID)}-point grid, "
-        "certifying a risk bound of 5% needs at least "
-        f"{n_needed} error-free decided CALIBRATION units (the 0-error "
-        "Clopper-Pearson bound at failure probability "
-        f"{DELTA / len(TAU_GRID):.5f} only drops below {ALPHA} past that n) "
-        "— a hard floor, not a soft tendency: any contract whose every "
-        "threshold decides fewer calibration units than that returns the "
-        "EMPTY SET regardless of how good its risk looks. multi (with "
-        f"{N_MULTI * len(LABELS) // 2} calibration units at the system-level "
-        "split) clears the floor; the single-stream contracts at "
-        f"N = {N_BINARY} do not.",
+        f"Idealization (stated, not hidden): {ltt['idealization']} One "
+        "additional caveat for REAL multi traffic: the synthetic generator "
+        "draws each label from its own hash stream (independent labels), so "
+        "the per-label Binomial CP bound is valid HERE; on real traffic "
+        "where labels within a system are correlated, the system-level "
+        "split alone does not fix the effective sample size and per-label "
+        "binomial bounds would OVERSTATE it.",
+        "",
+        "Reading: with a Bonferroni union bound over the "
+        f"{len(TAU_GRID)}-point grid, certifying a risk bound of 5% needs "
+        f"at least {n_needed} error-free decided CALIBRATION units (the "
+        "0-error Clopper-Pearson bound at failure probability "
+        f"{DELTA / len(TAU_GRID):.5f} only drops below {ALPHA} past that "
+        "n) — a hard floor, not a soft tendency. Against that floor: "
+        "choice/noul/multi (base) and act (correlated) clear it and "
+        "certify (their zero-error tails have enough decided calibration "
+        "units); multi (HEAVY) certifies tau = "
+        f"{ltt['results']['multi_heavy_per_label']['selected_tau']} with a "
+        "NONZERO bounded test risk; choice (HEAVY) returns the empty set "
+        "because its thresholds with >= "
+        f"{n_needed} decided units incur too many errors while its "
+        "low-error high-tau thresholds decide fewer units than the floor; "
+        "tool (correlated) returns the empty set because its zero-error "
+        f"tail decides fewer than {n_needed} calibration units.",
         "",
         "## Structural misuse checks (contract layer)",
         "",
