@@ -990,6 +990,9 @@ def render_md(r: dict) -> str:
     # must equal the headline table's coverage for every curve
     for key, _ in curve_cols:
         assert abs(rc[key][TAU0]["coverage"] - h[key]["coverage"]) < 1e-9, key
+        r0, r1 = rc[key][TAU0]["risk"], h[key]["selective_risk"]
+        assert (r0 is None) == (r1 is None) and (
+            r0 is None or abs(r0 - r1) < 1e-9), (key, r0, r1)
     header = ["tau"]
     for _, name in curve_cols:
         header += [f"{name} cov", f"{name} risk"]
@@ -1067,7 +1070,7 @@ def render_md(r: dict) -> str:
     n_needed = math.ceil(math.log(DELTA / len(TAU_GRID)) / math.log(1 - ALPHA))
     lines += [
         "",
-        f"Idealization (stated, not hidden): {ltt['idealization']} One "
+        f"Idealization (stated, not hidden): {ltt['idealization']}. One "
         "additional caveat for REAL multi traffic: the synthetic generator "
         "draws each label from its own hash stream (independent labels), so "
         "the per-label Binomial CP bound is valid HERE; on real traffic "
@@ -1085,9 +1088,10 @@ def render_md(r: dict) -> str:
         "certify (their zero-error tails have enough decided calibration "
         "units); multi (HEAVY) certifies tau = "
         f"{ltt['results']['multi_heavy_per_label']['selected_tau']} with a "
-        "NONZERO bounded test risk; choice (HEAVY) returns the empty set "
-        "because its thresholds with >= "
-        f"{n_needed} decided units incur too many errors while its "
+        "NONZERO bounded test risk; choice and noul (HEAVY) return the "
+        "empty set "
+        "because their thresholds with >= "
+        f"{n_needed} decided units incur too many errors while their "
         "low-error high-tau thresholds decide fewer units than the floor; "
         "tool (correlated) returns the empty set because its zero-error "
         f"tail decides fewer than {n_needed} calibration units.",
@@ -1127,7 +1131,8 @@ def render_md(r: dict) -> str:
         "wrong-loop counter applies; this is a recorded design property, not "
         "a defect | — |",
         "| binary: call-site payloads (the argmax marker) correct on every "
-        f"deciding call | choice {ch['payload_marker_ok']}/"
+        f"deciding base-regime call at the operating point | choice "
+        f"{ch['payload_marker_ok']}/"
         f"{ch['positive_control_decided']}, noul {no['payload_marker_ok']}/"
         f"{no['positive_control_decided']} |",
         f"| score: decided PAYLOADS (from `decide_score`, BOTH confidence "
