@@ -55,43 +55,50 @@ def member (k v : String) : String := qs k ++ ": " ++ v
 
 /-! ## The shared `Response` core (choice) and the `noul` binary wrapper
 
-`Response` has 12 fields (4 data + 8 proofs); `BinaryResponse` has 3
-(1 data + 2 proofs). The matches below pin the FULL arity — a new Lean
-field fails this build. `loopIdx` is adapter metadata (the engine loop
-the response was read at; the Lean structure carries none) — the kind
-is `nat`, and the sample uses the pin's calibration loop 5. -/
+The matches below are NAMED-FIELD structure patterns covering EVERY
+field (proofs as `_`): a field RENAME breaks the build, a REORDER
+cannot misbind (names, not positions), and omitting a field is a
+compile error — the schema cannot drift from the structure silently.
+`loopIdx` is adapter metadata (the engine loop the response was read
+at; the Lean structure carries none) — the kind is `nat`, and the
+sample uses the pin's calibration loop 5. -/
 
 /-- The choice contract descriptor from a CONSTRUCTED `Response`. -/
 def choiceEntry (r : Response) (loopSample : Nat) : String :=
   match r with
-  | ⟨declared, probs, argmax, conf, _, _, _, _, _, _, _, _⟩ =>
+  | { declared := d, probs := ps, argmax := am, conf := cf, k_ge_2 := _,
+      declared_nodup := _, len_declared := _, conf_is_top := _,
+      argmax_mem := _, argmax_is_max := _, probs_le_100 := _, sum_100 := _ } =>
     "{" ++ member "fields"
-      (fldList [("declared", "list_string"), ("probs", "list_pct"),
+      (fldList [("declared", "declared_options"), ("probs", "probs_dist"),
                 ("argmax", "nat"), ("conf", "pct"), ("loopIdx", "nat")])
     ++ ", " ++ member "sample"
-      ("{" ++ member "declared" (strList declared)
-        ++ ", " ++ member "probs" (natList probs)
-        ++ ", " ++ member "argmax" (toString argmax)
-        ++ ", " ++ member "conf" (toString conf)
+      ("{" ++ member "declared" (strList d)
+        ++ ", " ++ member "probs" (natList ps)
+        ++ ", " ++ member "argmax" (toString am)
+        ++ ", " ++ member "conf" (toString cf)
         ++ ", " ++ member "loopIdx" (toString loopSample) ++ "}")
     ++ "}"
 
 /-- The noul contract descriptor from a CONSTRUCTED `BinaryResponse`:
-the declared pair is PROVEN to be exactly YES/NO (`declared_pair`), so
-the kind pins the two-element enum — the schema can enforce it. -/
+the declared pair is PROVEN to be exactly the YES/NO pair in this order
+(`declared_pair` — a `const`, not a free enum), so the schema enforces
+the exact pair. -/
 def noulEntry (r : BinaryResponse) (loopSample : Nat) : String :=
   match r with
-  | ⟨inner, _, _⟩ =>
+  | { response := inner, declared_len_2 := _, declared_pair := _ } =>
     match inner with
-    | ⟨declared, probs, argmax, conf, _, _, _, _, _, _, _, _⟩ =>
+    | { declared := d, probs := ps, argmax := am, conf := cf, k_ge_2 := _,
+        declared_nodup := _, len_declared := _, conf_is_top := _,
+        argmax_mem := _, argmax_is_max := _, probs_le_100 := _, sum_100 := _ } =>
       "{" ++ member "fields"
-        (fldList [("declared", "list_pair_yesno"), ("probs", "list_pct"),
+        (fldList [("declared", "list_pair_yesno"), ("probs", "probs_dist"),
                   ("argmax", "nat"), ("conf", "pct"), ("loopIdx", "nat")])
       ++ ", " ++ member "sample"
-        ("{" ++ member "declared" (strList declared)
-          ++ ", " ++ member "probs" (natList probs)
-          ++ ", " ++ member "argmax" (toString argmax)
-          ++ ", " ++ member "conf" (toString conf)
+        ("{" ++ member "declared" (strList d)
+          ++ ", " ++ member "probs" (natList ps)
+          ++ ", " ++ member "argmax" (toString am)
+          ++ ", " ++ member "conf" (toString cf)
           ++ ", " ++ member "loopIdx" (toString loopSample) ++ "}")
       ++ "}"
 
@@ -101,32 +108,35 @@ A label collection: unique non-empty labels, one binary decision per
 label. The element shape (`BinaryDecision` on the wire) is emitted as
 `element_fields` — the per-label decision object. -/
 
-/-- One per-label binary decision, serialized from its FULL arity
-(`BinaryResponse` → its inner `Response`). -/
+/-- One per-label binary decision, serialized from its NAMED-FIELD
+full pattern (`BinaryResponse` → its inner `Response`). -/
 def binDecJson (d : BinaryResponse) : String :=
   match d with
-  | ⟨inner, _, _⟩ =>
+  | { response := inner, declared_len_2 := _, declared_pair := _ } =>
     match inner with
-    | ⟨declared, probs, argmax, conf, _, _, _, _, _, _, _, _⟩ =>
-      "{" ++ member "declared" (strList declared)
-        ++ ", " ++ member "probs" (natList probs)
-        ++ ", " ++ member "argmax" (toString argmax)
-        ++ ", " ++ member "conf" (toString conf) ++ "}"
+    | { declared := d2, probs := ps, argmax := am, conf := cf, k_ge_2 := _,
+        declared_nodup := _, len_declared := _, conf_is_top := _,
+        argmax_mem := _, argmax_is_max := _, probs_le_100 := _, sum_100 := _ } =>
+      "{" ++ member "declared" (strList d2)
+        ++ ", " ++ member "probs" (natList ps)
+        ++ ", " ++ member "argmax" (toString am)
+        ++ ", " ++ member "conf" (toString cf) ++ "}"
 
 /-- The multi contract descriptor from a CONSTRUCTED `MultiResponse`. -/
 def multiEntry (m : MultiResponse) : String :=
   match m with
-  | ⟨labels, decisions, _, _, _⟩ =>
+  | { labels := ls, decisions := ds, len_match := _,
+      labels_nodup := _, labels_nonempty := _ } =>
     "{" ++ member "fields"
       (fldList [("labels", "list_string_unique"),
                 ("decisions", "list_binary_decision")])
     ++ ", " ++ member "element_fields"
-      (fldList [("declared", "list_pair_yesno"), ("probs", "list_pct"),
+      (fldList [("declared", "list_pair_yesno"), ("probs", "probs_dist"),
                 ("argmax", "nat"), ("conf", "pct")])
     ++ ", " ++ member "sample"
-      ("{" ++ member "labels" (strList labels)
+      ("{" ++ member "labels" (strList ls)
         ++ ", " ++ member "decisions"
-          ("[" ++ String.intercalate "," (decisions.map binDecJson) ++ "]")
+          ("[" ++ String.intercalate "," (ds.map binDecJson) ++ "]")
         ++ "}")
     ++ "}"
 
@@ -140,14 +150,15 @@ distribution via the named `exactEVnum` (never a literal). -/
 /-- The score contract descriptor from a CONSTRUCTED `ScoreResponse`. -/
 def scoreEntry (r : ScoreResponse) : String :=
   match r with
-  | ⟨value, confidence, confidenceLoopIdx, _, _⟩ =>
+  | { value := v, confidence := c, confidenceLoopIdx := li,
+      value_le_100 := _, conf_le_100 := _ } =>
     "{" ++ member "fields"
       (fldList [("value", "pct"), ("confidence", "pct"),
                 ("confidenceLoopIdx", "nat"), ("exact_num", "nat")])
     ++ ", " ++ member "sample"
-      ("{" ++ member "value" (toString value)
-        ++ ", " ++ member "confidence" (toString confidence)
-        ++ ", " ++ member "confidenceLoopIdx" (toString confidenceLoopIdx)
+      ("{" ++ member "value" (toString v)
+        ++ ", " ++ member "confidence" (toString c)
+        ++ ", " ++ member "confidenceLoopIdx" (toString li)
         ++ ", " ++ member "exact_num"
           (toString (exactEVnum ([(30, 40), (70, 60)] : List (Nat × Nat))))
         ++ "}")
@@ -160,11 +171,13 @@ their own per-entry scale proof (`cost_le_max` — cost ≤ MAX_COST=100);
 weights are plain `Nat` (normalization to 100 is a whole-distribution
 obligation, not a per-entry bound). -/
 
-/-- One cost entry, serialized from its FULL arity. -/
+/-- One cost entry on the WIRE: the Python mirror travels a
+`[cost, weight]` PAIR (the `CostEntry` structure's two fields in
+declaration order), not an object — the schema mirrors the wire. -/
 def costEntryJson (e : CostEntry) : String :=
   match e with
-  | ⟨cost, weight, _⟩ =>
-    "{" ++ member "cost" (toString cost) ++ ", " ++ member "weight" (toString weight) ++ "}"
+  | { cost := c, weight := w, cost_le_max := _ } =>
+    "[" ++ toString c ++ "," ++ toString w ++ "]"
 
 /-- One per-action cost distribution. -/
 def costDistJson (ds : List CostEntry) : String :=
@@ -173,22 +186,25 @@ def costDistJson (ds : List CostEntry) : String :=
 /-- The act contract descriptor from a CONSTRUCTED `ActResponse`. -/
 def actEntry (r : ActResponse) : String :=
   match r with
-  | ⟨actions, costDists, exactCostNums, selected, confidence, confidenceLoopIdx,
-     _, _, _, _, _, _, _, _, _, _⟩ =>
+  | { actions := as, costDists := cds, exactCostNums := nums, selected := sel,
+      confidence := c, confidenceLoopIdx := li, actions_nodup := _,
+      actions_nonempty := _, len_match := _, nums_match := _,
+      nums_eq_map := _, dists_normalized := _, sel_min := _,
+      sel_first := _, sel_mem := _, conf_le_100 := _ } =>
     "{" ++ member "fields"
       (fldList [("actions", "list_string_unique"), ("costDists", "list_cost_dist"),
-                ("exactCostNums", "list_nat"), ("selected", "string"),
+                ("exactCostNums", "list_cost_nums"), ("selected", "string"),
                 ("confidence", "pct"), ("confidenceLoopIdx", "nat")])
     ++ ", " ++ member "element_fields"
-      (fldList [("cost", "pct"), ("weight", "nat")])
+      (fldList [("cost_entry", "cost_entry")])
     ++ ", " ++ member "sample"
-      ("{" ++ member "actions" (strList actions)
+      ("{" ++ member "actions" (strList as)
         ++ ", " ++ member "costDists"
-          ("[" ++ String.intercalate "," (costDists.map costDistJson) ++ "]")
-        ++ ", " ++ member "exactCostNums" (natList exactCostNums)
-        ++ ", " ++ member "selected" (qs selected)
-        ++ ", " ++ member "confidence" (toString confidence)
-        ++ ", " ++ member "confidenceLoopIdx" (toString confidenceLoopIdx)
+          ("[" ++ String.intercalate "," (cds.map costDistJson) ++ "]")
+        ++ ", " ++ member "exactCostNums" (natList nums)
+        ++ ", " ++ member "selected" (qs sel)
+        ++ ", " ++ member "confidence" (toString c)
+        ++ ", " ++ member "confidenceLoopIdx" (toString li)
         ++ "}")
     ++ "}"
 
@@ -199,15 +215,16 @@ def actEntry (r : ActResponse) : String :=
 /-- The tool contract descriptor from a CONSTRUCTED `ToolResponse`. -/
 def toolEntry (r : ToolResponse) : String :=
   match r with
-  | ⟨tools, selected, confidence, confidenceLoopIdx, _, _, _, _⟩ =>
+  | { tools := ts, selected := sel, confidence := c, confidenceLoopIdx := li,
+      tools_nodup := _, tools_nonempty := _, sel_mem := _, conf_le_100 := _ } =>
     "{" ++ member "fields"
       (fldList [("tools", "list_string_unique"), ("selected", "string"),
                 ("confidence", "pct"), ("confidenceLoopIdx", "nat")])
     ++ ", " ++ member "sample"
-      ("{" ++ member "tools" (strList tools)
-        ++ ", " ++ member "selected" (qs selected)
-        ++ ", " ++ member "confidence" (toString confidence)
-        ++ ", " ++ member "confidenceLoopIdx" (toString confidenceLoopIdx)
+      ("{" ++ member "tools" (strList ts)
+        ++ ", " ++ member "selected" (qs sel)
+        ++ ", " ++ member "confidence" (toString c)
+        ++ ", " ++ member "confidenceLoopIdx" (toString li)
         ++ "}")
     ++ "}"
 
@@ -225,50 +242,67 @@ def qtypeList : List String := ["act", "tool", "choice", "noul", "score", "multi
 def binaryGateEntry : String :=
   "{" ++ member "fields" (fldList [("decision", "option_argmax")]) ++ "}"
 
-/-- A single-contract decision result's descriptor from its FULL arity
-(the payload option plus BOTH loop indices — the pairing travels).
-`payloadJson` is the payload's own serialization — for the score result
-the VALUE (`some v => toString v`), for act/tool the selected action /
-tool string — never the `"argmax"` gate-word. -/
-def resultEntry (name : String) (payloadKind payloadJson : String)
+/-- A single-contract decision result's descriptor from its NAMED-FIELD
+full pattern (the payload option plus BOTH loop indices — the pairing
+travels). TWO computed samples: `sample` (the gate DECIDES at an honest
+call site — the payload is the value / action / tool, never the
+confidence) and `abstain_sample` (the same gate DEFERS — a null
+payload), so both union branches are exercised by real gate output. -/
+def resultEntry (name : String) (payloadKind decided abstain : String)
     (confLoop calibLoop : Nat) : String :=
   "{" ++ member "fields"
     (fldList [(name, payloadKind), ("confLoopIdx", "nat"), ("calibLoopIdx", "nat")])
   ++ ", " ++ member "sample"
-    ("{" ++ member name payloadJson
+    ("{" ++ member name decided
+      ++ ", " ++ member "confLoopIdx" (toString confLoop)
+      ++ ", " ++ member "calibLoopIdx" (toString calibLoop)
+      ++ "}")
+  ++ ", " ++ member "abstain_sample"
+    ("{" ++ member name abstain
       ++ ", " ++ member "confLoopIdx" (toString confLoop)
       ++ ", " ++ member "calibLoopIdx" (toString calibLoop)
       ++ "}")
   ++ "}"
 
-/-- The multi decision result's descriptor from its FULL arity. -/
-def multiResultEntry (m : MultiDecisionResult) : String :=
-  match m with
-  | ⟨labels, decisions, _⟩ =>
+/-- The multi decision result's descriptor from its NAMED-FIELD full
+pattern, with a deciding and an abstaining computed sample. -/
+def multiResultEntry (mDecided mAbstain : MultiDecisionResult) : String :=
+  match mDecided with
+  | { labels := ls, decisions := ds, len_match := _ } =>
     "{" ++ member "fields"
       (fldList [("labels", "list_string"), ("decisions", "list_option_argmax")])
     ++ ", " ++ member "sample"
-      ("{" ++ member "labels" (strList labels)
+      ("{" ++ member "labels" (strList ls)
         ++ ", " ++ member "decisions"
           ("[" ++ String.intercalate ","
-            (decisions.map (fun d => match d with
+            (ds.map (fun d => match d with
               | some _ => qs "argmax" | none => "null")) ++ "]")
         ++ "}")
+    ++ ", " ++ member "abstain_sample"
+      (match mAbstain with
+       | { labels := ls2, decisions := ds2, len_match := _ } =>
+         "{" ++ member "labels" (strList ls2)
+           ++ ", " ++ member "decisions"
+             ("[" ++ String.intercalate ","
+               (ds2.map (fun d => match d with
+                 | some _ => qs "argmax" | none => "null")) ++ "]")
+           ++ "}")
     ++ "}"
 
-/-- The binary calibration's descriptor from its FULL arity. -/
+/-- The binary calibration's descriptor from its NAMED-FIELD full
+pattern. -/
 def binaryCalibEntry (c : Calib) : String :=
   match c with
-  | ⟨qtype, tau, loopIdx, _⟩ =>
+  | { qtype := qt, τ := tau, loopIdx := li, certified := _ } =>
     "{" ++ member "fields"
       (fldList [("qtype", "qtype_enum"), ("tau", "pct"), ("loopIdx", "nat")])
     ++ ", " ++ member "sample"
       ("{" ++ member "qtype"
-          (qs (match qtype with
+          (qs (match qt with
                | .act => "act" | .tool => "tool" | .choice => "choice"
                | .noul => "noul" | .score => "score" | .multi => "multi"))
         ++ ", " ++ member "tau" (toString tau)
-        ++ ", " ++ member "loopIdx" (toString loopIdx)
+        ++ ", " ++ member "loopIdx" (toString li)
         ++ "}")
     ++ "}"
 
@@ -312,25 +346,39 @@ def main (_args : List String) : IO UInt32 := do
         -- the demo results at HONEST call sites (loop match, conf >= tau)
         -- with the option payloads COMPUTED by the gates: the score
         -- result's payload is the VALUE (85), act/tool carry the
-        -- selected action / tool — never the confidence
+        -- selected action / tool — never the confidence; each result
+        -- also carries an ABSTAINING sample computed by the same gate
+        -- (wrong loop / below tau → null), so both union branches are
+        -- exercised by real gate output
         ++ ", " ++ member "score_result"
-          (resultEntry "value" "option_int"
+          (resultEntry "value" "option_value"
             (match gateScore ⟨50, by decide, 2⟩ score85of55 with
+             | some v => toString v | none => "null")
+            -- the ABSTAINING case: the calibration bound to loop 5 does
+            -- not apply to a confidence from loop 2 (wrong loop)
+            (match gateScore ⟨50, by decide, 5⟩ score85of55 with
              | some v => toString v | none => "null")
             score85of55.confidenceLoopIdx 2)
         ++ ", " ++ member "act_result"
           (resultEntry "action" "option_string"
             (match gateAct ⟨75, by decide, 2⟩ tie2Resp with
              | some a => qs a | none => "null")
+            -- ABSTAIN: wrong loop (calibration at 5, confidence at 2)
+            (match gateAct ⟨75, by decide, 5⟩ tie2Resp with
+             | some a => qs a | none => "null")
             tie2Resp.confidenceLoopIdx 2)
         ++ ", " ++ member "tool_result"
           (resultEntry "selected" "option_string"
             (match gateTool ⟨75, by decide, 2⟩ demoToolRespPos with
              | some t => qs t | none => "null")
+            -- ABSTAIN: wrong loop (calibration at 5, confidence at 2)
+            (match gateTool ⟨75, by decide, 5⟩ demoToolRespPos with
+             | some t => qs t | none => "null")
             demoToolRespPos.confidenceLoopIdx 2)
-        -- the multi sample at the DECIDING boundary (τ = conf = 50):
-        -- the per-label payload travels with the label mapping
-        ++ ", " ++ member "multi_result" (multiResultEntry (gateMulti 50 demoMultiTie))
+        -- the multi samples: DECIDING at the boundary (τ = conf = 50)
+        -- and ABSTAINING above it (τ = 75 > conf 50)
+        ++ ", " ++ member "multi_result"
+          (multiResultEntry (gateMulti 50 demoMultiTie) (gateMulti 75 demoMultiTie))
         ++ "}")
     ++ ", " ++ member "calibrations"
       ("{" ++ member "binary" (binaryCalibEntry binCalib)

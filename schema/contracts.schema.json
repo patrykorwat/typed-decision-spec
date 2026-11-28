@@ -11,7 +11,9 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "minItems": 2,
+          "uniqueItems": true
         },
         "probs": {
           "type": "array",
@@ -19,7 +21,8 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100
-          }
+          },
+          "minItems": 2
         },
         "argmax": {
           "type": "integer",
@@ -64,12 +67,15 @@
       "properties": {
         "declared": {
           "type": "array",
-          "items": {
-            "enum": [
-              "YES",
-              "NO"
-            ]
-          },
+          "prefixItems": [
+            {
+              "const": "YES"
+            },
+            {
+              "const": "NO"
+            }
+          ],
+          "items": false,
           "minItems": 2,
           "maxItems": 2
         },
@@ -79,7 +85,8 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100
-          }
+          },
+          "minItems": 2
         },
         "argmax": {
           "type": "integer",
@@ -134,7 +141,8 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/BinaryDecision"
-          }
+          },
+          "minItems": 1
         }
       },
       "required": [
@@ -217,14 +225,16 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/CostDist"
-          }
+          },
+          "minItems": 1
         },
         "exactCostNums": {
           "type": "array",
           "items": {
             "type": "integer",
             "minimum": 0
-          }
+          },
+          "minItems": 1
         },
         "selected": {
           "type": "string"
@@ -257,22 +267,22 @@
           ],
           "costDists": [
             [
-              {
-                "cost": 40,
-                "weight": 100
-              }
+              [
+                40,
+                100
+              ]
             ],
             [
-              {
-                "cost": 30,
-                "weight": 100
-              }
+              [
+                30,
+                100
+              ]
             ],
             [
-              {
-                "cost": 30,
-                "weight": 100
-              }
+              [
+                30,
+                100
+              ]
             ]
           ],
           "exactCostNums": [
@@ -335,12 +345,15 @@
       "properties": {
         "declared": {
           "type": "array",
-          "items": {
-            "enum": [
-              "YES",
-              "NO"
-            ]
-          },
+          "prefixItems": [
+            {
+              "const": "YES"
+            },
+            {
+              "const": "NO"
+            }
+          ],
+          "items": false,
           "minItems": 2,
           "maxItems": 2
         },
@@ -350,7 +363,8 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100
-          }
+          },
+          "minItems": 2
         },
         "argmax": {
           "type": "integer",
@@ -385,29 +399,22 @@
       ]
     },
     "CostEntry": {
-      "type": "object",
-      "properties": {
-        "cost": {
+      "type": "array",
+      "prefixItems": [
+        {
           "type": "integer",
           "minimum": 0,
           "maximum": 100
         },
-        "weight": {
+        {
           "type": "integer",
           "minimum": 0
         }
-      },
-      "required": [
-        "cost",
-        "weight"
       ],
-      "additionalProperties": false,
-      "examples": [
-        {
-          "cost": 40,
-          "weight": 100
-        }
-      ]
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "One cost entry as a [cost, weight] pair — the Lean CostEntry structure's two fields in declaration order; cost carries the per-entry scale proof cost_le_max (MAX_COST = 100)."
     },
     "CostDist": {
       "type": "array",
@@ -415,7 +422,7 @@
         "$ref": "#/$defs/CostEntry"
       },
       "minItems": 1,
-      "description": "One action's cost distribution (weights normalized to 100 — ActResponse.dists_normalized)."
+      "description": "One action's cost distribution (weights normalized to 100 — ActResponse.dists_normalized; the sum is enforced by the mirror, not JSON Schema)."
     },
     "BinaryGateDecision": {
       "type": "object",
@@ -431,9 +438,7 @@
         "decision"
       ],
       "additionalProperties": false,
-      "examples": [
-        {}
-      ]
+      "examples": []
     },
     "ScoreDecisionResult": {
       "type": "object",
@@ -442,7 +447,8 @@
           "anyOf": [
             {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "maximum": 100
             },
             {
               "type": "null"
@@ -467,6 +473,11 @@
       "examples": [
         {
           "value": 85,
+          "confLoopIdx": 2,
+          "calibLoopIdx": 2
+        },
+        {
+          "value": null,
           "confLoopIdx": 2,
           "calibLoopIdx": 2
         }
@@ -505,6 +516,11 @@
           "action": "rollback",
           "confLoopIdx": 2,
           "calibLoopIdx": 2
+        },
+        {
+          "action": null,
+          "confLoopIdx": 2,
+          "calibLoopIdx": 2
         }
       ]
     },
@@ -541,6 +557,11 @@
           "selected": "read",
           "confLoopIdx": 2,
           "calibLoopIdx": 2
+        },
+        {
+          "selected": null,
+          "confLoopIdx": 2,
+          "calibLoopIdx": 2
         }
       ]
     },
@@ -575,6 +596,14 @@
           ],
           "decisions": [
             "argmax"
+          ]
+        },
+        {
+          "labels": [
+            "alpha"
+          ],
+          "decisions": [
+            null
           ]
         }
       ]

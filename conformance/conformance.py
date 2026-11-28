@@ -386,13 +386,25 @@ def test_schema_artifacts_fresh() -> None:
     must equal the ones regenerated from the Lean schema export — Lean is
     the single source; a hand-edited artifact fails the suite.
 
-    Non-vacuity teeth: the comparator is first run against a corrupted
-    TEMP COPY and must FAIL (a tautological equality would pass forever);
-    the committed files are then compared unmodified. Requires lake (like
+    Beyond byte-drift, the schema is CONFORMED (issue #30 review P1/P2):
+    (i) every embedded example — computed in Lean, both the deciding and
+    the abstaining gate branch — validates against its own $def;
+    (ii) PRODUCTION ADAPTER outputs (build/decide_* over engine readouts)
+    validate against the schema — the mirror's wire and the schema cannot
+    diverge silently;
+    (iii) negative probes (boolean where integer is declared, floats,
+    out-of-bounds ints, a swapped YES/NO pair, extra fields) are
+    REJECTED — the "schema must reject booleans" requirement is tested,
+    not asserted;
+    (iv) non-vacuity teeth: a corrupted TEMP COPY of EITHER artifact must
+    fail the comparator the --check CLI path uses;
+    (v) no lax "number" type anywhere. Requires lake (like
     test_lean_export_matches_frozen — excluded under --fast)."""
     import tempfile
     import shutil
+    from dataclasses import asdict
     import gen_schema
+    import adapter
 
     d = gen_schema.lean_descriptor()
     schema_text, ts_text = gen_schema.render_artifacts(d)
@@ -400,30 +412,118 @@ def test_schema_artifacts_fresh() -> None:
     again = gen_schema.render_artifacts(d)
     assert schema_text == again[0] and ts_text == again[1], (
         "schema rendering is not deterministic")
-    # teeth: a corrupted temp copy must be detected
+    schema_doc = json.loads(schema_text)
+
+    # (i) every embedded example (computed in Lean) validates
+    for def_name, defn in schema_doc["$defs"].items():
+        for ex in defn.get("examples", []):
+            errs = gen_schema.validate_against_def(ex, def_name, schema_doc)
+            assert not errs, f"schema example for {def_name} invalid: {errs}"
+
+    # (ii) production adapter outputs validate against the schema
+    engine_out = {"loopIdx": 5, "declared": ["YES", "NO"], "probs": [70, 30]}
+    choice_obj = asdict(adapter.build("choice", engine_out))
+    noul_obj = asdict(adapter.build("noul", engine_out))
+    assert not gen_schema.validate_against_def(choice_obj, "ChoiceResponse",
+                                               schema_doc), (
+        "adapter choice output does NOT validate against ChoiceResponse")
+    assert not gen_schema.validate_against_def(noul_obj, "NoulResponse",
+                                               schema_doc), (
+        "adapter noul output does NOT validate against NoulResponse")
+    score_calib = {"tau": 50, "loopIdx": 2}
+    score_resp = adapter.build(
+        "score", {"loopIdx": 2, "dist": [[30, 40], [70, 60]], "confidence": 55})
+    score_res = adapter.decide_score_result(score_calib, score_resp)
+    assert not gen_schema.validate_against_def(asdict(score_resp), "ScoreResponse",
+                                               schema_doc), (
+        "adapter score output does NOT validate against ScoreResponse")
+    assert not gen_schema.validate_against_def(asdict(score_res),
+                                               "ScoreDecisionResult",
+                                               schema_doc), (
+        "adapter score result does NOT validate against ScoreDecisionResult")
+    act_calib = {"tau": 75, "loopIdx": 2}
+    act_resp = adapter.build(
+        "act", {"loopIdx": 2, "actions": ["deploy", "rollback"],
+                "costDists": [[[40, 100]], [[30, 100]]],
+                "confidence": 84})
+    act_res = adapter.decide_act_result(act_calib, act_resp)
+    assert not gen_schema.validate_against_def(asdict(act_resp), "ActResponse",
+                                               schema_doc), (
+        "adapter act output does NOT validate against ActResponse")
+    assert not gen_schema.validate_against_def(asdict(act_res),
+                                               "ActDecisionResult", schema_doc), (
+        "adapter act result does NOT validate against ActDecisionResult")
+    tool_resp = adapter.build(
+        "tool", {"loopIdx": 2, "tools": ["search", "read"], "selected": "read",
+                 "confidence": 84})
+    tool_res = adapter.decide_tool_result(act_calib, tool_resp)
+    assert not gen_schema.validate_against_def(asdict(tool_resp), "ToolResponse",
+                                               schema_doc), (
+        "adapter tool output does NOT validate against ToolResponse")
+    assert not gen_schema.validate_against_def(asdict(tool_res),
+                                               "ToolDecisionResult", schema_doc), (
+        "adapter tool result does NOT validate against ToolDecisionResult")
+    multi_resp = adapter.build(
+        "multi", {"labels": ["alpha", "beta"],
+                  "probs": [[70, 30], [20, 80]]})
+    multi_res = adapter.decide_multi(50, multi_resp)
+    assert not gen_schema.validate_against_def(asdict(multi_resp), "MultiResponse",
+                                               schema_doc), (
+        "adapter multi output does NOT validate against MultiResponse")
+    assert not gen_schema.validate_against_def(asdict(multi_res),
+                                               "MultiDecisionResult", schema_doc), (
+        "adapter multi result does NOT validate against MultiDecisionResult")
+
+    # (iii) negative probes MUST be rejected (booleans, floats, bounds,
+    # the swapped YES/NO pair, extra fields)
+    choice_def = schema_doc["$defs"]["ChoiceResponse"]
+    base = {"declared": ["YES", "NO"], "probs": [50, 50], "argmax": 0,
+            "conf": 50, "loopIdx": 5}
+    for mutation, label in [
+            ({"conf": True}, "boolean confidence"),
+            ({"conf": 50.5}, "float confidence"),
+            ({"conf": 101}, "conf above the Pct scale"),
+            ({"loopIdx": -1}, "negative loop index"),
+            ({"extra": 1}, "additionalProperties"),
+    ]:
+        inst = dict(base, **mutation)
+        errs = gen_schema.js_validate(inst, choice_def)
+        assert errs, f"schema ACCEPTED an invalid instance ({label})"
+    noul_def = schema_doc["$defs"]["NoulResponse"]
+    errs = gen_schema.js_validate(
+        {"declared": ["NO", "YES"], "probs": [70, 30], "argmax": 0,
+         "conf": 70, "loopIdx": 5}, noul_def)
+    assert errs, "schema ACCEPTED the swapped YES/NO pair (declared_pair)"
+
+    # (iv) teeth: a corrupted temp copy of EITHER artifact must fail the
+    # comparator that the --check CLI path calls
     tmp = Path(tempfile.mkdtemp())
     try:
-        (tmp / gen_schema.SCHEMA_PATH.name).write_text(
-            schema_text.replace('"ChoiceResponse"', '"Corrupted"', 1),
-            encoding="utf-8")
-        (tmp / gen_schema.TS_PATH.name).write_text(ts_text, encoding="utf-8")
-        try:
-            gen_schema.check_artifacts_dir(tmp, gen_schema.SCHEMA_PATH.name,
-                                           gen_schema.TS_PATH.name,
-                                           schema_text, ts_text)
-            raise AssertionError(
-                "schema drift comparator is vacuous — corruption passed")
-        except AssertionError as e:
-            if "vacuous" in str(e):
-                raise
+        for corrupt, which in [
+                (schema_text.replace('"ChoiceResponse"', '"Corrupted"', 1), "schema"),
+                (ts_text.replace("ChoiceResponse", "Corrupted", 1), "d.ts"),
+        ]:
+            (tmp / gen_schema.SCHEMA_PATH.name).write_text(
+                corrupt if which == "schema" else schema_text, encoding="utf-8")
+            (tmp / gen_schema.TS_PATH.name).write_text(
+                corrupt if which == "d.ts" else ts_text, encoding="utf-8")
+            try:
+                gen_schema.check_artifacts_dir(tmp, gen_schema.SCHEMA_PATH.name,
+                                               gen_schema.TS_PATH.name,
+                                               schema_text, ts_text)
+                raise AssertionError(
+                    f"schema drift comparator is vacuous — {which} corruption "
+                    "passed undetected")
+            except AssertionError as e:
+                if "vacuous" in str(e):
+                    raise
         # the committed artifacts themselves: byte-identical to the render
         gen_schema.check_artifacts_dir(gen_schema.SCHEMA_PATH.parent,
                                        gen_schema.SCHEMA_PATH.name,
                                        gen_schema.TS_PATH.name,
                                        schema_text, ts_text)
-        # strict-int semantics: the schema must use "integer" (rejects
-        # booleans in JSON Schema), never the lax "number"
-        schema_doc = json.loads(schema_text)
+        # (v) no lax "number" type anywhere (belt-and-braces beside the
+        # validator: an untyped {} or miskeyed subschema would slip past)
         found = []
 
         def walk(node):
@@ -437,7 +537,7 @@ def test_schema_artifacts_fresh() -> None:
                     walk(v)
 
         walk(schema_doc)
-        assert not found, "schema uses lax 'number' — booleans/floats would pass"
+        assert not found, "schema uses lax 'number' — floats would pass"
     finally:
         shutil.rmtree(tmp)
 
