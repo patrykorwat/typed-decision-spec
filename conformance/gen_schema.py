@@ -70,8 +70,10 @@ selection rules (min exact cost + first-declared tie-break,
 selected ∈ vocabulary), the loop-match rule between a calibration and
 the response it gates, and per-entry cost weights summing to 100.
 For the supervisory tables (#34, D-S7): the vocabulary-relative bounds
-(proposal index < len(observations), successor/step/trace index <
-len(states), verdict action index < len(actions)), the table length
+(proposal index < len(observations), successor/trace index <
+len(states), a run step's state element < len(states) while its
+counter element is bounded by the run budget, verdict action index <
+len(actions), interpret index < len(actions)), the table length
 matches (rows = states) and column rectilinearity (row length =
 len(actions) / len(observations)), `admissible ⇒ non-empty transition
 cell`, and the `safe` consistency (`safe[i][j] ↔ admissible ∧ ∀

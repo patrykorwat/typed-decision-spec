@@ -521,12 +521,16 @@ def test_schema_artifacts_fresh() -> None:
         "invariant": V["sup_invariant"], "transition": V["sup_transition"],
         "interpret": V["sup_interpret"], "safe": V["sup_safe"],
     }
-    assert not gen_schema.validate_against_def(
-        wire, "SupervisorySystem", schema_doc), (
-        "frozen sup_* tables do NOT validate against SupervisorySystem")
+    errs = gen_schema.validate_against_def(
+        wire, "SupervisorySystem", schema_doc)
+    assert not errs, (
+        f"frozen sup_* tables do NOT validate against SupervisorySystem: "
+        f"{errs}")
     assert wire == sup_def["examples"][0], (
         "frozen sup_* tables != the Lean-embedded demoWire sample")
     exp = _sup_expected_tables()
+    assert set(exp) == {f"sup_{k}" for k in wire}, (
+        "the mirror's expectation tables do not cover the wire fields")
     for k, want in exp.items():
         assert wire[k[len("sup_"):]] == want, (
             f"frozen {k} != the mirror's independent recomputation "
@@ -549,6 +553,13 @@ def test_schema_artifacts_fresh() -> None:
         V["exec_runtrace"], "BoundedRunTrace", schema_doc)
     assert not errs, (
         f"exec_runtrace does NOT validate against BoundedRunTrace: {errs}")
+    # the verdict def's Lean-emitted examples equal the frozen deciding /
+    # abstaining payloads (the triangle extends to the standalone defs)
+    vd = schema_doc["$defs"]["SupervisedVerdict"]["examples"]
+    assert vd == [{"action": V["saf_gated_decided"]},
+                  {"action": V["saf_gated_defers_below"]}], (
+        "SupervisedVerdict examples != the frozen deciding/abstaining "
+        "payloads")
 
     # (iii-c) negative probes rejected BY THE SCHEMA, not only by the
     # mirror (D-S7): everything shape-level must fail here; what the
@@ -586,6 +597,12 @@ def test_schema_artifacts_fresh() -> None:
                                  ["ready", "ready", "live", "failed"])),
         ("empty vocabulary",
          lambda w: w.__setitem__("observations", [])),
+        ("empty-string vocabulary entry (minLength)",
+         lambda w: w["states"].__setitem__(0, "")),
+        ("negative interpret index (anyOf)",
+         lambda w: w["interpret"][0].__setitem__(0, -1)),
+        ("boolean interpret index (anyOf)",
+         lambda w: w["interpret"][0].__setitem__(0, True)),
         ("empty proposals row",
          lambda w: w["proposals"].__setitem__(2, [])),
         ("duplicate proposal index in a row (depth-2 uniqueItems)",
@@ -605,6 +622,7 @@ def test_schema_artifacts_fresh() -> None:
     verdict_negatives = [
         ("negative action index", {"action": -1}),
         ("boolean action index", {"action": True}),
+        ("missing required action", {}),
         ("extra field in the verdict", {"action": 1, "extra": 2}),
     ]
     for label, inst in verdict_negatives:
@@ -2536,6 +2554,10 @@ def test_supervise_rejects() -> None:
         # deploy-from-ready is admissible but NOT safe (the failure
         # successor); forging safe[ready][deploy] = True must be caught
         t["safe"][0][1] = True
+    def forged_safe_false(t):
+        # the reverse direction: hold-from-ready IS safe; forging False
+        # must be caught too (the iff, not one implication)
+        t["safe"][0][0] = False
     def non_bool_safe(t):
         t["safe"][0][0] = 1                   # 0/1 in a boolean table
     def short_safe_row(t):
@@ -2556,6 +2578,7 @@ def test_supervise_rejects() -> None:
         ("unknown proposal observation", unknown_proposal),
         ("interpret result out of action vocabulary", bad_interpret),
         ("forged safe table (unsafe action marked safe)", forged_safe_true),
+        ("forged safe table (safe action marked unsafe)", forged_safe_false),
         ("non-bool entry in the safe table", non_bool_safe),
         ("safe row arity != admissible row arity", short_safe_row),
         ("duplicate state name", dup_state),

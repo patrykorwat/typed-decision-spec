@@ -334,11 +334,11 @@ verdict, the `BinaryGateDecision` precedent), and `BoundedRunStep` /
 `SupervisorySystem` sample is the `demoWire` serialization computed in
 Lean — never hand-transcribed tables — and the suite's drift test now
 closes the triangle on the schema side: the frozen `sup_*` tables (as
-assembled by the mirror's key order) validate against the def, EQUAL
+assembled in the schema's field order) validate against the def, EQUAL
 the Lean-embedded sample field-for-field, and equal the Python mirror's
 independent recomputation; the frozen `saf_gated_*` verdicts validate
 wrapped and the frozen `exec_*` shapes validate against the run defs;
-shape-level negative probes (bool/float/string/`-1`/`null` indices,
+31 shape-level negative probes (bool/float/string/`-1`/`null` indices,
 0/1 in boolean tables, missing/extra fields, non-unique/empty
 vocabularies, empty proposal rows, duplicate proposal/successor
 indices, flattened transition rows, empty outer tables, wrong-arity
