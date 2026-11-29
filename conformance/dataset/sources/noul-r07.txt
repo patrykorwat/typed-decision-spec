@@ -1,0 +1,11 @@
+Source: https://www.weather.gov/safety/cold-wind-chill-chart
+Retrieved: 2026-11-29
+License: Public domain (U.S. Government work)
+---
+The wind chill temperature is how cold people and animals feel when outside. [...] If the temperature is 0°F and the wind is blowing at 15 mph, the wind chill is -19°F. At this wind chill temperature, exposed skin can freeze in 30 minutes.
+
+Note: The Wind Chill Temperature is defined only for temperatures at or below 50°F and wind speeds above 3 mph.
+
+### +Does wind chill apply only to people and animals?
+
+- Yes, wind chill applies only to people and animals. The only effect wind chill has on inanimate objects, such as car radiators and water pipes, is to cool the object more quickly to the current air temperature. The inanimate object will NOT cool below the actual air temperature. [...]

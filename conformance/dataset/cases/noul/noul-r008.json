@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r008",
+  "cluster_id": "noul-cluster-r03",
+  "excerpt_path": "sources/noul-r03.txt",
+  "excerpt_sha256": "a149d19051c0efe795ee2012b8fa3b64d4eb1f9f4dd3e42c2e8ac7eff5f0390f",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.nhc.noaa.gov/aboutsshws.php"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is a hurricane rated Category 2 classified as a major hurricane?",
+  "split": "test"
+}

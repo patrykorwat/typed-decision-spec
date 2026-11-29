@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r022",
+  "cluster_id": "noul-cluster-r08",
+  "excerpt_path": "sources/noul-r08.txt",
+  "excerpt_sha256": "489ef50eb2449681c57f3ab5c93c9062bb9a4d14fa61c907d9840aee03634ac7",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.nist.gov/pml/owm/metric-si/si-units"
+  },
+  "qtype": "noul",
+  "question": "Does the excerpt state that the SI rests on a foundation of seven defining constants?",
+  "split": "dev"
+}

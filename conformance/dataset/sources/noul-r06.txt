@@ -1,0 +1,15 @@
+Source: https://www.rfc-editor.org/rfc/rfc3339.html
+Retrieved: 2026-11-29
+License: IETF Trust Legal Provisions (unlimited distribution; copyright notice preserved)
+---
+RFC 3339 - Date and Time on the Internet: Timestamps, Appendix C. Leap Years
+
+   Here is a sample C subroutine to calculate if a year is a leap year:
+
+   /* This returns non-zero if year is a leap year.  Must use 4 digit
+      year.
+    */
+   int leap_year(int year)
+   {
+       return (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
+   }

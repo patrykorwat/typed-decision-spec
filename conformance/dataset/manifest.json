@@ -173,6 +173,318 @@
       "split": "calibration"
     },
     {
+      "case_id": "noul-r001",
+      "cluster_id": "noul-cluster-r01",
+      "file_sha256": "d87b4d9583f4416c7dc2e75b43ea00837bf38036999b9669f8b27dfc45a8009b",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.archives.gov/founding-docs/constitution-transcript",
+      "split": "dev"
+    },
+    {
+      "case_id": "noul-r002",
+      "cluster_id": "noul-cluster-r01",
+      "file_sha256": "51587d7ad5a4155fd359122901c51ec5e8911700616ab18c9052503aec7340a8",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.archives.gov/founding-docs/constitution-transcript",
+      "split": "dev"
+    },
+    {
+      "case_id": "noul-r003",
+      "cluster_id": "noul-cluster-r01",
+      "file_sha256": "6012dfdd6e080507b53d51b9caf73e3e7e8ff1beaace294c1336aab70258bd41",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.archives.gov/founding-docs/constitution-transcript",
+      "split": "dev"
+    },
+    {
+      "case_id": "noul-r004",
+      "cluster_id": "noul-cluster-r02",
+      "file_sha256": "6f634db6dfdb607db50e27efa500482b2ad7d295a754593866930eba69bcabbb",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r005",
+      "cluster_id": "noul-cluster-r02",
+      "file_sha256": "cec6e774235dac4be8f24ac94bd3a36d40429a2b5407f93e1e330755cf662e7c",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r006",
+      "cluster_id": "noul-cluster-r02",
+      "file_sha256": "e723440f1933d5785406c26693f2903198fbf507afce690fe91c66527ed24105",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r007",
+      "cluster_id": "noul-cluster-r03",
+      "file_sha256": "857a2dd5cd6e4bff1cced5f02b77f62299bfec2c47a7bf53a8ddaaa90864d31e",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.nhc.noaa.gov/aboutsshws.php",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r008",
+      "cluster_id": "noul-cluster-r03",
+      "file_sha256": "f988468b785544c565e241152cb532ffbbb0fafdbe76e4d682c5fde7bab2312e",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.nhc.noaa.gov/aboutsshws.php",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r009",
+      "cluster_id": "noul-cluster-r03",
+      "file_sha256": "daba6a23cf62593b98b66676ff77ad78e00e810dc4139e5fb2b653609b20c96a",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.nhc.noaa.gov/aboutsshws.php",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r010",
+      "cluster_id": "noul-cluster-r04",
+      "file_sha256": "1ff7ada67fb16c356bd54be148678f8b7cb2e338d979111609a6b7b2a6f49eb2",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Open Government Licence v3.0 (attribution required)",
+      "source_ref": "https://www.gov.uk/income-tax-rates",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r011",
+      "cluster_id": "noul-cluster-r04",
+      "file_sha256": "fc9ba7597b98ca59cc83e706e8da2ca168c2508f3174bdfad95919264d574277",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Open Government Licence v3.0 (attribution required)",
+      "source_ref": "https://www.gov.uk/income-tax-rates",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r012",
+      "cluster_id": "noul-cluster-r04",
+      "file_sha256": "01a3da3f6c15d3124f8f5c251aad63b7121706350c61c04997c2809e6fe6cc33",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Open Government Licence v3.0 (attribution required)",
+      "source_ref": "https://www.gov.uk/income-tax-rates",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r013",
+      "cluster_id": "noul-cluster-r05",
+      "file_sha256": "a40390afe7650cd6a40aea2fd3322c467d83fab34ed6d8ad57b3044b82a0c275",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.archives.gov/founding-docs/amendments-11-27",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r014",
+      "cluster_id": "noul-cluster-r05",
+      "file_sha256": "2ddcf907c99210d920793bcbe26d80b925122b8ad5825cc80af6bd2ba43e73cd",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.archives.gov/founding-docs/amendments-11-27",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r015",
+      "cluster_id": "noul-cluster-r05",
+      "file_sha256": "ca2465cb75d53fd0b2e3634222fbdb4d7c215147e0ef02355849dfb63c235f0d",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.archives.gov/founding-docs/amendments-11-27",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r016",
+      "cluster_id": "noul-cluster-r06",
+      "file_sha256": "65dfdfbb38266840b663d56b4bae2aeb2b0f7c3ef30663138ccbbb4e0857dda3",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+      "source_ref": "https://www.rfc-editor.org/rfc/rfc3339.html",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r017",
+      "cluster_id": "noul-cluster-r06",
+      "file_sha256": "2c688c163a71cd6da346b70a141bf3b8e8669ac70b5aa84afc06e9f537577f20",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+      "source_ref": "https://www.rfc-editor.org/rfc/rfc3339.html",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r018",
+      "cluster_id": "noul-cluster-r06",
+      "file_sha256": "27f41e1f4caf9ef5c658f6b81c74c72cadf5a23e77692c86f3a3e47577814952",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+      "source_ref": "https://www.rfc-editor.org/rfc/rfc3339.html",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r019",
+      "cluster_id": "noul-cluster-r07",
+      "file_sha256": "6ffede823d260b001ab0d2ea2a6dc769e1d8586c85c628d928491e523a96c838",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.weather.gov/safety/cold-wind-chill-chart",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r020",
+      "cluster_id": "noul-cluster-r07",
+      "file_sha256": "ec05ee3bcba84cdc24fa0341bac0e3237dbeaf2c32ac9a92ac71af03fde5c954",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.weather.gov/safety/cold-wind-chill-chart",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r021",
+      "cluster_id": "noul-cluster-r07",
+      "file_sha256": "19f2f925760b4151160155dc16507c03bf8762c08b0cccb7bfe627ba189d1e23",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.weather.gov/safety/cold-wind-chill-chart",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r022",
+      "cluster_id": "noul-cluster-r08",
+      "file_sha256": "58ebbdba2753ee6003db84872e91038c5e5fb8428cb6462b4febe8df87b4f428",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.nist.gov/pml/owm/metric-si/si-units",
+      "split": "dev"
+    },
+    {
+      "case_id": "noul-r023",
+      "cluster_id": "noul-cluster-r08",
+      "file_sha256": "7d70ee935d75121c30ac7f8ba55ec237fb61aa93723bab6a0af6ca507e22f0a6",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.nist.gov/pml/owm/metric-si/si-units",
+      "split": "dev"
+    },
+    {
+      "case_id": "noul-r024",
+      "cluster_id": "noul-cluster-r08",
+      "file_sha256": "3e197905bbf9cd80b5a5c5ba48a3b7b750083add2968b06d4d4001917e61390e",
+      "labeler_date": "2026-11-29",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.nist.gov/pml/owm/metric-si/si-units",
+      "split": "dev"
+    },
+    {
       "case_id": "noul-s001",
       "cluster_id": "noul-cluster-001",
       "file_sha256": "2f58e03fcbe625f79dc3095272adbb63dcb3293dce922bddceb641caf2de67a7",
@@ -292,7 +604,7 @@
     {
       "case_id": "noul-s010",
       "cluster_id": "noul-cluster-010",
-      "file_sha256": "4d356f2c97a323ca2e9330b66bb8666b9a1945bd17f270fc4c9496e5f6f9e60f",
+      "file_sha256": "01acc50f138c59f8d70f6de622c9293480134182656a2374fe0c6ae706e3d5e5",
       "labeler_date": "2026-11-29",
       "labeler_identity": "human:porwat",
       "labeler_procedure": "construction:excerpt-entailment",
@@ -300,7 +612,7 @@
       "source_kind": "by-construction",
       "source_license": "CC0-1.0",
       "source_ref": "seed-bulletin-010",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "case_id": "noul-s011",
@@ -448,13 +760,21 @@
   ],
   "created": "2026-11-29",
   "dataset_inputs": {
-    "mapping_table_hash": "b44548770ebe560cb43efe175103296603b9a0cc01d76637fd518c7c8f29ed83",
+    "mapping_table_hash": "93f547c1f63fc3a07972d3e54d1c9ff5cb289d9e95874a457fcb2a03406e030f",
     "procedure_spec_hashes": {
       "tool-spec-alpha": "bc6ac4fa11428113f8ad6338cd7be4692583e79958584f792317e0d018eb436f",
       "tool-spec-beta": "fd6b924ff4ee685a12875e4f49a36bc3e2567e354f18d75bc87a1603b01fd816",
       "tool-spec-gamma": "1bede090921d16bb21eb107210cd21356e76b7f4d59251edb12347cf50e59cd6"
     },
     "source_archive_hashes": {
+      "noul-r01": "177dbefc9962e2d2651a09518fdfedc36634f29356e4c3963ca05c2fd77e9057",
+      "noul-r02": "efe687106ea0dc80cf5259f05e700fa22ab088d10de28d9b26928853cc44bff8",
+      "noul-r03": "a149d19051c0efe795ee2012b8fa3b64d4eb1f9f4dd3e42c2e8ac7eff5f0390f",
+      "noul-r04": "d2bd16cc5fac82b4a52c0d041572a7a5da063171b6e3204e23203329c0f85a22",
+      "noul-r05": "f6f7a91117b503ad94308004f430499c94f28890b8a5e46c19375484e2b7b10d",
+      "noul-r06": "356d914d687d3e184385f28b8ebc57c30452d06fc69990a4b712973ce165cf9b",
+      "noul-r07": "c4da78dff73187d247aba5e0bc59031f16ad4e06f36ba544f3d115202800026d",
+      "noul-r08": "489ef50eb2449681c57f3ab5c93c9062bb9a4d14fa61c907d9840aee03634ac7",
       "noul-s001": "893fe4d014300b09c466860672e142d2f65f42dd5c5cdd8169e6a42cfc259323",
       "noul-s002": "56d55160141331f5b41671b4aed6a0fa283f9715509ac83fb7f2496a0a93d574",
       "noul-s003": "19d79a939a0c3eb46030ece4a817dfeaf2b1cf395cf7d7b92bb60aa9abce9abc",
@@ -469,12 +789,12 @@
       "noul-s012": "d61757c746b255cfa3b2ccf8603e4a35286dc108cf9fef60a978832bc5c8a9dd"
     },
     "split_hashes": {
-      "calibration": "2d48cde8e15749bbb2bcd0ca16e870d6c4495bd5e31ed626af6c207bb53550a2",
-      "dev": "3a84f54f5bb7f99802629f49f04dea89b85cd48b75c35e3d784a7aecf01c4ffc",
-      "test": "a9efaa45d4770cac7db63cbce8076f85e7bc42e7000f3432cb9efc1f019531d1"
+      "calibration": "ec9ec5900d6561eebc5f41a5e5c99e6c6f75e3985235f08ceec2dfafe5c117c1",
+      "dev": "5d9b70613fcb525a33adf0f125d2be5540ca52716228e6eebb3e58dbdc40738c",
+      "test": "504498a9f85998ff0c02b57c8bbe09b1e2ed9eb3b8e7d81d92722580a615fce9"
     }
   },
-  "dataset_sha256": "ed2baf0ff558d6c1717683c9520a3b8cbd8a65f55fa38ef825ee673c5758e16d",
+  "dataset_sha256": "bf231ca0547f30bc5bafd4a5b18ffe4b6963638400232016eb6272e3fd02ac79",
   "freeze_state": "draft",
   "per_type": {
     "act": {
@@ -503,7 +823,7 @@
         "test_min_clusters": 50
       },
       "ideal_zero_abstention_floor": {
-        "n_test": 4,
+        "n_test": 14,
         "rule": "3/n_test"
       },
       "second_labeler": {
@@ -546,16 +866,16 @@
   ],
   "splits": {
     "calibration": {
-      "case_count": 10,
-      "sha256": "2d48cde8e15749bbb2bcd0ca16e870d6c4495bd5e31ed626af6c207bb53550a2"
+      "case_count": 18,
+      "sha256": "ec9ec5900d6561eebc5f41a5e5c99e6c6f75e3985235f08ceec2dfafe5c117c1"
     },
     "dev": {
-      "case_count": 10,
-      "sha256": "3a84f54f5bb7f99802629f49f04dea89b85cd48b75c35e3d784a7aecf01c4ffc"
+      "case_count": 16,
+      "sha256": "5d9b70613fcb525a33adf0f125d2be5540ca52716228e6eebb3e58dbdc40738c"
     },
     "test": {
-      "case_count": 11,
-      "sha256": "a9efaa45d4770cac7db63cbce8076f85e7bc42e7000f3432cb9efc1f019531d1"
+      "case_count": 21,
+      "sha256": "504498a9f85998ff0c02b57c8bbe09b1e2ed9eb3b8e7d81d92722580a615fce9"
     }
   }
 }

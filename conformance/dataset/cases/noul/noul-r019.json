@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r019",
+  "cluster_id": "noul-cluster-r07",
+  "excerpt_path": "sources/noul-r07.txt",
+  "excerpt_sha256": "c4da78dff73187d247aba5e0bc59031f16ad4e06f36ba544f3d115202800026d",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.weather.gov/safety/cold-wind-chill-chart"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is the Wind Chill Temperature defined for a wind speed of 2 mph?",
+  "split": "calibration"
+}

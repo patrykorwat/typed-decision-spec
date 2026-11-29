@@ -185,11 +185,27 @@ def test_tooth_check6_bad_weight_sum() -> None:
 
 
 def test_tooth_check7_noul_imbalance() -> None:
+    # Corpus-size-robust tamper: flip every noul YES gold in one split so
+    # the YES share drops to 0% (a single flip was enough for the 12-case
+    # M1 seed but goes silent once a split holds enough cases that one
+    # flip stays inside the band; flipping ALL golds would keep a
+    # perfectly balanced split balanced — only the YES side moves the
+    # share out of [40%, 60%]).
     def mutate(tmp: Path) -> None:
-        p = tmp / "cases" / "noul" / "noul-s001.json"
-        case = json.loads(p.read_text(encoding="utf-8"))
-        case["gold"] = "NO" if case["gold"] == "YES" else "YES"
-        p.write_text(json.dumps(case, indent=2) + "\n", encoding="utf-8")
+        target = None
+        flipped = 0
+        for p in sorted((tmp / "cases" / "noul").glob("*.json")):
+            case = json.loads(p.read_text(encoding="utf-8"))
+            if target is None:
+                target = case["split"]
+            if case["split"] != target:
+                continue
+            if case["gold"] != "YES":
+                continue
+            case["gold"] = "NO"
+            p.write_text(json.dumps(case, indent=2) + "\n", encoding="utf-8")
+            flipped += 1
+        assert target is not None and flipped > 0
     _tampered_fails(mutate, "check7")
 
 

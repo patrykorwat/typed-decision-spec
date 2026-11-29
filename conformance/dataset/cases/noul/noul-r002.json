@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r002",
+  "cluster_id": "noul-cluster-r01",
+  "excerpt_path": "sources/noul-r01.txt",
+  "excerpt_sha256": "177dbefc9962e2d2651a09518fdfedc36634f29356e4c3963ca05c2fd77e9057",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.archives.gov/founding-docs/constitution-transcript"
+  },
+  "qtype": "noul",
+  "question": "Does the excerpt require a Representative to have been a Citizen of the United States for seven Years?",
+  "split": "dev"
+}

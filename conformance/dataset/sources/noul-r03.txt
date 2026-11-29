@@ -1,0 +1,9 @@
+Source: https://www.nhc.noaa.gov/aboutsshws.php
+Retrieved: 2026-11-29
+License: Public domain (U.S. Government work)
+---
+The Saffir-Simpson Hurricane Wind Scale is a 1 to 5 rating based only on a hurricane's maximum sustained wind speed. [...] While all hurricanes produce life-threatening winds, hurricanes rated Category 3 and higher are known as major hurricanes*. [...]
+
+| Category | Sustained Winds | Types of Damage Due to Hurricane Winds |
+| 2 | 96-110 mph 83-95 kt 154-177 km/h | Extremely dangerous winds will cause extensive damage: [...] |
+| 5 (major) | 157 mph or higher 137 kt or higher 252 km/h or higher | Catastrophic damage will occur: [...] |

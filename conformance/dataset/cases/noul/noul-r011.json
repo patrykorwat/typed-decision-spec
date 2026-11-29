@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r011",
+  "cluster_id": "noul-cluster-r04",
+  "excerpt_path": "sources/noul-r04.txt",
+  "excerpt_sha256": "d2bd16cc5fac82b4a52c0d041572a7a5da063171b6e3204e23203329c0f85a22",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/income-tax-rates"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does a person whose income is £130,000 receive a Personal Allowance?",
+  "split": "test"
+}

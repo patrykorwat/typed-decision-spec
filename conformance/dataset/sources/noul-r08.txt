@@ -1,0 +1,9 @@
+Source: https://www.nist.gov/pml/owm/metric-si/si-units
+Retrieved: 2026-11-29
+License: Public domain (U.S. Government work)
+---
+The SI rests on a foundation of seven (7) defining constants: the cesium hyperfine splitting frequency, the speed of light in vacuum, the Planck constant, the elementary charge (i.e. the charge on a proton), the Boltzmann constant, the Avogadro constant, and the luminous efficacy of a specified monochromatic source.
+
+The SI is made up of 7 base units that define the 22 derived units with special names and symbols [...]
+
+Twenty-four prefixes ranging from 10 30 to 10 −30, are currently recognized for use.

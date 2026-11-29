@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r013",
+  "cluster_id": "noul-cluster-r05",
+  "excerpt_path": "sources/noul-r05.txt",
+  "excerpt_sha256": "f6f7a91117b503ad94308004f430499c94f28890b8a5e46c19375484e2b7b10d",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.archives.gov/founding-docs/amendments-11-27"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, may a person who has held the office of President for more than two years of a term to which some other person was elected President be elected to the office of the President more than once?",
+  "split": "calibration"
+}

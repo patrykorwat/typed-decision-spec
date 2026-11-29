@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r004",
+  "cluster_id": "noul-cluster-r02",
+  "excerpt_path": "sources/noul-r02.txt",
+  "excerpt_sha256": "efe687106ea0dc80cf5259f05e700fa22ab088d10de28d9b26928853cc44bff8",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html"
+  },
+  "qtype": "noul",
+  "question": "Does the excerpt list the mean surface gravity of Mars as greater than 4 m/s2?",
+  "split": "test"
+}

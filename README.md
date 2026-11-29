@@ -824,6 +824,34 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.25** (2026-11-29, #44 — R2 M2 batch 1: the first REAL-SOURCE noul
+  cases, Python+data only under the #51 Lean freeze): 24 cases over 8
+  archived sources (`cases/noul/noul-r001..r024`, clusters
+  `noul-cluster-r01..r08`, ≤ 3 cases per cluster) — verbatim
+  byte-bounded excerpts with source URL, retrieval date, and license
+  recorded in the excerpt file (U.S. Government public domain × 6, OGL
+  v3.0 × 1, IETF Trust Legal Provisions × 1: US Constitution Article I,
+  NASA Mars fact sheet, NOAA Saffir-Simpson scale, GOV.UK income-tax
+  bands, Constitution Amendments XXII/XXVI/XXVII, RFC 3339 Appendix C,
+  NWS wind chill, NIST SI units). Questions are open-book (R2-D1b),
+  unambiguously worded (R2-D6) over boundary ages, wind thresholds,
+  tax-band edges, leap-year centuries, and explicit exception clauses;
+  batch balance exactly 12 YES / 12 NO, per-split 5/5, 6/6, 7/7
+  (check 7). Mapping table REGENERATED over the grown cluster list with
+  the recorded seed r2-m1-seed-4 (the re-cut moved seed clusters too —
+  case split fields synced mechanically, visible diff); manifest +
+  dataset_sha256 rebuilt canonically. Per-case noul labeler identity is
+  `agent:glm` (honest construction labeler; the manifest authorship
+  block already discloses the glm authoring family as
+  disclosed_not_independent — human review per the R2-D5 SLA happens at
+  the M3 freeze). Tooth fix: `test_tooth_check7_noul_imbalance` was
+  corpus-size-sensitive (a single gold flip stays inside the [40, 60%]
+  band once a split grows past ~5 cases; flipping ALL golds keeps a
+  balanced split balanced) — the tamper now flips every YES gold in one
+  split (0% share) and asserts the flip is non-empty. Batch 1 of the
+  R2-D5 authoring volumes (noul dev/calib/test = 20/80/200 real cases
+  at M2 completion; the machinery seed is replaced at M2 end). Suite
+  77/77 with full Lean export, exit 0; zero Lean/frozen changes.
 * **v2.24** (2026-11-29, #44 — R2 M1: dataset machinery lands, Python+
   docs only under the #51 Lean freeze): `conformance/dataset/` —
   `schema.json` (Manifest + per-type case schemas, draft 2020-12:
@@ -1564,10 +1592,20 @@ longer holds fails the build loudly instead of silently drifting.
     over committed excerpts; the winning split seed r2-m1-seed-4 is
     found by a documented deterministic search over the check-7 balance
     guards, not hand-picked)
+  * `build_real_noul_batch1.py` — M2 batch 1 (v2.25): the first 24
+    REAL-SOURCE noul cases over 8 archived sources (verbatim
+    byte-bounded excerpts with URL + retrieval date + license recorded;
+    open-book unambiguous questions over stated thresholds and exception
+    clauses; 12 YES / 12 NO; the mapping table regenerated over the
+    grown cluster list with the recorded seed). Batches accumulate to
+    the R2-D5 volumes (noul 20/80/200) and replace the machinery seed
+    at M2 completion
   * `test_dataset.py` — 20 suite tests: the honest corpus passes draft
     checks; EVERY check is tooth-tested by tampering a COPY (hash edits,
     cluster moves, hand-edited gold, invocation-success field, missing
-    provenance, imbalance, denylist hit, undisclosed authoring family);
+    provenance, imbalance — the check-7 tamper flips every YES gold in
+    one split so it stays discriminating at any corpus size, denylist
+    hit, undisclosed authoring family);
     frozen-mode floors proven non-vacuous; labeler units (strict ints,
     tie-break, margins, table semantics, kappa values, import
     independence)

@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r017",
+  "cluster_id": "noul-cluster-r06",
+  "excerpt_path": "sources/noul-r06.txt",
+  "excerpt_sha256": "356d914d687d3e184385f28b8ebc57c30452d06fc69990a4b712973ce165cf9b",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc3339.html"
+  },
+  "qtype": "noul",
+  "question": "According to the leap-year rule in the excerpt, is the year 1900 a leap year?",
+  "split": "calibration"
+}

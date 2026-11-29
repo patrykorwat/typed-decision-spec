@@ -1,0 +1,18 @@
+Source: https://www.gov.uk/income-tax-rates
+Retrieved: 2026-11-29
+License: Open Government Licence v3.0 (attribution required)
+---
+Your tax-free Personal Allowance
+
+The standard Personal Allowance is £12,570, which is the amount of income you do not have to pay tax on.
+
+If you earn more than £100,000
+
+Your personal allowance goes down by £1 for every £2 that your adjusted net income is above £100,000. This means your allowance is zero if your income is £125,140 or above.
+
+Income Tax rates and bands
+| Band              | Taxable income      | Tax rate |
+| Personal Allowance| Up to £12,570       | 0%       |
+| Basic rate        | £12,571 to £50,270  | 20%      |
+| Higher rate       | £50,271 to £125,140 | 40%      |
+| Additional rate   | over £125,140       | 45%      |

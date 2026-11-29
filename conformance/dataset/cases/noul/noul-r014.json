@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r014",
+  "cluster_id": "noul-cluster-r05",
+  "excerpt_path": "sources/noul-r05.txt",
+  "excerpt_sha256": "f6f7a91117b503ad94308004f430499c94f28890b8a5e46c19375484e2b7b10d",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.archives.gov/founding-docs/amendments-11-27"
+  },
+  "qtype": "noul",
+  "question": "Does the excerpt protect the right of citizens of the United States who are nineteen years of age to vote?",
+  "split": "calibration"
+}

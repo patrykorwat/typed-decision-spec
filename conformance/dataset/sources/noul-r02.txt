@@ -1,0 +1,12 @@
+Source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html
+Retrieved: 2026-11-29
+License: Public domain (U.S. Government work)
+---
+Mars Fact Sheet - Mars/Earth Comparison (bulk parameters, excerpt of table rows):
+
+|                              | Mars    | Earth   | Ratio (Mars/Earth) |
+| Mass (10 24 kg)              | 0.64169 | 5.9722  | 0.107              |
+| Surface gravity (mean) (m/s 2)| 3.73   | 9.82    | 0.380              |
+| Escape velocity (km/s)       | 5.03    | 11.19   | 0.450              |
+| Number of natural satellites | 2       | 1       |                    |
+| Sidereal rotation period (hrs)| 24.6229| 23.9345 | 1.029              |
