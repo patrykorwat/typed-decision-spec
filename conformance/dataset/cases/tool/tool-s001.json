@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-s001",
+  "cluster_id": "tool-cluster-alpha",
+  "distractor_tool": "draft_report",
+  "gold_tool": "scan_inventory",
+  "prompt": "Procedure tool-spec-alpha (full text below) and the current state 'state-idling'. Choose the correct NEXT TOOL from the declared vocabulary ['scan_inventory', 'draft_report', 'publish_summary'].\n\n# Procedure: quarterly depot inventory\n\n1. While the depot record is state-idling, the next step is scan_inventory.\n2. Once the shelves are scanned (state-scanned), the next step is draft_report.\n3. Once the report is drafted (state-drafted), the next step is publish_summary.\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "CC0-1.0",
+    "source_ref": "tool-spec-alpha"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-alpha",
+  "split": "calibration",
+  "state": "state-idling",
+  "vocabulary": [
+    "scan_inventory",
+    "draft_report",
+    "publish_summary"
+  ]
+}

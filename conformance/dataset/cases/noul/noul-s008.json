@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-s008",
+  "cluster_id": "noul-cluster-008",
+  "excerpt_path": "sources/noul-s008.txt",
+  "excerpt_sha256": "ac93f21b79ab77d061195214e16b0b89148de970a9aac89d3279c5530c903b3c",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "human:porwat",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "seed-bulletin-008"
+  },
+  "qtype": "noul",
+  "question": "Does the bulletin require a full permit for a 30 square meter garden structure?",
+  "split": "test"
+}

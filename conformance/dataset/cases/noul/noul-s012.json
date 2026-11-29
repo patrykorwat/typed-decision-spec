@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-s012",
+  "cluster_id": "noul-cluster-012",
+  "excerpt_path": "sources/noul-s012.txt",
+  "excerpt_sha256": "d61757c746b255cfa3b2ccf8603e4a35286dc108cf9fef60a978832bc5c8a9dd",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "human:porwat",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "seed-bulletin-012"
+  },
+  "qtype": "noul",
+  "question": "Does the bulletin charge for parking on Saturday at 10:00?",
+  "split": "test"
+}

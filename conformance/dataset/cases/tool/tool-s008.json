@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-s008",
+  "cluster_id": "tool-cluster-gamma",
+  "distractor_tool": "fetch_records",
+  "gold_tool": "reconcile_totals",
+  "prompt": "Procedure tool-spec-gamma (full text below) and the current state 'state-fetched'. Choose the correct NEXT TOOL from the declared vocabulary ['fetch_records', 'reconcile_totals', 'file_report'].\n\n# Procedure: grant reconciliation\n\n1. While the ledger is state-empty, the next step is fetch_records.\n2. After records arrive (state-fetched), the next step is reconcile_totals.\n3. After totals reconcile (state-reconciled), the next step is file_report.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "CC0-1.0",
+    "source_ref": "tool-spec-gamma"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-gamma",
+  "split": "dev",
+  "state": "state-fetched",
+  "vocabulary": [
+    "fetch_records",
+    "reconcile_totals",
+    "file_report"
+  ]
+}

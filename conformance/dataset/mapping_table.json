@@ -1,0 +1,133 @@
+{
+  "assignments": [
+    {
+      "cluster_id": "act-cluster-001",
+      "qtype": "act",
+      "split": "test"
+    },
+    {
+      "cluster_id": "act-cluster-002",
+      "qtype": "act",
+      "split": "test"
+    },
+    {
+      "cluster_id": "act-cluster-003",
+      "qtype": "act",
+      "split": "dev"
+    },
+    {
+      "cluster_id": "act-cluster-004",
+      "qtype": "act",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "act-cluster-005",
+      "qtype": "act",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "act-cluster-006",
+      "qtype": "act",
+      "split": "dev"
+    },
+    {
+      "cluster_id": "act-cluster-007",
+      "qtype": "act",
+      "split": "dev"
+    },
+    {
+      "cluster_id": "act-cluster-008",
+      "qtype": "act",
+      "split": "test"
+    },
+    {
+      "cluster_id": "act-cluster-009",
+      "qtype": "act",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "noul-cluster-001",
+      "qtype": "noul",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "noul-cluster-002",
+      "qtype": "noul",
+      "split": "dev"
+    },
+    {
+      "cluster_id": "noul-cluster-003",
+      "qtype": "noul",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "noul-cluster-004",
+      "qtype": "noul",
+      "split": "dev"
+    },
+    {
+      "cluster_id": "noul-cluster-005",
+      "qtype": "noul",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "noul-cluster-006",
+      "qtype": "noul",
+      "split": "test"
+    },
+    {
+      "cluster_id": "noul-cluster-007",
+      "qtype": "noul",
+      "split": "dev"
+    },
+    {
+      "cluster_id": "noul-cluster-008",
+      "qtype": "noul",
+      "split": "test"
+    },
+    {
+      "cluster_id": "noul-cluster-009",
+      "qtype": "noul",
+      "split": "test"
+    },
+    {
+      "cluster_id": "noul-cluster-010",
+      "qtype": "noul",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "noul-cluster-011",
+      "qtype": "noul",
+      "split": "dev"
+    },
+    {
+      "cluster_id": "noul-cluster-012",
+      "qtype": "noul",
+      "split": "test"
+    },
+    {
+      "cluster_id": "tool-cluster-alpha",
+      "qtype": "tool",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "tool-cluster-beta",
+      "qtype": "tool",
+      "split": "test"
+    },
+    {
+      "cluster_id": "tool-cluster-gamma",
+      "qtype": "tool",
+      "split": "dev"
+    }
+  ],
+  "generated_by": "conformance/dataset/gen_mapping.py",
+  "note": "Draft (M1) proportions; M2 regenerates with R2-D5 ratios.",
+  "proportions": {
+    "calibration": 1,
+    "dev": 1,
+    "test": 1
+  },
+  "schema_version": 1,
+  "seed": "r2-m1-seed-4"
+}

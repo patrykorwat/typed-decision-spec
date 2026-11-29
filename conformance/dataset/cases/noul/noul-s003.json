@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-s003",
+  "cluster_id": "noul-cluster-003",
+  "excerpt_path": "sources/noul-s003.txt",
+  "excerpt_sha256": "19d79a939a0c3eb46030ece4a817dfeaf2b1cf395cf7d7b92bb60aa9abce9abc",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "human:porwat",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "seed-bulletin-003"
+  },
+  "qtype": "noul",
+  "question": "According to the bulletin, do non-residents pay more than residents for seasonal park permits?",
+  "split": "calibration"
+}

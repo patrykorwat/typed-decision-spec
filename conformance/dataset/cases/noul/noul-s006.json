@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-s006",
+  "cluster_id": "noul-cluster-006",
+  "excerpt_path": "sources/noul-s006.txt",
+  "excerpt_sha256": "47044d797c97b8c01ca71828e8a1e9da3b736cc410242e289f75c0f0d244cd04",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "human:porwat",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "seed-bulletin-006"
+  },
+  "qtype": "noul",
+  "question": "Does the bulletin allow glass depot use at 21:00?",
+  "split": "test"
+}

@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-s004",
+  "cluster_id": "noul-cluster-004",
+  "excerpt_path": "sources/noul-s004.txt",
+  "excerpt_sha256": "a85417211fbfc709244cdcc6f1dfcdd7caf51e92d85a08cc833c79d65aa9ac60",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "human:porwat",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "seed-bulletin-004"
+  },
+  "qtype": "noul",
+  "question": "Does the bulletin cap daily overdue fines for print items?",
+  "split": "dev"
+}

@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-s001",
+  "cluster_id": "noul-cluster-001",
+  "excerpt_path": "sources/noul-s001.txt",
+  "excerpt_sha256": "893fe4d014300b09c466860672e142d2f65f42dd5c5cdd8169e6a42cfc259323",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "human:porwat",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "seed-bulletin-001"
+  },
+  "qtype": "noul",
+  "question": "Does the bulletin schedule bulky-item pickup every month?",
+  "split": "calibration"
+}

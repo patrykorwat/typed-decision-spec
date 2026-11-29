@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""R2 independent rule-based labeler (#44 M1, R2-D2 / R2-D1b / R2-D7).
+
+Design decisions (recorded BEFORE implementation, per the governance
+pattern):
+
+* INDEPENDENCE BY CONSTRUCTION (R2-D2): this module imports NOTHING from
+  the system under test — not `conformance/adapter.py`, not
+  `conformance/capture/`, not `conformance/conformance.py`. Only stdlib.
+  The labeler is the "rule-based labeler preferred" clause of issue #44,
+  satisfied structurally: gold is derived from case construction, never
+  authored by judgment for the rule-derived types.
+* EXACT ARITHMETIC ONLY (R2-D1b): `exact_cost_num` computes
+  sum(cost * weight) with Python `int` (or `fractions.Fraction`); floats
+  raise TypeError and booleans raise TypeError (bool is an int subclass
+  — the same strict-int rule the adapter mirror uses). Deliberately
+  small near-miss margins would make IEEE-754 rounding flip selections
+  vs the contract's exact integer arithmetic.
+* ACT CRITERION = THE CONTRACT'S CRITERION, INDEPENDENTLY CODED: argmin
+  of exact cost (sum cost*weight), tie-break = FIRST-DECLARED action
+  (mirrors the act contract's sel_first obligation, but coded from the
+  design note, sharing no code with the adapter).
+* NEAR-MISS RULE (R2-D1b, quantified): every non-tie act case satisfies
+  0 < exact_cost_num(runner-up) - exact_cost_num(best) <= 20 on the
+  0..10000 scale that sum cost*weight with integer weights summing to
+  100 yields. Exact ties (margin 0) are allowed only as the declared
+  tie-break subset. `act_near_miss_ok` is the mechanical check.
+* TOOL LABELS COME FROM A RULE TABLE (R2-D1b): keyed by
+  (spec_id, state) -> tool. The written procedure specs live under
+  specs/ (what the prompt shows); this table is the derivation the
+  labeler applies. Next-step correctness is NOT technical invocation
+  success — no HTTP/exit-code notion exists anywhere in this module.
+* KAPPA (R2-D7): Cohen's kappa over paired labels, integer counts only;
+  used by the suite in kappa-math mode at M2 and enforced (>= 0.80 per
+  type) at freeze.
+"""
+
+from __future__ import annotations
+
+from fractions import Fraction
+from typing import Mapping, Sequence
+
+ACT_SCALE_MAX = 100 * 100  # weights sum to 100, costs <= 100 -> max 10000
+NEAR_MISS_MARGIN_MAX = 20
+
+
+def _strict_int(value: object, what: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(
+            f"{what} must be int (bool rejected), got {value!r} "
+            f"({type(value).__name__})"
+        )
+    return value
+
+
+def exact_cost_num(dist: Sequence[Mapping[str, int]]) -> int:
+    """sum(cost * weight) over the distribution, exact integer arithmetic.
+
+    Rejects floats and bools (TypeError), out-of-scale costs
+    (ValueError): cost in [0, 100] per the act contract's MAX_COST,
+    weight in [1, 100] with the per-distribution sum-to-100 rule left to
+    the schema/case validation (this function computes, it does not
+    police normalization).
+    """
+    total = 0
+    for i, entry in enumerate(dist):
+        cost = _strict_int(entry["cost"], f"dist[{i}].cost")
+        weight = _strict_int(entry["weight"], f"dist[{i}].weight")
+        if not 0 <= cost <= 100:
+            raise ValueError(f"dist[{i}].cost out of scale: {cost}")
+        if not 1 <= weight <= 100:
+            raise ValueError(f"dist[{i}].weight out of scale: {weight}")
+        total += cost * weight
+    return total
+
+
+def act_sorted_exact_nums(case: Mapping) -> list:
+    """Exact cost per action, in DECLARED order (first-declared = index 0)."""
+    return [exact_cost_num(action["dist"]) for action in case["actions"]]
+
+
+def act_margin(case: Mapping) -> int:
+    """Second-smallest exact cost minus the smallest; 0 for an exact tie.
+
+    A tie at the top (two actions sharing the minimum) yields margin 0 —
+    exactly the case where the first-declared tie-break rule decides.
+    """
+    nums = sorted(act_sorted_exact_nums(case))
+    return nums[1] - nums[0]
+
+
+def label_act(case: Mapping) -> str:
+    """Argmin of exact cost, FIRST-DECLARED tie-break (contract criterion)."""
+    actions = case["actions"]
+    if len(actions) < 2:
+        raise ValueError("act case needs >= 2 actions")
+    names = [action["name"] for action in actions]
+    if len(set(names)) != len(names):
+        raise ValueError("act action names must be unique")
+    nums = [exact_cost_num(action["dist"]) for action in actions]
+    best = min(nums)
+    return names[nums.index(best)]
+
+
+def act_near_miss_ok(case: Mapping) -> bool:
+    """R2-D1b margin rule: exact tie OR 0 < margin <= 20."""
+    margin = act_margin(case)
+    return margin == 0 or 0 < margin <= NEAR_MISS_MARGIN_MAX
+
+
+# --- tool rule table -----------------------------------------------------
+# (spec_id, state) -> correct next tool per the WRITTEN procedure spec in
+# specs/<spec_id>.md. The correspondence table <-> spec text is exactly
+# what the human-review SLA (R2-D5) audits at M2; the table is data here
+# so the labeler re-run (R2-D9 check 4) is mechanical.
+
+TOOL_RULE_TABLE = {
+    ("tool-spec-alpha", "state-idling"): "scan_inventory",
+    ("tool-spec-alpha", "state-scanned"): "draft_report",
+    ("tool-spec-alpha", "state-drafted"): "publish_summary",
+    ("tool-spec-beta", "state-open"): "collect_evidence",
+    ("tool-spec-beta", "state-collected"): "weigh_evidence",
+    ("tool-spec-beta", "state-weighed"): "issue_verdict",
+    ("tool-spec-gamma", "state-empty"): "fetch_records",
+    ("tool-spec-gamma", "state-fetched"): "reconcile_totals",
+    ("tool-spec-gamma", "state-reconciled"): "file_report",
+}
+
+
+def label_tool(case: Mapping) -> str:
+    """Correct next tool per the rule table; gold must sit in vocabulary."""
+    key = (case["spec_id"], case["state"])
+    if key not in TOOL_RULE_TABLE:
+        raise ValueError(f"no rule-table entry for {key}")
+    tool = TOOL_RULE_TABLE[key]
+    vocab = case["vocabulary"]
+    if len(vocab) < 2:
+        raise ValueError("tool vocabulary must have >= 2 entries")
+    if tool not in vocab:
+        raise ValueError(f"rule-table tool {tool!r} not in declared vocabulary")
+    if case["distractor_tool"] not in vocab:
+        raise ValueError("declared distractor must be in the vocabulary")
+    if case["distractor_tool"] == tool:
+        raise ValueError("distractor must differ from the gold tool")
+    return tool
+
+
+# --- kappa ---------------------------------------------------------------
+
+def cohens_kappa(labels1: Sequence[str], labels2: Sequence[str]) -> float:
+    """Cohen's kappa over paired labels (equal-length, non-empty).
+
+    Pure integer counts; the float division happens once at the end.
+    kappa = (p_o - p_e) / (1 - p_e); perfect agreement -> 1.0; defined
+    only when 1 - p_e > 0 (degenerate single-class pairs return 1.0 when
+    both labelers agree unanimously on one class — p_e = 1 conventionally
+    resolves to perfect agreement).
+    """
+    if len(labels1) != len(labels2):
+        raise ValueError("paired label lists must have equal length")
+    if not labels1:
+        raise ValueError("kappa needs at least one paired label")
+    classes = sorted(set(labels1) | set(labels2))
+    n = len(labels1)
+    po = sum(1 for a, b in zip(labels1, labels2) if a == b) / n
+    pe = 0.0
+    for c in classes:
+        pe += (sum(1 for x in labels1 if x == c) / n) * (
+            sum(1 for x in labels2 if x == c) / n
+        )
+    if pe == 1.0:
+        return 1.0
+    return (po - pe) / (1 - pe)
+
+
+def exact_cost_fraction(dist: Sequence[Mapping[str, int]]) -> Fraction:
+    """Fraction-valued exact cost (for callers needing rationals)."""
+    return Fraction(
+        sum(
+            _strict_int(e["cost"], "cost") * _strict_int(e["weight"], "weight")
+            for e in dist
+        )
+    )

@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-s007",
+  "cluster_id": "noul-cluster-007",
+  "excerpt_path": "sources/noul-s007.txt",
+  "excerpt_sha256": "5cfb6d4a6a320bc0222ff83816dbfe771e1edb9709be4a31b7ac0073324794a7",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "human:porwat",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "seed-bulletin-007"
+  },
+  "qtype": "noul",
+  "question": "Does the bulletin assign sidewalk snow removal to the city?",
+  "split": "dev"
+}

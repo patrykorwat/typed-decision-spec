@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "HashHex": {
+      "type": "string",
+      "minLength": 64,
+      "description": "Lowercase hex SHA-256 (length 64 + hex charset enforced by checks.py; the repo validator subset has no maxLength keyword)."
+    },
+    "LabelerRef": {
+      "type": "object",
+      "required": ["procedure", "identity", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "procedure": {"type": "string", "minLength": 1},
+        "identity": {"type": "string", "minLength": 1},
+        "date": {"type": "string", "minLength": 8}
+      }
+    },
+    "Provenance": {
+      "type": "object",
+      "required": ["source_kind", "source_ref", "source_license", "labeler"],
+      "additionalProperties": false,
+      "properties": {
+        "source_kind": {
+          "enum": ["by-construction", "archived-excerpt", "procedure-spec"]
+        },
+        "source_ref": {"type": "string", "minLength": 1},
+        "source_license": {"type": "string", "minLength": 1},
+        "labeler": {"$ref": "#/$defs/LabelerRef"}
+      }
+    },
+    "CostEntry": {
+      "type": "object",
+      "required": ["cost", "weight"],
+      "additionalProperties": false,
+      "properties": {
+        "cost": {"type": "integer", "minimum": 0, "maximum": 100},
+        "weight": {"type": "integer", "minimum": 1, "maximum": 100}
+      }
+    },
+    "ActCase": {
+      "type": "object",
+      "required": ["case_id", "qtype", "split", "cluster_id", "prompt",
+                    "actions", "gold_action", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "qtype": {"const": "act"},
+        "split": {"enum": ["dev", "calibration", "test"]},
+        "cluster_id": {"type": "string", "minLength": 1},
+        "prompt": {"type": "string", "minLength": 1},
+        "actions": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["name", "dist"],
+            "additionalProperties": false,
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "dist": {"type": "array", "minItems": 1,
+                        "items": {"$ref": "#/$defs/CostEntry"}}
+            }
+          }
+        },
+        "gold_action": {"type": "string", "minLength": 1},
+        "provenance": {"$ref": "#/$defs/Provenance"}
+      }
+    },
+    "ToolCase": {
+      "type": "object",
+      "required": ["case_id", "qtype", "split", "cluster_id", "spec_id",
+                    "state", "prompt", "vocabulary", "distractor_tool",
+                    "gold_tool", "provenance"],
+      "additionalProperties": false,
+      "description": "additionalProperties=false IS the invocation-success guard (R2-D9 check 6): a case carrying http_status/exit_code fails validation.",
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "qtype": {"const": "tool"},
+        "split": {"enum": ["dev", "calibration", "test"]},
+        "cluster_id": {"type": "string", "minLength": 1},
+        "spec_id": {"type": "string", "minLength": 1},
+        "state": {"type": "string", "minLength": 1},
+        "prompt": {"type": "string", "minLength": 1},
+        "vocabulary": {
+          "type": "array", "minItems": 2, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "distractor_tool": {"type": "string", "minLength": 1},
+        "gold_tool": {"type": "string", "minLength": 1},
+        "provenance": {"$ref": "#/$defs/Provenance"}
+      }
+    },
+    "NoulCase": {
+      "type": "object",
+      "required": ["case_id", "qtype", "split", "cluster_id", "question",
+                    "excerpt_path", "excerpt_sha256", "gold", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "qtype": {"const": "noul"},
+        "split": {"enum": ["dev", "calibration", "test"]},
+        "cluster_id": {"type": "string", "minLength": 1},
+        "question": {"type": "string", "minLength": 1},
+        "excerpt_path": {"type": "string", "minLength": 1},
+        "excerpt_sha256": {"$ref": "#/$defs/HashHex"},
+        "gold": {"enum": ["YES", "NO"]},
+        "provenance": {"$ref": "#/$defs/Provenance"}
+      }
+    },
+    "CaseRecord": {
+      "anyOf": [
+        {"$ref": "#/$defs/ActCase"},
+        {"$ref": "#/$defs/ToolCase"},
+        {"$ref": "#/$defs/NoulCase"}
+      ]
+    },
+    "SplitInfo": {
+      "type": "object",
+      "required": ["case_count", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "case_count": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/HashHex"}
+      }
+    },
+    "ZeroAbstentionFloor": {
+      "type": "object",
+      "required": ["rule", "n_test"],
+      "additionalProperties": false,
+      "description": "ideal_zero_abstention_floor = 3 / n_test, stored as integers (R2-D5 v2: a floor over ACCEPTED decisions at 100% coverage, 0 errors, independent clusters; never a licensed bound).",
+      "properties": {
+        "rule": {"const": "3/n_test"},
+        "n_test": {"type": "integer", "minimum": 0}
+      }
+    },
+    "ClusterFloors": {
+      "type": "object",
+      "required": ["test_min_clusters", "max_cases_per_cluster"],
+      "additionalProperties": false,
+      "properties": {
+        "test_min_clusters": {"type": "integer", "minimum": 0},
+        "max_cases_per_cluster": {"type": "integer", "minimum": 1}
+      }
+    },
+    "SecondLabeler": {
+      "type": "object",
+      "required": ["sample_size", "kappa_per_mille", "test_split_sample"],
+      "additionalProperties": false,
+      "description": "Draft: null/null/null (kappa-math mode); frozen: sample >= 15 per type AND >= 10% overall, stratified so the TEST split alone meets the >= 15 floor (test_split_sample), kappa_per_mille >= 800 i.e. kappa >= 0.80 (R2-D7). Kappa is stored per-mille because the repo validator subset has no float type — integers only, by construction.",
+      "properties": {
+        "sample_size": {
+          "anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]
+        },
+        "test_split_sample": {
+          "anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]
+        },
+        "kappa_per_mille": {
+          "anyOf": [{"type": "integer", "minimum": 0, "maximum": 1000},
+                     {"type": "null"}]
+        }
+      }
+    },
+    "Identity": {
+      "anyOf": [
+        {"type": "object", "required": ["model_id"],
+         "additionalProperties": false,
+         "properties": {"model_id": {"type": "string", "minLength": 1}}},
+        {"type": "object", "required": ["human_id"],
+         "additionalProperties": false,
+         "properties": {"human_id": {"type": "string", "minLength": 1}}},
+        {"type": "object", "required": ["procedure_id"],
+         "additionalProperties": false,
+         "properties": {"procedure_id": {"type": "string", "minLength": 1}}}
+      ]
+    },
+    "AuthorshipRole": {
+      "type": "object",
+      "required": ["identity", "disclosed_not_independent"],
+      "additionalProperties": false,
+      "properties": {
+        "identity": {"$ref": "#/$defs/Identity"},
+        "disclosed_not_independent": {"type": "boolean"}
+      }
+    },
+    "Adjudicator": {
+      "type": "object",
+      "required": ["identity", "disclosed_conflicted", "barred_from_labeling"],
+      "additionalProperties": false,
+      "description": "Governance Amendment 5 (R2 M0): conflicted sole-human adjudicator, barred from acting as Labeler 2 on any item he may have to adjudicate.",
+      "properties": {
+        "identity": {"$ref": "#/$defs/Identity"},
+        "disclosed_conflicted": {"type": "boolean"},
+        "barred_from_labeling": {"type": "boolean"}
+      }
+    },
+    "CaseEntry": {
+      "type": "object",
+      "required": ["case_id", "qtype", "split", "cluster_id", "file_sha256",
+                    "source_kind", "source_ref", "source_license",
+                    "labeler_procedure", "labeler_identity", "labeler_date"],
+      "additionalProperties": false,
+      "description": "Per-case manifest summary: hash + provenance. The full case record (prompt, actions, gold) lives in cases/<qtype>/<case_id>.json.",
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "qtype": {"enum": ["act", "tool", "noul"]},
+        "split": {"enum": ["dev", "calibration", "test"]},
+        "cluster_id": {"type": "string", "minLength": 1},
+        "file_sha256": {"$ref": "#/$defs/HashHex"},
+        "source_kind": {"enum": ["by-construction", "archived-excerpt",
+                                  "procedure-spec"]},
+        "source_ref": {"type": "string", "minLength": 1},
+        "source_license": {"type": "string", "minLength": 1},
+        "labeler_procedure": {"type": "string", "minLength": 1},
+        "labeler_identity": {"type": "string", "minLength": 1},
+        "labeler_date": {"type": "string", "minLength": 8}
+      }
+    },
+    "Manifest": {
+      "type": "object",
+      "required": ["schema_version", "freeze_state", "created", "scope_types",
+                    "splits", "per_type", "authorship", "adjudication",
+                    "dataset_inputs", "dataset_sha256", "cases"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "freeze_state": {"enum": ["draft", "frozen"]},
+        "created": {"type": "string", "minLength": 8},
+        "scope_types": {
+          "type": "array", "minItems": 3, "uniqueItems": true,
+          "items": {"enum": ["act", "tool", "noul"]}
+        },
+        "splits": {
+          "type": "object",
+          "required": ["dev", "calibration", "test"],
+          "additionalProperties": false,
+          "properties": {
+            "dev": {"$ref": "#/$defs/SplitInfo"},
+            "calibration": {"$ref": "#/$defs/SplitInfo"},
+            "test": {"$ref": "#/$defs/SplitInfo"}
+          }
+        },
+        "per_type": {
+          "type": "object",
+          "required": ["act", "tool", "noul"],
+          "additionalProperties": false,
+          "properties": {
+            "act": {"$ref": "#/$defs/TypePlan"},
+            "tool": {"$ref": "#/$defs/TypePlan"},
+            "noul": {"$ref": "#/$defs/TypePlan"}
+          }
+        },
+        "authorship": {
+          "type": "object",
+          "required": ["case_author", "rule_table_author", "labeler_1",
+                        "labeler_2", "exclusion_denylist",
+                        "authoring_workflow_families"],
+          "additionalProperties": false,
+          "properties": {
+            "case_author": {"$ref": "#/$defs/AuthorshipRole"},
+            "rule_table_author": {"$ref": "#/$defs/AuthorshipRole"},
+            "labeler_1": {"$ref": "#/$defs/AuthorshipRole"},
+            "labeler_2": {
+              "anyOf": [{"$ref": "#/$defs/AuthorshipRole"}, {"type": "null"}]
+            },
+            "exclusion_denylist": {
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": {"type": "string", "minLength": 1}
+            },
+            "authoring_workflow_families": {
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "adjudication": {
+          "type": "object",
+          "required": ["adjudicator", "adjudication_log", "separation_rule"],
+          "additionalProperties": false,
+          "properties": {
+            "adjudicator": {"$ref": "#/$defs/Adjudicator"},
+            "adjudication_log": {
+              "anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]
+            },
+            "separation_rule": {"const": "second_labeler != adjudicator"}
+          }
+        },
+        "dataset_inputs": {
+          "type": "object",
+          "required": ["split_hashes", "mapping_table_hash",
+                        "procedure_spec_hashes", "source_archive_hashes"],
+          "additionalProperties": false,
+          "description": "dataset_sha256 = SHA-256 of canonical JSON over exactly these four inputs (R2-D8); dynamic-key maps are value-checked by checks.py, not by this schema.",
+          "properties": {
+            "split_hashes": {
+              "type": "object",
+              "required": ["dev", "calibration", "test"],
+              "additionalProperties": false,
+              "properties": {
+                "dev": {"$ref": "#/$defs/HashHex"},
+                "calibration": {"$ref": "#/$defs/HashHex"},
+                "test": {"$ref": "#/$defs/HashHex"}
+              }
+            },
+            "mapping_table_hash": {"$ref": "#/$defs/HashHex"},
+            "procedure_spec_hashes": {"type": "object"},
+            "source_archive_hashes": {"type": "object"}
+          }
+        },
+        "dataset_sha256": {"$ref": "#/$defs/HashHex"},
+        "cases": {"type": "array", "minItems": 1,
+                   "items": {"$ref": "#/$defs/CaseEntry"}}
+      }
+    },
+    "TypePlan": {
+      "type": "object",
+      "required": ["target_sizes", "ideal_zero_abstention_floor",
+                    "cluster_floors", "second_labeler"],
+      "additionalProperties": false,
+      "properties": {
+        "target_sizes": {
+          "type": "object",
+          "required": ["dev", "calibration", "test"],
+          "additionalProperties": false,
+          "properties": {
+            "dev": {"type": "integer", "minimum": 0},
+            "calibration": {"type": "integer", "minimum": 0},
+            "test": {"type": "integer", "minimum": 0}
+          }
+        },
+        "ideal_zero_abstention_floor": {"$ref": "#/$defs/ZeroAbstentionFloor"},
+        "cluster_floors": {"$ref": "#/$defs/ClusterFloors"},
+        "second_labeler": {"$ref": "#/$defs/SecondLabeler"}
+      }
+    }
+  }
+}

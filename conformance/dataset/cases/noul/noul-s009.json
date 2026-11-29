@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-s009",
+  "cluster_id": "noul-cluster-009",
+  "excerpt_path": "sources/noul-s009.txt",
+  "excerpt_sha256": "326835f5fb80e3c2c6c3940727400952da231e18c5064dfc5db8417aed3c44ba",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "human:porwat",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "seed-bulletin-009"
+  },
+  "qtype": "noul",
+  "question": "Does the bulletin promise street-lamp replacement within two weeks of a report?",
+  "split": "test"
+}

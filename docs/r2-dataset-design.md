@@ -313,6 +313,13 @@ v2 makes every check mechanical and symmetric):
   `labeler.py` (act/tool rules) + suite checks 1–8 running on a seeded
   partial dataset in `freeze_state: draft`; split tooling (seeded
   mapping-table generator).
+  As-built (2026-11-29): landed as `conformance/dataset/` — schema,
+  independent labeler, seeded mapping generator, canonical manifest
+  builder, checks 1–8, and the 30-case machinery seed (winner
+  `r2-m1-seed-4` from a documented deterministic balance search);
+  20 suite tests with per-check tamper teeth and a non-vacuous
+  frozen-floor gate. Draft proportions are equal thirds (machinery
+  only); M2 regenerates with the R2-D5 ratios and real cases.
 - **M2:** case authoring to R2-D5 targets (sources fetched + excerpted
   + archived with license; user content review per the R2-D5 SLA);
   second-labeler procedures run (incl. the non-GLM open-weight model

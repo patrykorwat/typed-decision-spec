@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-s006",
+  "cluster_id": "tool-cluster-beta",
+  "distractor_tool": "collect_evidence",
+  "gold_tool": "issue_verdict",
+  "prompt": "Procedure tool-spec-beta (full text below) and the current state 'state-weighed'. Choose the correct NEXT TOOL from the declared vocabulary ['collect_evidence', 'weigh_evidence', 'issue_verdict'].\n\n# Procedure: procurement complaint review\n\n1. While a complaint file is state-open, the next step is collect_evidence.\n2. When evidence collection is complete (state-collected), the next step is weigh_evidence.\n3. When the evidence is weighed (state-weighed), the next step is issue_verdict.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "CC0-1.0",
+    "source_ref": "tool-spec-beta"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-beta",
+  "split": "test",
+  "state": "state-weighed",
+  "vocabulary": [
+    "collect_evidence",
+    "weigh_evidence",
+    "issue_verdict"
+  ]
+}

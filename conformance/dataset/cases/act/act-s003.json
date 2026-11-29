@@ -1,0 +1,59 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 30,
+          "weight": 1
+        },
+        {
+          "cost": 30,
+          "weight": 99
+        }
+      ],
+      "name": "routine_repair"
+    },
+    {
+      "dist": [
+        {
+          "cost": 48,
+          "weight": 1
+        },
+        {
+          "cost": 28,
+          "weight": 99
+        }
+      ],
+      "name": "full_replacement"
+    },
+    {
+      "dist": [
+        {
+          "cost": 28,
+          "weight": 1
+        },
+        {
+          "cost": 28,
+          "weight": 99
+        }
+      ],
+      "name": "contract_out"
+    }
+  ],
+  "case_id": "act-s003",
+  "cluster_id": "act-cluster-002",
+  "gold_action": "contract_out",
+  "prompt": "Work order ACT-S003 (act-family-depot-2). The depot must choose ONE action. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): routine_repair: (cost 30, weight 1), (cost 30, weight 99); full_replacement: (cost 48, weight 1), (cost 28, weight 99); contract_out: (cost 28, weight 1), (cost 28, weight 99). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-family-depot-2"
+  },
+  "qtype": "act",
+  "split": "test"
+}

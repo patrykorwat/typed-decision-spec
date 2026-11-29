@@ -38,6 +38,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import adapter  # Phase B/B2 reference adapter (issue #19)
 sys.path.insert(0, str(Path(__file__).resolve().parent / "capture"))
 import test_capture as _capture_tests  # R1 fault-injection suite (issue #43 M1)
+sys.path.insert(0, str(Path(__file__).resolve().parent / "dataset"))
+import test_dataset as _dataset_tests  # R2 dataset checks (issue #44 M1)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VECTORS_PATH = REPO_ROOT / "test-vectors" / "tier1.json"
@@ -4047,7 +4049,7 @@ def main() -> int:
         test_swapped_readout_diverges,
         test_calibration_loop_binding,
         test_ungated_engine_violates_conformance,
-    ] + list(_capture_tests._ALL_TESTS)
+    ] + list(_capture_tests._ALL_TESTS) + list(_dataset_tests._ALL_TESTS)
     if args.only:
         tests = [t for t in tests if args.only in t.__name__]
         if not tests:

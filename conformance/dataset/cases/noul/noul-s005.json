@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-s005",
+  "cluster_id": "noul-cluster-005",
+  "excerpt_path": "sources/noul-s005.txt",
+  "excerpt_sha256": "abf085d96bf0325f552998a80864273c1638a28bd463ed055d7fb5482aaa9fa4",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "human:porwat",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "seed-bulletin-005"
+  },
+  "qtype": "noul",
+  "question": "Does the bulletin state that a 90-day pass costs less than three monthly passes?",
+  "split": "calibration"
+}

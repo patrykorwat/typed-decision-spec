@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-s010",
+  "cluster_id": "noul-cluster-010",
+  "excerpt_path": "sources/noul-s010.txt",
+  "excerpt_sha256": "59da1478312257c73ecf8fa745b3a241adbdd3c478a68bf130c2aad06846a6d4",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "human:porwat",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "seed-bulletin-010"
+  },
+  "qtype": "noul",
+  "question": "Does the bulletin refund the auction fee when a bidder withdraws?",
+  "split": "calibration"
+}

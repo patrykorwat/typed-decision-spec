@@ -824,6 +824,30 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.24** (2026-11-29, #44 — R2 M1: dataset machinery lands, Python+
+  docs only under the #51 Lean freeze): `conformance/dataset/` —
+  `schema.json` (Manifest + per-type case schemas, draft 2020-12:
+  freeze_state draft|frozen, integer-only floors/kappa-per-mille,
+  Amendment 5 adjudicator block, authorship + exclusion denylist, tool
+  cases reject invocation-success fields by construction),
+  `labeler.py` (the INDEPENDENT rule-based labeler, R2-D2: exact
+  integer cost arithmetic with floats/bools rejected, argmin with
+  first-declared tie-break, near-miss margin window 0 < m ≤ 20 with
+  ties allowed, tool rule table keyed (spec_id, state) — next-step
+  correctness, never invocation success — and Cohen's kappa),
+  `gen_mapping.py` (seeded deterministic cluster→split generator, the
+  generated table committed, regeneration check), `build_manifest.py`
+  (canonical builder; case files are the datum; gold re-derived through
+  the labeler; dataset_sha256 over exactly the four R2-D8 inputs),
+  `checks.py` (R2-D9 checks 1–8 mechanical, check 3 frozen-only), and
+  the committed 30-case MACHINERY SEED (9 act / 9 tool / 12 noul;
+  balance via a documented deterministic seed search, winner
+  r2-m1-seed-4) with `test_dataset.py` (20 tests; every check
+  tooth-tested by tampering a copy; frozen floors proven non-vacuous).
+  Suite 57 → 77 with full Lean export, exit 0; zero Lean/frozen
+  changes; adapter and capture untouched. M2 (real case authoring to
+  R2-D5 targets) and M3 (freeze) remain.
+
 * **v2.23** (2026-11-29, #43 — R1 M1: capture layer lands, Python+docs
   only under the #51 Lean freeze): `conformance/capture/` —
   `schema.json` (CaptureRecord + EngineManifest, draft 2020-12,
@@ -1500,7 +1524,53 @@ longer holds fails the build loudly instead of silently drifting.
 * `schema/contracts.d.ts` — generated TypeScript types mirroring the
   Python-mirror semantics (#30, supervisory defs #34; do not hand-edit)
 * `conformance/conformance.py` — three-way differential conformance suite
-  (57 tests incl. the R1 capture suite)
+  (77 tests incl. the R1 capture suite and the R2 dataset checks)
+* `conformance/dataset/` — the R2 dataset machinery (issue #44 M1,
+  `docs/r2-dataset-design.md` v2; Python/docs-only under the #51 Lean
+  freeze; the committed corpus is a 30-case MACHINERY SEED, not
+  evaluation evidence):
+  * `schema.json` — the Manifest + per-type case JSON Schema (draft
+    2020-12): Manifest with `freeze_state` draft|frozen, per-type
+    `ideal_zero_abstention_floor` (3/n_test as integers — the validator
+    subset has no float type), cluster floors, second-labeler record
+    (sample/kappa-per-mille/test-split-sample), the Amendment 5
+    adjudicator block (conflicted sole-human, barred from labeling,
+    `second_labeler != adjudicator`), authorship with machine-readable
+    identities + exclusion denylist; case shapes for act/tool/noul
+    (tool cases reject invocation-success fields by construction —
+    `additionalProperties: false` IS check 6's teeth)
+  * `labeler.py` — the INDEPENDENT rule-based labeler (R2-D2: imports
+    nothing from the system under test): exact-integer
+    `exact_cost_num` (floats/bools TypeError, out-of-scale ValueError),
+    argmin with FIRST-DECLARED tie-break, near-miss margin window
+    (0 < m ≤ 20, tie = 0 allowed), the tool rule table
+    ((spec_id, state) → next tool; next-step correctness, never
+    invocation success), Cohen's kappa (integer counts)
+  * `gen_mapping.py` — the seeded deterministic cluster→split generator
+    (R2-D4: sha256(seed|cluster) ranking + stratified proportions; the
+    GENERATED table is committed; `--check` re-verifies regeneration)
+  * `build_manifest.py` — canonical manifest builder (case files are
+    the datum; gold re-derived through the labeler at build time;
+    `dataset_sha256` = sha256 over canonical JSON of exactly
+    {split_hashes, mapping_table_hash, procedure_spec_hashes,
+    source_archive_hashes}, R2-D8)
+  * `checks.py` — the R2-D9 checks 1–8 as mechanical functions (hash
+    chain, split integrity incl. many-to-one source→cluster, frozen-only
+    floors, labeler re-run, provenance completeness, semantics guards,
+    balance guards, family exclusion)
+  * `build_seed_dataset.py` — the committed 30-case seed corpus
+    generator (9 act incl. an exact-tie subset and a shared-family
+    cluster pair, 9 tool over three written procedure specs, 12 noul
+    over committed excerpts; the winning split seed r2-m1-seed-4 is
+    found by a documented deterministic search over the check-7 balance
+    guards, not hand-picked)
+  * `test_dataset.py` — 20 suite tests: the honest corpus passes draft
+    checks; EVERY check is tooth-tested by tampering a COPY (hash edits,
+    cluster moves, hand-edited gold, invocation-success field, missing
+    provenance, imbalance, denylist hit, undisclosed authoring family);
+    frozen-mode floors proven non-vacuous; labeler units (strict ints,
+    tie-break, margins, table semantics, kappa values, import
+    independence)
 * `conformance/capture/` — the R1 capture layer (issue #43 M1,
   `docs/r1-capture-design.md` v2):
   * `schema.json` — the CaptureRecord + EngineManifest JSON Schema
