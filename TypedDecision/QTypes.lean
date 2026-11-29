@@ -456,7 +456,10 @@ theorem demoDist_exact : exactEVnum [(30, 40), (70, 60)] = 5400 := rfl
 
 /-- **The canonical score response from a distribution**: the predicted
 value IS the integer expected value of the distribution (proved on
-scale); the confidence is carried separately, WITH its source loop. -/
+scale); the confidence is carried separately, WITH its source loop.
+The loop is trusted adapter metadata, not a proof of origin — the
+full-strength loop-indexed alternative was evaluated and declined
+(#36 provenance spike, `docs/score-provenance-spike.md`). -/
 def scoreOfDist (dist : List (Nat × Nat)) (c : Pct) (loopIdx : Nat)
     (hvals : ∀ p ∈ dist, p.1 ≤ 100) (hsum : distSum dist = 100)
     (hc : c ≤ 100) : ScoreResponse :=
@@ -531,7 +534,13 @@ theorem same_value_pair_differs :
 loop — it is trusted adapter metadata. This is a DECISION, recorded here
 and in the README: `confidenceLoopIdx` is an annotation, not a proof of
 origin (provenance would need a loop-indexed type and a controlled
-constructor). -/
+constructor). The deferral is justified by argument, not asserted:
+the #36 provenance spike (`docs/score-provenance-spike.md`) evaluated
+the loop-indexed alternatives and declined them — the builder-pinned
+guarantee is not exercisable by the production adapter, the main score
+export block is builder-infeasible, and the binary/score asymmetry is
+grounded (binary responses are loop-derived IN the model; score
+confidences are engine-reported). -/
 theorem loops_are_metadata :
     ∃ (r : ScoreResponse), r.confidence = 55 ∧ r.confidenceLoopIdx = 5 := by
   exact ⟨score30of55, rfl, rfl⟩

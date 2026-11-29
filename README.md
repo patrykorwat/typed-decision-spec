@@ -67,7 +67,18 @@ below its own threshold (`gateScore_defers_below`). **Provenance
 decision, recorded:** `confidenceLoopIdx` is *trusted adapter metadata*,
 not a proof of origin (`loops_are_metadata` exhibits a response with
 confidence 55 bound to loop 5 regardless of where the value came from);
-full provenance would need a loop-indexed type — deliberately deferred.
+full provenance would need a loop-indexed type — deliberately deferred,
+and the deferral is now JUSTIFIED BY ARGUMENT, not asserted: the #36
+provenance spike (`docs/score-provenance-spike.md`, 2026-11-29,
+independently audited) evaluated four designs (metadata as-is; a
+builder-pinned loop-indexed response; an exporter-only switch; a
+full-strength loop-indexed type) and concluded **do not implement** —
+the proved conf↔loop construction is not exercisable by the production
+adapter (the adapter receives the confidence as supplied), the main
+score export block is builder-infeasible (`score_value` is a raw
+readout), and the binary/score asymmetry is grounded rather than
+accidental: binary responses are loop-derived IN the model (the bridge
+is loop-indexed by construction), score confidences are engine-reported.
 **`gateScoreResult` is the public contract shape for gating results**
 (`gateScoreResult_is_public_shape`): it carries BOTH loop indices —
 the response's `confLoopIdx` AND the calibration's `calibLoopIdx` — so
@@ -190,6 +201,22 @@ deliberately NOT changed (each re-derivable from the code):
   `top_ge_100_over_K`: that derivation needs the same max-atom case
   analysis (verified against omega), so the dedicated helper is
   cheaper than the "general" route.
+* **Score provenance: do not implement (deferral justified)** (#36
+  spike, 2026-11-29) — the deferred full-provenance option for
+  `ScoreResponse` was re-opened and evaluated against four designs
+  (keep metadata; builder-pinned loop-indexed response; exporter-only
+  switch; full-strength loop-indexed type). Decision **C**: keep the
+  trusted-metadata semantics. The builder-pinned guarantee cannot be
+  mirrored by the production adapter (`_build_score` receives the
+  confidence as supplied — the contract would gain a formal guarantee
+  no real caller can exercise), the main score export block is
+  builder-infeasible (`score_value` is a raw `rd 2` readout), and the
+  binary/score asymmetry is grounded, not accidental: binary responses
+  are loop-derived in the model (the bridge is loop-indexed by
+  construction), score confidences are engine-reported. Deferred
+  hygiene candidate: exporter `score_conf_loop` as a projection of the
+  constructed response (byte-identical, next frozen round).
+  Details: `docs/score-provenance-spike.md`.
 * **MDP foundation: NONE (deferred)** (#31 spike, 2026-11-28) — neither
   MDPLib (broken at HEAD: imports two files absent from the tree, 7
   `sorry` warnings in the modules that do build) nor
@@ -543,6 +570,17 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.12** (2026-11-29, #36 — spike decision only): the
+  score-provenance deferral is now justified by argument instead of
+  asserted — README (provenance paragraph, recorded-decisions list,
+  Files) and the `QTypes.lean` docstrings (`loops_are_metadata`,
+  `scoreOfDist`) reference the #36 spike `docs/score-provenance-spike.md`
+  and state the grounded asymmetry (binary responses loop-derived
+  in-model, score confidences engine-reported) and the declined
+  full-strength alternative. Docs-only; zero Lean/Python/frozen changes;
+  the deferred exporter-hygiene candidate (`score_conf_loop` as a
+  projection of the constructed response) is recorded for the next
+  frozen-touching round.
 * **v2.11** (2026-11-28, #31 — spike report only): the MDP-foundation
   compatibility spike `docs/mdp-foundation-spike.md` — concrete build
   attempts of both candidates at pinned revisions (MDPLib fails at HEAD
@@ -986,6 +1024,12 @@ longer holds fails the build loudly instead of silently drifting.
   the 4.36.0-under-candidate probe, the core-only exact-Nat
   backward-induction probe with cost measurements, and the recorded
   decision (NONE — deferred)
+* `docs/score-provenance-spike.md` — the score-provenance spike (#36):
+  the deferred full-provenance option for `ScoreResponse` re-opened,
+  four designs evaluated (metadata / builder-pinned / exporter-only /
+  full-strength loop-indexed), adapter-mirrorability and
+  builder-feasibility analysis, and the recorded decision (C — do not
+  implement; deferral justified by argument)
 * `docs/reports/eval-selective-risk-2026-11-28.md` (+ `.json` twin) —
   the committed eval report (#29): metrics table per contract type,
   risk-coverage curves, structural misuse checks, "what these numbers
