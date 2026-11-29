@@ -43,6 +43,17 @@ level (`demo_unsafe_pick_lands_deploying` in Enforce).
 * `runTrace` — migrated to the supervised run (A6-D1 [v2]): the trace
   the exporter and the frozen `exec_*` vectors read is the supervised
   run's.
+* `SupStep`/`SupTrace` (A6-D4) — the relational semantics over ALL
+  modeled transitions: GATE-PARAMETERIZED and stated THROUGH
+  `gatedInterpret`, both arms carrying proposal-membership premises;
+  the all-traces invariance (`supTrace_invariant`, named `hinv`
+  hypothesis, A6-D5) and the GENERIC executor↔relation correspondence
+  (`boundedRun_is_SupTrace`: every enforced run IS a trace derivation,
+  for arbitrary systems/checkers/gates/schedules).
+* `brDemo` + `br_step_second_successor` (A6-D4 [v2], judge P3-3) — the
+  branching non-vacuity witness: a tiny auxiliary `DecisionSystem`
+  whose safe action has TWO successors; the relation admits the second
+  one, which the head-resolution `pick` never takes.
 * `Recoverable` — the D4 outcome-coverage obligation made constructive
   (unchanged; the executable recovery policy is the A6 recovery slice).
 * `restrictedDemo` + `restricted_junk_not_proposal` (A6-D3 [v2]) — the
@@ -610,6 +621,220 @@ theorem runTrace_length (D : DecisionSystem) (chk : SafetyChecker D)
   induction t generalizing s with
   | zero => simp [runTrace]
   | succ t ih => simp [runTrace, ih]
+
+/-! ## Relational semantics (A6-D4) -/
+
+/-- One supervised step as a RELATION over all modeled transitions.
+GATE-PARAMETERIZED (A6-D4 [v2], judge P1-1): the `exec` arm carries the
+SAME evidence the supervised path requires — a decided verdict consumed
+through `gatedInterpret` (so a gate deferral or rejection is NOT a step),
+a licensed interpretation, and a passing check — plus proposal
+membership in BOTH arms (judge P2-2: the relation admits only
+observations the bound stream can deliver) and a REAL successor. The
+`hold` arm is exactly "the supervised path authorized nothing"
+(deferral OR rejection — both hold the state); it is not unconditional,
+so the relation cannot launder a skipped checker. -/
+inductive SupStep (D : DecisionSystem) (chk : SafetyChecker D)
+    (gate : D.Observation → Decision) (s : D.State) :
+    D.Observation → D.State → Prop
+  | exec (o : D.Observation) (a : D.Action)
+      (hP : o ∈ D.proposals s)
+      (hI : gatedInterpret D s (o, gate o) = some a)
+      (hC : chk.check s a = true)
+      (s' : D.State) (hM : s' ∈ D.transition s a) :
+      SupStep D chk gate s o s'
+  | hold (o : D.Observation)
+      (hP : o ∈ D.proposals s)
+      (hN : ¬ ∃ a, gatedInterpret D s (o, gate o) = some a
+                   ∧ chk.check s a = true) :
+      SupStep D chk gate s o s
+
+/-- A trace of supervised steps: `t` steps from `s` ending in the final
+state, EVERY derivation carrying its own step evidence. -/
+inductive SupTrace (D : DecisionSystem) (chk : SafetyChecker D)
+    (gate : D.Observation → Decision) : D.State → Nat → D.State → Prop
+  | done (s : D.State) : SupTrace D chk gate s 0 s
+  | step (s : D.State) (o : D.Observation) (s' s'' : D.State)
+      (h : SupStep D chk gate s o s') (t : Nat)
+      (ht : SupTrace D chk gate s' t s'') : SupTrace D chk gate s (t + 1) s''
+
+/-- Appending a final supervised step to a trace. -/
+theorem supTrace_snoc (D : DecisionSystem) (chk : SafetyChecker D)
+    (gate : D.Observation → Decision) (s sm : D.State) (o : D.Observation)
+    (s' : D.State) (t : Nat)
+    (h1 : SupTrace D chk gate s t sm)
+    (h2 : SupStep D chk gate sm o s') :
+    SupTrace D chk gate s (t + 1) s' := by
+  induction h1 with
+  | done se => exact SupTrace.step se o s' s' h2 0 (SupTrace.done s')
+  | @step s0 o0 s1 s2 hst t' ht ih =>
+    exact SupTrace.step s0 o0 s1 s' hst (t' + 1) (ih h2)
+
+/-- ALL-TRACES invariance (A6-D4): EVERY derivation of a trace from an
+invariant initial state ends invariant, for every length. The initial
+invariant is the NAMED hypothesis `hinv` (A6-D5, judge P2-1). The
+`exec` case closes by the checker's soundness obligation plus the D4
+successor-coverage (`all_successors_safe`); the `hold` case leaves the
+state unchanged. -/
+theorem supTrace_invariant (D : DecisionSystem) (chk : SafetyChecker D)
+    (gate : D.Observation → Decision) (t : Nat) (s0 sEnd : D.State)
+    (h : SupTrace D chk gate s0 t sEnd) (hinv : D.invariant s0) :
+    D.invariant sEnd := by
+  induction h with
+  | done s => exact hinv
+  | @step s o s' s'' hst t' ht ih =>
+    cases hst with
+    | exec a _ hI hC _ hM =>
+      exact ih (all_successors_safe D s a (chk.sound s a hC) s' hM)
+    | hold _ _ => exact ih hinv
+
+/-- One enforced step IS a `SupStep` derivation — the step-level
+executor↔relation bridge (the generic correspondence composes these).
+Every enforcement outcome maps to exactly one relation arm: authorized
+→ `exec` with the pipeline's own evidence (the payload's `safe.1`
+makes `pick`'s head a REAL successor via `pick_mem`); deferred/rejected
+→ `hold` (the state never moves). -/
+theorem runStep_is_SupStep (D : DecisionSystem) (chk : SafetyChecker D)
+    (gate : D.Observation → Decision) (s : D.State) (so : ScheduledObs D s) :
+    SupStep D chk gate s so.obs (runStep D chk gate s so).state := by
+  cases hh : enforce D chk s so.obs (gate so.obs) with
+  | authorized x =>
+    have hst : (runStep D chk gate s so).state = pick D s x.action := by
+      simp only [runStep, safeRunCons, hh, execStep]
+    rw [hst]
+    refine SupStep.exec so.obs x.action so.mem ?_ ?_ (pick D s x.action)
+      (pick_mem D s x.action x.safe.1)
+    · exact enforce_authorized_matches_gated D chk s so.obs (gate so.obs) x hh
+    · exact (enforce_authorized_spec D chk s so.obs (gate so.obs) x hh).2.2.2
+  | deferred =>
+    have hst : (runStep D chk gate s so).state = s :=
+      runStep_defer_holds D chk gate s so hh
+    rw [hst]
+    refine SupStep.hold so.obs so.mem ?_
+    have hnone := (enforce_deferred_iff_gated D chk s so.obs (gate so.obs)).mp hh
+    intro hex
+    obtain ⟨a, h1, -⟩ := hex
+    rw [h1] at hnone
+    exact absurd hnone (by simp)
+  | rejected a =>
+    have hst : (runStep D chk gate s so).state = s :=
+      runStep_reject_holds D chk gate s so a hh
+    rw [hst]
+    refine SupStep.hold so.obs so.mem ?_
+    have hsome : gatedInterpret D s (so.obs, gate so.obs) = some a :=
+      enforce_rejected_matches_gated D chk s so.obs (gate so.obs) a hh
+    have hfalse : chk.check s a = false := by
+      cases hv : gate so.obs with
+      | none =>
+        rw [hv] at hh
+        rw [enforce_deferred_on_abstention D chk s so.obs] at hh
+        simp at hh
+      | some n =>
+        cases hc : chk.check s a with
+        | false => rfl
+        | true =>
+          exfalso
+          have hi : D.interpret s so.obs = some a := by
+            rw [← gated_on_decided D s so.obs n, ← hv, hsome]
+          obtain ⟨x, hex, _⟩ := enforce_authorized_forward D chk s so.obs n a hi hc
+          rw [hv] at hh
+          rw [hex] at hh
+          simp at hh
+    rintro ⟨a', h1, h2⟩
+    have ha' : a = a' := Option.some.inj (hsome.symm.trans h1)
+    subst ha'
+    rw [hfalse] at h2
+    exact absurd h2 (by simp)
+
+/-- GENERIC executor↔relation correspondence (A6-D4): the unified
+executor's run IS a `SupTrace` derivation, for ARBITRARY systems,
+checkers, gates and schedules — the relation is not a parallel universe
+(the divergence trap). `pick` remains the canonical deterministic
+resolution; this theorem states the semantic layer ABOVE it. -/
+theorem boundedRun_is_SupTrace (D : DecisionSystem) (chk : SafetyChecker D)
+    (gate : D.Observation → Decision) (s : D.State)
+    (schedule : (step : Nat) → (st : D.State) → ScheduledObs D st) (t : Nat) :
+    SupTrace D chk gate s t (boundedRun D chk gate s schedule t).state := by
+  induction t generalizing s with
+  | zero => exact SupTrace.done s
+  | succ t ih =>
+    rw [boundedRun_state]
+    exact supTrace_snoc D chk gate s
+      (boundedRun D chk gate s schedule t).state
+      (schedule t (boundedRun D chk gate s schedule t).state).obs _ t
+      (ih s) (runStep_is_SupStep D chk gate
+        (boundedRun D chk gate s schedule t).state
+        (schedule t (boundedRun D chk gate s schedule t).state))
+
+/-! ### Branching non-vacuity (A6-D4 [v2], judge P3-3) -/
+
+/-- States of the branching auxiliary system. -/
+inductive BrState | alpha | beta | gamma
+  deriving DecidableEq, Repr
+inductive BrAct | move
+  deriving DecidableEq, Repr
+inductive BrObs | oMove
+  deriving DecidableEq, Repr
+
+def brProposals : BrState → List BrObs := fun _ => [BrObs.oMove]
+def brInterpret : BrState → BrObs → Option BrAct := fun _ _ => some BrAct.move
+def brAdmissibleB : BrState → BrAct → Bool := fun _ _ => true
+def brAdmissible (s : BrState) (a : BrAct) : Prop := brAdmissibleB s a = true
+def brInvariantB : BrState → Bool := fun _ => true
+def brInvariant (s : BrState) : Prop := brInvariantB s = true
+
+/-- The safe MULTI-successor action: from `alpha`, `move` may land in
+`beta` OR `gamma` — two modeled outcomes of one admitted action. -/
+def brTransition : BrState → BrAct → List BrState
+  | BrState.alpha, BrAct.move => [BrState.beta, BrState.gamma]
+  | BrState.beta, BrAct.move => [BrState.beta]
+  | BrState.gamma, BrAct.move => [BrState.gamma]
+
+theorem br_proposals_nonempty : ∀ s, brProposals s ≠ [] := fun _ => by simp [brProposals]
+theorem br_proposals_nodup : ∀ s, brProposals s |>.Nodup := by intro s; cases s <;> decide
+theorem br_transition_nodup : ∀ s a, brTransition s a |>.Nodup := by
+  intro s a; cases s <;> cases a <;> simp [brTransition] <;> decide
+theorem br_admitted_transition_nonempty :
+    ∀ s a, brAdmissible s a → brTransition s a ≠ [] := by
+  intro s a h
+  cases s <;> cases a <;> simp [brAdmissible, brAdmissibleB, brTransition] at h ⊢
+
+/-- The auxiliary system (the demo cannot exhibit branching: every
+CHECK-PASSING demo action has a singleton successor list; `deploy`, the
+multi-successor one, is refused by the checker). -/
+abbrev brDemo : DecisionSystem where
+  State := BrState
+  Action := BrAct
+  Observation := BrObs
+  proposals := brProposals
+  interpret := brInterpret
+  admissible := brAdmissible
+  transition := brTransition
+  invariant := brInvariant
+  proposals_nonempty := br_proposals_nonempty
+  proposals_nodup := br_proposals_nodup
+  transition_nodup := br_transition_nodup
+  admitted_transition_nonempty := br_admitted_transition_nonempty
+
+def brChecker : SafetyChecker brDemo where
+  check := fun _ _ => true
+  sound := fun _ _ _ =>
+    ⟨by simp [brAdmissible, brAdmissibleB],
+     fun _ _ => by simp [brInvariant, brInvariantB]⟩
+
+def brGate : BrObs → Decision := fun _ => (some 0 : Decision)
+
+/-- The relation admits the SECOND successor (`gamma`) — a branch the
+head-resolution `pick` never takes (`br_pick_is_head`): the relation is
+genuinely nondeterministic where the modeled relation is. -/
+theorem br_step_second_successor :
+    SupStep brDemo brChecker brGate BrState.alpha BrObs.oMove BrState.gamma := by
+  refine SupStep.exec _ BrAct.move ?_ rfl rfl _ ?_
+  · simp [brDemo, brProposals]
+  · simp [brDemo, brTransition]
+
+/-- The pinned head resolution takes the FIRST successor only. -/
+theorem br_pick_is_head : pick brDemo BrState.alpha BrAct.move = BrState.beta := rfl
 
 /-! ## Recovery -/
 

@@ -245,4 +245,42 @@ theorem demo_execStep_recovery_explicit :
         (demoGate SysObs.oRollback)).toOption
       = some SysAction.rollback := rfl
 
+/-! ## Relation witnesses (A6-D4): the demo's steps ARE derivations -/
+
+/-- EXEC non-vacuity (A6-D4 [v2], judge P3-4): the DIRECT one-step
+`oRollback` derivation from `failed` — rollback is in the proposal
+vocabulary, the REAL `demoGate` decides, `gatedInterpret` licenses the
+action, the check passes, and `ready` is a real successor. No
+dependency on the recovery slice. -/
+theorem demo_supstep_rollback :
+    SupStep demoSystem demoSafetyChecker demoGate SysState.failed
+      SysObs.oRollback SysState.ready := by
+  refine SupStep.exec _ SysAction.rollback (by simp [demoProposals]) ?_ ?_ _ ?_
+  · rfl
+  · rfl
+  · simp [demoTransition]
+
+/-- HOLD non-vacuity: `oDeploy` from `failed` under the REAL `demoGate`
+holds the state — the gate decides, but `interpret` does not license
+deploy from the failure state, so the relation admits no step. -/
+theorem demo_supstep_hold_unlicensed :
+    SupStep demoSystem demoSafetyChecker demoGate SysState.failed
+      SysObs.oDeploy SysState.failed := by
+  refine SupStep.hold _ (by simp [demoProposals]) ?_
+  have hn : gatedInterpret demoSystem SysState.failed
+      (SysObs.oDeploy, demoGate SysObs.oDeploy) = none := rfl
+  intro hex
+  obtain ⟨a, h1, -⟩ := hex
+  rw [hn] at h1
+  simp at h1
+
+/-- The recovery run IS a one-step trace derivation: the generic
+correspondence instantiated on the demo's rollback schedule. -/
+theorem demo_suptrace_recovery :
+    SupTrace demoSystem demoSafetyChecker demoGate SysState.failed 1
+      (boundedRun demoSystem demoSafetyChecker demoGate SysState.failed
+        demoRollbackSched 1).state :=
+  boundedRun_is_SupTrace demoSystem demoSafetyChecker demoGate
+    SysState.failed demoRollbackSched 1
+
 end TypedDecision
