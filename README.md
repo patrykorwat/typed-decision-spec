@@ -145,9 +145,9 @@ payload and provenance types differ); the production adapter is built
 on top of the family and bridge-integrated (Phase B, #18–#23 — see
 Version history).
 
-## Proof audit (current as of v2.20, re-verified 2026-11-29)
+## Proof audit (current as of v2.21, re-verified 2026-11-29)
 
-All 502 named top-level declarations of the library (`Basic`, `Defer`,
+All 512 named top-level declarations of the library (`Basic`, `Defer`,
 `Loop`, `QTypes`, `Supervise/Domain`, `Supervise/Safety`,
 `Supervise/Exec`, `Supervise/Enforce`, `Supervise/Wire`,
 `Supervise/Agent`) were checked
@@ -155,14 +155,20 @@ with `#print axioms`: every checked dependency set is a subset of
 `[propext, Quot.sound, Classical.choice]` — **no `sorryAx`, no new
 axioms**. Zero `sorry`/`admit` in any module. (The count is the
 reproducible grep-based tally of top-level named declarations —
-theorem/lemma/def/abbrev/structure/inductive/instance/class lines —
-freshly recounted at v2.20; the v2.1 entry's
+theorem/lemma/def/abbrev/structure/inductive lines —
+freshly recounted at v2.21; the v2.1 entry's
 "199" used an older, lower tally of `QTypes`; the two anonymous
 `Inhabited` instances are not named and take the top-level count to
-504.) The A6 recovery slice (#41, v2.20) was swept at its own commit:
+514.) The A6 recovery slice (#41, v2.20) was swept at its own commit:
 all 15 new `RecoveryPolicy` declarations (the structure, the generic
 authorization/deferral/witness core, the demo instance and its
 witnesses) — axiom subsets ⊆ `[propext, Quot.sound]`, zero `sorryAx`.
+The A6 closure round (#41, v2.21) was swept at its own commit: all 10
+new declarations (the generic termination core
+`recoveryPolicy_terminates_bounded`, the `policySchedule` combinator
+family, `runStep_invariant_of`, the checker-rejection twin, and the 4
+demo witnesses/discriminator) — axiom subsets ⊆
+`[propext, Quot.sound]`, zero `sorryAx`.
 The Enforce module (#40, v2.17) was swept at its own commit
 (43 checked declarations, axiom subsets ⊆ `[propext, Quot.sound]`).
 The Agent module (#50, v2.18) was swept at its own commit: all
@@ -818,6 +824,49 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.21** (2026-11-29, #41 — A6 slice 4, closure + judge round 2):
+  the closure audit (AGY / Gemini via Antigravity) returned FIX-FIRST
+  (2×P1 + 4×P2 + 2×P3); all P1s and every actionable P2 applied:
+  **P1-1** verified in the code — `boundedRun_invariant` HAS the named
+  `(hinv : D.invariant s)` hypothesis (the "unconditional" phrasing was
+  report drift, not a theorem statement; the retired hypothesis is
+  `ScheduleSafe` only); **P1-2** closed generically: the new
+  `recoveryPolicy_terminates_bounded` (schedule-agnostic: the schedule
+  agrees with the policy's nomination at step 0, the gate AUTHORIZES it,
+  EVERY budget `t ≥ 1` ends invariant — no invariant hypothesis on the
+  start state, recovery FROM a failure state covered), the
+  `policySchedule` combinator with its `some`/`none` agreement theorems
+  (the `Option`-vs-total gap bridged by a named object — judge P2-4a),
+  `runStep_invariant_of` (the reusable step-level fact), and
+  `recoveryPolicy_checker_rejection_holds` (the checker-refusal twin of
+  the gate-deferral theorem — judge P2-6); demo side: the combinator
+  equation (`demo_policy_sched_via_combinator`), the GENERIC
+  budget-≥1 discharge on the real gate
+  (`demo_policy_terminates_bounded`), the checker-rejection
+  discriminator `demoRejectRollbackChk` +
+  `demo_policy_rejected_by_checker` (the gate still decides, the run
+  REJECTS — `[failed, 0, 0, 1]`), and the honest scope note on
+  `demo_policy_progress` (the ¬invariant/Recoverable collapse is a
+  DEMO-complete fact, not a generic claim). The one-executed-step
+  structural ceiling (a multi-step recovery path through a
+  non-invariant intermediate state is unrepresentable — the checker
+  certifies per-step) is documented in the design note. Conformance:
+  conservation asserts (`executed + deferred + rejected == budget`) on
+  every policy run in the mirror and against frozen (judge P2-3), the
+  budget-2 and checker-rejection runs mirrored INDEPENDENTLY through
+  the custom-checker pipeline; 2 new frozen `exec_policy_*` keys
+  (`exec_policy_run_budget2` `[ready, 2, 0, 0]`,
+  `exec_policy_run_reject_chk` `[failed, 0, 0, 1]`) through the
+  canonical procedure (no-drift on every existing key, pin repinned
+  **c156286b**); slice-1 repin delta audited: the pre-A6 `exec_*` keys
+  changed only in SCHEMA ([state, count] → [state, executed, deferred,
+  rejected]); the behavioral values are identical. Axiom sweep: 10 new
+  declarations ⊆ `[propext, Quot.sound]`, zero `sorryAx`; suite 36/36
+  with full Lean export exit 0. Deferred (P3, noted on the issue): the
+  selective (observation-dependent) abstaining-gate variant of the
+  discriminator, the `SupTrace` length-indexing note, the demo-lemma
+  placement note (they live in `Exec.lean` because they discharge the
+  GENERIC binding/non-vacuity obligations).
 * **v2.20** (2026-11-29, #41 — A6 slice 3, constructive recovery):
   `RecoveryPolicy` (A6-D6, judge P1-3's implementable shape) — a
   STRUCTURE carrying the Bool invariant mirror with its iff-bridge

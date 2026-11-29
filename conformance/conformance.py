@@ -566,7 +566,8 @@ def test_schema_artifacts_fresh() -> None:
             f"{errs}")
     for key in ("exec_recovery_run", "exec_retry_run", "exec_hold_budget",
                 "exec_defer_budget", "exec_policy_run",
-                "exec_policy_run_defer_gate"):
+                "exec_policy_run_defer_gate", "exec_policy_run_budget2",
+                "exec_policy_run_reject_chk"):
         errs = gen_schema.validate_against_def(
             V[key], "BoundedRunStep", schema_doc)
         assert not errs, (
@@ -3068,16 +3069,66 @@ def test_exec_policy_golden() -> None:
     # -- the discriminator is the GATE, not the state or the schedule --
     assert run != defer_gate, "the gate must decide the run's fate"
     assert V["exec_policy_differs"] is True
+    # -- MULTI-STEP termination (judge P2-4, closure round): the budget-2
+    #    policy run recovers at step 1 and is enforcement-preserved at
+    #    step 2 — the mirror derives it INDEPENDENTLY from the model
+    #    (step 2 consumes the fallback hold at the recovered `ready`) --
+    # step-2 schedule face derived from the policy: the policy is silent
+    # at the recovered invariant state, the fallback hold speaks
+    step2_obs = _mirror_policy_pick("ready") or "oHold"
+    assert step2_obs == "oHold" and _demo_safe("ready", "hold") is True, (
+        "test setup: the step-2 fallback must be a licensed safe hold")
+    run2 = _mirror_safe_run("failed", lambda t: _mirror_policy_schedule(t, "failed") if t == 0 else step2_obs, 2,
+                            lambda i: verdict)
+    assert run2 == ("ready", 2, 0, 0), (
+        f"mirror budget-2 policy run != (ready, 2, 0, 0): {run2!r}")
+    assert V["exec_policy_run_budget2"] == [
+        SUP_STATES.index("ready"), 2, 0, 0], (
+        "frozen budget-2 policy run != independent expectation")
+    # -- the CHECKER-REJECTION discriminator (judge P2-6, closure round):
+    #    the SAME gate still decides, a checker declining the recovery
+    #    rollback REJECTS the nomination (state held, rejected = 1) --
+    assert _demo_safe_reject_rollback("failed", "rollback") is False, (
+        "test setup: the custom checker must decline the rollback")
+    assert _demo_safe_reject_rollback("ready", "hold") is True, (
+        "test setup: the custom checker must inherit the demo verdict "
+        "away from the declined cell")
+    run_rej = _mirror_safe_run_chk(
+        "failed", lambda t: _mirror_policy_schedule(t, "failed"), 1,
+        lambda i: verdict, _demo_safe_reject_rollback)
+    assert run_rej == ("failed", 0, 0, 1), (
+        f"mirror reject-chk run != (failed, 0, 0, 1): {run_rej!r}")
+    assert V["exec_policy_run_reject_chk"] == [
+        SUP_STATES.index("failed"), 0, 0, 1], (
+        "frozen reject-chk run != independent expectation")
+    # the discriminator is the CHECKER, not the gate or the state: the
+    # same gate+schedule run with the demo checker EXECUTES (run above)
+    assert run_rej != run, "the checker must decide the recovery fate"
+    # -- CONSERVATION on every policy run (judge P2-3, closure round):
+    #    executed + deferred + rejected == budget — the mirror of
+    #    boundedRun_conservation, stronger than the per-counter bound --
+    for rec, budget in ((run, 1), (defer_gate, 1), (run2, 2), (run_rej, 1)):
+        assert rec[1] + rec[2] + rec[3] == budget, (
+            f"conservation violated: {rec!r} at budget {budget}")
+    for k, budget in (("exec_policy_run", 1),
+                      ("exec_policy_run_defer_gate", 1),
+                      ("exec_policy_run_budget2", 2),
+                      ("exec_policy_run_reject_chk", 1)):
+        rec = V[k]
+        assert rec[1] + rec[2] + rec[3] == budget, (
+            f"frozen {k} violates conservation at budget {budget}: {rec!r}")
     # -- strict types and bounds in BOTH directions --
-    for k in ("exec_policy_run", "exec_policy_run_defer_gate"):
+    for k in ("exec_policy_run", "exec_policy_run_defer_gate",
+              "exec_policy_run_budget2", "exec_policy_run_reject_chk"):
         rec = V[k]
         assert type(rec) is list and len(rec) == 4
         assert all(type(x) is int and type(x) is not bool for x in rec), (
             f"{k} entries must be strict non-bool ints: {rec!r}")
         assert 0 <= rec[0] < len(SUP_STATES), (
             f"{k} state index out of vocabulary: {rec!r}")
-        assert all(0 <= c <= 1 for c in rec[1:]), (
-            f"{k} counter outside [0, budget=1]: {rec!r}")
+        budget_k = 2 if k == "exec_policy_run_budget2" else 1
+        assert all(0 <= c <= budget_k for c in rec[1:]), (
+            f"{k} counter outside [0, budget={budget_k}]: {rec!r}")
     for k in ("exec_policy_run_invariant", "exec_policy_differs"):
         assert type(V[k]) is bool, f"{k} must be a strict bool: {V[k]!r}"
     assert type(V["exec_policy_run_executed"]) is int \
@@ -3154,6 +3205,45 @@ def _mirror_safe_run(state, schedule, budget, verdict_fn):
         else:
             rejected += 1
     return state, executed, deferred, rejected
+
+
+def _mirror_safe_run_chk(state, schedule, budget, verdict_fn, safe_fn):
+    """Mirror of safeRun under a CUSTOM checker (mirror of
+    demoRejectRollbackChk): identical dispatch, the safe table is a
+    parameter (the checker-rejection discriminator needs a checker that
+    declines the recovery rollback while the gate still decides)."""
+    executed = deferred = rejected = 0
+    for t in range(budget):
+        tag, action = _mirror_enforce_chk(state, schedule(t), verdict_fn(t),
+                                          safe_fn)
+        if tag == "authorized":
+            state = _mirror_pick(state, action)
+            executed += 1
+        elif tag == "deferred":
+            deferred += 1
+        else:
+            rejected += 1
+    return state, executed, deferred, rejected
+
+
+def _mirror_enforce_chk(state, obs, verdict, safe_fn):
+    """Mirror of enforce under a custom checker table."""
+    assert verdict is None or type(verdict) is int, (
+        f"verdict must be an int or None (bool rejected): {verdict!r}")
+    action = _gated_interpret(state, obs, verdict)
+    if action is None:
+        return "deferred", None
+    if safe_fn(state, action):
+        return "authorized", action
+    return "rejected", action
+
+
+def _demo_safe_reject_rollback(state, action):
+    """Mirror of demoRejectRollbackChk.check: declines EXACTLY the
+    recovery rollback at `failed`, the demo verdict everywhere else."""
+    if state == "failed" and action == "rollback":
+        return False
+    return _demo_safe(state, action)
 
 
 def test_enforce_golden() -> None:

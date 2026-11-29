@@ -411,3 +411,57 @@ line as evidence; any other hit is a finding.
 - Repo conventions: issue-before-code (this note under #41), EN text,
   judge audit of this note before slice 1 (DONE — round 1 FIX-FIRST,
   all findings applied in v2), and of the final diff before close.
+
+## A6-D10 — closure-round addendum (judge round 2, 2026-11-29)
+
+The closure audit of the full diff returned FIX-FIRST (2×P1 + 4×P2 +
+2×P3). Dispositions, each verified against the code first:
+
+- **P1-1 (boundedRun_invariant "unconditional" claim)** — Case A of
+  the judge's own analysis: the theorem HAS the named
+  `(hinv : D.invariant s)` hypothesis (Exec.lean); what was retired is
+  the `ScheduleSafe` hypothesis only. The drift was in the closure
+  REPORT's phrasing, not in any theorem statement or README claim
+  (README/design note say "no schedule-safety hypothesis" throughout).
+  No code change; the report prose corrected.
+- **P1-2 (generic recovery)** — closed generically in this round:
+  `recoveryPolicy_terminates_bounded` (schedule-agnostic; gate
+  authorization explicit; EVERY budget t ≥ 1 ends invariant; no
+  invariant hypothesis on the start state), the `policySchedule`
+  combinator with named agreement theorems (P2-4a),
+  `recoveryPolicy_checker_rejection_holds` (P2-6), and the honest
+  scope note on `demo_policy_progress`. Deliberately NOT lifted: a
+  generic soundness FIELD on `RecoveryPolicy` would duplicate
+  `chk.check` (the policy's obligation is `inv_iff` only; nomination
+  soundness is per-instance, stated as `demo_policy_sound`) — the
+  generic constructive content is `recoveryPolicy_witnesses`.
+- **The one-executed-step ceiling (P1-2.3, documented)** — because the
+  checker certifies PER STEP and `execStep_invariant` requires the
+  immediate post-state to be invariant, a supervised run cannot
+  execute a MULTI-step recovery path through a non-invariant
+  intermediate state (each executed step must land invariant NOW).
+  Recovery-from-failure is single-step by construction; a multi-step
+  recovery would need either a relaxed checker notion or a
+  state-dependent invariant — future scope, not this issue.
+- **P2-3** — conservation asserts (`executed + deferred + rejected ==
+  budget`) added on every policy run, mirror-side and frozen-side.
+- **P2-4b** — the budget-2 policy run is a frozen key
+  (`exec_policy_run_budget2`) mirrored independently.
+- **P2-5** — the demo `proposals` field IS the total `demoProposals`
+  (Domain.lean); `restrictedProposals`/`restrictedDemo` are the
+  negative demonstration on a SEPARATE system by design (the demo's
+  own vocabulary cannot exhibit the negative on itself). The slice-1
+  repin delta audited: pre-A6 `exec_*` keys changed only in SCHEMA
+  ([state, count] → [state, executed, deferred, rejected]); behavioral
+  values identical.
+- **P2-6** — `demoRejectRollbackChk` + `demo_policy_rejected_by_checker`
+  + the frozen `exec_policy_run_reject_chk` discriminator: the gate
+  still decides, the run REJECTS (`[failed, 0, 0, 1]`).
+- **P3 (deferred, noted on the issue)**: the constant-`none` gate does
+  not distinguish observation-dependent abstention (a selective gate
+  would be a tighter discriminator); `SupTrace` is an unindexed
+  derivation — `boundedRun_is_SupTrace` shows the enforced run IS a
+  trace derivation, the length correspondence is not pinned (invariant
+  claims are length-agnostic); `restrictedProposals`/
+  `demo_ready_invariant` live in `Exec.lean` because they discharge the
+  GENERIC binding/non-vacuity obligations of A6-D3/D5, not demo facts.

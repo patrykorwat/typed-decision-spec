@@ -1176,5 +1176,17 @@
     0
   ],
   "exec_policy_differs": true,
-  "vectors_sha256": "67ea1d90d35b113f12b9d6e4353fbaeba1473dcdc1e9a9502ac8ee423d5234d5"
+  "exec_policy_run_budget2": [
+    0,
+    2,
+    0,
+    0
+  ],
+  "exec_policy_run_reject_chk": [
+    3,
+    0,
+    0,
+    1
+  ],
+  "vectors_sha256": "c156286b19a7efdcbe550e52d060a26712a3813ac1f79177412b14c393069964"
 }
