@@ -188,6 +188,14 @@ def main (args : List String) : IO UInt32 := do
       "[" ++ toString (supStateIdx r.1) ++ "," ++ toString r.2 ++ "]"
     let optAct (o : Option SysAction) : String :=
       match o with | some a => toString (supActionIdx a) | none => "null"
+    -- v2.13 hygiene (#37): the main score response is a NAMED constructed
+    -- term; `score_conf_loop` is a PROJECTION of this response (the same
+    -- term the main gate call consumes), never a hand-written literal —
+    -- mirrors `act_conf_loop` / `tool_conf_loop`
+    let scoreResp : ScoreResponse :=
+      { value := rd 2 (iter F 2 H0), confidence := rd 5 (iter F 5 H0),
+        confidenceLoopIdx := 5,
+        value_le_100 := hmod _, conf_le_100 := hmod _ }
     let j := "{\"conf_trace\": " ++ toString trace
       ++ ", \"reinjected_raw_trace\": " ++ toString reinj
       ++ ", \"is_hard_K2\": " ++ toString hard
@@ -205,12 +213,9 @@ def main (args : List String) : IO UInt32 := do
       -- response carries confidenceLoopIdx; the calibration carries loopIdx
       -- and applies only at ITS loop; gateScore payload = the VALUE
       ++ ", \"score_value\": " ++ toString (rd 2 (iter F 2 H0))
-      ++ ", \"score_conf\": " ++ toString (rd 5 (iter F 5 H0))
-      ++ ", \"score_conf_loop\": 5"
-      ++ ", \"score_gate\": \"" ++ (match gateScore ⟨tau0, hcert0, 5⟩
-            { value := rd 2 (iter F 2 H0), confidence := rd 5 (iter F 5 H0),
-              confidenceLoopIdx := 5,
-              value_le_100 := hmod _, conf_le_100 := hmod _ } with
+      ++ ", \"score_conf\": " ++ toString scoreResp.confidence
+      ++ ", \"score_conf_loop\": " ++ toString scoreResp.confidenceLoopIdx
+      ++ ", \"score_gate\": \"" ++ (match gateScore ⟨tau0, hcert0, 5⟩ scoreResp with
            | some _ => "argmax" | none => "none") ++ "\""
       -- POSITIVE path: loop MATCHES (2), conf 84 >= tau0 -> some value(52);
       -- the payload is the value, NOT the confidence (84)
