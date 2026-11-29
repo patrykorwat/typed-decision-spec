@@ -190,6 +190,16 @@ def main (args : List String) : IO UInt32 := do
     let runDefer : SafeRunResult demoSystem :=
       boundedRun demoSystem demoSafetyChecker demoGate SysState.failed
         demoDeploySched 5
+    -- the RECOVERY POLICY (A6-D6): the one-step run on the POLICY
+    -- schedule (demoPolicySched, Enforce.lean) under the REAL demoGate —
+    -- and its twin under the ALWAYS-ABSTAINING gate (the discriminator:
+    -- a deferral there is caused by the GATE, not the state)
+    let runPolicy : SafeRunResult demoSystem :=
+      boundedRun demoSystem demoSafetyChecker demoGate SysState.failed
+        demoPolicySched 1
+    let runPolicyDefer : SafeRunResult demoSystem :=
+      boundedRun demoSystem demoSafetyChecker demoGateNone SysState.failed
+        demoPolicySched 1
     let runTrace2 :=
       runTrace demoSystem demoSafetyChecker demoGate SysState.failed
         demoRollbackSched 2
@@ -581,6 +591,36 @@ def main (args : List String) : IO UInt32 := do
              ((demoSystem.transition SysState.failed SysAction.rollback).map
                (fun s' => toString (supStateIdx s'))) ++ "]"
            ++ "," ++ toString (demoInvariantB SysState.ready) ++ "]"
+      -- the RECOVERY POLICY (A6-D6): the nomination table over ALL demo
+      -- states, COMPUTED through the REAL demoRecoveryPolicy — null at
+      -- the invariant states, the rollback index at `failed` (the policy
+      -- acts ONLY at non-invariant states, demo_policy_none_at_invariant)
+      ++ ", \"exec_policy_pick_table\": " ++ (toString
+           (allSupStates.map (fun s =>
+             match demoRecoveryPolicy.pick s with
+             | some so => toString (supObsIdx so.obs)
+             | none => "null")))
+      -- the policy schedule's failure face IS the nomination
+      -- (demo_policy_sched_agrees, exported as the executable fact)
+      ++ ", \"exec_policy_nomination\": "
+           ++ toString (supObsIdx (demoPolicySched 0 SysState.failed).obs)
+      -- TERMINATION computed: the one-step POLICY run from `failed`
+      -- executes the nomination (executed = 1) and lands in the
+      -- invariant `ready` (the executable face of demo_policy_terminates)
+      ++ ", \"exec_policy_run\": " ++ enfPair runPolicy
+      ++ ", \"exec_policy_run_executed\": " ++ toString runPolicy.executed
+      ++ ", \"exec_policy_run_invariant\": "
+           ++ toString (demoInvariantB runPolicy.state)
+      -- the DEFERRING gate terminates nothing: the SAME policy run under
+      -- the abstaining gate HOLDS the state (deferred = 1, executed = 0)
+      ++ ", \"exec_policy_run_defer_gate\": " ++ enfPair runPolicyDefer
+      -- the two runs genuinely differ — the gate, not the state or the
+      -- schedule, decides whether recovery terminates
+      ++ ", \"exec_policy_differs\": " ++ toString (decide
+           (runPolicy.state ≠ runPolicyDefer.state
+             ∨ runPolicy.executed ≠ runPolicyDefer.executed
+             ∨ runPolicy.deferred ≠ runPolicyDefer.deferred
+             ∨ runPolicy.rejected ≠ runPolicyDefer.rejected))
       -- the ENFORCEMENT layer (A5): the decisive case first —
       -- ready + oDeploy under the DECIDED gate (calibDec at loop 5, the
       -- boundary): the gate verdict is exported BESIDE the outcome so the

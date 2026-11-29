@@ -145,9 +145,9 @@ payload and provenance types differ); the production adapter is built
 on top of the family and bridge-integrated (Phase B, #18–#23 — see
 Version history).
 
-## Proof audit (current as of v2.18, re-verified 2026-11-29)
+## Proof audit (current as of v2.20, re-verified 2026-11-29)
 
-All 456 named top-level declarations of the library (`Basic`, `Defer`,
+All 502 named top-level declarations of the library (`Basic`, `Defer`,
 `Loop`, `QTypes`, `Supervise/Domain`, `Supervise/Safety`,
 `Supervise/Exec`, `Supervise/Enforce`, `Supervise/Wire`,
 `Supervise/Agent`) were checked
@@ -156,20 +156,24 @@ with `#print axioms`: every checked dependency set is a subset of
 axioms**. Zero `sorry`/`admit` in any module. (The count is the
 reproducible grep-based tally of top-level named declarations —
 theorem/lemma/def/abbrev/structure/inductive/instance/class lines —
-freshly recounted at v2.18; the v2.1 entry's
+freshly recounted at v2.20; the v2.1 entry's
 "199" used an older, lower tally of `QTypes`; the two anonymous
 `Inhabited` instances are not named and take the top-level count to
-458.) The Enforce module (#40, v2.17) was swept at its own commit
+504.) The A6 recovery slice (#41, v2.20) was swept at its own commit:
+all 15 new `RecoveryPolicy` declarations (the structure, the generic
+authorization/deferral/witness core, the demo instance and its
+witnesses) — axiom subsets ⊆ `[propext, Quot.sound]`, zero `sorryAx`.
+The Enforce module (#40, v2.17) was swept at its own commit
 (43 checked declarations, axiom subsets ⊆ `[propext, Quot.sound]`).
 The Agent module (#50, v2.18) was swept at its own commit: all
 96 checked declarations — zero `sorryAx`, zero `Classical.choice` (the
-kernel and runs are fully computable);
-`Domain`/`Safety`/`Exec` are unchanged since v2.5 (Safety only gained
-the #40/A5 rename, which touches no axiom set; the v2.10 tally's 316
-was stale by 4 — QTypes grew in the #30/#33 schema work). The suite count was
-re-verified against the current tree after the #50 slice (35 tests).
+kernel and runs are fully computable). `Domain`/`Safety` are unchanged
+since v2.5 apart from the #40/A5 rename (which touches no axiom set);
+the v2.10 tally's 316 was stale by 4 — QTypes grew in the #30/#33
+schema work. The suite count was re-verified against the current tree
+after the A6 recovery slice (36 tests).
 Full `lake build` PASS (zero errors, zero warnings); full conformance
-suite (35 tests, INCLUDING the Lean export — no `--fast`) passes with
+suite (36 tests, INCLUDING the Lean export — no `--fast`) passes with
 exit 0. Scope boundary: the formal claims are the ones named in this
 README; conformance tests mirror them in Python and are differential
 (frozen == Lean == Python).
@@ -618,6 +622,62 @@ reject-vs-defer discriminator on the SAME proposal, the non-vacuous run
 pair, run conservation and strict types (bool rejected where ints are
 expected; the enf_* key sets must agree between export and frozen).
 
+## End-to-end execution (A6, #41): one supervised path, relation, recovery
+
+`TypedDecision/Supervise/{Exec,Enforce}.lean` (per
+`docs/a6-execution-design.md` — judge-audited before any code) closes
+the second-tier findings of the 2026-11-29 review. Landed so far:
+the executor slice (ONE supervised path — the raw `runStep`/`boundedRun`
+bypass retired; `safeRun` retired as a name; proposal-bound
+state-dependent schedules with the machine-checked non-vacuity
+`restricted_junk_not_proposal`; the named initial-invariant obligation
+`demo_ready_invariant`; `exec_*` re-derived through the new path, pin
+`1210d33a`), the relation slice (`SupStep`/`SupTrace` over ALL modeled
+transitions, gate-parameterized through `gatedInterpret`, all-traces
+invariance `supTrace_invariant` with the named `hinv`, the GENERIC
+correspondence `boundedRun_is_SupTrace` — every enforced run IS a trace
+derivation — and the branching non-vacuity `br_step_second_successor`;
+theorems only, zero frozen churn), and the recovery slice:
+
+- **A6-D6, the constructive recovery policy.** `RecoveryPolicy` is a
+  STRUCTURE with its obligations (mirror of `SafetyChecker`, judge
+  P1-3): the Bool invariant mirror with its iff-bridge (decidability
+  without `Classical.dec`) and a nomination function returning a
+  PROPOSAL-BOUND `ScheduledObs` — the policy nominates, the supervised
+  pipeline disposes (an action-returning policy would be a second,
+  ungated decision channel). The generic core:
+  `recoveryPolicy_authorization_executes` (the gate-authorized one-step
+  run executes the nomination and lands invariant BY THE PAYLOAD'S OWN
+  EVIDENCE — no invariant hypothesis on the start state, so recovery
+  from a failure state is covered), `recoveryPolicy_gate_deferral_holds`
+  (a deferring gate terminates nothing), and `recoveryPolicy_witnesses`
+  (the nomination, once licensed and check-passing, IS the `∃ o` of the
+  `Recoverable` conclusion — no parallel recovery facts).
+  `boundedRun_one_eq_runStep` pins the single/multi-step agreement at
+  t = 1 as a generic equation. The demo instance
+  (`demoRecoveryPolicy`: rollback at `failed`, NOTHING at invariant
+  states) carries the named witnesses: progress (from every
+  non-invariant state the nomination is licensed and check-passing),
+  precision (`demo_policy_none_at_invariant`), the soundness mirror
+  (`demo_policy_sound` — the `safeCheck` pattern), the gate-authorization
+  discharge on the REAL `demoGate`, and termination
+  (`demo_policy_terminates`: the one-step run on the POLICY schedule
+  ends invariant with `executed = 1` — via the generic core, not a
+  positional `rfl`) plus the A4 bridge
+  `demo_policy_witnesses_recoverable`.
+- **Frozen (`exec_policy_*`, 7 keys)**: the nomination table over all
+  demo states (`null` at invariant states — the policy acts only where
+  recovery is needed), the schedule-failure-face nomination, the
+  one-step policy run `[ready, 1, 0, 0]`, its deferring-gate twin
+  `[failed, 0, 1, 0]` (the discriminator: the GATE, not the state or
+  the schedule, decides whether recovery terminates), and the computed
+  termination facts. Canonical procedure: no-drift on every existing
+  key, pin repinned **67ea1d90**. The Python mirror
+  (`test_exec_policy_golden`) recomputes each value through its OWN
+  policy + enforced pipeline with the gate-isolating setup asserts and
+  strict types in both directions; the `exec_*` bridge loop carries the
+  new keys; both runs validate against `BoundedRunStep`.
+
 ## The budgeted-agent demonstrator (#50)
 
 `TypedDecision/Supervise/Agent.lean` (per
@@ -758,6 +818,35 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.20** (2026-11-29, #41 — A6 slice 3, constructive recovery):
+  `RecoveryPolicy` (A6-D6, judge P1-3's implementable shape) — a
+  STRUCTURE carrying the Bool invariant mirror with its iff-bridge
+  (decidability without `Classical.dec`) and a nomination function
+  returning a PROPOSAL-BOUND `ScheduledObs` (the policy nominates, the
+  supervised pipeline disposes; no second ungated decision channel).
+  Generic core in `Exec.lean`: `recoveryPolicy_authorization_executes`
+  (the gate-authorized one-step run executes the nomination and lands
+  invariant BY THE PAYLOAD'S OWN EVIDENCE),
+  `recoveryPolicy_gate_deferral_holds` (a deferring gate terminates
+  nothing), `recoveryPolicy_witnesses` (the nomination IS the `∃ o` of
+  the `Recoverable` conclusion) and `boundedRun_one_eq_runStep` (the
+  single/multi-step agreement at t = 1 as a generic equation). Demo
+  instance + witnesses in `Enforce.lean`: `demoRecoveryPolicy` (rollback
+  at `failed`, NOTHING at invariant states), `demoPolicySched` +
+  `demo_policy_sched_agrees` (the schedule IS the policy — single
+  source), progress, precision, the soundness mirror (`safeCheck`
+  pattern), the gate-authorization discharge on the REAL `demoGate`,
+  termination via the generic core (`demo_policy_terminates`) and the
+  A4 bridge `demo_policy_witnesses_recoverable`. Conformance: 7 frozen
+  `exec_policy_*` keys through the canonical procedure (no-drift on
+  every existing key, pin repinned **67ea1d90**), the independent
+  `test_exec_policy_golden` mirror (the gate-isolating discriminator:
+  the deferral under the abstaining gate is caused by the GATE — with a
+  deciding gate the same run executes; strict types both directions),
+  both runs schema-validated against `BoundedRunStep`; suite 35 →
+  **36** with full Lean export exit 0; axiom sweep: 15 new declarations
+  ⊆ `[propext, Quot.sound]`, zero `sorryAx`. Theorems + frozen only —
+  zero changes to existing statements, zero export-key churn.
 * **v2.19** (2026-11-29, #41 — A6 design note, docs-only):
   `docs/a6-execution-design.md` — decisions A6-D1–A6-D8 for end-to-end
   nondeterministic execution (ONE supervised execution path — the raw
@@ -1248,21 +1337,29 @@ longer holds fails the build loudly instead of silently drifting.
   renamed in #40/A5), `all_successors_safe`,
   `defer_on_uncertainty` (`gatedInterpret`), per-cause deferral mirrors,
   the demo instantiations incl. the gated rejection witness
-* `TypedDecision/Supervise/Exec.lean` — bounded execution and recovery
-  (A4, #28): `pick`/`pick_mem` (pinned head resolution), `runStep`
-  (deferral holds, decided executes), `boundedRun` + `runSteps_le` (the
-  budget theorem), `ScheduleSafe` + `boundedRun_invariant` (invariance),
-  `runTrace`, `Recoverable` (constructive recovery) and the computed demo
-  witnesses (no silent retry, bound reached exactly)
+* `TypedDecision/Supervise/Exec.lean` — execution (A4, #28 + A6, #41):
+  `pick`/`pick_mem` (pinned head resolution), the ONE supervised path
+  (`runStep`/`boundedRun` consume `enforce` — the raw bypass retired,
+  A6-D1), proposal-bound state-dependent schedules (`ScheduledObs`,
+  A6-D3), `SafeRunResult` with observable counters + conservation,
+  `boundedRun_invariant` (NO schedule-safety hypothesis),
+  `boundedRun_one_eq_runStep` (single/multi-step agreement at t = 1),
+  `runTrace`, the relational semantics (`SupStep`/`SupTrace`,
+  gate-parameterized, all-traces invariance, the generic
+  executor↔relation correspondence, A6-D4), `Recoverable` and its
+  executable twin `RecoveryPolicy` (A6-D6: iff-bridged invariant mirror
+  + proposal-bound nomination; the generic
+  authorization/deferral/witness core) and the branching non-vacuity
+  witness (`brDemo`, `br_step_second_successor`)
 * `TypedDecision/Supervise/Enforce.lean` — active safety enforcement
-  (A5, #40): `SafetyChecker` (check + soundness obligation),
-  `AuthorizedAction` (sealed constructor, evidence chain),
-  `SupervisedOutcome` (three-way) + `toOption`, `enforce`/`enforceGated`
-  (one composed pipeline) with the behavioral theorems, `execStep`/
-  `safeRunCons`/`safeRun` + `SafeRunResult` and `safeRun_invariant`
-  (no schedule-safety hypothesis), the decisive demo witnesses
-  (unsafe proposal rejected vs unenforced execution, enforced runs
-  with observable counters)
+  (A5, #40) + the demo face of A6: `demoSafetyChecker`, the decisive
+  demo witnesses (unsafe proposal rejected vs unenforced execution at
+  the `pick` level), the proposal-bound demo schedules, the relation
+  witnesses (direct `SupStep` derivations through the REAL `demoGate`)
+  and the recovery-policy instance (`demoRecoveryPolicy`,
+  `demoPolicySched` + agreement) with its witnesses (progress,
+  precision, soundness mirror, gate authorization, termination through
+  the generic core, `demo_policy_witnesses_recoverable`)
 * `TypedDecision/Supervise/Agent.lean` — the budgeted-agent
   demonstrator (#50): `AgentState`/`OpStatus` (budget counters,
   run-constant permissions, per-run approval config, timeout status),

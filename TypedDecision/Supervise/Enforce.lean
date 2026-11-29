@@ -283,4 +283,147 @@ theorem demo_suptrace_recovery :
   boundedRun_is_SupTrace demoSystem demoSafetyChecker demoGate
     SysState.failed demoRollbackSched 1
 
+/-! ## The recovery policy (A6-D6): demo instance and witnesses -/
+
+/-- The demo recovery policy: the Bool invariant mirror is the demo's OWN
+(`demoInvariantB`, iff-bridged by `demoSystem_invariantB`); the policy
+nominates `oRollback` at the failure state and NOTHING at invariant
+states. Execution stays behind the supervised pipeline — the policy only
+nominates. -/
+def demoRecoveryPolicy :
+    RecoveryPolicy demoSystem demoSafetyChecker demoInvariantB where
+  inv_iff := fun s => demoSystem_invariantB s
+  pick := fun s =>
+    match s with
+    | SysState.failed => some ⟨SysObs.oRollback, by simp [demoProposals]⟩
+    | _ => none
+
+/-- PROGRESS: from every NON-invariant state (the Recoverable-reachable
+ones) the policy returns a nomination, and the nomination is licensed
+and check-passing — the named demo chain of A6-D6 (`interpret failed
+oRollback = some rollback`, `demoSafeB failed rollback = true`). -/
+theorem demo_policy_progress (s : SysState) (hninv : ¬ demoSystem.invariant s) :
+    ∃ so, demoRecoveryPolicy.pick s = some so
+      ∧ ∃ a, demoSystem.interpret s so.obs = some a
+        ∧ demoSafetyChecker.check s a = true := by
+  cases s with
+  | ready => simp [demoInvariant, demoInvariantB] at hninv
+  | deploying => simp [demoInvariant, demoInvariantB] at hninv
+  | live => simp [demoInvariant, demoInvariantB] at hninv
+  | failed =>
+    refine ⟨⟨SysObs.oRollback, by simp [demoProposals]⟩, rfl,
+      ⟨SysAction.rollback, rfl, rfl⟩⟩
+
+/-- PRECISION: the policy nominates NOTHING at an invariant state — no
+spurious recovery actions (the mirror of progress). -/
+theorem demo_policy_none_at_invariant (s : SysState) (h : demoSystem.invariant s) :
+    demoRecoveryPolicy.pick s = none := by
+  cases s with
+  | ready => rfl
+  | deploying => rfl
+  | live => rfl
+  | failed => simp [demoInvariant, demoInvariantB] at h
+
+/-- SOUNDNESS MIRROR (the `safeCheck` pattern, demo-complete): the policy
+NEVER nominates a proposal whose interpretation fails the checker. -/
+theorem demo_policy_sound (s : SysState) (so : ScheduledObs demoSystem s)
+    (hpick : demoRecoveryPolicy.pick s = some so) :
+    ∃ a, demoSystem.interpret s so.obs = some a
+      ∧ demoSafetyChecker.check s a = true := by
+  cases s with
+  | ready => simp [demoRecoveryPolicy] at hpick
+  | deploying => simp [demoRecoveryPolicy] at hpick
+  | live => simp [demoRecoveryPolicy] at hpick
+  | failed =>
+    have hred : demoRecoveryPolicy.pick SysState.failed
+        = some (ScheduledObs.mk SysObs.oRollback
+          (by simp [demoProposals])) := rfl
+    rw [hred] at hpick
+    injection hpick with h1
+    have hobs : so.obs = SysObs.oRollback :=
+      (congrArg ScheduledObs.obs h1).symm
+    rw [hobs]
+    exact ⟨SysAction.rollback, rfl, rfl⟩
+
+/-- The policy schedule's total face: the policy's nomination at
+`failed`, hold elsewhere (hold is licensed and safe at every invariant
+demo state). -/
+def demoPolicySched : (step : Nat) → (s : SysState) → ScheduledObs demoSystem s
+  | _, SysState.failed => ⟨SysObs.oRollback, by simp [demoProposals]⟩
+  | _, s => ⟨SysObs.oHold, by simp [demoProposals]⟩
+
+/-- SINGLE-SOURCE: the schedule IS the policy — at the failure state the
+run consumes exactly the policy's nomination (not a parallel
+definition). -/
+theorem demo_policy_sched_agrees :
+    demoRecoveryPolicy.pick SysState.failed
+      = some (demoPolicySched 0 SysState.failed) := rfl
+
+/-- TERMINATION HYPOTHESIS on the REAL gate: `demoGate` decides on the
+pinned A5 calibration and the pipeline AUTHORIZES the nomination — the
+hypothesis the generic termination core
+(`recoveryPolicy_authorization_executes`) needs, discharged on the real
+gate (the authorized object is the pipeline's own, never demo-minted). -/
+theorem demo_policy_gate_authorizes :
+    ∃ x : AuthorizedAction demoSystem SysState.failed,
+      enforce demoSystem demoSafetyChecker SysState.failed
+          SysObs.oRollback (demoGate SysObs.oRollback) = .authorized x
+      ∧ x.action = SysAction.rollback := by
+  have h2 := demo_execStep_recovery_explicit
+  cases hh : enforce demoSystem demoSafetyChecker SysState.failed
+      SysObs.oRollback (demoGate SysObs.oRollback) with
+  | authorized x =>
+    refine ⟨x, rfl, ?_⟩
+    rw [hh] at h2
+    simp only [SupervisedOutcome.toOption] at h2
+    exact Option.some.inj h2
+  | deferred =>
+    rw [hh] at h2
+    simp only [SupervisedOutcome.toOption] at h2
+    exact absurd h2 (by simp)
+  | rejected a =>
+    rw [hh] at h2
+    simp only [SupervisedOutcome.toOption] at h2
+    exact absurd h2 (by simp)
+
+/-- TERMINATION (A6-D6): the one-step bounded run on the POLICY schedule
+from the failure state ends in the invariant `ready` with `executed = 1`
+— via the generic authorization core
+(`recoveryPolicy_authorization_executes`) and the 1-step run/entry
+agreement (`boundedRun_one_eq_runStep`), NOT a positional `rfl`. -/
+theorem demo_policy_terminates :
+    (boundedRun demoSystem demoSafetyChecker demoGate SysState.failed
+        demoPolicySched 1).executed = 1
+      ∧ demoSystem.invariant
+          (boundedRun demoSystem demoSafetyChecker demoGate SysState.failed
+            demoPolicySched 1).state := by
+  rw [boundedRun_one_eq_runStep]
+  obtain ⟨x, hauth, _⟩ := demo_policy_gate_authorizes
+  have hcore := recoveryPolicy_authorization_executes demoSystem
+    demoSafetyChecker demoGate SysState.failed
+    (demoPolicySched 0 SysState.failed) x hauth
+  exact ⟨hcore.1, hcore.2.2⟩
+
+/-- BRIDGE (the executable twin of A4's property): from a non-invariant
+state reachable through an admitted action, the POLICY's nomination IS
+the `∃ o` of the `Recoverable` conclusion — via the generic witness core
+(`recoveryPolicy_witnesses`), discharging A4's property from the
+executable side; no parallel recovery facts. -/
+theorem demo_policy_witnesses_recoverable (s : SysState) (a : SysAction)
+    (s' : SysState) (_hadm : demoSystem.admissible s a)
+    (_hmem : s' ∈ demoSystem.transition s a)
+    (hninv : ¬ demoSystem.invariant s') :
+    ∃ o, o ∈ demoSystem.proposals s' ∧ ∃ a', demoSystem.interpret s' o = some a' ∧
+      ∃ s'', s'' ∈ demoSystem.transition s' a' ∧ demoSystem.invariant s'' := by
+  have hf : s' = SysState.failed := by
+    cases s' with
+    | ready => simp [demoInvariant, demoInvariantB] at hninv
+    | deploying => simp [demoInvariant, demoInvariantB] at hninv
+    | live => simp [demoInvariant, demoInvariantB] at hninv
+    | failed => rfl
+  subst hf
+  exact recoveryPolicy_witnesses demoSystem demoSafetyChecker demoInvariantB
+    demoRecoveryPolicy SysState.failed (demoPolicySched 0 SysState.failed)
+    demo_policy_sched_agrees SysAction.rollback rfl rfl
+
 end TypedDecision

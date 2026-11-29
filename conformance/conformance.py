@@ -565,7 +565,8 @@ def test_schema_artifacts_fresh() -> None:
             f"frozen {key} does NOT validate against SupervisedVerdict: "
             f"{errs}")
     for key in ("exec_recovery_run", "exec_retry_run", "exec_hold_budget",
-                "exec_defer_budget"):
+                "exec_defer_budget", "exec_policy_run",
+                "exec_policy_run_defer_gate"):
         errs = gen_schema.validate_against_def(
             V[key], "BoundedRunStep", schema_doc)
         assert not errs, (
@@ -2985,6 +2986,111 @@ def test_exec_golden() -> None:
 
 
 # ---------------------------------------------------------------------------
+# The recovery policy (A6-D6, #41 slice 3). The mirror below is written
+# INDEPENDENTLY from the documented policy semantics: the demo policy
+# nominates oRollback at the failure state and NOTHING at invariant
+# states; its total schedule face is the nomination at `failed`, hold
+# elsewhere; the one-step policy run consumes the schedule through the
+# SAME enforced pipeline (_mirror_safe_run). The frozen exec_policy_*
+# keys pin the Lean side (computed through demoRecoveryPolicy /
+# demoPolicySched / boundedRun in ExportVectors.lean, never a literal).
+
+def _mirror_policy_pick(state):
+    """Mirror of demoRecoveryPolicy.pick: a nomination observation name
+    at the failure state, None at every invariant state."""
+    if state == "failed":
+        return "oRollback"
+    return None
+
+
+def _mirror_policy_schedule(_t, state):
+    """Mirror of demoPolicySched: the policy's nomination where it has
+    one, hold elsewhere (hold is licensed and safe at every invariant
+    demo state)."""
+    return _mirror_policy_pick(state) or "oHold"
+
+
+def test_exec_policy_golden() -> None:
+    """The A6-D6 recovery-policy vectors: frozen == the independently
+    computed Python expectation. Each run is dispatched through the
+    mirror's OWN enforced pipeline on the POLICY schedule; the setup
+    asserts make the cases DISCRIMINATING (the nomination is real and
+    licensed at `failed`, the policy is silent at invariant states, the
+    deferral under the abstaining gate is caused by the GATE — with a
+    deciding gate the same run executes), and the strict types/bounds
+    discipline holds in both directions."""
+    verdict = _exec_gate_verdict()
+    assert verdict is not None and type(verdict) is int, (
+        "test setup: the demo gate must decide (tau=0 at its own loop)")
+    # -- the nomination is real and licensed + check-passing at failed --
+    nom = _mirror_policy_pick("failed")
+    assert nom == "oRollback"
+    assert nom in SUP_PROPOSALS, (
+        "test setup: the nomination must be in the proposal vocabulary")
+    assert SUP_INTERPRET[("failed", nom)] == "rollback", (
+        "test setup: the nomination must license rollback at failed")
+    assert _demo_safe("failed", "rollback") is True, (
+        "test setup: the nomination must pass the checker")
+    # -- the nomination TABLE: null at invariant states, rollback at failed
+    want_table = []
+    for s in SUP_STATES:
+        p = _mirror_policy_pick(s)
+        want_table.append(None if p is None else SUP_OBS.index(p))
+    assert want_table == [None, None, None, SUP_OBS.index("oRollback")], (
+        f"mirror pick table != expectation: {want_table!r}")
+    assert V["exec_policy_pick_table"] == want_table, (
+        "frozen policy pick table != independent expectation")
+    # -- the schedule's failure face IS the nomination (single source) --
+    assert SUP_OBS.index(_mirror_policy_schedule(0, "failed")) == \
+        V["exec_policy_nomination"], (
+        "the schedule's failure face != the policy's nomination")
+    # -- TERMINATION: the one-step policy run executes and lands ready --
+    #    (budget 1: only step 0 is consumed, at the start state `failed`
+    #    — the schedule's state-dependence is exact at that step)
+    run = _mirror_safe_run("failed", lambda t: _mirror_policy_schedule(t, "failed"),
+                           1, lambda i: verdict)
+    assert run == ("ready", 1, 0, 0), (
+        f"mirror policy run != (ready, 1, 0, 0): {run!r}")
+    assert V["exec_policy_run"] == [SUP_STATES.index("ready"), 1, 0, 0], (
+        "frozen policy run != independent expectation")
+    assert V["exec_policy_run_executed"] == 1
+    assert V["exec_policy_run_invariant"] is True
+    # -- the DEFERRING gate terminates nothing: the SAME schedule under
+    #    the abstaining gate HOLDS the state (deferred = 1, executed = 0)
+    defer_gate = _mirror_safe_run(
+        "failed", lambda t: _mirror_policy_schedule(t, "failed"), 1,
+        lambda i: None)
+    assert defer_gate == ("failed", 0, 1, 0), (
+        f"mirror defer-gate run != (failed, 0, 1, 0): {defer_gate!r}")
+    assert V["exec_policy_run_defer_gate"] == [
+        SUP_STATES.index("failed"), 0, 1, 0], (
+        "frozen defer-gate run != independent expectation")
+    # -- the discriminator is the GATE, not the state or the schedule --
+    assert run != defer_gate, "the gate must decide the run's fate"
+    assert V["exec_policy_differs"] is True
+    # -- strict types and bounds in BOTH directions --
+    for k in ("exec_policy_run", "exec_policy_run_defer_gate"):
+        rec = V[k]
+        assert type(rec) is list and len(rec) == 4
+        assert all(type(x) is int and type(x) is not bool for x in rec), (
+            f"{k} entries must be strict non-bool ints: {rec!r}")
+        assert 0 <= rec[0] < len(SUP_STATES), (
+            f"{k} state index out of vocabulary: {rec!r}")
+        assert all(0 <= c <= 1 for c in rec[1:]), (
+            f"{k} counter outside [0, budget=1]: {rec!r}")
+    for k in ("exec_policy_run_invariant", "exec_policy_differs"):
+        assert type(V[k]) is bool, f"{k} must be a strict bool: {V[k]!r}"
+    assert type(V["exec_policy_run_executed"]) is int \
+        and type(V["exec_policy_run_executed"]) is not bool
+    for cell in V["exec_policy_pick_table"]:
+        assert cell is None or (type(cell) is int and type(cell) is not bool
+                                and 0 <= cell < len(SUP_OBS)), (
+            f"pick-table cell not a strict in-vocabulary int: {cell!r}")
+    assert type(V["exec_policy_nomination"]) is int \
+        and type(V["exec_policy_nomination"]) is not bool
+
+
+# ---------------------------------------------------------------------------
 # The enforcement layer (A5, TypedDecision/Supervise/Enforce.lean). The
 # mirror below is written INDEPENDENTLY from the documented semantics of
 # `enforce` (verdict dispatch -> interpretation -> check: a None verdict
@@ -3839,6 +3945,7 @@ def main() -> int:
         test_supervise_rejects,
         test_supervise_safety_golden,
         test_exec_golden,
+        test_exec_policy_golden,
         test_enforce_golden,
         test_agent_golden,
         test_reference_matches_frozen_trace,

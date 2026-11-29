@@ -1154,5 +1154,27 @@
     "rejected",
     "op1"
   ],
-  "vectors_sha256": "1210d33ac770722c74788ce783c5a5254487fd2d154812f3bc7a036d1db133ef"
+  "exec_policy_pick_table": [
+    null,
+    null,
+    null,
+    2
+  ],
+  "exec_policy_nomination": 2,
+  "exec_policy_run": [
+    0,
+    1,
+    0,
+    0
+  ],
+  "exec_policy_run_executed": 1,
+  "exec_policy_run_invariant": true,
+  "exec_policy_run_defer_gate": [
+    3,
+    0,
+    1,
+    0
+  ],
+  "exec_policy_differs": true,
+  "vectors_sha256": "67ea1d90d35b113f12b9d6e4353fbaeba1473dcdc1e9a9502ac8ee423d5234d5"
 }

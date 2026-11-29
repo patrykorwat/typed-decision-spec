@@ -54,8 +54,20 @@ level (`demo_unsafe_pick_lands_deploying` in Enforce).
   branching non-vacuity witness: a tiny auxiliary `DecisionSystem`
   whose safe action has TWO successors; the relation admits the second
   one, which the head-resolution `pick` never takes.
+* `RecoveryPolicy` + the generic recovery core (A6-D6) — the constructive
+  recovery policy as a STRUCTURE (Bool invariant mirror with its
+  iff-bridge + a proposal-bound nomination); the gate-authorized one-step
+  run executes the nomination and lands invariant BY THE PAYLOAD'S OWN
+  EVIDENCE (`recoveryPolicy_authorization_executes`), a deferring gate
+  terminates nothing (`recoveryPolicy_gate_deferral_holds`), and the
+  nomination — once licensed and check-passing — IS the `∃ o` of the
+  `Recoverable` conclusion (`recoveryPolicy_witnesses`). The demo
+  instance and its witnesses live in Enforce.lean.
+* `boundedRun_one_eq_runStep` — the single-step/multi-step agreement at
+  t = 1 as a generic equation (the A6-D1 entry claim, machine-checked).
 * `Recoverable` — the D4 outcome-coverage obligation made constructive
-  (unchanged; the executable recovery policy is the A6 recovery slice).
+  (the property; its executable twin is `RecoveryPolicy` below, A6-D6,
+  bridged by `recoveryPolicy_witnesses`).
 * `restrictedDemo` + `restricted_junk_not_proposal` (A6-D3 [v2]) — the
   machine-checked non-vacuity of the binding: an observation outside the
   proposal vocabulary is unrepresentable (the `sel_min` pattern),
@@ -596,6 +608,16 @@ theorem boundedRun_conservation (D : DecisionSystem) (chk : SafetyChecker D)
         + ((boundedRun D chk gate s schedule t).rejected + 1) = t + 1
       omega
 
+/-- Single-step / multi-step agreement at t = 1: one step of the bounded
+run IS the `runStep` entry on the schedule's step-0 element — the A6-D1
+entry claim ("single-step and multi-step execution enforce the SAME
+binding and agree at t = 1"), as a generic machine-checked equation. -/
+theorem boundedRun_one_eq_runStep (D : DecisionSystem) (chk : SafetyChecker D)
+    (gate : D.Observation → Decision) (s : D.State)
+    (schedule : (step : Nat) → (st : D.State) → ScheduledObs D st) :
+    boundedRun D chk gate s schedule 1
+      = runStep D chk gate s (schedule 0 s) := rfl
+
 /-! ## The trace of visited states -/
 
 /-- The trace of visited states, start included: one entry per step plus
@@ -844,11 +866,90 @@ to an invariant state — an observation in the failure state's proposal
 vocabulary whose interpretation licenses an action whose transition set
 reaches an invariant state. The D4 outcome-coverage consequence made
 constructive: modeled failures are not dead ends. (Stays the property;
-the executable recovery policy is the A6 recovery slice, A6-D6.) -/
+its executable twin is `RecoveryPolicy` above, A6-D6, bridged by
+`recoveryPolicy_witnesses`.) -/
 def Recoverable (D : DecisionSystem) : Prop :=
   ∀ s a s', D.admissible s a → s' ∈ D.transition s a → ¬ D.invariant s' →
     ∃ o, o ∈ D.proposals s' ∧ ∃ a', D.interpret s' o = some a' ∧
       ∃ s'', s'' ∈ D.transition s' a' ∧ D.invariant s''
+
+/-! ## Constructive recovery policy (A6-D6) -/
+
+/-- The recovery policy as a STRUCTURE with its obligations (mirror of
+`SafetyChecker`, judge P1-3): the Bool invariant mirror with its
+iff-bridge — the decidability the policy needs without `Classical.dec`
+— and the nomination function returning a PROPOSAL-BOUND observation.
+The policy nominates, the supervised pipeline disposes: execution still
+goes through `enforce`, so the policy CANNOT bypass the gate or the
+checker (an action-returning policy would be a second, ungated decision
+channel — rejected). -/
+structure RecoveryPolicy (D : DecisionSystem) (chk : SafetyChecker D)
+    (invB : D.State → Bool) where
+  inv_iff : ∀ s, invB s = true ↔ D.invariant s
+  pick : (s : D.State) → Option (ScheduledObs D s)
+
+/-- The `inv_iff` consequence the policy's progress needs: a FALSE
+mirror verdict really means non-invariant (constructive — the Bool is
+cased through the iff, no `Classical.dec`). -/
+theorem recoveryPolicy_noninvariant {D : DecisionSystem} {chk : SafetyChecker D}
+    {invB : D.State → Bool} (P : RecoveryPolicy D chk invB) (s : D.State)
+    (h : invB s = false) : ¬ D.invariant s := by
+  intro hi
+  exact absurd (P.inv_iff s |>.mpr hi) (by rw [h]; simp)
+
+/-- GENERIC termination core: when the gate AUTHORIZES the policy's
+nomination, the one-step supervised run executes it (`executed = 1`) and
+lands in a state that is invariant BY THE PAYLOAD'S OWN EVIDENCE
+(`execStep_invariant` — no invariant hypothesis on the start state, so
+recovery FROM a failure state is covered). -/
+theorem recoveryPolicy_authorization_executes
+    (D : DecisionSystem) (chk : SafetyChecker D) (gate : D.Observation → Decision)
+    (s : D.State) (so : ScheduledObs D s) (x : AuthorizedAction D s)
+    (hauth : enforce D chk s so.obs (gate so.obs) = .authorized x) :
+    (runStep D chk gate s so).executed = 1
+      ∧ (runStep D chk gate s so).state = pick D s x.action
+      ∧ D.invariant (runStep D chk gate s so).state := by
+  have h1 : (runStep D chk gate s so).executed = 1 := by
+    simp only [runStep, safeRunCons, hauth]
+  have h2 : (runStep D chk gate s so).state = pick D s x.action := by
+    simp only [runStep, safeRunCons, hauth]
+    rfl
+  refine ⟨h1, h2, ?_⟩
+  rw [h2]
+  exact execStep_invariant D s x
+
+/-- GENERIC non-termination on gate abstention: a deferring gate holds
+the state and executes nothing — termination genuinely needs the
+authorization hypothesis (a deferral loop terminates nothing). -/
+theorem recoveryPolicy_gate_deferral_holds
+    (D : DecisionSystem) (chk : SafetyChecker D) (gate : D.Observation → Decision)
+    (s : D.State) (so : ScheduledObs D s)
+    (h : enforce D chk s so.obs (gate so.obs) = .deferred) :
+    (runStep D chk gate s so).state = s
+      ∧ (runStep D chk gate s so).executed = 0 := by
+  exact ⟨runStep_defer_holds D chk gate s so h, by
+    simp only [runStep, safeRunCons, h]⟩
+
+/-- GENERIC executable-twin core (the `safeCheck` soundness-mirror
+pattern): the policy's nomination, once the interpretation licenses it
+and the check passes, IS the `∃ o` of the `Recoverable` conclusion —
+derived from the policy side, no parallel recovery facts
+(single-source discipline; the demo bridge instantiates it). -/
+theorem recoveryPolicy_witnesses
+    (D : DecisionSystem) (chk : SafetyChecker D) (invB : D.State → Bool)
+    (P : RecoveryPolicy D chk invB) (s' : D.State) (so : ScheduledObs D s')
+    (_hpick : P.pick s' = some so) (a' : D.Action)
+    (hI : D.interpret s' so.obs = some a') (hC : chk.check s' a' = true) :
+    ∃ o, o ∈ D.proposals s' ∧ ∃ a, D.interpret s' o = some a ∧
+      ∃ s'', s'' ∈ D.transition s' a ∧ D.invariant s'' := by
+  refine ⟨so.obs, so.mem, a', hI, ?_⟩
+  have hsafe := chk.sound s' a' hC
+  have hmem' : ∃ s'', s'' ∈ D.transition s' a' := by
+    cases hl : D.transition s' a' with
+    | nil => exact absurd hl (D.admitted_transition_nonempty s' a' hsafe.1)
+    | cons s'' _ => exact ⟨s'', List.mem_cons_self⟩
+  obtain ⟨s'', hm⟩ := hmem'
+  exact ⟨s'', hm, all_successors_safe D s' a' hsafe s'' hm⟩
 
 /-! ## Non-vacuity of the binding (A6-D3 [v2], judge P2-3) -/
 
