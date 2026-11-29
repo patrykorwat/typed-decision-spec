@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/patrykorwat/typed-decision-spec/main/conformance/capture/schema.json",
+  "title": "typed-decision-spec R1 capture records (issue #43, R1-D2/R1-D3)",
+  "description": "CaptureRecord: one record per REQUEST (never per attempt; failed attempts live in `attempts`). Transport and normalization are SEPARATE axes: `outcome` describes the HTTP/transport layer only; normalization success/failure lives in `normalized`/`rejection`. Invariant (mirror-enforced, not expressible in JSON Schema): on outcome=ok exactly one of normalized/rejection is non-null; on any failed outcome both are null. raw_b64 is present exactly when the body was not valid UTF-8 (conditional requirement — mirror-enforced). Validated by the repo's own subset validator (conformance/gen_schema.py js_validate), exercised positive+negative in conformance/capture/test_capture.py.",
+  "$defs": {
+    "DatasetRef": {
+      "type": "object",
+      "properties": {
+        "split": { "type": "string" },
+        "case_id": { "type": "string" }
+      },
+      "required": ["split", "case_id"],
+      "additionalProperties": false
+    },
+    "Rejection": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "reason": { "type": "string" },
+        "detail": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+      },
+      "required": ["code", "reason", "detail"],
+      "additionalProperties": false
+    },
+    "Attempt": {
+      "type": "object",
+      "description": "One HTTP attempt. A final record carrying only retry_count would silently discard failed attempts (judge P1-6a) — every attempt is retained here.",
+      "properties": {
+        "http_status": { "anyOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }] },
+        "error_class": { "type": "string" },
+        "error_message": { "type": "string" },
+        "latency_ms": { "type": "integer", "minimum": 0 },
+        "body_sha256": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+      },
+      "required": ["http_status", "error_class", "error_message", "latency_ms", "body_sha256"],
+      "additionalProperties": false
+    },
+    "Decoding": {
+      "type": "object",
+      "properties": {
+        "temperature": { "type": "integer", "minimum": 0 },
+        "seed": { "anyOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }] },
+        "top_p": { "anyOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }] }
+      },
+      "required": ["temperature", "seed", "top_p"],
+      "additionalProperties": false,
+      "description": "Decoding parameters (R1-D1: temperature 0 everywhere; seed recorded when supported). Integer-typed because the repo's subset validator interprets only integer/string/boolean/null/array/object — sub-integer top_p values would need a schema-version bump of this file, not a silent reinterpretation."
+    },
+    "RetryPolicy": {
+      "type": "object",
+      "properties": {
+        "retryable_status_codes": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "max_retries": { "type": "integer", "minimum": 0 },
+        "backoff_s": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["retryable_status_codes", "max_retries", "backoff_s"],
+      "additionalProperties": false,
+      "description": "Declared in the manifest, never hard-coded (R1-D2). backoff_s is integer-valued (subset validator: no float type); sub-second backoffs are expressed as 0."
+    },
+    "EngineManifest": {
+      "type": "object",
+      "description": "R1-D3 manifest block (also emitted once per run as manifest.json). tier is a REQUIRED machine-readable enum (judge P1-7). Conditional rule (mirror-enforced): tier=R1 REQUIRES non-null revision, api_version and calibration_version, and a clean capture tree.",
+      "properties": {
+        "provider": { "type": "string" },
+        "model": { "type": "string" },
+        "revision": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "api_version": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "base_url": { "type": "string" },
+        "decoding": { "$ref": "#/$defs/Decoding" },
+        "nondeterminism": { "type": "string" },
+        "retry_policy": { "$ref": "#/$defs/RetryPolicy" },
+        "calibration_version": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "dataset_hash": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "input_fixture_hash": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "capture_git_sha": { "type": "string" },
+        "capture_git_dirty": { "type": "boolean" },
+        "quantization": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "tier": { "enum": ["R1", "bring-up"] },
+        "labeling": { "anyOf": [{ "type": "object" }, { "type": "null" }] }
+      },
+      "required": [
+        "provider", "model", "revision", "api_version", "base_url", "decoding",
+        "nondeterminism", "retry_policy", "calibration_version", "dataset_hash",
+        "input_fixture_hash", "capture_git_sha", "capture_git_dirty",
+        "quantization", "tier", "labeling"
+      ],
+      "additionalProperties": false
+    },
+    "CaptureRecord": {
+      "type": "object",
+      "properties": {
+        "schema_version": { "type": "integer", "minimum": 1 },
+        "request_id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "qtype": { "enum": ["choice", "noul", "multi", "score", "act", "tool"] },
+        "case_id": { "type": "string" },
+        "repeat_index": { "type": "integer", "minimum": 0 },
+        "sub_index": { "type": "integer", "minimum": 0 },
+        "question": { "type": "object" },
+        "dataset_ref": {
+          "anyOf": [{ "$ref": "#/$defs/DatasetRef" }, { "type": "null" }]
+        },
+        "prompt_hash": { "type": "string" },
+        "engine": { "$ref": "#/$defs/EngineManifest" },
+        "outcome": { "enum": ["ok", "api_error", "timeout", "malformed", "empty"] },
+        "attempts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/Attempt" }
+        },
+        "raw_text": { "type": "string" },
+        "raw_b64": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "normalized": { "anyOf": [{ "type": "object" }, { "type": "null" }] },
+        "rejection": {
+          "anyOf": [{ "$ref": "#/$defs/Rejection" }, { "type": "null" }]
+        },
+        "normalization_notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "latency_ms": { "type": "integer", "minimum": 0 },
+        "retry_count": { "type": "integer", "minimum": 0 }
+      },
+      "required": [
+        "schema_version", "request_id", "timestamp", "qtype", "case_id",
+        "repeat_index", "sub_index", "question", "dataset_ref", "prompt_hash",
+        "engine", "outcome", "attempts", "raw_text", "raw_b64", "normalized",
+        "rejection", "normalization_notes", "latency_ms", "retry_count"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

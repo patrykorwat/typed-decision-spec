@@ -177,9 +177,9 @@ kernel and runs are fully computable). `Domain`/`Safety` are unchanged
 since v2.5 apart from the #40/A5 rename (which touches no axiom set);
 the v2.10 tally's 316 was stale by 4 — QTypes grew in the #30/#33
 schema work. The suite count was re-verified against the current tree
-after the A6 recovery slice (36 tests).
+after the R1 capture slice (57 tests).
 Full `lake build` PASS (zero errors, zero warnings); full conformance
-suite (36 tests, INCLUDING the Lean export — no `--fast`) passes with
+suite (57 tests, INCLUDING the Lean export — no `--fast`) passes with
 exit 0. Scope boundary: the formal claims are the ones named in this
 README; conformance tests mirror them in Python and are differential
 (frozen == Lean == Python).
@@ -366,7 +366,7 @@ run recorded in CI logs.
 
 ```
 lake build                                # the proofs (zero errors)
-python3 conformance/conformance.py        # 33 tests incl. the Lean export, exit 0
+python3 conformance/conformance.py        # 57 tests incl. the Lean export, exit 0
 python3 conformance/conformance.py --fast # skip the Lean exports
 ```
 
@@ -823,6 +823,24 @@ question, not a contract property.
   and is Tier-2.
 
 ## Version history
+
+* **v2.23** (2026-11-29, #43 — R1 M1: capture layer lands, Python+docs
+  only under the #51 Lean freeze): `conformance/capture/` —
+  `schema.json` (CaptureRecord + EngineManifest, draft 2020-12,
+  transport/normalization as separate axes per the judge's P1-1),
+  `capture.py` (one record per request with every attempt retained,
+  JSONL fsync streaming, Decimal-from-text ×100 integer scaling with
+  explicit off-grid/sum/zero-probability rejection codes, conf computed
+  never supplied per QType, conditional tier rules, `BackendDriver`
+  interface isolating the provisional Jev mapping, offline replay
+  R1-D9(i)), the committed 60-case input fixture (`r1-sample-v1.json`,
+  R1-D9) and the 21-test fault-injection suite (`test_capture.py`:
+  400/429/500/timeout/empty/truncated/non-UTF-8/zero-prob/missing-dist
+  stubs, one-record-per-request on every path, adapter READ-ONLY
+  assertion, validator positive+negative, replay exact + tampering
+  discriminator). Suite 36 → 57 tests, full Lean export, exit 0; zero
+  Lean/frozen changes; adapter untouched (asserted). M2 (official Jev
+  `tier: R1` sample run) remains key-gated (user action).
 
 * **v2.22** (2026-11-29, #43 — R1 design note v2 post-judge, docs-only):
   `docs/r1-capture-design.md` — the capture-layer design note (real
@@ -1482,6 +1500,33 @@ longer holds fails the build loudly instead of silently drifting.
 * `schema/contracts.d.ts` — generated TypeScript types mirroring the
   Python-mirror semantics (#30, supervisory defs #34; do not hand-edit)
 * `conformance/conformance.py` — three-way differential conformance suite
+  (57 tests incl. the R1 capture suite)
+* `conformance/capture/` — the R1 capture layer (issue #43 M1,
+  `docs/r1-capture-design.md` v2):
+  * `schema.json` — the CaptureRecord + EngineManifest JSON Schema
+    (draft 2020-12, versioned file; transport (`outcome`) and
+    normalization (`normalized` XOR `rejection`) as separate axes;
+    validated by the repo's own subset validator,
+    positive + negative in the suite)
+  * `capture.py` — the capture script: one record per REQUEST with
+    every attempt retained (`attempts`), JSONL stream-append with
+    flush + fsync, Decimal-from-raw-text ×100 integer scaling with
+    explicit off-grid/sum/zero-probability rejection codes, conf
+    computed never supplied (per-QType derivation), manifest with the
+    conditional tier rules (R1 refuses a dirty tree and missing pins),
+    `BackendDriver` interface (R1-D10) with the provisional JevDriver,
+    offline replay (R1-D9(i): prompt_hash + exact re-normalization),
+    summary compiled from the log
+  * `fixtures/r1-sample-v1.json` — the committed 60-case input fixture
+    (10 per QType; act cases carry real point costs; score cases carry
+    the level→value map for the 0-indexed legend), hashed in the
+    manifest (`input_fixture_hash`)
+  * `test_capture.py` — the fault-injection suite (21 tests, in the
+    conformance runner): http.server stubs for 400/429/500/timeout/
+    empty/truncated/non-UTF-8/zero-probability/missing-distribution,
+    one-record-per-request on every path, the mirror invariant,
+    adapter READ-ONLY assertion, validator positive+negative probes,
+    replay exact + discriminating
 * `conformance/adapter.py` — Phase B reference adapter (issues #19/#20/#21/#22/#23,
   bound-response integrity #42):
   `build(q, engine_output)` keyed dispatch over ALL SIX branches

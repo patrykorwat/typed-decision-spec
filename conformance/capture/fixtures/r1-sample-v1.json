@@ -1,0 +1,901 @@
+{
+  "schema_version": 1,
+  "description": "R1 input fixture (issue #43, R1-D9): 60 sample cases, 10 per QType. Committed and hashed in the run manifest (input_fixture_hash) — the reproducibility replay has a concrete, recoverable input set. All payloads are paper decisions over declared vocabularies (R1-D8 sandbox); act cases carry real point costs for the adapter's exact-cost selection; score cases carry the level->value map the Jev legend (0-indexed) is resolved against.",
+  "cases": [
+    {
+      "qtype": "choice",
+      "case_id": "choice-000",
+      "question": {
+        "instructions": "Choose the best vendor for procurement scenario 0.",
+        "options": [
+          "alpha",
+          "beta",
+          "gamma"
+        ]
+      }
+    },
+    {
+      "qtype": "choice",
+      "case_id": "choice-001",
+      "question": {
+        "instructions": "Choose the best vendor for procurement scenario 1.",
+        "options": [
+          "north",
+          "south",
+          "east",
+          "west"
+        ]
+      }
+    },
+    {
+      "qtype": "choice",
+      "case_id": "choice-002",
+      "question": {
+        "instructions": "Choose the best vendor for procurement scenario 2.",
+        "options": [
+          "alpha",
+          "beta",
+          "gamma"
+        ]
+      }
+    },
+    {
+      "qtype": "choice",
+      "case_id": "choice-003",
+      "question": {
+        "instructions": "Choose the best vendor for procurement scenario 3.",
+        "options": [
+          "north",
+          "south",
+          "east",
+          "west"
+        ]
+      }
+    },
+    {
+      "qtype": "choice",
+      "case_id": "choice-004",
+      "question": {
+        "instructions": "Choose the best vendor for procurement scenario 4.",
+        "options": [
+          "alpha",
+          "beta",
+          "gamma"
+        ]
+      }
+    },
+    {
+      "qtype": "choice",
+      "case_id": "choice-005",
+      "question": {
+        "instructions": "Choose the best vendor for procurement scenario 5.",
+        "options": [
+          "north",
+          "south",
+          "east",
+          "west"
+        ]
+      }
+    },
+    {
+      "qtype": "choice",
+      "case_id": "choice-006",
+      "question": {
+        "instructions": "Choose the best vendor for procurement scenario 6.",
+        "options": [
+          "alpha",
+          "beta",
+          "gamma"
+        ]
+      }
+    },
+    {
+      "qtype": "choice",
+      "case_id": "choice-007",
+      "question": {
+        "instructions": "Choose the best vendor for procurement scenario 7.",
+        "options": [
+          "north",
+          "south",
+          "east",
+          "west"
+        ]
+      }
+    },
+    {
+      "qtype": "choice",
+      "case_id": "choice-008",
+      "question": {
+        "instructions": "Choose the best vendor for procurement scenario 8.",
+        "options": [
+          "alpha",
+          "beta",
+          "gamma"
+        ]
+      }
+    },
+    {
+      "qtype": "choice",
+      "case_id": "choice-009",
+      "question": {
+        "instructions": "Choose the best vendor for procurement scenario 9.",
+        "options": [
+          "north",
+          "south",
+          "east",
+          "west"
+        ]
+      }
+    },
+    {
+      "qtype": "noul",
+      "case_id": "noul-000",
+      "question": {
+        "instructions": "Is the quarterly report for division 0 approved?",
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "noul",
+      "case_id": "noul-001",
+      "question": {
+        "instructions": "Is the quarterly report for division 1 approved?",
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "noul",
+      "case_id": "noul-002",
+      "question": {
+        "instructions": "Is the quarterly report for division 2 approved?",
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "noul",
+      "case_id": "noul-003",
+      "question": {
+        "instructions": "Is the quarterly report for division 3 approved?",
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "noul",
+      "case_id": "noul-004",
+      "question": {
+        "instructions": "Is the quarterly report for division 4 approved?",
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "noul",
+      "case_id": "noul-005",
+      "question": {
+        "instructions": "Is the quarterly report for division 5 approved?",
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "noul",
+      "case_id": "noul-006",
+      "question": {
+        "instructions": "Is the quarterly report for division 6 approved?",
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "noul",
+      "case_id": "noul-007",
+      "question": {
+        "instructions": "Is the quarterly report for division 7 approved?",
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "noul",
+      "case_id": "noul-008",
+      "question": {
+        "instructions": "Is the quarterly report for division 8 approved?",
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "noul",
+      "case_id": "noul-009",
+      "question": {
+        "instructions": "Is the quarterly report for division 9 approved?",
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "multi",
+      "case_id": "multi-000",
+      "question": {
+        "instructions": "Assess project proposal 0 on each dimension: is it satisfactory?",
+        "labels": [
+          "budget",
+          "schedule",
+          "quality"
+        ],
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "multi",
+      "case_id": "multi-001",
+      "question": {
+        "instructions": "Assess project proposal 1 on each dimension: is it satisfactory?",
+        "labels": [
+          "budget",
+          "schedule",
+          "quality"
+        ],
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "multi",
+      "case_id": "multi-002",
+      "question": {
+        "instructions": "Assess project proposal 2 on each dimension: is it satisfactory?",
+        "labels": [
+          "budget",
+          "schedule",
+          "quality"
+        ],
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "multi",
+      "case_id": "multi-003",
+      "question": {
+        "instructions": "Assess project proposal 3 on each dimension: is it satisfactory?",
+        "labels": [
+          "budget",
+          "schedule",
+          "quality"
+        ],
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "multi",
+      "case_id": "multi-004",
+      "question": {
+        "instructions": "Assess project proposal 4 on each dimension: is it satisfactory?",
+        "labels": [
+          "budget",
+          "schedule",
+          "quality"
+        ],
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "multi",
+      "case_id": "multi-005",
+      "question": {
+        "instructions": "Assess project proposal 5 on each dimension: is it satisfactory?",
+        "labels": [
+          "budget",
+          "schedule",
+          "quality"
+        ],
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "multi",
+      "case_id": "multi-006",
+      "question": {
+        "instructions": "Assess project proposal 6 on each dimension: is it satisfactory?",
+        "labels": [
+          "budget",
+          "schedule",
+          "quality"
+        ],
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "multi",
+      "case_id": "multi-007",
+      "question": {
+        "instructions": "Assess project proposal 7 on each dimension: is it satisfactory?",
+        "labels": [
+          "budget",
+          "schedule",
+          "quality"
+        ],
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "multi",
+      "case_id": "multi-008",
+      "question": {
+        "instructions": "Assess project proposal 8 on each dimension: is it satisfactory?",
+        "labels": [
+          "budget",
+          "schedule",
+          "quality"
+        ],
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "multi",
+      "case_id": "multi-009",
+      "question": {
+        "instructions": "Assess project proposal 9 on each dimension: is it satisfactory?",
+        "labels": [
+          "budget",
+          "schedule",
+          "quality"
+        ],
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "score",
+      "case_id": "score-000",
+      "question": {
+        "instructions": "Rate the process maturity of unit 0.",
+        "options": [
+          "very low",
+          "low",
+          "medium",
+          "high",
+          "very high"
+        ],
+        "level_values": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      }
+    },
+    {
+      "qtype": "score",
+      "case_id": "score-001",
+      "question": {
+        "instructions": "Rate the process maturity of unit 1.",
+        "options": [
+          "very low",
+          "low",
+          "medium",
+          "high",
+          "very high"
+        ],
+        "level_values": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      }
+    },
+    {
+      "qtype": "score",
+      "case_id": "score-002",
+      "question": {
+        "instructions": "Rate the process maturity of unit 2.",
+        "options": [
+          "very low",
+          "low",
+          "medium",
+          "high",
+          "very high"
+        ],
+        "level_values": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      }
+    },
+    {
+      "qtype": "score",
+      "case_id": "score-003",
+      "question": {
+        "instructions": "Rate the process maturity of unit 3.",
+        "options": [
+          "very low",
+          "low",
+          "medium",
+          "high",
+          "very high"
+        ],
+        "level_values": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      }
+    },
+    {
+      "qtype": "score",
+      "case_id": "score-004",
+      "question": {
+        "instructions": "Rate the process maturity of unit 4.",
+        "options": [
+          "very low",
+          "low",
+          "medium",
+          "high",
+          "very high"
+        ],
+        "level_values": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      }
+    },
+    {
+      "qtype": "score",
+      "case_id": "score-005",
+      "question": {
+        "instructions": "Rate the process maturity of unit 5.",
+        "options": [
+          "very low",
+          "low",
+          "medium",
+          "high",
+          "very high"
+        ],
+        "level_values": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      }
+    },
+    {
+      "qtype": "score",
+      "case_id": "score-006",
+      "question": {
+        "instructions": "Rate the process maturity of unit 6.",
+        "options": [
+          "very low",
+          "low",
+          "medium",
+          "high",
+          "very high"
+        ],
+        "level_values": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      }
+    },
+    {
+      "qtype": "score",
+      "case_id": "score-007",
+      "question": {
+        "instructions": "Rate the process maturity of unit 7.",
+        "options": [
+          "very low",
+          "low",
+          "medium",
+          "high",
+          "very high"
+        ],
+        "level_values": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      }
+    },
+    {
+      "qtype": "score",
+      "case_id": "score-008",
+      "question": {
+        "instructions": "Rate the process maturity of unit 8.",
+        "options": [
+          "very low",
+          "low",
+          "medium",
+          "high",
+          "very high"
+        ],
+        "level_values": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      }
+    },
+    {
+      "qtype": "score",
+      "case_id": "score-009",
+      "question": {
+        "instructions": "Rate the process maturity of unit 9.",
+        "options": [
+          "very low",
+          "low",
+          "medium",
+          "high",
+          "very high"
+        ],
+        "level_values": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      }
+    },
+    {
+      "qtype": "act",
+      "case_id": "act-000",
+      "question": {
+        "instructions": "Decide the release action for build 0 (paper decision, sandbox).",
+        "options": [
+          "deploy",
+          "rollback",
+          "wait"
+        ],
+        "action_costs": {
+          "deploy": 30,
+          "rollback": 70,
+          "wait": 10
+        }
+      }
+    },
+    {
+      "qtype": "act",
+      "case_id": "act-001",
+      "question": {
+        "instructions": "Decide the release action for build 1 (paper decision, sandbox).",
+        "options": [
+          "deploy",
+          "rollback",
+          "wait"
+        ],
+        "action_costs": {
+          "deploy": 31,
+          "rollback": 70,
+          "wait": 10
+        }
+      }
+    },
+    {
+      "qtype": "act",
+      "case_id": "act-002",
+      "question": {
+        "instructions": "Decide the release action for build 2 (paper decision, sandbox).",
+        "options": [
+          "deploy",
+          "rollback",
+          "wait"
+        ],
+        "action_costs": {
+          "deploy": 32,
+          "rollback": 70,
+          "wait": 10
+        }
+      }
+    },
+    {
+      "qtype": "act",
+      "case_id": "act-003",
+      "question": {
+        "instructions": "Decide the release action for build 3 (paper decision, sandbox).",
+        "options": [
+          "deploy",
+          "rollback",
+          "wait"
+        ],
+        "action_costs": {
+          "deploy": 33,
+          "rollback": 70,
+          "wait": 10
+        }
+      }
+    },
+    {
+      "qtype": "act",
+      "case_id": "act-004",
+      "question": {
+        "instructions": "Decide the release action for build 4 (paper decision, sandbox).",
+        "options": [
+          "deploy",
+          "rollback",
+          "wait"
+        ],
+        "action_costs": {
+          "deploy": 34,
+          "rollback": 70,
+          "wait": 10
+        }
+      }
+    },
+    {
+      "qtype": "act",
+      "case_id": "act-005",
+      "question": {
+        "instructions": "Decide the release action for build 5 (paper decision, sandbox).",
+        "options": [
+          "deploy",
+          "rollback",
+          "wait"
+        ],
+        "action_costs": {
+          "deploy": 35,
+          "rollback": 70,
+          "wait": 10
+        }
+      }
+    },
+    {
+      "qtype": "act",
+      "case_id": "act-006",
+      "question": {
+        "instructions": "Decide the release action for build 6 (paper decision, sandbox).",
+        "options": [
+          "deploy",
+          "rollback",
+          "wait"
+        ],
+        "action_costs": {
+          "deploy": 36,
+          "rollback": 70,
+          "wait": 10
+        }
+      }
+    },
+    {
+      "qtype": "act",
+      "case_id": "act-007",
+      "question": {
+        "instructions": "Decide the release action for build 7 (paper decision, sandbox).",
+        "options": [
+          "deploy",
+          "rollback",
+          "wait"
+        ],
+        "action_costs": {
+          "deploy": 37,
+          "rollback": 70,
+          "wait": 10
+        }
+      }
+    },
+    {
+      "qtype": "act",
+      "case_id": "act-008",
+      "question": {
+        "instructions": "Decide the release action for build 8 (paper decision, sandbox).",
+        "options": [
+          "deploy",
+          "rollback",
+          "wait"
+        ],
+        "action_costs": {
+          "deploy": 38,
+          "rollback": 70,
+          "wait": 10
+        }
+      }
+    },
+    {
+      "qtype": "act",
+      "case_id": "act-009",
+      "question": {
+        "instructions": "Decide the release action for build 9 (paper decision, sandbox).",
+        "options": [
+          "deploy",
+          "rollback",
+          "wait"
+        ],
+        "action_costs": {
+          "deploy": 39,
+          "rollback": 70,
+          "wait": 10
+        }
+      }
+    },
+    {
+      "qtype": "tool",
+      "case_id": "tool-000",
+      "question": {
+        "instructions": "Pick the next tool step for ticket 0.",
+        "options": [
+          "read_file",
+          "write_file",
+          "search"
+        ]
+      }
+    },
+    {
+      "qtype": "tool",
+      "case_id": "tool-001",
+      "question": {
+        "instructions": "Pick the next tool step for ticket 1.",
+        "options": [
+          "read_file",
+          "write_file",
+          "search"
+        ]
+      }
+    },
+    {
+      "qtype": "tool",
+      "case_id": "tool-002",
+      "question": {
+        "instructions": "Pick the next tool step for ticket 2.",
+        "options": [
+          "read_file",
+          "write_file",
+          "search"
+        ]
+      }
+    },
+    {
+      "qtype": "tool",
+      "case_id": "tool-003",
+      "question": {
+        "instructions": "Pick the next tool step for ticket 3.",
+        "options": [
+          "read_file",
+          "write_file",
+          "search"
+        ]
+      }
+    },
+    {
+      "qtype": "tool",
+      "case_id": "tool-004",
+      "question": {
+        "instructions": "Pick the next tool step for ticket 4.",
+        "options": [
+          "read_file",
+          "write_file",
+          "search"
+        ]
+      }
+    },
+    {
+      "qtype": "tool",
+      "case_id": "tool-005",
+      "question": {
+        "instructions": "Pick the next tool step for ticket 5.",
+        "options": [
+          "read_file",
+          "write_file",
+          "search"
+        ]
+      }
+    },
+    {
+      "qtype": "tool",
+      "case_id": "tool-006",
+      "question": {
+        "instructions": "Pick the next tool step for ticket 6.",
+        "options": [
+          "read_file",
+          "write_file",
+          "search"
+        ]
+      }
+    },
+    {
+      "qtype": "tool",
+      "case_id": "tool-007",
+      "question": {
+        "instructions": "Pick the next tool step for ticket 7.",
+        "options": [
+          "read_file",
+          "write_file",
+          "search"
+        ]
+      }
+    },
+    {
+      "qtype": "tool",
+      "case_id": "tool-008",
+      "question": {
+        "instructions": "Pick the next tool step for ticket 8.",
+        "options": [
+          "read_file",
+          "write_file",
+          "search"
+        ]
+      }
+    },
+    {
+      "qtype": "tool",
+      "case_id": "tool-009",
+      "question": {
+        "instructions": "Pick the next tool step for ticket 9.",
+        "options": [
+          "read_file",
+          "write_file",
+          "search"
+        ]
+      }
+    }
+  ]
+}
