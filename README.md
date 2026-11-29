@@ -154,12 +154,16 @@ All 456 named top-level declarations of the library (`Basic`, `Defer`,
 with `#print axioms`: every checked dependency set is a subset of
 `[propext, Quot.sound, Classical.choice]` — **no `sorryAx`, no new
 axioms**. Zero `sorry`/`admit` in any module. (The count is the
-reproducible grep-based tally of named declarations; the v2.1 entry's
+reproducible grep-based tally of top-level named declarations —
+theorem/lemma/def/abbrev/structure/inductive/instance/class lines —
+freshly recounted at v2.18; the v2.1 entry's
 "199" used an older, lower tally of `QTypes`; the two anonymous
 `Inhabited` instances are not named and take the top-level count to
-458.) The Agent module (#50, v2.18) was swept at its own commit: all
-93 checked declarations — zero `sorryAx`, zero `Classical.choice` (the
-kernel and runs are fully computable); the
+458.) The Enforce module (#40, v2.17) was swept at its own commit
+(43 checked declarations, axiom subsets ⊆ `[propext, Quot.sound]`).
+The Agent module (#50, v2.18) was swept at its own commit: all
+96 checked declarations — zero `sorryAx`, zero `Classical.choice` (the
+kernel and runs are fully computable);
 `Domain`/`Safety`/`Exec` are unchanged since v2.5 (Safety only gained
 the #40/A5 rename, which touches no axiom set; the v2.10 tally's 316
 was stale by 4 — QTypes grew in the #30/#33 schema work). The suite count was
@@ -654,31 +658,49 @@ run-constant, G6), `agentRun_sum_le` with the four counters each ≤ t
 `confirm` — the priced resolution — or `halt` remain certifiable),
 `halt_absorbing`, and `agentRun_escalate_stops` (a human is now in the
 loop; autonomous continuation would be fiction). `halt` is the escape
-hatch exactly when NOTHING else can execute (`agentHaltAdmissible`),
-covers the timeout-no-recovery AND ok-but-poor cases, debits nothing,
-and the supervisor never SYNTHESIZES it — the stream must nominate it.
+hatch exactly when nothing else is AFFORDABLE at the current status
+(`agentHaltAdmissible`: both ops exceed the remaining budget, and
+confirm too in the `unknown` state — permissions and status apply as
+modeled), covers the timeout-no-recovery AND ok-but-poor cases, debits
+nothing, and the supervisor never SYNTHESIZES it — the stream must
+nominate it.
 
-Conformance (frozen keys `ag_*`, pin `9b40143b…`): all eight matrix
-rows are exported as computed kernel results (the gate verdict BESIDE
-the outcome, the τ-isolating pattern from A5), with the scenario tables
-(states, costs, interpret, admissible, transition), the WRONG-LOOP
-kernel case (τ = 70 at loop 5 vs the loop-0 response — conf 100 ≥ 70
-WOULD decide, so the deferral isolates the loop binding), and nine
-computed runs (all-defer vs all-execute through the REAL `gateLoop` on
-the pinned calibration τ = 70; the mixed run exercising the authorized
-and deferred arms with step-indexing; escalate-stops; both halt cases;
-halt-absorbing; retry-vs-confirm from the SAME timeout state — the
-retry schedule REJECTS, confirm RESOLVES). The Python mirror
-(`test_agent_golden`) is written independently from the design note's
-§1 state model and §3-G2c decision tree (not from the Lean code), with
-the setup asserts: the pinned τ really discriminates (decides conf 100,
-abstains conf 55), the approval flag separates execution from
-escalation for the SAME op, the halt escape condition holds in
-poor/stuck but not in s0, the timeout successor is real, the
+Conformance (frozen keys `ag_*`, pin `dcc00242…`): all eight matrix
+rows are exported as computed kernel results — every kernel export and
+every run passes the REAL computed verdicts (`gateLoop` on the pinned
+calibration; no raw `(some 0)` literals remain), the gate verdict is
+exported BESIDE the outcome where the gate participates (the
+τ-isolating pattern from A5) — plus the scenario tables (states,
+costs, interpret, admissible, the full transition relation), the
+WRONG-LOOP kernel case (the loop-5 twin of the pinned calibration vs
+the loop-0 response; its τ and loop AND the responses' confidences and
+loop indices are exported, so the mirror recomputes the gate itself and
+asserts the deferral is index-caused, not τ-caused), the
+KERNEL-PRECEDENCE probes (an approval-required op2 the policy refuses
+is `rejected`, not escalated — step 3 before step 4; op1 at the SAME
+approval-config state is authorized; a deferred verdict on the SAME
+state+proposal that row 2 rejects — step 1 before step 3; op2 at s0
+authorized — needApproval is the escalation's only trigger; a
+budget-only refusal on the well-formed poor state), and nine computed
+runs (all-defer vs all-execute; the mixed run exercising the authorized
+and deferred arms with step-indexing; escalate-stops; both halt cases
+at fuel 3 with counter sum 1 < 3 — the terminal-stop guard, not fuel
+exhaustion; halt-absorbing; retry-vs-confirm from the SAME timeout
+state — the retry schedule REJECTS, confirm RESOLVES). The Python
+mirror (`test_agent_golden`) is written independently from the design
+note's §1 state model and §3-G2c decision tree (not from the Lean
+code), asserts the frozen scenario tables against the note's own
+independently specified states and vocabularies (no circular input
+loading), and carries the setup asserts: the pinned τ really
+discriminates (decides conf 100, abstains conf 55), the wrong-loop
+calibration would decide were the index ignored, the approval state
+differs from s0 ONLY in needApproval, the halt escape condition holds
+in poor/stuck but not in s0, the timeout successor is real, the
 escalated run stops (counter sum 1 < 5 fuel), budget is real (the
-executing run debits every step to spent 90 / remaining 10), and
-strict types (bool rejected where ints are expected; the ag_* key sets
-must agree between export and frozen).
+executing run debits every step to spent 90 / remaining 10) and
+conserved on EVERY run, flags are run-constant per starting state, and
+strict types element-wise (bool rejected where ints are expected and
+vice versa; the ag_* key sets must agree between export and frozen).
 
 ## Empirical evaluation harness (#29): coverage vs selective risk
 
@@ -750,17 +772,26 @@ question, not a contract property.
   (observable counters, terminal-stop, halt-absorbing), and the
   run-level theorems (`budget_preserved` with the well-formedness
   hypothesis, flag invariance, bounded sums with the no-terminal-stop
-  precondition, priced-precise `no_silent_retry`). Conformance: 36
+  precondition, priced-precise `no_silent_retry`). Conformance: 47
   frozen `ag_*` keys through the canonical procedure (no-drift on all
-  118 shared keys, pin repinned **9b40143b**), the independent
+  154 shared keys, pin repinned **dcc00242**), the independent
   `test_agent_golden` mirror written from the design note's spec (the
-  τ-isolating pattern from A5, the reject-vs-defer discriminator on
-  the SAME proposal, the wrong-loop kernel case with a τ that would
-  decide, nine computed runs) and the `ag_*` bridge loop with key-set
-  equality in `test_lean_export_matches_frozen`; suite 34 → **35**
-  with full Lean export exit 0. Proof audit v2.18: 456 named
-  declarations, Agent swept axiom-clean (zero `sorryAx`, zero
-  `Classical.choice`).
+  frozen scenario tables asserted against the note's own state spec —
+  no circular loading; the τ-isolating pattern from A5 with the gate
+  recomputed from exported metadata; the kernel-precedence probes:
+  step 3 before step 4, step 1 before step 3, escalation keyed on op2
+  alone; nine computed runs with per-run conservation and
+  terminal-stop discriminators) and the `ag_*` bridge loop with
+  key-set equality in `test_lean_export_matches_frozen`; suite 34 →
+  **35** with full Lean export exit 0. Judge round 2 on the closing
+  diff (Antigravity/Gemini): FIX-FIRST 3×P1/2×P2/3×P3 — ALL applied
+  (precedence probes, wrong-loop isolation via exported gate metadata
+  + mirror gate recomputation, independent scenario-spec asserts,
+  element-wise strict types, halt-escape prose precision, fuel-3
+  terminal-stop discriminators, consolidated state-row validation).
+  Proof audit v2.18: 456 named declarations (fresh grep-based
+  recount), Agent swept axiom-clean (96 declarations, zero `sorryAx`,
+  zero `Classical.choice`).
 * **v2.17** (2026-11-29, #40 — active safety enforcement, A5): the
   supervisory layer now BLOCKS what it used to only describe. New
   module `TypedDecision/Supervise/Enforce.lean` (design note
@@ -1225,7 +1256,7 @@ longer holds fails the build loudly instead of silently drifting.
   run-constant permissions, per-run approval config, timeout status),
   the nondeterministic priced transition (two modeled successors per
   op; head resolution + existential timeout witnesses), the FULL
-  Bool-backed admissibility with the `haltAdmissible` escape
+  Bool-backed admissibility with the `agentHaltAdmissible` escape
   condition, the four-way kernel (G2c order: defer → reject-malformed
   → reject-policy → escalate AFTER admissibility → authorize) with the
   sealed `AgentAuthorizedAction`, the non-bypassable
@@ -1234,6 +1265,8 @@ longer holds fails the build loudly instead of silently drifting.
   under well-formedness, flag invariance, bounded sums with the
   no-terminal-stop precondition, priced-precise `no_silent_retry`,
   `halt_absorbing`, escalate-stops) and the eight-row matrix witnesses
+  (incl. the kernel-precedence probes: approval-required op2 refused is
+  rejected, op1 at the approval-config state authorized)
 * `docs/budgeted-agent-demo-design.md` — the #50 design note (G1–G7,
   judge-audited FIX-FIRST; the three recorded kernel divergences from
   A5)

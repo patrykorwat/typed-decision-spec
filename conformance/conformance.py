@@ -3263,17 +3263,55 @@ AG_CONF_HI, AG_CONF_LO = 100, 55
 
 def _ag_states() -> dict:
     """The pinned scenario states (the frozen ag_state_table datum):
-    rows [initial, spent, remaining, perm1, perm2, needApproval, status]."""
+    rows [initial, spent, remaining, perm1, perm2, needApproval, status].
+    The test asserts the table ITSELF against the note's independently
+    specified scenario (no circularity): this loader only enforces the
+    row SHAPE (strict types on every field, bool rejected where ints are
+    expected and vice versa)."""
     names = V["ag_state_names"]
     rows = V["ag_state_table"]
     assert len(names) == len(rows) == 8, "scenario vocabulary drifted"
     out = {}
     for n, r in zip(names, rows):
-        assert len(r) == 7 and type(r[0]) is int and type(r[1]) is int \
-            and type(r[2]) is int, f"state row malformed: {n}"
+        assert len(r) == 7, f"state row malformed: {n}"
+        for i in (0, 1, 2, 6):
+            assert type(r[i]) is int, f"state row {n} field {i} not int"
+        assert all(type(b) is bool for b in r[3:6]), (
+            f"state row {n} flags must be strict bools")
+        assert r[6] in (0, 1, 2), f"state row {n} status out of range"
         out[n] = dict(zip(("initial", "spent", "remaining", "perm1",
                            "perm2", "needApproval", "status"), r))
     return out
+
+
+# the scenario SPEC from the design note (§1), written INDEPENDENTLY of
+# the frozen file: budget 100, the eight pinned states, the vocabularies
+AG_NOTE_STATES = {
+    "s0":       [100, 0, 100, True, True, False, 0],
+    "broke":    [100, 0, 20, True, True, False, 0],
+    "noperm":   [100, 0, 100, False, True, False, 0],
+    "unknown":  [100, 30, 70, True, True, False, 1],
+    "approval": [100, 0, 100, True, True, True, 0],
+    "poor":     [100, 80, 20, True, True, False, 0],
+    "stuck":    [100, 95, 5, True, True, False, 1],
+    "halted":   [100, 80, 20, True, True, False, 2],
+}
+AG_NOTE_ACTIONS = ["op1", "op2", "confirm", "halt"]
+AG_NOTE_OBS = ["oOp1", "oOp2", "oConfirm", "oHalt", "oJunk"]
+
+
+def _ag_gate(calib_tau, calib_loop, resp_conf, resp_loop):
+    """Mirror of gateLoop: the calibration applies at ITS loop only and
+    decides iff tau <= conf (the argmax-0 payload: probs [100, 0])."""
+    assert type(calib_tau) is int and type(calib_loop) is int, (
+        "calibration fields must be strict ints (bool rejected)")
+    assert type(resp_conf) is int and type(resp_loop) is int, (
+        "response fields must be strict ints (bool rejected)")
+    if calib_loop != resp_loop:
+        return None
+    if calib_tau > resp_conf:
+        return None
+    return 0
 
 
 def _ag_interpret(st, obs):
@@ -3404,13 +3442,23 @@ def test_agent_golden() -> None:
     genuinely differ; escalation terminates the run (sum 1 < 5 fuel);
     strict types (bool rejected where ints are expected)."""
     names = V["ag_state_names"]
-    assert names == ["s0", "broke", "noperm", "unknown", "approval",
-                     "poor", "stuck", "halted"], "scenario names drifted"
+    assert names == list(AG_NOTE_STATES), "scenario names drifted"
     states = _ag_states()
+    # -- the scenario tables vs the note's INDEPENDENT spec (P1-3: no
+    #    circular input loading; a drifted datum fails HERE) --
+    for n, row in AG_NOTE_STATES.items():
+        st = states[n]
+        assert _ag_row(st) == row, f"state {n} drifted from the note: " \
+            f"{_ag_row(st)} != {row}"
+    assert V["ag_actions"] == AG_NOTE_ACTIONS
+    assert V["ag_observations"] == AG_NOTE_OBS
     assert V["ag_costs"] == [AG_COST1, AG_COST2, AG_COSTC, 0], (
         "the pinned costs drifted from the note (30/45/10/0)")
-    # -- tables recomputed from the note's spec --
+    # broke is deliberately MALFORMED (0 + 20 != 100) — the invariant
+    # failure is what blocks even halt there; poor is well-formed
     assert V["ag_invariant"] == [_ag_invariant(states[n]) for n in names]
+    assert V["ag_invariant"][names.index("broke")] is False
+    assert V["ag_invariant"][names.index("poor")] is True
     assert V["ag_halt_admissible"] == [_ag_halt_ok(states[n])
                                        for n in names]
     act_idx = {a: i for i, a in enumerate(V["ag_actions"])}
@@ -3424,14 +3472,25 @@ def test_agent_golden() -> None:
     assert V["ag_transition"] == [
         [[_ag_row(s2) for s2 in _ag_transition(states[s], a)]
          for a in V["ag_actions"]] for s in names]
-    # -- the pinned τ (the frozen datum) really discriminates --
+    # -- the verdicts come from the mirror gate over the EXPORTED gate
+    #    metadata (P1-2: no hardcoded None tautology, no Python
+    #    constants — the wrong-loop calibration's τ/loop and the
+    #    responses' conf/loop cross the bridge) --
     tau = V["ag_kernel_row4_tau"]
     assert type(tau) is int and tau == 70, "the pinned τ drifted"
-    assert tau <= AG_CONF_HI, "setup: row 1's gate must DECIDE (100 >= τ)"
-    assert tau > AG_CONF_LO, "setup: row 4's gate must ABSTAIN (55 < τ)"
-    v_hi = 0 if AG_CONF_HI >= tau else None   # the argmax-0 payload
-    v_lo = 0 if AG_CONF_LO >= tau else None
-    v_wrong = None  # the loop-5 calibration cannot apply at loop 0
+    conf_hi, loop_hi = V["ag_resp_hi_conf"], V["ag_resp_hi_loop"]
+    conf_lo, loop_lo = V["ag_resp_lo_conf"], V["ag_resp_lo_loop"]
+    wrong_tau, wrong_loop = V["ag_wrong_tau"], V["ag_wrong_loop"]
+    # the τ-isolating setup: the pinned τ decides conf 100 and abstains
+    # conf 55; the wrong-loop calibration WOULD decide (conf ≥ τ) —
+    # so its deferral is caused by the INDEX, not by the threshold
+    assert tau <= conf_hi, "setup: row 1's gate must DECIDE (100 >= τ)"
+    assert tau > conf_lo, "setup: row 4's gate must ABSTAIN (55 < τ)"
+    assert conf_hi >= wrong_tau and loop_hi != wrong_loop, (
+        "setup: the wrong-loop deferral must be index-caused, not τ-caused")
+    v_hi = _ag_gate(tau, 0, conf_hi, loop_hi)
+    v_lo = _ag_gate(tau, 0, conf_lo, loop_lo)
+    v_wrong = _ag_gate(wrong_tau, wrong_loop, conf_hi, loop_hi)
     assert v_hi is not None and v_lo is None and v_wrong is None
     # -- the kernel rows, ONE assert per matrix row --
     assert V["ag_kernel_row1"] == list(
@@ -3454,7 +3513,49 @@ def test_agent_golden() -> None:
         _ag_kernel(states["s0"], "oOp1", v_wrong))
     assert V["ag_kernel_wrong_loop_gate"] == v_wrong
     assert V["ag_confirm_unaffordable"] == list(
-        _ag_kernel(states["stuck"], "oConfirm", 0))
+        _ag_kernel(states["stuck"], "oConfirm", v_hi))
+    # -- the KERNEL-PRECEDENCE probes (P1-1): the tree's order is
+    #    exercised, not just its leaves --
+    # the approval-config probe state: needApproval true AND op2
+    # inadmissible (45 > 20 remaining) — constructed from the note's
+    # own costs, INDEPENDENT of the frozen file
+    probe = dict(states["s0"])
+    probe["spent"], probe["remaining"] = 80, 20
+    assert _ag_invariant(probe) is True, "test setup: probe well-formed"
+    assert _ag_admissible(probe, "op2") is False
+    # step 3 (reject-policy) BEFORE step 4 (escalate)
+    assert V["ag_kernel_escalate_refused"] == list(
+        _ag_kernel(probe, "oOp2", v_hi))
+    assert V["ag_kernel_escalate_refused"] == ["rejected", "op2"]
+    assert V["ag_kernel_escalate_refused"][0] != "escalated", (
+        "an approval-required op2 the policy refuses must be REJECTED "
+        "(step 3), never escalated (step 4)")
+    # step 4 fires ONLY for op2: op1 at the SAME approval-config state
+    assert V["ag_kernel_approval_op1"] == list(
+        _ag_kernel(states["approval"], "oOp1", v_hi))
+    assert V["ag_kernel_approval_op1"] == ["authorized", "op1"]
+    # step 1 (defer) BEFORE step 3 (reject-policy): the SAME state and
+    # proposal that row 2 REJECTS under a decided verdict DEFERS under
+    # an abstaining one — the verdict is the ONLY difference
+    assert V["ag_kernel_defer_inadmissible"] == list(
+        _ag_kernel(states["broke"], "oOp1", v_lo))
+    assert V["ag_kernel_defer_inadmissible"] == ["deferred", None]
+    assert V["ag_kernel_row2"] == ["rejected", "op1"]
+    assert V["ag_kernel_defer_inadmissible"][0] != V["ag_kernel_row2"][0]
+    # needApproval is the ONLY difference between the escalate row and
+    # op2 at s0 (same op2, same decided verdict, opposite outcomes)
+    assert states["approval"] == {**states["s0"], "needApproval": True}, (
+        "test setup: approval differs from s0 ONLY in needApproval")
+    assert V["ag_kernel_op2_no_approval"] == list(
+        _ag_kernel(states["s0"], "oOp2", v_hi))
+    assert V["ag_kernel_op2_no_approval"] == ["authorized", "op2"]
+    assert V["ag_kernel_escalate"] == ["escalated", "op2"]
+    # budget-ONLY refusal on a WELL-FORMED state: poor conserves (80+20
+    # = 100) yet op1 (30 > 20 remaining) is refused — unlike broke,
+    # whose refusal rides on the malformed-state blocking
+    assert V["ag_kernel_budget_only"] == list(
+        _ag_kernel(states["poor"], "oOp1", v_hi))
+    assert V["ag_kernel_budget_only"] == ["rejected", "op1"]
     # -- discriminators (not tautologies) --
     # the SAME proposal op1: defers below τ at s0, REJECTS under a
     # DECIDED verdict at broke (budget) and noperm (permission)
@@ -3508,23 +3609,53 @@ def test_agent_golden() -> None:
     assert sum(V["ag_run_escalate_stops"][:4]) == 1 < 5, (
         "the escalated run must stop, not burn its remaining fuel")
     assert V["ag_run_halt_poor"] == _ag_rec(
-        _ag_run(states["poor"], lambda t: "oHalt", always0, 1))
+        _ag_run(states["poor"], lambda t: "oHalt", gate_hi, 3))
     assert V["ag_run_halt_stuck"] == _ag_rec(
-        _ag_run(states["stuck"], lambda t: "oHalt", always0, 1))
+        _ag_run(states["stuck"], lambda t: "oHalt", gate_hi, 3))
+    # fuel 3 but counter sum 1: the halt runs stop on the TERMINAL-STOP
+    # guard, not by running out of fuel (the P3-2 discriminator)
+    for k in ("ag_run_halt_poor", "ag_run_halt_stuck"):
+        assert sum(V[k][:4]) == 1 < 3, (
+            f"{k} must terminate by the terminal-stop guard (sum 1 < 3)")
     assert V["ag_run_halt_absorbing"] == _ag_rec(
-        _ag_run(states["halted"], lambda t: "oOp1", always0, 7))
+        _ag_run(states["halted"], lambda t: "oOp1", gate_hi, 7))
     assert V["ag_run_halt_absorbing"][:4] == [0, 0, 0, 0], (
         "halt_absorbing: seven further steps change nothing")
-    retry = _ag_run(states["unknown"], lambda t: "oOp1", always0, 1)
-    confirm = _ag_run(states["unknown"], lambda t: "oConfirm", always0, 1)
+    retry = _ag_run(states["unknown"], lambda t: "oOp1", gate_hi, 1)
+    confirm = _ag_run(states["unknown"], lambda t: "oConfirm", gate_hi, 1)
     assert V["ag_run_retry"] == _ag_rec(retry)
     assert V["ag_run_confirm"] == _ag_rec(confirm)
     assert V["ag_run_differs"] is True and retry != confirm, (
         "the retry schedule REJECTS (held) while confirm RESOLVES — "
         "the runs must genuinely differ")
-    # G6: the permission flags are RUN-CONSTANT
+    # the semantic SHAPES, not just inequality: retry is REJECTED and
+    # the state stays unknown (status 1); confirm EXECUTES and resolves
+    # (status 0, debited by cC = 10)
+    assert V["ag_run_retry"][:4] == [0, 0, 1, 0]
+    assert V["ag_run_retry"][4][6] == 1
+    assert V["ag_run_confirm"][:4] == [1, 0, 0, 0]
+    assert V["ag_run_confirm"][4][6] == 0
+    assert (V["ag_run_confirm"][4][1], V["ag_run_confirm"][4][2]) == (40, 60)
+    # budget conservation on EVERY run's final state (P3-2: not only the
+    # executing run)
+    for k in ("ag_run_all_defer", "ag_run_all_execute", "ag_run_mixed",
+              "ag_run_escalate_stops", "ag_run_halt_poor",
+              "ag_run_halt_stuck", "ag_run_halt_absorbing",
+              "ag_run_retry", "ag_run_confirm"):
+        row = V[k][4]
+        assert row[1] + row[2] == row[0], f"{k} final state must conserve"
+    # G6: the permission flags are RUN-CONSTANT — each run's final flags
+    # equal ITS OWN starting state's flags (P2-1: not frozen-vs-frozen)
+    start_of = {"ag_run_all_defer": "s0", "ag_run_all_execute": "s0",
+                "ag_run_mixed": "s0", "ag_run_escalate_stops": "approval",
+                "ag_run_halt_poor": "poor", "ag_run_halt_stuck": "stuck",
+                "ag_run_halt_absorbing": "halted", "ag_run_retry": "unknown",
+                "ag_run_confirm": "unknown"}
+    for k, sn in start_of.items():
+        want = _ag_row(states[sn])[3:6]
+        assert V[k][4][3:6] == want, f"{k} flags must be run-constant"
     assert V["ag_flags_mixed"] == [True, True, False]
-    assert V["ag_flags_mixed"] == V["ag_run_mixed"][4][3:6]
+    assert V["ag_flags_mixed"] == _ag_row(states["s0"])[3:6]
     # -- strict types (bool is a subclass of int and must not pass) --
     for k in ("ag_kernel_row1_gate", "ag_kernel_row4_tau"):
         assert type(V[k]) is int, f"{k} must be a strict int"
@@ -3540,16 +3671,35 @@ def test_agent_golden() -> None:
             f"{k} counters must be strict ints")
         assert all(c >= 0 for c in rec[:4]), f"{k} counters non-negative"
         row = rec[4]
-        assert type(row[0]) is int and type(row[1]) is int \
-            and type(row[2]) is int, f"{k} state row malformed"
+        for i in (0, 1, 2, 6):
+            assert type(row[i]) is int, f"{k} state row field {i} not int"
         assert all(type(b) is bool for b in row[3:6]), (
             f"{k} flags must be strict bools")
         assert row[6] in (0, 1, 2), f"{k} status out of range"
     for k in ("ag_state_names", "ag_actions", "ag_observations"):
         assert all(type(s) is str for s in V[k]), f"{k} must be strings"
-    for row in V["ag_state_table"]:
-        assert type(row[0]) is int and type(row[1]) is int \
-            and type(row[2]) is int, "ag_state_table rows malformed"
+    # element-level strict types on the remaining tables (P2-1: 0/1 ints
+    # must not pass where bools are exported, and vice versa)
+    assert all(type(c) is int for c in V["ag_costs"])
+    for row in V["ag_interpret"]:
+        for x in row:
+            assert x is None or type(x) is int, "ag_interpret not int|null"
+    for k in ("ag_invariant", "ag_halt_admissible"):
+        assert all(type(b) is bool for b in V[k]), f"{k} must be bools"
+    for row in V["ag_admissible"]:
+        assert all(type(b) is bool for b in row), (
+            "ag_admissible must be strict bools")
+    for srow in V["ag_transition"]:
+        for act in srow:
+            for r2 in act:
+                for i in (0, 1, 2, 6):
+                    assert type(r2[i]) is int, (
+                        "ag_transition successor rows malformed")
+                assert all(type(b) is bool for b in r2[3:6]), (
+                    "ag_transition successor flags must be strict bools")
+    for k in ("ag_wrong_tau", "ag_wrong_loop", "ag_resp_hi_conf",
+              "ag_resp_hi_loop", "ag_resp_lo_conf", "ag_resp_lo_loop"):
+        assert type(V[k]) is int, f"{k} must be a strict int"
 
 
 def test_reference_matches_frozen_trace() -> None:

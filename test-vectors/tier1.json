@@ -1124,5 +1124,31 @@
     true,
     false
   ],
-  "vectors_sha256": "9b40143b286a0491b9e631617baf9bd6a3697ed12de4095378e7db815b6d0e64"
+  "ag_wrong_tau": 70,
+  "ag_wrong_loop": 5,
+  "ag_resp_hi_conf": 100,
+  "ag_resp_hi_loop": 0,
+  "ag_resp_lo_conf": 55,
+  "ag_resp_lo_loop": 0,
+  "ag_kernel_escalate_refused": [
+    "rejected",
+    "op2"
+  ],
+  "ag_kernel_approval_op1": [
+    "authorized",
+    "op1"
+  ],
+  "ag_kernel_defer_inadmissible": [
+    "deferred",
+    null
+  ],
+  "ag_kernel_op2_no_approval": [
+    "authorized",
+    "op2"
+  ],
+  "ag_kernel_budget_only": [
+    "rejected",
+    "op1"
+  ],
+  "vectors_sha256": "dcc00242a4e48f6f08b24104242906c258608537b6b7726ce19394f34a19ca52"
 }

@@ -1014,6 +1014,25 @@ theorem ag_run_stops_on_escalate :
         (fun _ => AgentObs.oOp2) 5
       = AgentRunRecord.mk agSApproval 0 0 0 1 := rfl
 
+/-- The approval-PRECEDENCE probe: `needApproval` true AND op2
+INADMISSIBLE (only 20 remaining, `c2 = 45`) — the kernel must REJECT
+(step 3 of the tree precedes step 4), never escalate. -/
+def agSApprovalBroke : AgentState := ⟨100, 80, 20, true, true, true, .ok⟩
+
+/-- G2c step 3 BEFORE step 4: an approval-required op2 that the policy
+refuses is REJECTED (with the action named), not escalated. -/
+theorem ag_approval_refused_not_escalated :
+    agentKernel agSApprovalBroke AgentObs.oOp2 (some 0)
+      = .rejected (some AgentAction.op2) := rfl
+
+/-- G2c step 4 fires ONLY for op2: op1 at the SAME approval-config
+state is AUTHORIZED (the approval flag does not escalate everything). -/
+theorem ag_approval_only_op2 :
+    agentKernel agSApproval AgentObs.oOp1 (some 0)
+      = .authorized (AgentAuthorizedAction.mk AgentObs.oOp1 0
+          AgentAction.op1 rfl
+          (agent_admissible_safe agSApproval .op1 rfl)) := rfl
+
 /-- Row 8, case A (ok-but-poor): `halt` is admissible exactly under the
 escape condition, executes, and TERMINATES — counters unchanged, the
 supervisor never synthesized the halt (the stream nominated it). -/

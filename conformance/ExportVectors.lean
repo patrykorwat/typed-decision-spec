@@ -309,9 +309,12 @@ def main (args : List String) : IO UInt32 := do
       "[" ++ toString r.executed ++ "," ++ toString r.deferred ++ ","
         ++ toString r.rejected ++ "," ++ toString r.escalated ++ ","
         ++ agStateRow r.state ++ "]"
-    -- the WRONG-LOOP calibration: τ = 70 at loop 5 against the loop-0
-    -- response (conf 100 ≥ 70 — WOULD decide if the index were ignored)
-    let agWrong : Calib := ⟨QType.choice, 70, 5, by decide⟩
+    -- the WRONG-LOOP calibration: built FROM the pinned agCalib's own
+    -- fields (same qtype, same τ = 70) but bound to loop 5, against the
+    -- loop-0 response (conf 100 ≥ 70 — WOULD decide if the index were
+    -- ignored; the mirror recomputes the verdict from the exported
+    -- τ/loop and asserts the conf ≥ τ / loop-mismatch setup)
+    let agWrong : Calib := ⟨agCalib.qtype, agCalib.τ, 5, agCalib.certified⟩
     -- the REAL gate verdicts on the pinned calibrations
     let vAgHi : Decision := gateLoop agCalib agLRHi
     let vAgLo : Decision := gateLoop agCalib agLRLow
@@ -328,17 +331,17 @@ def main (args : List String) : IO UInt32 := do
       | _ => gateLoop agCalib agLRLow
     let runAgMixed := agentRun agGateMixed agS0
       (fun t => if t = 0 then AgentObs.oOp2 else AgentObs.oOp1) 3
-    let runAgEscalate := agentRun (fun _ => (some 0 : Decision)) agSApproval
+    let runAgEscalate := agentRun (fun _ => vAgHi) agSApproval
       (fun _ => AgentObs.oOp2) 5
-    let runAgHaltPoor := agentRun (fun _ => (some 0 : Decision)) agSPoor
-      (fun _ => AgentObs.oHalt) 1
-    let runAgHaltStuck := agentRun (fun _ => (some 0 : Decision)) agSStuck
-      (fun _ => AgentObs.oHalt) 1
-    let runAgAbsorb := agentRun (fun _ => (some 0 : Decision)) agSHalted
+    let runAgHaltPoor := agentRun (fun _ => vAgHi) agSPoor
+      (fun _ => AgentObs.oHalt) 3
+    let runAgHaltStuck := agentRun (fun _ => vAgHi) agSStuck
+      (fun _ => AgentObs.oHalt) 3
+    let runAgAbsorb := agentRun (fun _ => vAgHi) agSHalted
       (fun _ => AgentObs.oOp1) 7
-    let runAgRetry := agentRun (fun _ => (some 0 : Decision)) agSUnknown
+    let runAgRetry := agentRun (fun _ => vAgHi) agSUnknown
       (fun _ => AgentObs.oOp1) 1
-    let runAgConfirm := agentRun (fun _ => (some 0 : Decision)) agSUnknown
+    let runAgConfirm := agentRun (fun _ => vAgHi) agSUnknown
       (fun _ => AgentObs.oConfirm) 1
     -- v2.14 hygiene (#38): `score_value` is also a PROJECTION of the
     -- named `scoreResp` (the same constructed term the main gate call
@@ -657,25 +660,55 @@ def main (args : List String) : IO UInt32 := do
       -- the REAL thresholded gate (conf 55 < τ = 70 abstains)
       ++ ", \"ag_kernel_row1\": " ++ agOutPair agS0 .oOp1 vAgHi
       ++ ", \"ag_kernel_row1_gate\": " ++ optVerdict vAgHi
-      ++ ", \"ag_kernel_row2\": " ++ agOutPair agSBroke .oOp1 (some 0)
-      ++ ", \"ag_kernel_row3\": " ++ agOutPair agSNoPerm .oOp1 (some 0)
+      ++ ", \"ag_kernel_row2\": " ++ agOutPair agSBroke .oOp1 vAgHi
+      ++ ", \"ag_kernel_row3\": " ++ agOutPair agSNoPerm .oOp1 vAgHi
       ++ ", \"ag_kernel_row4\": " ++ agOutPair agS0 .oOp1 vAgLo
       ++ ", \"ag_kernel_row4_gate\": " ++ optVerdict vAgLo
       ++ ", \"ag_kernel_row4_tau\": " ++ toString agCalib.τ
-      ++ ", \"ag_kernel_row5\": " ++ agOutPair agS0 .oJunk (some 0)
-      ++ ", \"ag_kernel_halted\": " ++ agOutPair agSHalted .oOp1 (some 0)
+      ++ ", \"ag_kernel_row5\": " ++ agOutPair agS0 .oJunk vAgHi
+      ++ ", \"ag_kernel_halted\": " ++ agOutPair agSHalted .oOp1 vAgHi
       ++ ", \"ag_kernel_escalate\": "
-           ++ agOutPair agSApproval .oOp2 (some 0)
-      -- WRONG LOOP: τ = 70 at loop 5 vs the loop-0 response (conf 100 ≥
-      -- 70 — WOULD decide if the index were ignored); the kernel defers
+           ++ agOutPair agSApproval .oOp2 vAgHi
+      -- WRONG LOOP: the loop-5 twin of the pinned calibration vs the
+      -- loop-0 response (conf 100 ≥ 70 — WOULD decide if the index were
+      -- ignored); the kernel defers; the calibration's τ and loop are
+      -- exported beside the verdict so the mirror can recompute the
+      -- gate itself and assert the τ-isolating setup
       ++ ", \"ag_kernel_wrong_loop\": " ++ agOutPair agS0 .oOp1 vAgWrong
       ++ ", \"ag_kernel_wrong_loop_gate\": " ++ optVerdict vAgWrong
+      ++ ", \"ag_wrong_tau\": " ++ toString agWrong.τ
+      ++ ", \"ag_wrong_loop\": " ++ toString agWrong.loopIdx
+      -- the gate-input metadata: the constructed responses' confidences
+      -- and loop indices (the mirror's gate mirror consumes THESE, not
+      -- Python constants)
+      ++ ", \"ag_resp_hi_conf\": " ++ toString agLRHi.response.conf
+      ++ ", \"ag_resp_hi_loop\": " ++ toString agLRHi.loopIdx
+      ++ ", \"ag_resp_lo_conf\": " ++ toString agLRLow.response.conf
+      ++ ", \"ag_resp_lo_loop\": " ++ toString agLRLow.loopIdx
+      -- the KERNEL-PRECEDENCE probes (judge P1-1): an approval-required
+      -- op2 the policy REFUSES is rejected (step 3 before step 4); op1
+      -- at the SAME approval-config state is authorized (approval does
+      -- not escalate everything); a DEFERRED verdict on the SAME
+      -- state+proposal that row 2 REJECTS (step 1 before step 3); op2
+      -- at s0 is authorized (needApproval is the ONLY difference from
+      -- the escalate row); op1 at the well-formed poor state is refused
+      -- by budget ALONE (invariant holds there, unlike broke)
+      ++ ", \"ag_kernel_escalate_refused\": "
+           ++ agOutPair agSApprovalBroke .oOp2 vAgHi
+      ++ ", \"ag_kernel_approval_op1\": "
+           ++ agOutPair agSApproval .oOp1 vAgHi
+      ++ ", \"ag_kernel_defer_inadmissible\": "
+           ++ agOutPair agSBroke .oOp1 vAgLo
+      ++ ", \"ag_kernel_op2_no_approval\": "
+           ++ agOutPair agS0 .oOp2 vAgHi
+      ++ ", \"ag_kernel_budget_only\": "
+           ++ agOutPair agSPoor .oOp1 vAgHi
       -- the timeout successor is REAL (the existential witness, [J6])
       ++ ", \"ag_timeout_in_transition\": " ++ toString (decide
            ((agentTransition agS0 .op1).any
              (fun s' => s'.status == .unknown)))
       ++ ", \"ag_confirm_unaffordable\": "
-           ++ agOutPair agSStuck .oConfirm (some 0)
+           ++ agOutPair agSStuck .oConfirm vAgHi
       -- the RUNS: all four counters OBSERVABLE + the final state row
       ++ ", \"ag_run_all_defer\": " ++ agRec runAgDeferAll
       ++ ", \"ag_run_all_execute\": " ++ agRec runAgExecAll
