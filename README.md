@@ -190,6 +190,19 @@ deliberately NOT changed (each re-derivable from the code):
   `top_ge_100_over_K`: that derivation needs the same max-atom case
   analysis (verified against omega), so the dedicated helper is
   cheaper than the "general" route.
+* **MDP foundation: NONE (deferred)** (#31 spike, 2026-11-28) — neither
+  MDPLib (broken at HEAD: imports two files absent from the tree, 7
+  `sorry` warnings in the modules that do build) nor
+  LeanEconomics/DynamicProgramming `FiniteStates/MarkovDecisionProcesses`
+  (builds clean, 2330 jobs, zero sorries — but ℝ-valued Mathlib theory
+  pinned at v4.34.0) can be pulled into this core-only 4.36.0 project
+  without a full Mathlib source build under 4.36.0 (concrete probe:
+  pinned Mathlib oleans rejected with `incompatible header`). The
+  finite-horizon exact-Nat machinery this repo would need is measured
+  cheap by the probe (~100 lines mechanical core, divisibility invariant
+  the only non-obvious proof); a future experimental `typed-decision-mdp`
+  package would be core-only with both libraries as references only.
+  Full report: `docs/mdp-foundation-spike.md`.
 
 ## Confidence semantics for evaluation data (act and tool)
 
@@ -526,6 +539,17 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.11** (2026-11-28, #31 — spike report only): the MDP-foundation
+  compatibility spike `docs/mdp-foundation-spike.md` — concrete build
+  attempts of both candidates (MDPLib fails at HEAD with missing files
+  and 7 sorries; DP-MDP builds clean under v4.34.0/Mathlib), the
+  4.36.0-under-candidate probe (`incompatible header` on pinned Mathlib
+  oleans), and the core-only exact-Nat backward-induction probe (102
+  lines, 6 theorems, ~1.7 s; scale-mixing finding + the divisibility
+  invariant it forces). Recorded decision: NONE (defer any MDP
+  foundation; core-only by hand if finite-horizon expected-cost
+  optimization is ever built; both libraries as references only).
+  Docs-only; zero Lean/Python/frozen changes.
 * **v2.10** (2026-11-28, #34): the supervisory schema artifacts — the
   #33 design note implemented. New module
   `TypedDecision/Supervise/Wire.lean`: the data-only `SystemWire`
@@ -946,6 +970,12 @@ longer holds fails the build loudly instead of silently drifting.
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable
   against the linked abstract/README
+* `docs/mdp-foundation-spike.md` — the MDP-foundation compatibility
+  spike (#31): build attempts of MDPLib and
+  LeanEconomics/DynamicProgramming `FiniteStates/MarkovDecisionProcesses`,
+  the 4.36.0-under-candidate probe, the core-only exact-Nat
+  backward-induction probe with cost measurements, and the recorded
+  decision (NONE — deferred)
 * `docs/reports/eval-selective-risk-2026-11-28.md` (+ `.json` twin) —
   the committed eval report (#29): metrics table per contract type,
   risk-coverage curves, structural misuse checks, "what these numbers
