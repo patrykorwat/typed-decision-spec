@@ -147,7 +147,7 @@ Version history).
 
 ## Proof audit (current as of v2.17, re-verified 2026-11-29)
 
-All 350 named top-level declarations of the library (`Basic`, `Defer`,
+All 363 named top-level declarations of the library (`Basic`, `Defer`,
 `Loop`, `QTypes`, `Supervise/Domain`, `Supervise/Safety`,
 `Supervise/Exec`, `Supervise/Enforce`, `Supervise/Wire`) were checked
 with `#print axioms`: every checked dependency set is a subset of
@@ -156,8 +156,8 @@ axioms**. Zero `sorry`/`admit` in any module. (The count is the
 reproducible grep-based tally of named declarations; the v2.1 entry's
 "199" used an older, lower tally of `QTypes`; the two anonymous
 `Inhabited` instances are not named and take the top-level count to
-352.) The Enforce module (#40, v2.17) was swept at its own commit: all
-26 checked declarations — the pipeline and executor defs are
+365.) The Enforce module (#40, v2.17) was swept at its own commit: all
+43 checked declarations — the pipeline and executor defs are
 axiom-free, the theorems use at most `propext`/`Quot.sound`;
 `Domain`/`Safety`/`Exec` are unchanged since v2.5 (Safety only gained
 the #40/A5 rename, which touches no axiom set; the v2.10 tally's 316
@@ -583,7 +583,7 @@ documented bypass. `safe_actions_only` was renamed to
 `interpreted_actions_admissible` (repository-wide) — the gate-free
 theorem proves admissibility, not safety.
 
-Conformance (frozen keys `enf_*`, pin `411d3904…`): the export computes
+Conformance (frozen keys `enf_*`, pin `e72ec7a1…`): the export computes
 every value through the proved definitions (`enforce` / `enforceGated` /
 `safeRun` / `demoSafetyChecker`, zero literals). The DECISIVE case:
 `ready + oDeploy` under a DECIDED gate (the real `gateLoop` at the
@@ -599,12 +599,19 @@ junk) are exported as `deferred` — DISTINCT from `rejected` on the SAME
 proposal. The enforced runs carry their counters: the deploy schedule
 REJECTS every step (rejected = budget = 3, deferred = 0 — not a
 deferring no-op), the hold schedule EXECUTES every step (executed =
-budget = 3 — not a silent no-op), both end invariant. The Python mirror
+budget = 3 — not a silent no-op), both end invariant. The export also pins EXECUTOR granularity on a state-CHANGING safe
+transition (rollback from `failed`: licensed, safe, authorized, and the
+step really moves the state — a no-op `execStep` would fail) and the
+discriminating run shapes: the MIXED schedule (rejected, authorized,
+deferred — all three arms AND the step-indexing in one run) and the
+ALL-DEFER run (the abstaining gate at budget scale), plus the run-level
+conservation theorem (`safeRun_conservation`: executed + deferred +
+rejected = budget). The Python mirror
 (`test_enforce_golden`) is written independently from the documented
 semantics with the four setup asserts on ITS OWN engine readouts, the
-reject-vs-defer discriminator, the non-vacuous run pair, run
-conservation (executed + deferred + rejected = budget) and strict types
-(bool rejected where ints are expected).
+reject-vs-defer discriminator on the SAME proposal, the non-vacuous run
+pair, run conservation and strict types (bool rejected where ints are
+expected; the enf_* key sets must agree between export and frozen).
 
 ## Empirical evaluation harness (#29): coverage vs selective risk
 
@@ -678,13 +685,16 @@ question, not a contract property.
   `safeRun_invariant` — invariance under ANY schedule with NO
   `ScheduleSafe` hypothesis. `safe_actions_only` renamed
   `interpreted_actions_admissible` repository-wide (no overclaiming
-  name remains). 21 frozen `enf_*` keys through the full bridge
-  (sha repinned `411d3904…`); decisive case `ready + oDeploy` →
-  `rejected` with the grounding chain exported beside it; reject vs
-  defer discriminated on the SAME proposal; non-vacuous run pair
-  (rejected = budget vs executed = budget). Proof audit v2.17: 350
-  named declarations, zero `sorryAx`. Suite 34/34 with full Lean
-  export.
+  name remains). The enforce dispatch goes through the frozen
+  `gatedInterpret` bridge (agreement proved on every branch:
+  authorized/rejected matches + deferred iff); 34 frozen `enf_*` keys
+  through the full bridge (sha repinned `e72ec7a1…`); decisive case
+  `ready + oDeploy` → `rejected` with the grounding chain exported
+  beside it; reject vs defer discriminated on the SAME proposal; run
+  shapes that discriminate a no-op executor and a no-op run (state-
+  changing recovery step, mixed schedule [1,1,1], all-defer [0,3,0]);
+  `safeRun_conservation`. Proof audit v2.17: 354 named declarations,
+  zero `sorryAx`. Suite 34/34 with full Lean export.
 * **v2.16** (2026-11-29, #42 — adapter integrity, B7): the QType now
   travels WITH the response from construction — `BoundResponse(qtype,
   response)` / `bind(q, response)`; cross-type bindings are rejected AT

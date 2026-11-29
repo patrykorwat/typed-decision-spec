@@ -200,14 +200,22 @@ def main (args : List String) : IO UInt32 := do
     -- on authorized and rejected, null on deferred.
     let vDec : Decision := gateLoop calibDec lr5
     let vAbove : Decision := gateLoop calibAbove lr5
-    let enfDeploy := enforce demoSystem demoSafetyChecker SysState.ready
-      SysObs.oDeploy vDec
-    let enfHold := enforce demoSystem demoSafetyChecker SysState.ready
-      SysObs.oHold vDec
-    let enfJunk := enforce demoSystem demoSafetyChecker SysState.ready
-      SysObs.oJunk vDec
-    let enfDefer := enforce demoSystem demoSafetyChecker SysState.ready
-      SysObs.oDeploy vAbove
+    -- the single-step outcomes go through enforceGated with the REAL
+    -- gateLoop composed in front (the pinned loop-5 calibrations)
+    let gateDec : SysObs → Decision := fun _ => gateLoop calibDec lr5
+    let gateAbove : SysObs → Decision := fun _ => gateLoop calibAbove lr5
+    let enfDeploy := enforceGated demoSystem demoSafetyChecker gateDec
+      SysState.ready SysObs.oDeploy
+    let enfHold := enforceGated demoSystem demoSafetyChecker gateDec
+      SysState.ready SysObs.oHold
+    let enfJunk := enforceGated demoSystem demoSafetyChecker gateDec
+      SysState.ready SysObs.oJunk
+    let enfDefer := enforceGated demoSystem demoSafetyChecker gateAbove
+      SysState.ready SysObs.oDeploy
+    -- the state-CHANGING safe step: rollback from `failed` (licensed,
+    -- safe, authorized — and the step really moves the state)
+    let enfRecovery := enforceGated demoSystem demoSafetyChecker gateDec
+      SysState.failed SysObs.oRollback
     let runUnsafe : SysState × Nat :=
       runStep demoSystem SysState.ready SysObs.oDeploy
     let pickHead : SysState := pick demoSystem SysState.ready SysAction.deploy
@@ -215,8 +223,21 @@ def main (args : List String) : IO UInt32 := do
       safeRun demoSystem demoSafetyChecker (fun _ => gateLoop calibDec lr5)
         SysState.ready (fun _ => SysObs.oDeploy) 3
     let runEnfHold : SafeRunResult demoSystem :=
-      safeRun demoSystem demoSafetyChecker (fun _ => gateLoop calibDec lr5)
+      safeRun demoSystem demoSafetyChecker gateDec
         SysState.ready (fun _ => SysObs.oHold) 3
+    -- the MIXED schedule: rejected, authorized, deferred — all three
+    -- safeRunCons arms AND the step-indexing in ONE run
+    let mixedSched : Nat → SysObs
+      | 0 => SysObs.oDeploy
+      | 1 => SysObs.oHold
+      | _ => SysObs.oJunk
+    let runEnfMixed : SafeRunResult demoSystem :=
+      safeRun demoSystem demoSafetyChecker gateDec
+        SysState.ready mixedSched 3
+    -- the ALL-DEFER run: the abstaining gate holds the state at scale
+    let runEnfDeferAll : SafeRunResult demoSystem :=
+      safeRun demoSystem demoSafetyChecker gateAbove
+        SysState.ready (fun _ => SysObs.oDeploy) 3
     let enfOut (s : SysState) (o : SupervisedOutcome demoSystem s) : String :=
       match o with
       | .authorized _ => "\"authorized\""
@@ -232,6 +253,12 @@ def main (args : List String) : IO UInt32 := do
         ++ "," ++ toString r.deferred ++ "," ++ toString r.rejected ++ "]"
     let optVerdict (v : Decision) : String :=
       match v with | some n => toString n | none => "null"
+    -- the single-step executor result of an authorized outcome (the
+    -- state-CHANGING recovery step discriminates a no-op execStep)
+    let enfStep (s : SysState) (o : SupervisedOutcome demoSystem s) : String :=
+      match o with
+      | .authorized x => execPair (execStep demoSystem s x)
+      | _ => "null"
     -- v2.14 hygiene (#38): `score_value` is also a PROJECTION of the
     -- named `scoreResp` (the same constructed term the main gate call
     -- consumes) — the last raw readout literal leaves the score
@@ -500,6 +527,24 @@ def main (args : List String) : IO UInt32 := do
       ++ ", \"enf_safeRun_hold_rejected\": " ++ toString runEnfHold.rejected
       ++ ", \"enf_safeRun_hold_invariant\": "
            ++ toString (demoInvariantB runEnfHold.state)
+      -- the judge-round additions: executor granularity and the
+      -- discriminating run shapes
+      ++ ", \"enf_hold_executes\": " ++ enfStep SysState.ready enfHold
+      ++ ", \"enf_recovery_authorized\": " ++ enfOut SysState.failed enfRecovery
+      ++ ", \"enf_recovery_action\": " ++ enfAct SysState.failed enfRecovery
+      ++ ", \"enf_recovery_executes\": " ++ enfStep SysState.failed enfRecovery
+      ++ ", \"enf_gate_deferred_action\": " ++ enfAct SysState.ready enfDefer
+      ++ ", \"enf_safeRun_mixed\": " ++ enfPair runEnfMixed
+      ++ ", \"enf_safeRun_mixed_executed\": " ++ toString runEnfMixed.executed
+      ++ ", \"enf_safeRun_mixed_deferred\": " ++ toString runEnfMixed.deferred
+      ++ ", \"enf_safeRun_mixed_rejected\": " ++ toString runEnfMixed.rejected
+      ++ ", \"enf_safeRun_mixed_invariant\": "
+           ++ toString (demoInvariantB runEnfMixed.state)
+      ++ ", \"enf_safeRun_all_defer\": " ++ enfPair runEnfDeferAll
+      ++ ", \"enf_safeRun_all_defer_deferred\": "
+           ++ toString runEnfDeferAll.deferred
+      ++ ", \"enf_safeRun_all_defer_rejected\": "
+           ++ toString runEnfDeferAll.rejected
       ++ "}"
     IO.println j
     return 0

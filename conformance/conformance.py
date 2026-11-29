@@ -377,9 +377,17 @@ def test_lean_export_matches_frozen() -> None:
     # the EXECUTION layer (A4) — every exec_* key crosses the same bridge
     for k in sorted(kk for kk in V if kk.startswith("exec_")):
         assert lean[k] == V[k], f"Lean {k} != frozen"
-    # the ENFORCEMENT layer (A5) — every enf_* key crosses the same bridge
-    for k in sorted(kk for kk in V if kk.startswith("enf_")):
-        assert lean[k] == V[k], f"Lean {k} != frozen"
+    # the ENFORCEMENT layer (A5) — every enf_* key crosses the same
+    # bridge, the key SETS must agree (a Lean key not frozen into V is a
+    # gap), and the types must match exactly (True == 1 in Python must
+    # not pass silently)
+    enf_keys = sorted(kk for kk in V if kk.startswith("enf_"))
+    assert enf_keys, "non-vacuity: enf_* keys must be present"
+    assert enf_keys == sorted(kk for kk in lean if kk.startswith("enf_")), (
+        "enf_* key sets diverge between Lean export and frozen vectors")
+    for k in enf_keys:
+        assert type(lean[k]) is type(V[k]) and lean[k] == V[k], (
+            f"Lean {k} != frozen")
     # the exported probs are the response's own (binResponseOf_probs twin)
     for probs, conf in zip(lean["probs_trace"], lean["conf_trace"]):
         assert conf == max(probs), "Lean: conf != max(probs)"
@@ -3003,13 +3011,13 @@ def _mirror_gate_loop_payload(calib_loop, calib_tau, resp_loop, raw):
 
 
 def _mirror_enforce(state, obs, verdict):
-    """Mirror of enforce: returns (tag, action-name-or-None). A bool
-    verdict is a type error (mirror of the Nat payload)."""
+    """Mirror of enforce: returns (tag, action-name-or-None). The dispatch
+    goes through _gated_interpret (the same bridge the Lean enforce
+    dispatches through); a bool verdict is a type error (mirror of the
+    Nat payload)."""
     assert verdict is None or type(verdict) is int, (
         f"verdict must be an int or None (bool rejected): {verdict!r}")
-    if verdict is None:
-        return "deferred", None
-    action = SUP_INTERPRET[(state, obs)]
+    action = _gated_interpret(state, obs, verdict)
     if action is None:
         return "deferred", None
     if _demo_safe(state, action):
@@ -3141,8 +3149,58 @@ def test_enforce_golden() -> None:
     #    an invariant state under ANY schedule, no ScheduleSafe needed --
     for st, _ex, _df, _rj in (run_d, run_h):
         assert SUP_INVARIANT[st] is True
+    # -- EXECUTOR granularity on a state-CHANGING safe transition: the
+    #    recovery step (rollback from failed) really moves the state —
+    #    a broken execStep that ignored pick would fail this witness --
+    assert SUP_INTERPRET[("failed", "oRollback")] == "rollback", (
+        "test setup: rollback IS licensed from failed")
+    assert _demo_safe("failed", "rollback") is True, (
+        "test setup: rollback from failed must be SAFE (single successor "
+        "ready preserves the invariant)")
+    tag_r, action_r = _mirror_enforce("failed", "oRollback", verdict)
+    assert (tag_r, action_r) == ("authorized", "rollback")
+    assert V["enf_recovery_authorized"] == "authorized"
+    assert V["enf_recovery_action"] == "rollback"
+    step = _mirror_pick("failed", "rollback")
+    assert step == "ready" and step != "failed", (
+        "test setup: the recovery step must be state-CHANGING")
+    assert V["enf_recovery_executes"] == [SUP_STATES.index("ready"), 1], (
+        "the enforced executor really executes and really moves the state")
+    # -- the single-step hold execution (vocabulary completeness) --
+    assert V["enf_hold_executes"] == [SUP_STATES.index("ready"), 1]
+    # -- the deferred outcome carries NO action (vocabulary symmetry) --
+    assert V["enf_gate_deferred_action"] is None
+    # -- the MIXED run: all three safeRunCons arms AND step-indexing in
+    #    ONE run — a safeRun that always read schedule 0 would reject
+    #    twice and defer once instead of (1, 1, 1) --
+    mixed = _mirror_safe_run("ready", lambda i: ("oDeploy", "oHold",
+                                                 "oJunk")[min(i, 2)],
+                             budget, lambda i: verdict)
+    assert mixed == ("ready", 1, 1, budget - 2), (
+        f"mirror mixed run != (ready, 1, 1, 1): {mixed}")
+    assert V["enf_safeRun_mixed"] == [SUP_STATES.index("ready"), 1, 1, 1], (
+        "frozen mixed run != independent expectation (all three arms)")
+    assert V["enf_safeRun_mixed_executed"] == 1
+    assert V["enf_safeRun_mixed_deferred"] == 1
+    assert V["enf_safeRun_mixed_rejected"] == 1
+    assert V["enf_safeRun_mixed_invariant"] is True
+    # -- the ALL-DEFER run: the abstaining gate at budget scale — the
+    #    deferred arm is observable and distinct from rejection --
+    run_ad = _mirror_safe_run("ready", lambda i: "oDeploy", budget,
+                              lambda i: None)
+    assert run_ad == ("ready", 0, budget, 0), (
+        f"mirror all-defer run != (ready, 0, {budget}, 0): {run_ad}")
+    assert V["enf_safeRun_all_defer"] == [
+        SUP_STATES.index("ready"), 0, budget, 0]
+    assert V["enf_safeRun_all_defer_deferred"] == budget > 0
+    assert V["enf_safeRun_all_defer_rejected"] == 0
     # -- strict types: every enf_* numeric field is a strict int/bool --
-    for k in ("enf_verdict", "enf_pick_head"):
+    for k in ("enf_verdict", "enf_pick_head", "enf_deploy_gated_licensed",
+              "enf_safeRun_deploy_rejected", "enf_safeRun_deploy_deferred",
+              "enf_safeRun_hold_executed", "enf_safeRun_hold_rejected",
+              "enf_safeRun_mixed_executed", "enf_safeRun_mixed_deferred",
+              "enf_safeRun_mixed_rejected", "enf_safeRun_all_defer_deferred",
+              "enf_safeRun_all_defer_rejected"):
         assert type(V[k]) is int and type(V[k]) is not bool, f"{k}: {V[k]!r}"
     assert 0 <= V["enf_pick_head"] < len(SUP_STATES)
     assert 0 <= V["enf_verdict"] < 2, (

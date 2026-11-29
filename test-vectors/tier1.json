@@ -486,5 +486,34 @@
   "enf_safeRun_hold_executed": 3,
   "enf_safeRun_hold_rejected": 0,
   "enf_safeRun_hold_invariant": true,
-  "vectors_sha256": "411d3904ff35f2593076fc8fe4bc1f5a9507d9eec6626546061376e737ee509d"
+  "enf_hold_executes": [
+    0,
+    1
+  ],
+  "enf_recovery_authorized": "authorized",
+  "enf_recovery_action": "rollback",
+  "enf_recovery_executes": [
+    0,
+    1
+  ],
+  "enf_gate_deferred_action": null,
+  "enf_safeRun_mixed": [
+    0,
+    1,
+    1,
+    1
+  ],
+  "enf_safeRun_mixed_executed": 1,
+  "enf_safeRun_mixed_deferred": 1,
+  "enf_safeRun_mixed_rejected": 1,
+  "enf_safeRun_mixed_invariant": true,
+  "enf_safeRun_all_defer": [
+    0,
+    0,
+    3,
+    0
+  ],
+  "enf_safeRun_all_defer_deferred": 3,
+  "enf_safeRun_all_defer_rejected": 0,
+  "vectors_sha256": "e72ec7a1737cf7b1615b9adfc98a495b2988ecda6a242f84971abce44b25f1e3"
 }

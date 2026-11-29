@@ -21,7 +21,11 @@ Four notions now split explicitly:
 * `AuthorizedAction` — gate-decided AND interpreted AND check-passed,
   with a SEALED constructor (private `mk`): the object carries its full
   evidence chain (observation, decision payload, action, interpretation
-  proof, `SafeAction` proof) and cannot be minted outside this module;
+  proof, `SafeAction` proof) and cannot be minted outside this module —
+  the seal certifies `interpreted ∧ SafeAction ∧ decided-verdict`;
+  gate CALIBRATION provenance is enforced at the call-site, where the
+  verdict is computed by the real `gateLoop` (a caller may fabricate a
+  verdict, never the evidence);
 * the three-way `SupervisedOutcome`: `authorized` / `deferred` /
   `rejected` — deferral is UNCERTAINTY (gate abstention or an
   uninterpretable proposal), rejection is SAFETY-REFUSED (a decided,
@@ -115,14 +119,17 @@ authorized — with the check equation bound dependently (`match hC : …`)
 so the authorized payload carries the check evidence. -/
 def enforce (D : DecisionSystem) (chk : SafetyChecker D) (s : D.State)
     (o : D.Observation) (v : Decision) : SupervisedOutcome D s :=
-  match v with
+  match hvv : v with
   | none => .deferred
   | some n =>
-    match hI : D.interpret s o with
+    match hv : gatedInterpret D s (o, some n) with
     | none => .deferred
     | some a =>
       match hC : chk.check s a with
-      | true => .authorized ⟨o, n, a, hI, chk.sound s a hC⟩
+      | true =>
+        .authorized ⟨o, n, a,
+          by rw [← gated_on_decided D s o n]; exact hv,
+          chk.sound s a hC⟩
       | false => .rejected a
 
 /-- Single top-level entry: gate → interpret → check in ONE call. The
@@ -148,19 +155,26 @@ theorem enforce_deferred_on_unlicensed (D : DecisionSystem) (chk : SafetyChecker
     enforce D chk s o (some n) = .deferred := by
   unfold enforce
   split
-  · rfl
-  · split
+  · next heqv => exact absurd heqv (by simp)
+  · next n' heqv =>
+    split
     · rfl
-    · next a hI' => exact absurd hI' (by rw [h]; simp)
+    · next a heq =>
+      split
+      · next hC =>
+        exact absurd heq (by rw [gated_on_decided D s o n', h]; simp)
+      · exact absurd heq (by rw [gated_on_decided D s o n', h]; simp)
 
-/-- SPEC of the authorized branch: if the outcome authorizes `x`, the
-verdict was decided, the interpretation licensed exactly `x.action`,
-and the check passed. Pins the dispatch itself, not just the payload. -/
+/-- SPEC of the authorized branch, strengthened: the verdict is exactly
+`some x.decision`, the observation is exactly `x.obs`, the
+interpretation licensed exactly `x.action`, and the check passed. Pins
+the dispatch itself, not just the payload. -/
 theorem enforce_authorized_spec (D : DecisionSystem) (chk : SafetyChecker D)
     (s : D.State) (o : D.Observation) (v : Decision)
     (x : AuthorizedAction D s)
     (h : enforce D chk s o v = .authorized x) :
-    v.isSome ∧ D.interpret s o = some x.action ∧ chk.check s x.action = true := by
+    v = some x.decision ∧ x.obs = o ∧ D.interpret s o = some x.action
+      ∧ chk.check s x.action = true := by
   cases v with
   | none =>
     have h2 : SupervisedOutcome.deferred (D := D) (s := s)
@@ -170,14 +184,15 @@ theorem enforce_authorized_spec (D : DecisionSystem) (chk : SafetyChecker D)
     unfold enforce at h
     split at h
     · simp at h
-    · split at h
+    · next n' heqv =>
+      split at h
       · simp at h
-      · next a hI' =>
+      · next a heq =>
         split at h
-        · next hC' =>
+        · next hC =>
           injection h with h2
           subst h2
-          exact ⟨rfl, hI', hC'⟩
+          exact ⟨heqv, rfl, by rw [← gated_on_decided D s o n']; exact heq, hC⟩
         · simp at h
 
 /-- A decided, licensed, UNSAFE proposal is REJECTED — soundness alone
@@ -189,19 +204,22 @@ theorem enforce_rejects_unsafe (D : DecisionSystem) (chk : SafetyChecker D)
     enforce D chk s o (some n) = .rejected a := by
   unfold enforce
   split
-  · simp_all
-  · split
-    · next hI' => exact absurd hI' (by rw [hI]; simp)
-    · next a' hI' =>
-      have ha : a = a' := Option.some.inj (hI.symm.trans hI')
+  · next heqv => exact absurd heqv (by simp)
+  · next n' heqv =>
+    split
+    · next heq =>
+      rw [gated_on_decided D s o n', hI] at heq
+      simp at heq
+    · next a' heq =>
+      have ha : a = a' :=
+        Option.some.inj (hI.symm.trans ((gated_on_decided D s o n').symm.trans heq))
       subst ha
       split
       · next hC => exact absurd (chk.sound s a hC) huns
       · rfl
 
 /-- The authorized branch agrees with the gated bridge: the authorized
-action IS the one `gatedInterpret` licensed (general propositional form;
-concrete rfl-witnesses below pin it on demo ground terms). -/
+action IS the one `gatedInterpret` licensed. -/
 theorem enforce_authorized_matches_gated (D : DecisionSystem) (chk : SafetyChecker D)
     (s : D.State) (o : D.Observation) (v : Decision) (x : AuthorizedAction D s)
     (h : enforce D chk s o v = .authorized x) :
@@ -215,16 +233,101 @@ theorem enforce_authorized_matches_gated (D : DecisionSystem) (chk : SafetyCheck
     unfold enforce at h
     split at h
     · simp at h
-    · split at h
+    · next n' heqv =>
+      split at h
       · simp at h
-      · next a hI' =>
+      · next a heq =>
         split at h
-        · next hC' =>
+        · next hC =>
           injection h with h2
           subst h2
-          show gatedInterpret D s (o, some n) = some a
-          rw [gated_on_decided, hI']
+          rw [heqv]
+          exact heq
         · simp at h
+
+/-- The REJECTED branch agrees with the gated bridge: the refusal is of
+a proposal the gate decided and the bridge licensed. -/
+theorem enforce_rejected_matches_gated (D : DecisionSystem) (chk : SafetyChecker D)
+    (s : D.State) (o : D.Observation) (v : Decision) (a : D.Action)
+    (h : enforce D chk s o v = .rejected a) :
+    gatedInterpret D s (o, v) = some a := by
+  cases v with
+  | none =>
+    have h2 : SupervisedOutcome.deferred (D := D) (s := s)
+        = SupervisedOutcome.rejected a := h
+    exact absurd h2 (by simp)
+  | some n =>
+    unfold enforce at h
+    split at h
+    · simp at h
+    · next n' heqv =>
+      split at h
+      · simp at h
+      · next a' heq =>
+        split at h
+        · simp at h
+        · next hC =>
+          injection h with h2
+          subst h2
+          rw [heqv]
+          exact heq
+
+/-- Deferral characterization: the outcome is deferred EXACTLY when the
+gated bridge refuses — uncertainty in the pipeline IS gate-level
+abstention (below τ, wrong loop, no record) or an unlicensed proposal. -/
+theorem enforce_deferred_iff_gated (D : DecisionSystem) (chk : SafetyChecker D)
+    (s : D.State) (o : D.Observation) (v : Decision) :
+    enforce D chk s o v = .deferred ↔ gatedInterpret D s (o, v) = none := by
+  constructor
+  · intro h
+    cases v with
+    | none => rfl
+    | some n =>
+      unfold enforce at h
+      split at h
+      · next heqv => exact absurd heqv (by simp)
+      · next n' heqv =>
+        have hn : n = n' := Option.some.inj heqv
+        subst hn
+        split at h
+        · next heq => exact heq
+        · next a heq =>
+          split at h
+          · simp at h
+          · simp at h
+  · intro h
+    unfold enforce
+    split
+    · rfl
+    · split
+      · rfl
+      · next a heq => exact absurd heq (by rw [h]; simp)
+
+/-- Forward authorization: when the interpretation licenses `a` and the
+check passes, SOME authorized object with action `a` is produced. -/
+theorem enforce_authorized_forward (D : DecisionSystem) (chk : SafetyChecker D)
+    (s : D.State) (o : D.Observation) (n : Nat) (a : D.Action)
+    (hI : D.interpret s o = some a) (hC : chk.check s a = true) :
+    ∃ x : AuthorizedAction D s,
+      enforce D chk s o (some n) = .authorized x ∧ x.action = a := by
+  refine ⟨⟨o, n, a, hI, chk.sound s a hC⟩, ?_, rfl⟩
+  unfold enforce
+  split
+  · next heqv => exact absurd heqv (by simp)
+  · next n' heqv =>
+    have hn : n = n' := Option.some.inj heqv
+    subst hn
+    split
+    · next heq =>
+      rw [gated_on_decided D s o n, hI] at heq
+      simp at heq
+    · next a' heq =>
+      have ha : a = a' :=
+        Option.some.inj (hI.symm.trans ((gated_on_decided D s o n).symm.trans heq))
+      subst ha
+      split
+      · next hC' => rfl
+      · next hC2 => rw [hC] at hC2; simp at hC2
 
 /-! ## The demo instantiation (E2 discharge) -/
 
@@ -244,10 +347,23 @@ theorem demo_enforce_rejects_unsafe_deploy :
     enforce demoSystem demoSafetyChecker SysState.ready SysObs.oDeploy (some 0)
       = .rejected SysAction.deploy := rfl
 
-/-- The decisive case through `enforceGated` (gate composed in front). -/
+/-- A REAL calibration gate composed in front: tau = 0 decides at its
+own loop (the canonical `binLoopResponse` at loop 0 over the zero
+readout -- conf 100, argmax 0). -/
+def demoCalib : Calib := ⟨QType.choice, 0, 0, by decide⟩
+def demoReadout : Readout :=
+  ⟨(fun _ _ => 0), (fun _ _ => by decide)⟩
+def demoLR : LoopResponse :=
+  binLoopResponse demoReadout (fun _ => 0) 0 0 QType.choice
+
+theorem demo_gateLoop_decides : (gateLoop demoCalib demoLR).isSome := rfl
+
+/-- The decisive case through `enforceGated` with the REAL `gateLoop`
+composed in front (the conformance export exercises the pinned loop-5
+calibration through the same composition). -/
 theorem demo_enforce_rejects_unsafe_deploy_gated :
     enforceGated demoSystem demoSafetyChecker
-      (fun _ => (some 0 : Decision)) SysState.ready SysObs.oDeploy
+      (fun _ => gateLoop demoCalib demoLR) SysState.ready SysObs.oDeploy
       = .rejected SysAction.deploy := rfl
 
 /-- Safe-executed witness: hold under a decided gate is authorized —
@@ -297,9 +413,12 @@ the empty-successor stutter unreachable (`x.safe.1` is admissibility,
 so `D.admitted_transition_nonempty` applies and `pick_mem` puts the
 resolved state INSIDE the modeled successor set) — the executed
 transition is real, never a dead-end stutter. The step's successor
-preserves the invariant by the authorized payload's own evidence. -/
+preserves the invariant by the authorized payload's OWN evidence — no
+invariant hypothesis on the state is needed (strictly stronger than the
+draft shape: even a step "recovering" from a non-invariant state lands
+invariant). -/
 theorem execStep_invariant (D : DecisionSystem) (s : D.State)
-    (x : AuthorizedAction D s) (_hinv : D.invariant s) :
+    (x : AuthorizedAction D s) :
     D.invariant (execStep D s x).1 :=
   all_successors_safe D s x.action x.safe _ (pick_mem D s x.action x.safe.1)
 
@@ -349,7 +468,7 @@ theorem safeRun_invariant (D : DecisionSystem) (chk : SafetyChecker D)
     simp only [safeRunCons]
     cases hh : enforce D chk (safeRun D chk gate s schedule t).state
         (schedule t) (gate (schedule t)) with
-    | authorized x => exact execStep_invariant D _ x hr
+    | authorized x => exact execStep_invariant D _ x
     | deferred => exact hr
     | rejected _ => exact hr
 
@@ -393,5 +512,81 @@ theorem demo_safeRun_hold_executes :
     safeRun demoSystem demoSafetyChecker (fun _ => (some 0 : Decision))
       SysState.ready (fun _ => SysObs.oHold) 3
       = SafeRunResult.mk SysState.ready 3 0 0 := rfl
+
+/-- EXECUTOR witness on a state-CHANGING safe transition: rollback from
+`failed` is licensed, safe (`demoSafeB failed rollback` — the single
+successor `ready` preserves the invariant), authorized, and the step
+really moves the state (`ready`, not a stutter) — a broken `execStep`
+that ignored `pick` would fail this witness. -/
+theorem demo_execStep_changes_state :
+    ∃ x : AuthorizedAction demoSystem SysState.failed,
+      execStep demoSystem SysState.failed x = (SysState.ready, 1) :=
+  ⟨⟨SysObs.oRollback, 0, SysAction.rollback, rfl,
+      demoSafetyChecker.sound _ _ rfl⟩, rfl⟩
+
+theorem demo_execStep_recovery_explicit :
+    execStep demoSystem SysState.failed
+      ⟨SysObs.oRollback, 0, SysAction.rollback, rfl,
+        demoSafetyChecker.sound _ _ rfl⟩
+      = (SysState.ready, 1) := rfl
+
+/-- MIXED-schedule run: rejected, authorized, deferred — one run
+exercising ALL THREE arms of `safeRunCons` AND the step-indexing (the
+schedule varies by step; a `safeRun` that always read `schedule 0`
+would reject twice and defer once instead of `[1, 1, 1]`). -/
+def demoMixedSched : Nat → SysObs
+  | 0 => SysObs.oDeploy
+  | 1 => SysObs.oHold
+  | _ => SysObs.oJunk
+
+theorem demo_safeRun_mixed :
+    safeRun demoSystem demoSafetyChecker (fun _ => (some 0 : Decision))
+      SysState.ready demoMixedSched 3
+      = SafeRunResult.mk SysState.ready 1 1 1 := rfl
+
+/-- ALL-DEFER run: the deferred arm at budget scale (the gate abstains
+on every step — below-tau uncertainty, not refusal). -/
+theorem demo_safeRun_all_defer :
+    safeRun demoSystem demoSafetyChecker (fun _ => (none : Decision))
+      SysState.ready (fun _ => SysObs.oDeploy) 3
+      = SafeRunResult.mk SysState.ready 0 3 0 := rfl
+
+/-- CONSERVATION: executed + deferred + rejected = budget — every step
+lands in exactly one counter (the run-level mirror of the three-way
+outcome; the conformance golden asserts it on the frozen runs). -/
+theorem safeRun_conservation (D : DecisionSystem) (chk : SafetyChecker D)
+    (gate : D.Observation → Decision) (s : D.State)
+    (schedule : Nat → D.Observation) (t : Nat) :
+    (safeRun D chk gate s schedule t).executed
+      + (safeRun D chk gate s schedule t).deferred
+      + (safeRun D chk gate s schedule t).rejected = t := by
+  induction t with
+  | zero => simp [safeRun]
+  | succ t ih =>
+    have hih := ih
+    show (safeRunCons D chk (safeRun D chk gate s schedule t)
+      (schedule t) (gate (schedule t))).executed
+      + (safeRunCons D chk (safeRun D chk gate s schedule t)
+        (schedule t) (gate (schedule t))).deferred
+      + (safeRunCons D chk (safeRun D chk gate s schedule t)
+        (schedule t) (gate (schedule t))).rejected = t + 1
+    simp only [safeRunCons]
+    cases hh : enforce D chk (safeRun D chk gate s schedule t).state
+        (schedule t) (gate (schedule t)) with
+    | authorized x =>
+      show (safeRun D chk gate s schedule t).executed + 1
+        + (safeRun D chk gate s schedule t).deferred
+        + (safeRun D chk gate s schedule t).rejected = t + 1
+      omega
+    | deferred =>
+      show (safeRun D chk gate s schedule t).executed
+        + ((safeRun D chk gate s schedule t).deferred + 1)
+        + (safeRun D chk gate s schedule t).rejected = t + 1
+      omega
+    | rejected _ =>
+      show (safeRun D chk gate s schedule t).executed
+        + (safeRun D chk gate s schedule t).deferred
+        + ((safeRun D chk gate s schedule t).rejected + 1) = t + 1
+      omega
 
 end TypedDecision
