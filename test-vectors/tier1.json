@@ -452,5 +452,39 @@
     0
   ],
   "exec_runtrace_length": 3,
-  "vectors_sha256": "ad5d039b65fbcf729e674882ac4bf5c9b164b0f08ff282fe491703c3a08cc320"
+  "enf_verdict": 1,
+  "enf_deploy_ready": "rejected",
+  "enf_deploy_ready_action": "deploy",
+  "enf_deploy_gated_licensed": 1,
+  "enf_unenforced_executes": [
+    1,
+    1
+  ],
+  "enf_pick_head": 1,
+  "enf_failure_in_relation": true,
+  "enf_hold_authorized": "authorized",
+  "enf_hold_action": "hold",
+  "enf_gate_deferred": "deferred",
+  "enf_gate_deferred_verdict": null,
+  "enf_junk_deferred": "deferred",
+  "enf_junk_action": null,
+  "enf_safeRun_deploy": [
+    0,
+    0,
+    0,
+    3
+  ],
+  "enf_safeRun_deploy_rejected": 3,
+  "enf_safeRun_deploy_deferred": 0,
+  "enf_safeRun_deploy_invariant": true,
+  "enf_safeRun_hold": [
+    0,
+    3,
+    0,
+    0
+  ],
+  "enf_safeRun_hold_executed": 3,
+  "enf_safeRun_hold_rejected": 0,
+  "enf_safeRun_hold_invariant": true,
+  "vectors_sha256": "411d3904ff35f2593076fc8fe4bc1f5a9507d9eec6626546061376e737ee509d"
 }

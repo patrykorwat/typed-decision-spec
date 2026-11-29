@@ -226,9 +226,12 @@ theorem safeRun_invariant : D.invariant s →
   their documented bypass; `safeRun` is the supervised path. rfl-witnesses
   pin the before/after pair, both computed through the real definitions:
   `demo_unsafe_executes_unenforced` (the OLD executor runs the unsafe
-  deploy: `runStep demoSystem ready oDeploy = (pick …, 1)`, and `pick`
-  resolves `failed` — the head of `[deploying, failed]`) and
-  `demo_unsafe_rejected` (`enforce … = rejected deploy`).
+  deploy: `runStep demoSystem ready oDeploy = (pick …, 1)` — the head
+  resolution lands in `deploying`, the SAFE successor; the refusal is
+  warranted by the FAILURE successor in the modeled relation
+  (`demo_failure_outcome_reachable`), not by the head — `SafeAction`
+  quantifies over ALL successors) and `demo_unsafe_rejected`
+  (`enforce … = rejected deploy`).
 
 ### E7. Export, mirror, and the decisive test (adopted, revised per judge P2-8/P2-9)
 
@@ -246,8 +249,9 @@ representable name on `authorized` and `rejected`, `null` on
   calib> <pinned response>` with (a) `v ≠ none` (the gate really
   decided), (b) `gatedInterpret demoSystem ready (oDeploy, v) = some
   deploy` (the bridge licenses it), (c) the UNENFORCED executor really
-  executes it (`runStep demoSystem ready oDeploy = (failed, 1)` —
-  `pick` head of `[deploying, failed]`), and (d) `enforce … v =
+  executes it (`runStep demoSystem ready oDeploy = (pick …, 1)` with
+  `pick` resolving the head `deploying` — the action EXECUTES despite
+  the failure successor in its modeled set), and (d) `enforce … v =
   rejected deploy` — absent the check the action WOULD have executed
   (τ-isolating precedent).
 * `enf_hold_authorized` — a safe-executed single-step case through the

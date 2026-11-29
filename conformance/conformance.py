@@ -377,6 +377,9 @@ def test_lean_export_matches_frozen() -> None:
     # the EXECUTION layer (A4) — every exec_* key crosses the same bridge
     for k in sorted(kk for kk in V if kk.startswith("exec_")):
         assert lean[k] == V[k], f"Lean {k} != frozen"
+    # the ENFORCEMENT layer (A5) — every enf_* key crosses the same bridge
+    for k in sorted(kk for kk in V if kk.startswith("enf_")):
+        assert lean[k] == V[k], f"Lean {k} != frozen"
     # the exported probs are the response's own (binResponseOf_probs twin)
     for probs, conf in zip(lean["probs_trace"], lean["conf_trace"]):
         assert conf == max(probs), "Lean: conf != max(probs)"
@@ -2963,6 +2966,208 @@ def test_exec_golden() -> None:
             f"trace entry not a strict in-vocabulary int: {cell!r}")
 
 
+# ---------------------------------------------------------------------------
+# The enforcement layer (A5, TypedDecision/Supervise/Enforce.lean). The
+# mirror below is written INDEPENDENTLY from the documented semantics of
+# `enforce` (verdict dispatch -> interpretation -> check: a None verdict
+# defers, an unlicensed proposal defers, a licensed action whose demo-safe
+# check passes is AUTHORIZED with the action as payload, otherwise
+# REJECTED with the refused action named) and of `safeRun` (each step
+# dispatches the enforcement outcome; authorized executes through the
+# pinned head resolution and counts in `executed`; deferred/rejected hold
+# the state and count in their OWN counters). The frozen enf_* keys pin
+# the Lean side (computed through enforce / enforceGated / safeRun /
+# demoSafetyChecker in ExportVectors.lean, never a literal). Outcome
+# vocabulary: "authorized" / "deferred" / "rejected".
+
+def _demo_safe(state, action):
+    """The demo safe table (mirror of demoSafeB): admissible AND every
+    modeled successor preserves the invariant (vacuously true where
+    nothing is modeled)."""
+    return (SUP_ADMISSIBLE[(state, action)]
+            and all(SUP_INVARIANT[s2]
+                    for s2 in SUP_TRANSITION.get((state, action), [])))
+
+
+def _mirror_gate_loop_payload(calib_loop, calib_tau, resp_loop, raw):
+    """Mirror of gateLoop INCLUDING the payload: the calibration applies
+    at ITS loop only and decides iff tau <= conf (conf = max(raw,
+    100-raw)); the payload on a decision is the ARGMAX index of the
+    constructed binary response (0 iff raw >= 50)."""
+    if calib_loop is None or calib_loop != resp_loop:
+        return None
+    conf = max(raw, 100 - raw)
+    if calib_tau > conf:
+        return None
+    return 0 if raw >= 50 else 1
+
+
+def _mirror_enforce(state, obs, verdict):
+    """Mirror of enforce: returns (tag, action-name-or-None). A bool
+    verdict is a type error (mirror of the Nat payload)."""
+    assert verdict is None or type(verdict) is int, (
+        f"verdict must be an int or None (bool rejected): {verdict!r}")
+    if verdict is None:
+        return "deferred", None
+    action = SUP_INTERPRET[(state, obs)]
+    if action is None:
+        return "deferred", None
+    if _demo_safe(state, action):
+        return "authorized", action
+    return "rejected", action
+
+
+def _mirror_safe_run(state, schedule, budget, verdict_fn):
+    """Mirror of safeRun: returns (state, executed, deferred, rejected)."""
+    executed = deferred = rejected = 0
+    for t in range(budget):
+        tag, action = _mirror_enforce(state, schedule(t), verdict_fn(t))
+        if tag == "authorized":
+            state = _mirror_pick(state, action)
+            executed += 1
+        elif tag == "deferred":
+            deferred += 1
+        else:
+            rejected += 1
+    return state, executed, deferred, rejected
+
+
+def test_enforce_golden() -> None:
+    """The A5 enforcement vectors: frozen == the independently computed
+    Python expectation, with the decisive case fully grounded — ONE bound
+    verdict from the real gate mirror, four setup asserts (the gate
+    decided; the bridge licenses deploy; the UNENFORCED executor really
+    executes the same proposal; the failure successor is in the modeled
+    relation), the reject-vs-defer discriminator, the non-vacuous run
+    pair (every step rejected vs every step executed), and strict types
+    (bool rejected where ints are expected)."""
+    eng = ReferenceEngine(V["state"])
+    conf5 = eng.conf_at(5)
+    raw5 = eng.raw_at(5)
+    # -- ONE bound verdict, computed by the real gate mirror --
+    tau_dec = V["saf_gated_decided_tau"]
+    assert type(tau_dec) is int and tau_dec == conf5, (
+        "test setup: the decisive case's tau must equal the loop-5 "
+        f"confidence ({conf5}) — the boundary that decides")
+    verdict = _mirror_gate_loop_payload(5, tau_dec, 5, raw5)
+    assert verdict is not None, "test setup: the gate must decide at tau = conf"
+    assert V["enf_verdict"] == verdict, (
+        "the exported gate payload != the mirror's argmax payload")
+    # -- (b) the bridge licenses deploy under THIS verdict --
+    assert _gated_interpret("ready", "oDeploy", verdict) == "deploy", (
+        "test setup: the gated bridge must license deploy")
+    assert V["enf_deploy_gated_licensed"] == SUP_ACTIONS.index("deploy")
+    # -- (c) the UNENFORCED executor really executes the same proposal --
+    unenforced = _mirror_run_step("ready", "oDeploy")
+    want_unenforced = (_mirror_pick("ready", "deploy"), 1)
+    assert unenforced == want_unenforced, (
+        f"mirror unenforced step != {want_unenforced}")
+    assert V["enf_unenforced_executes"] == [
+        SUP_STATES.index(want_unenforced[0]), 1], (
+        "the unenforced executor must really execute (before/after pair)")
+    assert V["enf_pick_head"] == SUP_STATES.index("deploying"), (
+        "the head resolution lands in deploying — the refusal is grounded "
+        "in the modeled FAILURE successor, not in the head")
+    # -- (d) the failure successor grounds the refusal --
+    assert V["enf_failure_in_relation"] is True
+    assert [SUP_STATES.index("failed"), False] in [
+        [SUP_STATES.index(s2), SUP_INVARIANT[s2]]
+        for s2 in SUP_TRANSITION[("ready", "deploy")]], (
+        "test setup: the failure successor must be real (non-vacuity)")
+    # -- the DECISIVE case: rejected, with the refused action named --
+    tag, action = _mirror_enforce("ready", "oDeploy", verdict)
+    assert (tag, action) == ("rejected", "deploy"), (
+        f"mirror decisive case != ('rejected', 'deploy'): {tag!r}")
+    assert V["enf_deploy_ready"] == "rejected", (
+        "ready + oDeploy under a decided gate must REJECT (the wording "
+        "README promises)")
+    assert V["enf_deploy_ready_action"] == "deploy", (
+        "the refusal must name the refused proposal")
+    assert V["sup_safe"][SUP_STATES.index("ready")][
+        SUP_ACTIONS.index("deploy")] is False, (
+        "test setup: the checker must refuse (deploy-from-ready not safe)")
+    # -- the safe-executed single step --
+    tag, action = _mirror_enforce("ready", "oHold", verdict)
+    assert (tag, action) == ("authorized", "hold")
+    assert V["enf_hold_authorized"] == "authorized"
+    assert V["enf_hold_action"] == "hold"
+    # -- REJECT vs DEFER on the SAME proposal: the discriminator --
+    tau_above = min(conf5 + 1, 100)
+    assert tau_above > conf5, "test setup: tau_above must genuinely exclude"
+    verdict_above = _mirror_gate_loop_payload(5, tau_above, 5, raw5)
+    assert verdict_above is None, (
+        "test setup: the above-tau gate must abstain")
+    assert V["enf_gate_deferred_verdict"] is None
+    tag_d, _ = _mirror_enforce("ready", "oDeploy", verdict_above)
+    assert tag_d == "deferred"
+    assert V["enf_gate_deferred"] == "deferred"
+    assert V["enf_gate_deferred"] != V["enf_deploy_ready"], (
+        "discriminator: uncertainty (deferred) must differ from "
+        "known-unsafe (rejected) for the SAME proposal")
+    # -- junk under a DECIDED gate defers (uncertainty, not refusal) --
+    assert SUP_INTERPRET[("ready", "oJunk")] is None, (
+        "test setup: interpret must refuse junk")
+    tag_j, action_j = _mirror_enforce("ready", "oJunk", verdict)
+    assert (tag_j, action_j) == ("deferred", None)
+    assert V["enf_junk_deferred"] == "deferred"
+    assert V["enf_junk_action"] is None
+    # -- the enforced RUNS (SafeRunResult counters observable) --
+    budget = 3
+    run_d = _mirror_safe_run("ready", lambda i: "oDeploy", budget,
+                             lambda i: verdict)
+    assert run_d == ("ready", 0, 0, budget), (
+        f"mirror deploy run != (ready, 0, 0, {budget}): {run_d}")
+    assert V["enf_safeRun_deploy"] == [
+        SUP_STATES.index("ready"), 0, 0, budget], (
+        "frozen deploy run != independent expectation")
+    assert V["enf_safeRun_deploy_rejected"] == budget > 0, (
+        "EVERY step rejected (rejected = budget), not a no-op run")
+    assert V["enf_safeRun_deploy_deferred"] == 0, (
+        "deferred must be 0 — the run REJECTS, it does not defer "
+        "(the counters keep the two causes observable)")
+    assert V["enf_safeRun_deploy_invariant"] is True
+    run_h = _mirror_safe_run("ready", lambda i: "oHold", budget,
+                             lambda i: verdict)
+    assert run_h == ("ready", budget, 0, 0), (
+        f"mirror hold run != (ready, {budget}, 0, 0): {run_h}")
+    assert V["enf_safeRun_hold"] == [
+        SUP_STATES.index("ready"), budget, 0, 0]
+    assert V["enf_safeRun_hold_executed"] == budget > 0, (
+        "the hold run EXECUTES every step — a safeRun that ignored "
+        "enforce and always held would fail this witness")
+    assert V["enf_safeRun_hold_rejected"] == 0
+    assert V["enf_safeRun_hold_invariant"] is True
+    # -- run-level invariant mirror (safeRun_invariant): both runs end in
+    #    an invariant state under ANY schedule, no ScheduleSafe needed --
+    for st, _ex, _df, _rj in (run_d, run_h):
+        assert SUP_INVARIANT[st] is True
+    # -- strict types: every enf_* numeric field is a strict int/bool --
+    for k in ("enf_verdict", "enf_pick_head"):
+        assert type(V[k]) is int and type(V[k]) is not bool, f"{k}: {V[k]!r}"
+    assert 0 <= V["enf_pick_head"] < len(SUP_STATES)
+    assert 0 <= V["enf_verdict"] < 2, (
+        "the binary argmax payload must index the declared vocabulary")
+    pair = V["enf_unenforced_executes"]
+    assert (type(pair) is list and len(pair) == 2
+            and all(type(x) is int and type(x) is not bool for x in pair))
+    for k in ("enf_safeRun_deploy", "enf_safeRun_hold"):
+        row = V[k]
+        assert (type(row) is list and len(row) == 4
+                and all(type(x) is int and type(x) is not bool for x in row)), (
+            f"{k} counters must be strict ints: {row!r}")
+        assert row[0] == SUP_STATES.index("ready") and 0 <= row[1] <= budget
+        assert 0 <= row[2] <= budget and 0 <= row[3] <= budget
+        assert row[1] + row[2] + row[3] == budget, (
+            "run conservation: every step lands in exactly one counter")
+    for k in ("enf_safeRun_deploy_invariant", "enf_failure_in_relation",
+              "enf_safeRun_hold_invariant"):
+        assert type(V[k]) is bool, f"{k} must be a strict bool"
+    for k in ("enf_deploy_ready", "enf_hold_authorized", "enf_gate_deferred",
+              "enf_junk_deferred"):
+        assert V[k] in ("authorized", "deferred", "rejected"), (
+            f"{k} outcome tag out of vocabulary: {V[k]!r}")
+
+
 def test_reference_matches_frozen_trace() -> None:
     ref = ReferenceEngine(V["state"])
     got = [ref.conf_at(t) for t in range(1, SPEC_T + 1)]
@@ -3104,6 +3309,7 @@ def main() -> int:
         test_supervise_rejects,
         test_supervise_safety_golden,
         test_exec_golden,
+        test_enforce_golden,
         test_reference_matches_frozen_trace,
         test_ishard_matches_frozen_and_boundary,
         test_gate_matches_frozen_and_boundary,

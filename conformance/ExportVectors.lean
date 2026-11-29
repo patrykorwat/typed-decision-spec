@@ -3,6 +3,7 @@ import TypedDecision.QTypes
 import TypedDecision.Supervise.Domain
 import TypedDecision.Supervise.Safety
 import TypedDecision.Supervise.Exec
+import TypedDecision.Supervise.Enforce
 import TypedDecision.Supervise.Wire
 
 open TypedDecision QTypes
@@ -188,6 +189,49 @@ def main (args : List String) : IO UInt32 := do
       "[" ++ toString (supStateIdx r.1) ++ "," ++ toString r.2 ++ "]"
     let optAct (o : Option SysAction) : String :=
       match o with | some a => toString (supActionIdx a) | none => "null"
+    -- the ENFORCEMENT layer (A5): outcomes COMPUTED through the
+    -- Enforce-module definitions (enforce / enforceGated / safeRun /
+    -- demoSafetyChecker), zero literals. The gate verdicts are the REAL
+    -- gateLoop on the pinned calibrations above (calibDec: tau = conf(5),
+    -- the boundary that decides; calibAbove: conf(5)+1, genuinely
+    -- excludes). Exported vocabulary pinned in
+    -- docs/supervisory-enforcement-design.md (E7): outcome tags
+    -- "authorized" / "deferred" / "rejected" + an action field populated
+    -- on authorized and rejected, null on deferred.
+    let vDec : Decision := gateLoop calibDec lr5
+    let vAbove : Decision := gateLoop calibAbove lr5
+    let enfDeploy := enforce demoSystem demoSafetyChecker SysState.ready
+      SysObs.oDeploy vDec
+    let enfHold := enforce demoSystem demoSafetyChecker SysState.ready
+      SysObs.oHold vDec
+    let enfJunk := enforce demoSystem demoSafetyChecker SysState.ready
+      SysObs.oJunk vDec
+    let enfDefer := enforce demoSystem demoSafetyChecker SysState.ready
+      SysObs.oDeploy vAbove
+    let runUnsafe : SysState × Nat :=
+      runStep demoSystem SysState.ready SysObs.oDeploy
+    let pickHead : SysState := pick demoSystem SysState.ready SysAction.deploy
+    let runEnfDeploy : SafeRunResult demoSystem :=
+      safeRun demoSystem demoSafetyChecker (fun _ => gateLoop calibDec lr5)
+        SysState.ready (fun _ => SysObs.oDeploy) 3
+    let runEnfHold : SafeRunResult demoSystem :=
+      safeRun demoSystem demoSafetyChecker (fun _ => gateLoop calibDec lr5)
+        SysState.ready (fun _ => SysObs.oHold) 3
+    let enfOut (s : SysState) (o : SupervisedOutcome demoSystem s) : String :=
+      match o with
+      | .authorized _ => "\"authorized\""
+      | .deferred => "\"deferred\""
+      | .rejected _ => "\"rejected\""
+    let enfAct (s : SysState) (o : SupervisedOutcome demoSystem s) : String :=
+      match o with
+      | .authorized x => "\"" ++ supAName x.action ++ "\""
+      | .deferred => "null"
+      | .rejected a => "\"" ++ supAName a ++ "\""
+    let enfPair (r : SafeRunResult demoSystem) : String :=
+      "[" ++ toString (supStateIdx r.state) ++ "," ++ toString r.executed
+        ++ "," ++ toString r.deferred ++ "," ++ toString r.rejected ++ "]"
+    let optVerdict (v : Decision) : String :=
+      match v with | some n => toString n | none => "null"
     -- v2.14 hygiene (#38): `score_value` is also a PROJECTION of the
     -- named `scoreResp` (the same constructed term the main gate call
     -- consumes) — the last raw readout literal leaves the score
@@ -418,6 +462,44 @@ def main (args : List String) : IO UInt32 := do
              ((demoSystem.transition SysState.failed SysAction.rollback).map
                (fun s' => toString (supStateIdx s'))) ++ "]"
            ++ "," ++ toString (demoInvariantB SysState.ready) ++ "]"
+      -- the ENFORCEMENT layer (A5): the decisive case first —
+      -- ready + oDeploy under the DECIDED gate (calibDec at loop 5, the
+      -- boundary): the gate verdict is exported BESIDE the outcome so the
+      -- mirror can assert the gate really decided; the outcome is
+      -- REJECTED and the refused action travels; the unenforced executor
+      -- really executes the same proposal (the before/after pair) and
+      -- the failure successor grounds the refusal
+      ++ ", \"enf_verdict\": " ++ optVerdict vDec
+      ++ ", \"enf_deploy_ready\": " ++ enfOut SysState.ready enfDeploy
+      ++ ", \"enf_deploy_ready_action\": " ++ enfAct SysState.ready enfDeploy
+      ++ ", \"enf_deploy_gated_licensed\": " ++ gi vDec
+      ++ ", \"enf_unenforced_executes\": " ++ execPair runUnsafe
+      ++ ", \"enf_pick_head\": " ++ toString (supStateIdx pickHead)
+      ++ ", \"enf_failure_in_relation\": " ++ toString (decide
+           (SysState.failed ∈ demoSystem.transition SysState.ready
+             SysAction.deploy))
+      -- the safe-executed single step and the two deferral causes
+      ++ ", \"enf_hold_authorized\": " ++ enfOut SysState.ready enfHold
+      ++ ", \"enf_hold_action\": " ++ enfAct SysState.ready enfHold
+      ++ ", \"enf_gate_deferred\": " ++ enfOut SysState.ready enfDefer
+      ++ ", \"enf_gate_deferred_verdict\": " ++ optVerdict vAbove
+      ++ ", \"enf_junk_deferred\": " ++ enfOut SysState.ready enfJunk
+      ++ ", \"enf_junk_action\": " ++ enfAct SysState.ready enfJunk
+      -- the enforced RUNS (SafeRunResult: state + executed/deferred/
+      -- rejected counters — deferral and rejection stay observable):
+      -- the deploy schedule REJECTS every step (rejected = budget = 3,
+      -- deferred = 0 — not a deferring no-op), the hold schedule
+      -- EXECUTES every step (executed = budget = 3 — not a silent no-op)
+      ++ ", \"enf_safeRun_deploy\": " ++ enfPair runEnfDeploy
+      ++ ", \"enf_safeRun_deploy_rejected\": " ++ toString runEnfDeploy.rejected
+      ++ ", \"enf_safeRun_deploy_deferred\": " ++ toString runEnfDeploy.deferred
+      ++ ", \"enf_safeRun_deploy_invariant\": "
+           ++ toString (demoInvariantB runEnfDeploy.state)
+      ++ ", \"enf_safeRun_hold\": " ++ enfPair runEnfHold
+      ++ ", \"enf_safeRun_hold_executed\": " ++ toString runEnfHold.executed
+      ++ ", \"enf_safeRun_hold_rejected\": " ++ toString runEnfHold.rejected
+      ++ ", \"enf_safeRun_hold_invariant\": "
+           ++ toString (demoInvariantB runEnfHold.state)
       ++ "}"
     IO.println j
     return 0
