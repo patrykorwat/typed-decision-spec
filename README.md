@@ -589,6 +589,23 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.16** (2026-11-29, #42 — adapter integrity, B7): the QType now
+  travels WITH the response from construction — `BoundResponse(qtype,
+  response)` / `bind(q, response)`; cross-type bindings are rejected AT
+  CONSTRUCTION in both directions (`__post_init__` validates the raw
+  constructor too: a `choice` response bound as `noul`, a `noul`
+  response bound as `choice`, any cross-family binding). `decide(calib,
+  bound)` takes the bound object and drops the independent `q`
+  argument — the bound IS the dispatch key, the adapter-side twin of
+  the Lean pairing by dispatch (`ResponseFor q`) extended past the
+  gate. All call sites (conformance suite, bridge report, eval harness)
+  bind at construction; the `gate_calib_cases` wrong-type case now
+  exercises the calib-vs-bound qtype guard, plus a new wrong-type with
+  a τ that WOULD decide. This reopens a slice of the closed Phase B
+  (#19–#23) adapter scope, recorded honestly on the #16 trail. No Lean
+  change, no frozen-vector change (the adapter path is stricter, not
+  different); eval report byte-identical (determinism re-verified);
+  suite 33/33 with full Lean export.
 * **v2.15** (2026-11-29, #39 — docs-only spike): the generic gate over
   the `ResponseFor` family — the last open deferral from the Phase A
   record — is evaluated and CLOSED as **do not implement** with an
@@ -1017,9 +1034,14 @@ longer holds fails the build loudly instead of silently drifting.
 * `schema/contracts.d.ts` — generated TypeScript types mirroring the
   Python-mirror semantics (#30, supervisory defs #34; do not hand-edit)
 * `conformance/conformance.py` — three-way differential conformance suite
-* `conformance/adapter.py` — Phase B reference adapter (issues #19/#20/#21/#22/#23):
+* `conformance/adapter.py` — Phase B reference adapter (issues #19/#20/#21/#22/#23,
+  bound-response integrity #42):
   `build(q, engine_output)` keyed dispatch over ALL SIX branches
-  (`choice`/`noul`/`score`/`act`/`tool`/`multi`); its output feeds the
+  (`choice`/`noul`/`score`/`act`/`tool`/`multi`); `bind(q, response)` /
+  `BoundResponse(qtype, response)` carries the request's question type
+  WITH the response (cross-type bindings rejected at construction, both
+  directions) and `decide(calib, bound)` takes the bound object — the
+  dispatch pairing travels in the object; its output feeds the
   conformance report
   differentially against the frozen vectors (`test_adapter_bridge_report`,
   `test_adapter_score`, `test_adapter_act_tool`, `test_adapter_multi` in

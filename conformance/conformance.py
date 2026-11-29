@@ -1281,37 +1281,72 @@ def test_adapter_build_choice_noul() -> None:
         assert not hasattr(n, "qtype")
         # -- honest gate call site: decide() mirrors gate_loop --
         # (gate_loop mirrors Decision as "none"; decide mirrors the Option
-        # as None — normalize before comparing)
+        # as None — normalize before comparing). B7: the response is bound
+        # to its request's question type AT CONSTRUCTION; the gate takes
+        # the bound object (the pairing travels in it).
         expected = gate_loop(calib_choice, {"qtype": "choice", "loopIdx": t,
                                             "conf": r.conf})
         expected = None if expected == "none" else expected
-        assert adapter.decide(calib_choice, "choice", r) == expected, (
+        assert adapter.decide(calib_choice, adapter.bind("choice", r)) == expected, (
             "adapter decide() must agree with the gateLoop mirror at the "
             "honest call site"
         )
         n_gate = gate_loop(calib_noul, {"qtype": "noul", "loopIdx": t, "conf": n.conf})
-        assert adapter.decide(calib_noul, "noul", n) == (
+        assert adapter.decide(calib_noul, adapter.bind("noul", n)) == (
             None if n_gate == "none" else n_gate
         )
     # no calibration record: no decision (gateOptCalib none)
     r2 = adapter.build("choice", {"loopIdx": 2, "declared": ["a", "b"],
                                   "probs": ref.probs_at(2)})
-    assert adapter.decide(None, "choice", r2) is None
+    b2 = adapter.bind("choice", r2)
+    assert adapter.decide(None, b2) is None
     # wrong qtype / wrong loop at the call site: abstains (the conjunctive
     # guard has TWO conditions — the twin of wrong_type_structural and
     # wrong_loop_structural)
     tau_high = r2.conf  # WOULD decide absent the guards — setup assertion
     assert _gate_p(tau_high, r2.conf) == "argmax"
     assert adapter.decide({"qtype": "noul", "loopIdx": 2, "tau": tau_high},
-                          "choice", r2) is None
+                          b2) is None
     assert adapter.decide({"qtype": "choice", "loopIdx": 2 + 1, "tau": tau_high},
-                          "choice", r2) is None
+                          b2) is None
     # at its own type and loop: decides with the argmax payload semantics
     assert adapter.decide({"qtype": "choice", "loopIdx": 2, "tau": tau_high},
-                          "choice", r2) == "argmax"
+                          b2) == "argmax"
     # below the threshold: defers (gateCalib_defers_below)
     assert adapter.decide({"qtype": "choice", "loopIdx": 2, "tau": r2.conf + 1},
-                          "choice", r2) is None
+                          b2) is None
+    # -- B7 (issue #42): the qtype travels WITH the response. Cross-type
+    # bindings rejected AT CONSTRUCTION, both directions; the raw
+    # constructor validates too (post_init); decide takes ONLY a bound
+    # object (the independent q argument is gone).
+    noul_x = adapter.build("noul", {"loopIdx": 2, "declared": ["YES", "NO"],
+                                    "probs": ref.probs_at(2)})
+    for wrong_q, wrong_r in (("noul", r2), ("choice", noul_x), ("score", r2)):
+        try:
+            adapter.bind(wrong_q, wrong_r)
+            raise AssertionError(
+                f"cross-type binding must raise TypeError: bind({wrong_q!r}, "
+                f"{type(wrong_r).__name__})")
+        except TypeError:
+            pass
+    for wrong_q, wrong_r in (("noul", r2), ("choice", noul_x)):
+        try:
+            adapter.BoundResponse(qtype=wrong_q, response=wrong_r)
+            raise AssertionError(
+                f"raw cross-type BoundResponse must raise TypeError: "
+                f"{wrong_q!r} <- {type(wrong_r).__name__}")
+        except TypeError:
+            pass
+    try:
+        adapter.bind("binary", r2)
+        raise AssertionError("unknown qtype binding must raise ValueError")
+    except ValueError:
+        pass
+    try:
+        adapter.decide({"qtype": "choice", "loopIdx": 2, "tau": tau_high}, r2)
+        raise AssertionError("decide takes a BoundResponse, not a bare response")
+    except TypeError:
+        pass
     # slice boundary: the later branches are EXPLICIT (NotImplementedError),
     # an unknown qtype is a ValueError — never a silent fallback
     for later in adapter.LATER_SLICES:
@@ -1392,12 +1427,13 @@ def test_adapter_rejects() -> None:
     rejects("choice", [("loopIdx", 3)], TypeError)
     # decide(): bool tau / bool loopIdx in the calibration are rejected too
     r = adapter.build("choice", dict(good))
+    b = adapter.bind("choice", r)
     for calib in ({"qtype": "choice", "loopIdx": 3, "tau": True},
                   {"qtype": "choice", "loopIdx": True, "tau": 75},
                   {"qtype": "choice", "loopIdx": 3, "tau": 101},
                   {"qtype": "choice", "loopIdx": 3, "tau": -1}):
         try:
-            adapter.decide(calib, "choice", r)
+            adapter.decide(calib, b)
             raise AssertionError(f"ill-formed calib must be rejected: {calib}")
         except (TypeError, ValueError) as e:
             assert type(e) in (TypeError, ValueError)
@@ -1405,7 +1441,7 @@ def test_adapter_rejects() -> None:
     for calib in ({"qtype": "choice", "loopIdx": 3, "tau": 101},
                   {"qtype": "choice", "loopIdx": 3, "tau": -1}):
         try:
-            adapter.decide(calib, "choice", r)
+            adapter.decide(calib, b)
             raise AssertionError(f"tau off scale must raise ValueError: {calib}")
         except ValueError:
             pass
@@ -1440,6 +1476,7 @@ def test_adapter_bridge_report() -> None:
                 f"engine readout != frozen probs at loop {t}"
             )
             r = adapter.build(q, out)
+            b = adapter.bind(q, r)
             assert r.probs == tuple(V["probs_trace"][t - 1])
             assert r.conf == V["conf_trace"][t - 1], (
                 f"{q}: computed conf != frozen conf_trace at loop {t}"
@@ -1448,7 +1485,7 @@ def test_adapter_bridge_report() -> None:
                 f"{q}: argmax must be the first index attaining the confidence"
             )
             calib = {"qtype": q, "loopIdx": t, "tau": tau0}
-            got = adapter.decide(calib, q, r)
+            got = adapter.decide(calib, b)
             # two independent expectations for the gate: the gateLoop
             # mirror of THIS suite on the constructed conf, and the
             # frozen gate_tau75 vector — adapter == mirror == frozen
@@ -1486,12 +1523,13 @@ def test_adapter_bridge_report() -> None:
     # path — cases 2/3/6 exercise the conjunctive guard (wrong loop /
     # wrong type), case 4 is gateOptCalib none, case 5 DECIDES on τ₀−1
     def resp(t):
-        return adapter.build(
-            "choice", {"loopIdx": t, "declared": ["opt0", "opt1"],
-                       "probs": ref.probs_at(t)})
+        return adapter.bind(
+            "choice", adapter.build(
+                "choice", {"loopIdx": t, "declared": ["opt0", "opt1"],
+                           "probs": ref.probs_at(t)}))
 
-    def gate_of(calib, q, r):
-        got = adapter.decide(calib, q, r)
+    def gate_of(calib, b):
+        got = adapter.decide(calib, b)
         return "none" if got is None else got
 
     conf3 = V["conf_trace"][2]
@@ -1501,12 +1539,13 @@ def test_adapter_bridge_report() -> None:
     calib5 = {"qtype": "choice", "loopIdx": 5, "tau": tau0 - 1}
     calibD = {"qtype": "choice", "loopIdx": 3, "tau": conf8 - 1}
     cases = [
-        gate_of(calib3, "choice", resp(3)),   # own loop, below τ₀
-        gate_of(calib3, "choice", resp(8)),   # wrong loop
-        gate_of(calib3, "act", resp(3)),      # wrong question type
-        gate_of(None, "choice", resp(3)),     # no calibration record
-        gate_of(calib5, "choice", resp(5)),   # own loop, DECIDING
-        gate_of(calibD, "choice", resp(8)),   # wrong loop, τ would decide
+        gate_of(calib3, resp(3)),   # own loop, below τ₀
+        gate_of(calib3, resp(8)),   # wrong loop
+        gate_of({"qtype": "act", "loopIdx": 3, "tau": tau0}, resp(3)),
+                                    # wrong question type (calib vs bound)
+        gate_of(None, resp(3)),     # no calibration record
+        gate_of(calib5, resp(5)),   # own loop, DECIDING
+        gate_of(calibD, resp(8)),   # wrong loop, τ would decide
     ]
     # setup assertions: the discriminating cases really discriminate —
     # their τ WOULD decide absent the binding the case is guarding
@@ -1522,6 +1561,11 @@ def test_adapter_bridge_report() -> None:
     assert _gate_p(tau0, conf3) == "none", (
         "case 1 must be a below-τ case, not a binding case"
     )
+    # B7 (issue #42): a calib for a DIFFERENT question type never decides
+    # a bound response even when its τ WOULD decide — the qtype travels
+    # with the response, so the type guard is real, not a call-site formality
+    assert gate_of({"qtype": "act", "loopIdx": 8, "tau": conf8 - 1},
+                   resp(8)) == "none"
 
     # noul with its own calibration: decided iff conf >= τ at the own
     # loop — same conf as choice (shared readout), declared YES/NO pair
@@ -1529,9 +1573,10 @@ def test_adapter_bridge_report() -> None:
                                "probs": ref.probs_at(5)})
     assert n.declared == ("YES", "NO")
     assert adapter.decide({"qtype": "noul", "loopIdx": 5, "tau": tau0},
-                          "noul", n) == "argmax"
+                          adapter.bind("noul", n)) == "argmax"
     assert adapter.decide({"qtype": "noul", "loopIdx": 5,
-                           "tau": V["conf_trace"][4] + 1}, "noul", n) is None
+                           "tau": V["conf_trace"][4] + 1},
+                          adapter.bind("noul", n)) is None
 
 
 # ---- Phase B/B4: score slice of the reference adapter (issue #21) ----
@@ -1719,10 +1764,12 @@ def test_adapter_score() -> None:
     except TypeError:
         pass
     # ...and a binary Calib does NOT gate a score response (decide()'s own
-    # type guard — mirror of Calib/ScoreCalib being separate structures)
+    # type guard — mirror of Calib/ScoreCalib being separate structures).
+    # B7: the score response is bound to ITS OWN qtype; the binary gate
+    # still refuses it (wrong family inside the bound object)
     try:
         adapter.decide({"qtype": "score", "loopIdx": 5, "tau": tau0},
-                       "score", main)
+                       adapter.bind("score", main))
         raise AssertionError("a binary Calib must not gate a score response")
     except TypeError:
         pass
@@ -2040,11 +2087,11 @@ def test_adapter_act_tool() -> None:
         except TypeError:
             pass
     # a binary Calib does NOT gate an act/tool response (decide()'s own
-    # type guard)
+    # type guard; B7: each bound to its OWN qtype first)
     for r in (main, tmain):
         try:
             adapter.decide({"qtype": "act", "loopIdx": 5, "tau": tau0},
-                           "act", r)
+                           adapter.bind("act", r))
             raise AssertionError(
                 f"a binary Calib must not gate {type(r).__name__}")
         except TypeError:

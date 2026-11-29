@@ -156,7 +156,10 @@ def scalar_calib(tau: int) -> dict:
 def binary_gates(q: str):
     def make(tau: int):
         calib = bin_calib(q, tau)
-        return lambda u: adapter.decide(calib, q, u["resp"]) is not None
+        # B7 (issue #42): the response is bound to its request's question
+        # type; the gate takes the bound object (no independent q argument)
+        return lambda u: adapter.decide(
+            calib, adapter.bind(q, u["resp"])) is not None
     return make
 
 
@@ -289,7 +292,7 @@ def binary_dataset(q: str, prefix: str = None, bound: int = BOUND_BASE):
         correct = resp.argmax == truth
         units.append({"_i": i, "resp": resp, "q": q,
                       "correct": correct})
-        out = adapter.decide(bin_calib(q, TAU0), q, resp)
+        out = adapter.decide(bin_calib(q, TAU0), adapter.bind(q, resp))
         if out is not None:
             misuse["positive_control_decided"] += 1
             if out == "argmax":  # the binary gate payload contract
@@ -298,7 +301,8 @@ def binary_dataset(q: str, prefix: str = None, bound: int = BOUND_BASE):
         p8 = clamp(eng.probs_at(T_WRONG)[0] + noise(state, T_WRONG, bound))
         resp8 = adapter.build(q, {"loopIdx": T_WRONG, "declared": declared,
                                   "probs": [p8, 100 - p8]})
-        if adapter.decide(bin_calib(q, TAU0), q, resp8) is not None:
+        if adapter.decide(bin_calib(q, TAU0),
+                          adapter.bind(q, resp8)) is not None:
             misuse["honest_wrong_loop_decisions"] += 1
         if resp8.conf >= TAU0:  # what a conf-only call site would decide
             misuse["naive_conf_only_exposure"] += 1

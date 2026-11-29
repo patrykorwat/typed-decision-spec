@@ -25,11 +25,17 @@ and `multi` (B6). Design consequences mirrored here:
   output is a REJECTION (exception), never silently coerced.
 * `noul` accepts exactly the declared YES/NO pair (mirror of
   `declared_pair` in QTypes.lean); anything else is a rejection.
-* `decide(calib, q, response)` is the honest call site: the same `q` that
-  selected the branch and the same response object the branch produced go
-  to the gate TOGETHER (the production twin of `gateLoop` reading the
-  index from the structure — `wrong_loop_structural` /
-  `wrong_type_structural`); the loop index travels IN the response object.
+* `bind(q, response)` / `BoundResponse(qtype, response)` (B7, issue #42):
+  the QType travels WITH the response from construction — `bind` and the
+  `BoundResponse` constructor reject a response whose class does not
+  match the request's branch, in BOTH directions (a `choice` response
+  bound as `noul` is unrepresentable at the gate call site, not merely
+  discouraged); `decide(calib, bound)` takes the bound object and drops
+  the independent `q` argument — the bound IS the dispatch key. This is
+  the adapter-side twin of the Lean-side pairing by dispatch
+  (`ResponseFor q`, no qtype field) that Phase B closed, extended past
+  the gate: the pairing now travels in the object, so a lax call site
+  cannot re-pair a response with a different question type.
 * `score` branch (B4, issue #21): the predicted `value` is COMPUTED from
   the engine-supplied distribution as the floor of the exact expected
   value (`exactEVnum / 100` — the Python mirror of the canonical path
@@ -700,6 +706,54 @@ def _build_multi(engine_output):
     return MultiResponse(labels=tuple(labels), decisions=tuple(decisions))
 
 
+BOUND_SHAPES = {
+    "choice": ChoiceResponse,
+    "noul": NoulResponse,
+    "multi": MultiResponse,
+    "score": ScoreResponse,
+    "act": ActResponse,
+    "tool": ToolResponse,
+}
+
+
+@dataclass(frozen=True)
+class BoundResponse:
+    """B7 (issue #42): a response CARRYING its request's question type.
+    The pairing that Lean guarantees by dispatch (`ResponseFor q`) is
+    re-established here in the object itself, so the gate call site
+    cannot take the qtype from anywhere but the bound response — and a
+    cross-type binding is rejected AT CONSTRUCTION, in both directions
+    (`__post_init__` runs for the raw constructor too; `bind` is only
+    the canonical named path). Strict class check (`type(...) is shape`,
+    not isinstance) mirrors the strict-int convention."""
+
+    qtype: str
+    response: object
+
+    def __post_init__(self):
+        shape = BOUND_SHAPES.get(self.qtype)
+        if shape is None:
+            if self.qtype in LATER_SLICES:
+                raise NotImplementedError(
+                    f"q={self.qtype!r}: a later Phase B slice (B6), not this one"
+                )
+            raise ValueError(
+                f"unknown question type: {self.qtype!r} (expected one of {QTYPES})"
+            )
+        if type(self.response) is not shape:
+            raise TypeError(
+                f"a {self.qtype!r} request binds only {shape.__name__} objects, "
+                f"got {type(self.response).__name__}"
+            )
+
+
+def bind(q, response):
+    """The canonical construction path: bind the response the dispatch
+    key selected to the SAME key it was selected by (`build` + `bind` —
+    the full mirror of `ResponseFor q`)."""
+    return BoundResponse(qtype=q, response=response)
+
+
 def build(q, engine_output):
     """Keyed dispatch: `ResponseFor q` — the return shape is determined by
     the request's question type, the SAME `q` the request arrived with."""
@@ -722,15 +776,21 @@ def build(q, engine_output):
     raise ValueError(f"unknown question type: {q!r} (expected one of {QTYPES})")
 
 
-def decide(calib, q, response):
+def decide(calib, bound):
     """The honest gate call site (mirror of gateLoop at
-    `gateLoop_eq_gateCalib`): the SAME `q` that dispatched the branch and
-    the SAME response object it produced go to the gate together; the loop
-    index is read FROM the response object, not from a caller argument.
+    `gateLoop_eq_gateCalib`): the bound response carries its OWN request
+    question type (B7 — the pairing travels in the object, the
+    independent `q` argument is gone), and the loop index is read FROM
+    the response object, not from a caller argument.
     `calib` mirrors `Calib` ({qtype, loopIdx, tau}); `None` mirrors
     `gateOptCalib none` (no calibration record — no decision)."""
     if calib is None:
         return None
+    if not isinstance(bound, BoundResponse):
+        raise TypeError(
+            f"decide takes a BoundResponse (bind the response to its "
+            f"question type at construction), got {type(bound).__name__}"
+        )
     if not isinstance(calib, dict):
         raise TypeError(f"calib must be a dict or None, got {type(calib).__name__}")
     for key in ("qtype", "loopIdx", "tau"):
@@ -740,6 +800,8 @@ def decide(calib, q, response):
     _require_int(calib["tau"], "calib tau")
     if not 0 <= calib["tau"] <= 100:
         raise ValueError(f"calib tau off the [0,100] scale: {calib['tau']}")
+    q = bound.qtype
+    response = bound.response
     if not isinstance(response, (ChoiceResponse, NoulResponse)):
         raise TypeError(
             "the binary Calib gates only binary responses (separate "
