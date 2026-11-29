@@ -824,6 +824,29 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.22** (2026-11-29, #43 — R1 design note v2 post-judge, docs-only):
+  `docs/r1-capture-design.md` — the capture-layer design note (real
+  backend adapter + provenance manifest). v1 recorded the live engine
+  probe (TypeSafe Jev = official first candidate, BLOCKED on a missing
+  API key across every reachable environment; jevplayground =
+  shape-probe only; basal-serve not running anywhere reachable; DGX
+  Spark live but logprobs rejected → no distributions →
+  confidence-gating ineligible) and decisions R1-D1–D8. The judge
+  audit (Antigravity/Gemini) returned FIX-FIRST (8×P1 / 4×P2 / 1×P3);
+  all applied in v2: transport (`outcome`) and normalization
+  (`normalized` XOR `rejection`) separated, per-attempt `attempts`
+  array + declared retry policy + JSONL streaming, required
+  `schema_version`/`qtype`/`case_id`/`repeat_index`/embedded
+  `question`, all six QTypes mapped with multi as N sub-requests
+  (record per sub-request), Decimal-from-text integer scaling with
+  explicit grid/sum/zero-probability rejection codes and per-QType
+  conf derivation, `tier` as a required machine-readable manifest
+  field with conditional pin rules, reproducibility split into
+  deterministic offline replay (must be exact) vs live stability
+  (reported), committed input fixture + `BackendDriver` interface
+  (R1-D9/D10), fault-injection test suite in scope, staged M1
+  (unblocked) / M2 (key-gated) milestones. No Lean/Python/frozen
+  changes.
 * **v2.21** (2026-11-29, #41 — A6 slice 4, closure + judge round 2):
   the closure audit (AGY / Gemini via Antigravity) returned FIX-FIRST
   (2×P1 + 4×P2 + 2×P3); all P1s and every actionable P2 applied:
@@ -1532,3 +1555,10 @@ longer holds fails the build loudly instead of silently drifting.
   the committed eval report (#29): metrics table per contract type,
   risk-coverage curves, structural misuse checks, "what these numbers
   do NOT license", reproduction instructions
+* `docs/r1-capture-design.md` — the R1 capture-layer design note (#43):
+  engine availability probe, decisions R1-D1–R1-D10 (capture record
+  schema with transport/normalization separation, manifest with
+  machine-readable `tier`, Decimal integer scaling, per-QType mapping,
+  input fixture + deterministic-replay reproducibility,
+  `BackendDriver` isolation, staged M1/M2 milestones); judge-audited
+  FIX-FIRST before any capture code
