@@ -210,7 +210,9 @@ deliberately NOT changed (each re-derivable from the code):
   mirrored by the production adapter (`_build_score` receives the
   confidence as supplied — the contract would gain a formal guarantee
   no real caller can exercise), the main score export block is
-  builder-infeasible (`score_value` is a raw `rd 2` readout), and the
+  builder-infeasible (`score_value` was then a raw `rd 2` readout — the
+  literal was later removed as pure hygiene in v2.14 (#38); the
+  projection does not add provenance), and the
   binary/score asymmetry is grounded, not accidental: binary responses
   are loop-derived in the model (the bridge is loop-indexed by
   construction), score confidences are engine-reported. The deferred
@@ -571,6 +573,15 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.14** (2026-11-29, #38 — exporter hygiene only): the micro
+  follow-up recorded on #37 (judge P2-2) is CLOSED — the exporter
+  emits `score_value` as a projection of the named `scoreResp` (the
+  same constructed term the main `gateScore` call consumes), removing
+  the last raw readout literal from the score emission path; output
+  byte-identical (sha256 of the fresh export equal to the base-commit
+  export, frozen file and its pin untouched). Zero contract, mirror,
+  or test changes; full value provenance stays deferred per the #36
+  spike; suite 33/33 with Lean export.
 * **v2.13** (2026-11-29, #37 — exporter hygiene only): the deferred
   hygiene candidate from v2.12 is CLOSED — the exporter emits
   `score_conf_loop` (and `score_conf`) as projections of a named

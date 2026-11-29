@@ -188,10 +188,11 @@ def main (args : List String) : IO UInt32 := do
       "[" ++ toString (supStateIdx r.1) ++ "," ++ toString r.2 ++ "]"
     let optAct (o : Option SysAction) : String :=
       match o with | some a => toString (supActionIdx a) | none => "null"
-    -- v2.13 hygiene (#37): the main score response is a NAMED constructed
-    -- term; `score_conf_loop` is a PROJECTION of this response (the same
-    -- term the main gate call consumes), never a hand-written literal —
-    -- mirrors `act_conf_loop` / `tool_conf_loop`
+    -- v2.14 hygiene (#38): `score_value` is also a PROJECTION of the
+    -- named `scoreResp` (the same constructed term the main gate call
+    -- consumes) — the last raw readout literal leaves the score
+    -- emission path (closes judge P2-2 from #37; full value
+    -- provenance stays deferred per the #36 spike)
     let scoreResp : ScoreResponse :=
       { value := rd 2 (iter F 2 H0), confidence := rd 5 (iter F 5 H0),
         confidenceLoopIdx := 5,
@@ -212,7 +213,7 @@ def main (args : List String) : IO UInt32 := do
       -- the SCORE contract (v1.5.1): value/conf from DIFFERENT loops, each
       -- response carries confidenceLoopIdx; the calibration carries loopIdx
       -- and applies only at ITS loop; gateScore payload = the VALUE
-      ++ ", \"score_value\": " ++ toString (rd 2 (iter F 2 H0))
+      ++ ", \"score_value\": " ++ toString scoreResp.value
       ++ ", \"score_conf\": " ++ toString scoreResp.confidence
       ++ ", \"score_conf_loop\": " ++ toString scoreResp.confidenceLoopIdx
       ++ ", \"score_gate\": \"" ++ (match gateScore ⟨tau0, hcert0, 5⟩ scoreResp with
