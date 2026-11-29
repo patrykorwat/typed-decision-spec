@@ -145,25 +145,29 @@ payload and provenance types differ); the production adapter is built
 on top of the family and bridge-integrated (Phase B, #18–#23 — see
 Version history).
 
-## Proof audit (current as of v2.10, re-verified 2026-11-28)
+## Proof audit (current as of v2.17, re-verified 2026-11-29)
 
-All 316 named top-level declarations of the library (`Basic`, `Defer`,
+All 350 named top-level declarations of the library (`Basic`, `Defer`,
 `Loop`, `QTypes`, `Supervise/Domain`, `Supervise/Safety`,
-`Supervise/Exec`, `Supervise/Wire`) were checked
+`Supervise/Exec`, `Supervise/Enforce`, `Supervise/Wire`) were checked
 with `#print axioms`: every checked dependency set is a subset of
 `[propext, Quot.sound, Classical.choice]` — **no `sorryAx`, no new
 axioms**. Zero `sorry`/`admit` in any module. (The count is the
 reproducible grep-based tally of named declarations; the v2.1 entry's
 "199" used an older, lower tally of `QTypes`; the two anonymous
 `Inhabited` instances are not named and take the top-level count to
-318.) The Wire module (#34, v2.10) was swept at its own commit
-(24 proofs + the moved/encapsulating defs); `Domain`/`Safety`/`Exec`
-are unchanged since v2.5. The suite count was re-verified against the
-current tree after the #34 slice (33 tests). Full `lake build`
-PASS; full conformance suite (33 tests, INCLUDING the Lean export — no
-`--fast`) passes with exit 0; both CI jobs green. Scope boundary: the
-formal claims are the ones named in this README; conformance tests
-mirror them in Python and are differential (frozen == Lean == Python).
+352.) The Enforce module (#40, v2.17) was swept at its own commit: all
+26 checked declarations — the pipeline and executor defs are
+axiom-free, the theorems use at most `propext`/`Quot.sound`;
+`Domain`/`Safety`/`Exec` are unchanged since v2.5 (Safety only gained
+the #40/A5 rename, which touches no axiom set; the v2.10 tally's 316
+was stale by 4 — QTypes grew in the #30/#33 schema work). The suite count was
+re-verified against the current tree after the #40 slice (34 tests).
+Full `lake build` PASS (zero errors, zero warnings); full conformance
+suite (34 tests, INCLUDING the Lean export — no `--fast`) passes with
+exit 0. Scope boundary: the formal claims are the ones named in this
+README; conformance tests mirror them in Python and are differential
+(frozen == Lean == Python).
 
 ## Recorded design decisions (external review round, 2026-11-27)
 
@@ -482,7 +486,9 @@ WRONG-LOOP case at conf(8)−1 against the loop-8 response (τ-isolating:
 the threshold alone would decide), the no-record case, and the
 rejected-unsafe case (deploy-from-ready: interpretable AND admissible —
 it would execute absent the supervisor — but NOT safe, with the failure
-successor visible in its successor table). The Python mirror
+successor visible in its successor table; at A3 the layer only DESCRIBED
+this case — the A5 enforcement below actually BLOCKS it, `enf_deploy_ready`
+= `rejected`). The Python mirror
 (`test_supervise_safety_golden`) is written independently from the
 documented semantics, asserts the τ-isolation setup on ITS OWN engine
 readouts, re-derives the all-successors and decided-admissible tables
@@ -535,6 +541,70 @@ case discriminating (the retry deferral is caused by the STATE — the same
 `oDeploy` decides from `ready`), re-derives every frozen value, checks the
 budget invariant (0 ≤ count ≤ budget) and strict types in both
 directions.
+
+## Supervisory layer, part 4 (A5): active safety enforcement
+
+`TypedDecision/Supervise/Enforce.lean` (#40, per
+`docs/supervisory-enforcement-design.md` — judge-audited before the code
+existed) closes the gap the A3 layer only DESCRIBED: nothing blocked an
+admissible-but-unsafe decided action, and the executor consumed raw
+interpretations. Four notions are now split explicitly: admissible (the
+declared policy), `SafeAction` (every modeled successor preserves the
+invariant), `AuthorizedAction` — gate-decided AND interpreted AND
+check-passed, with a SEALED constructor (`private mk`): the object
+carries its full evidence chain (observation, decision payload, action,
+interpretation proof, `SafeAction` proof) and cannot be minted outside
+the module — and the three-way `SupervisedOutcome`: `authorized` /
+`deferred` / `rejected`. Deferral is UNCERTAINTY (gate abstention or an
+uninterpretable proposal); rejection is SAFETY-REFUSED (a decided,
+licensed proposal the checker declined to certify — with the demo's
+complete checker, `demoSafe_iff` being an iff, provably non-safety).
+`enforce` composes verdict dispatch → interpretation → check in ONE
+function (`enforceGated` composes the gate in front); the behavioral
+theorems pin the dispatch (`enforce_authorized_spec`), prove that a
+decided licensed UNSAFE proposal is rejected from soundness ALONE
+(`enforce_rejects_unsafe`), and tie the authorized branch to the frozen
+`gatedInterpret` bridge (`enforce_authorized_matches_gated`).
+
+The enforced executor closes the bypass: `execStep` consumes ONLY an
+`AuthorizedAction` (no raw-proposal signature exists) and
+`safeRunCons`/`safeRun` dispatch EVERY step through `enforce`, with a
+structured `SafeRunResult` (state, executed, deferred, rejected —
+rejection and deferral stay OBSERVABLE in the run record). THE KEY
+THEOREM: `safeRun_invariant` — from an invariant state, an enforced run
+ends in an invariant state under ANY schedule, with NO `ScheduleSafe`
+hypothesis (contrast `boundedRun_invariant`): enforcement itself blocks
+or defers every unsafe step, and each authorized step's successor
+preserves the invariant by the payload's OWN evidence field
+(`execStep_invariant` — the pick contract: for an authorized action the
+D4 obligation makes the empty-successor stutter unreachable). The
+legacy `supervise`/`runStep`/`boundedRun` stay frozen-pinned with their
+documented bypass. `safe_actions_only` was renamed to
+`interpreted_actions_admissible` (repository-wide) — the gate-free
+theorem proves admissibility, not safety.
+
+Conformance (frozen keys `enf_*`, pin `411d3904…`): the export computes
+every value through the proved definitions (`enforce` / `enforceGated` /
+`safeRun` / `demoSafetyChecker`, zero literals). The DECISIVE case:
+`ready + oDeploy` under a DECIDED gate (the real `gateLoop` at the
+loop-5 boundary, verdict exported beside the outcome) → `rejected`, with
+the refused action named; the setup exports the whole grounding chain —
+the gated bridge licenses deploy (`enf_deploy_gated_licensed`), the
+UNENFORCED executor really executes the same proposal
+(`enf_unenforced_executes`; the head resolves `deploying` — the refusal
+is grounded in the modeled FAILURE successor
+(`enf_failure_in_relation`), not in the head), and the safe table
+refuses (`sup_safe` = false). The two deferral causes (below-τ gate,
+junk) are exported as `deferred` — DISTINCT from `rejected` on the SAME
+proposal. The enforced runs carry their counters: the deploy schedule
+REJECTS every step (rejected = budget = 3, deferred = 0 — not a
+deferring no-op), the hold schedule EXECUTES every step (executed =
+budget = 3 — not a silent no-op), both end invariant. The Python mirror
+(`test_enforce_golden`) is written independently from the documented
+semantics with the four setup asserts on ITS OWN engine readouts, the
+reject-vs-defer discriminator, the non-vacuous run pair, run
+conservation (executed + deferred + rejected = budget) and strict types
+(bool rejected where ints are expected).
 
 ## Empirical evaluation harness (#29): coverage vs selective risk
 
@@ -592,6 +662,29 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.17** (2026-11-29, #40 — active safety enforcement, A5): the
+  supervisory layer now BLOCKS what it used to only describe. New
+  module `TypedDecision/Supervise/Enforce.lean` (design note
+  `docs/supervisory-enforcement-design.md`, judge-audited FIX-FIRST
+  before code): three-way `SupervisedOutcome` (authorized / deferred /
+  rejected — uncertainty vs known-unsafe kept apart), `SafetyChecker`
+  (per-instance Bool check + soundness obligation; demo discharges via
+  the A2 iff-bridge), `AuthorizedAction` with a SEALED private
+  constructor carrying the full evidence chain, `enforce` /
+  `enforceGated` (one composed pipeline; behavioral spec theorems,
+  rejection provable from soundness alone), the non-bypassable
+  executor (`execStep` consumes only authorized objects; `safeRun` +
+  `SafeRunResult` with observable deferred/rejected counters) and
+  `safeRun_invariant` — invariance under ANY schedule with NO
+  `ScheduleSafe` hypothesis. `safe_actions_only` renamed
+  `interpreted_actions_admissible` repository-wide (no overclaiming
+  name remains). 21 frozen `enf_*` keys through the full bridge
+  (sha repinned `411d3904…`); decisive case `ready + oDeploy` →
+  `rejected` with the grounding chain exported beside it; reject vs
+  defer discriminated on the SAME proposal; non-vacuous run pair
+  (rejected = budget vs executed = budget). Proof audit v2.17: 350
+  named declarations, zero `sorryAx`. Suite 34/34 with full Lean
+  export.
 * **v2.16** (2026-11-29, #42 — adapter integrity, B7): the QType now
   travels WITH the response from construction — `BoundResponse(qtype,
   response)` / `bind(q, response)`; cross-type bindings are rejected AT
@@ -1016,6 +1109,17 @@ longer holds fails the build loudly instead of silently drifting.
   budget theorem), `ScheduleSafe` + `boundedRun_invariant` (invariance),
   `runTrace`, `Recoverable` (constructive recovery) and the computed demo
   witnesses (no silent retry, bound reached exactly)
+* `TypedDecision/Supervise/Enforce.lean` — active safety enforcement
+  (A5, #40): `SafetyChecker` (check + soundness obligation),
+  `AuthorizedAction` (sealed constructor, evidence chain),
+  `SupervisedOutcome` (three-way) + `toOption`, `enforce`/`enforceGated`
+  (one composed pipeline) with the behavioral theorems, `execStep`/
+  `safeRunCons`/`safeRun` + `SafeRunResult` and `safeRun_invariant`
+  (no schedule-safety hypothesis), the decisive demo witnesses
+  (unsafe proposal rejected vs unenforced execution, enforced runs
+  with observable counters)
+* `docs/supervisory-enforcement-design.md` — the A5 design note
+  (decisions E1–E8, judge-audited; resolutions recorded)
 * `TypedDecision/Supervise/Wire.lean` — the `SystemWire` index-table
   encoding (#34, v2.10): the data-only descriptor with the demo
   encoding as the single source (moved from `ExportVectors.lean`),
