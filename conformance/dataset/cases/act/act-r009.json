@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 100
+        }
+      ],
+      "name": "agency_pool"
+    },
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 95
+        },
+        {
+          "cost": 41,
+          "weight": 5
+        }
+      ],
+      "name": "overtime_rota"
+    },
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 75
+        },
+        {
+          "cost": 42,
+          "weight": 25
+        }
+      ],
+      "name": "locum_tenens"
+    }
+  ],
+  "case_id": "act-r009",
+  "cluster_id": "act-cluster-ra04",
+  "gold_action": "agency_pool",
+  "prompt": "Work order ACT-R009 (clinic-staffing). The clinic must cover a weekend shift with one plan. The staffed agency pool is a flat 40; the overtime rota has a 5% chance of costing 41; a locum tenens booking runs 42 in a quarter of weekends. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): agency_pool: (cost 40, weight 100); overtime_rota: (cost 40, weight 95), (cost 41, weight 5); locum_tenens: (cost 40, weight 75), (cost 42, weight 25). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-clinic-staffing"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

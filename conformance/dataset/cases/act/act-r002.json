@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 97
+        },
+        {
+          "cost": 46,
+          "weight": 3
+        }
+      ],
+      "name": "run_to_failure"
+    },
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 60
+        },
+        {
+          "cost": 49,
+          "weight": 40
+        }
+      ],
+      "name": "contract_service"
+    },
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 100
+        }
+      ],
+      "name": "planned_overhaul"
+    }
+  ],
+  "case_id": "act-r002",
+  "cluster_id": "act-cluster-ra01",
+  "gold_action": "planned_overhaul",
+  "prompt": "Work order ACT-R002 (forklift-maintenance). Same reach truck after the warranty lapse: running to failure now carries a small tail (3% of scenarios at 46), the contract plan spreads to 49 in 40% of scenarios, and a planned overhaul stays flat at 45. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): run_to_failure: (cost 45, weight 97), (cost 46, weight 3); contract_service: (cost 45, weight 60), (cost 49, weight 40); planned_overhaul: (cost 45, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-forklift-maintenance"
+  },
+  "qtype": "act",
+  "split": "test"
+}

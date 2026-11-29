@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 35,
+          "weight": 90
+        },
+        {
+          "cost": 36,
+          "weight": 10
+        }
+      ],
+      "name": "replace_early"
+    },
+    {
+      "dist": [
+        {
+          "cost": 35,
+          "weight": 100
+        }
+      ],
+      "name": "replace_on_wear"
+    },
+    {
+      "dist": [
+        {
+          "cost": 35,
+          "weight": 85
+        },
+        {
+          "cost": 37,
+          "weight": 15
+        }
+      ],
+      "name": "retread_only"
+    }
+  ],
+  "case_id": "act-r017",
+  "cluster_id": "act-cluster-ra07",
+  "gold_action": "replace_on_wear",
+  "prompt": "Work order ACT-R017 (fleet-tires). Roadside data update: early replacement carries a 10% disposal-surcharge tail at 36; replacement on wear is flat at 35; retreading has a 15% tail at 37. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): replace_early: (cost 35, weight 90), (cost 36, weight 10); replace_on_wear: (cost 35, weight 100); retread_only: (cost 35, weight 85), (cost 37, weight 15). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-fleet-tires"
+  },
+  "qtype": "act",
+  "split": "test"
+}

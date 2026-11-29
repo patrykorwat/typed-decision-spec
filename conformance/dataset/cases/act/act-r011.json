@@ -1,0 +1,59 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 88
+        },
+        {
+          "cost": 42,
+          "weight": 12
+        }
+      ],
+      "name": "agency_pool"
+    },
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 93
+        },
+        {
+          "cost": 41,
+          "weight": 7
+        }
+      ],
+      "name": "overtime_rota"
+    },
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 99
+        },
+        {
+          "cost": 41,
+          "weight": 1
+        }
+      ],
+      "name": "locum_tenens"
+    }
+  ],
+  "case_id": "act-r011",
+  "cluster_id": "act-cluster-ra04",
+  "gold_action": "locum_tenens",
+  "prompt": "Work order ACT-R011 (clinic-staffing). The final roster: the agency pool carries a 12% tail at 42, the overtime rota a 7% tail at 41, and the locum booking a 1% tail at 41. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): agency_pool: (cost 40, weight 88), (cost 42, weight 12); overtime_rota: (cost 40, weight 93), (cost 41, weight 7); locum_tenens: (cost 40, weight 99), (cost 41, weight 1). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-clinic-staffing"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

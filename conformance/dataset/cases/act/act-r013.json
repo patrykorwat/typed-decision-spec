@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 50,
+          "weight": 84
+        },
+        {
+          "cost": 52,
+          "weight": 16
+        }
+      ],
+      "name": "annual_cycle"
+    },
+    {
+      "dist": [
+        {
+          "cost": 50,
+          "weight": 95
+        },
+        {
+          "cost": 51,
+          "weight": 5
+        }
+      ],
+      "name": "biennial_cycle"
+    },
+    {
+      "dist": [
+        {
+          "cost": 50,
+          "weight": 100
+        }
+      ],
+      "name": "triennial_cycle"
+    }
+  ],
+  "case_id": "act-r013",
+  "cluster_id": "act-cluster-ra05",
+  "gold_action": "triennial_cycle",
+  "prompt": "Work order ACT-R013 (bridge-inspection). Revised mobilisation rates: the annual cycle carries a 16% tail at 52, the biennial cycle a 5% tail at 51, and the triennial cycle is flat at 50. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): annual_cycle: (cost 50, weight 84), (cost 52, weight 16); biennial_cycle: (cost 50, weight 95), (cost 51, weight 5); triennial_cycle: (cost 50, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-bridge-inspection"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

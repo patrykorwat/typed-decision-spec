@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 65,
+          "weight": 90
+        },
+        {
+          "cost": 66,
+          "weight": 10
+        }
+      ],
+      "name": "diesel_genset"
+    },
+    {
+      "dist": [
+        {
+          "cost": 65,
+          "weight": 96
+        },
+        {
+          "cost": 66,
+          "weight": 4
+        }
+      ],
+      "name": "battery_bridge"
+    },
+    {
+      "dist": [
+        {
+          "cost": 65,
+          "weight": 100
+        }
+      ],
+      "name": "dual_feed_ups"
+    }
+  ],
+  "case_id": "act-r021",
+  "cluster_id": "act-cluster-ra09",
+  "gold_action": "dual_feed_ups",
+  "prompt": "Work order ACT-R021 (backup-power). A hospital must pick one bridging strategy for its server room. The diesel genset runs 65 with a 10% fuel-escalation tail at 66; the battery bridge has a 4% tail at 66; the dual-feed UPS is a flat 65. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): diesel_genset: (cost 65, weight 90), (cost 66, weight 10); battery_bridge: (cost 65, weight 96), (cost 66, weight 4); dual_feed_ups: (cost 65, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-backup-power"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

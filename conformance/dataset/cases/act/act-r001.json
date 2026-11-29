@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 100
+        }
+      ],
+      "name": "planned_overhaul"
+    },
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 100
+        }
+      ],
+      "name": "run_to_failure"
+    },
+    {
+      "dist": [
+        {
+          "cost": 52,
+          "weight": 100
+        }
+      ],
+      "name": "contract_service"
+    }
+  ],
+  "case_id": "act-r001",
+  "cluster_id": "act-cluster-ra01",
+  "gold_action": "planned_overhaul",
+  "prompt": "Work order ACT-R001 (forklift-maintenance). The depot must pick one maintenance strategy for a 2016 reach truck. Engineering estimates put both a planned overhaul and running to failure at a flat 45 points of expected cost, with a contract service plan at 52. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): planned_overhaul: (cost 45, weight 100); run_to_failure: (cost 45, weight 100); contract_service: (cost 52, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-forklift-maintenance"
+  },
+  "qtype": "act",
+  "split": "test"
+}

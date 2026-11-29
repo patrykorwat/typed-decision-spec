@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 72,
+          "weight": 100
+        }
+      ],
+      "name": "routine_campaign"
+    },
+    {
+      "dist": [
+        {
+          "cost": 72,
+          "weight": 100
+        }
+      ],
+      "name": "deferred_campaign"
+    },
+    {
+      "dist": [
+        {
+          "cost": 76,
+          "weight": 100
+        }
+      ],
+      "name": "emergency_dredge"
+    }
+  ],
+  "case_id": "act-r024",
+  "cluster_id": "act-cluster-ra10",
+  "gold_action": "routine_campaign",
+  "prompt": "Work order ACT-R024 (port-dredging). Budget-cycle quotes: the routine campaign and a deferred campaign both settle at a flat 72, while the emergency option is flat at 76. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): routine_campaign: (cost 72, weight 100); deferred_campaign: (cost 72, weight 100); emergency_dredge: (cost 76, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-port-dredging"
+  },
+  "qtype": "act",
+  "split": "test"
+}

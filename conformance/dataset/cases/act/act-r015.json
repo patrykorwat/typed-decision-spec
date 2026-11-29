@@ -1,0 +1,59 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 25,
+          "weight": 80
+        },
+        {
+          "cost": 28,
+          "weight": 20
+        }
+      ],
+      "name": "cold_room"
+    },
+    {
+      "dist": [
+        {
+          "cost": 25,
+          "weight": 90
+        },
+        {
+          "cost": 27,
+          "weight": 10
+        }
+      ],
+      "name": "controlled_atmosphere"
+    },
+    {
+      "dist": [
+        {
+          "cost": 25,
+          "weight": 97
+        },
+        {
+          "cost": 26,
+          "weight": 3
+        }
+      ],
+      "name": "hermetic_seal"
+    }
+  ],
+  "case_id": "act-r015",
+  "cluster_id": "act-cluster-ra06",
+  "gold_action": "hermetic_seal",
+  "prompt": "Work order ACT-R015 (seed-storage). Quote refresh: the cold room runs 28 in a fifth of seasons (power spikes), the controlled-atmosphere chamber runs 27 in a tenth, and the hermetic seal has a 3% tail at 26. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): cold_room: (cost 25, weight 80), (cost 28, weight 20); controlled_atmosphere: (cost 25, weight 90), (cost 27, weight 10); hermetic_seal: (cost 25, weight 97), (cost 26, weight 3). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-seed-storage"
+  },
+  "qtype": "act",
+  "split": "test"
+}

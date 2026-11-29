@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 30,
+          "weight": 96
+        },
+        {
+          "cost": 31,
+          "weight": 4
+        }
+      ],
+      "name": "rail_intermodal"
+    },
+    {
+      "dist": [
+        {
+          "cost": 30,
+          "weight": 100
+        }
+      ],
+      "name": "direct_reefer"
+    },
+    {
+      "dist": [
+        {
+          "cost": 30,
+          "weight": 80
+        },
+        {
+          "cost": 33,
+          "weight": 20
+        }
+      ],
+      "name": "sea_freight"
+    }
+  ],
+  "case_id": "act-r004",
+  "cluster_id": "act-cluster-ra02",
+  "gold_action": "direct_reefer",
+  "prompt": "Work order ACT-R004 (coldchain-route). A distributor must route 12 tonnes of chilled produce. Rail intermodal adds a 4% risk of a 31-point handling surcharge on top of a 30-point base; the direct reefer run is a flat 30; sea freight runs 33 points in a fifth of scenarios. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): rail_intermodal: (cost 30, weight 96), (cost 31, weight 4); direct_reefer: (cost 30, weight 100); sea_freight: (cost 30, weight 80), (cost 33, weight 20). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-coldchain-route"
+  },
+  "qtype": "act",
+  "split": "test"
+}

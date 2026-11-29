@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 65,
+          "weight": 85
+        },
+        {
+          "cost": 67,
+          "weight": 15
+        }
+      ],
+      "name": "diesel_genset"
+    },
+    {
+      "dist": [
+        {
+          "cost": 65,
+          "weight": 100
+        }
+      ],
+      "name": "battery_bridge"
+    },
+    {
+      "dist": [
+        {
+          "cost": 65,
+          "weight": 93
+        },
+        {
+          "cost": 66,
+          "weight": 7
+        }
+      ],
+      "name": "dual_feed_ups"
+    }
+  ],
+  "case_id": "act-r022",
+  "cluster_id": "act-cluster-ra09",
+  "gold_action": "battery_bridge",
+  "prompt": "Work order ACT-R022 (backup-power). Capacity replanning: the genset runs 67 in 15% of outage scenarios, the battery bridge is flat at 65, and the dual-feed UPS has a 7% tail at 66. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): diesel_genset: (cost 65, weight 85), (cost 67, weight 15); battery_bridge: (cost 65, weight 100); dual_feed_ups: (cost 65, weight 93), (cost 66, weight 7). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-backup-power"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

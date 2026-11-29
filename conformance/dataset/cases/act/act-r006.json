@@ -1,0 +1,59 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 30,
+          "weight": 70
+        },
+        {
+          "cost": 32,
+          "weight": 30
+        }
+      ],
+      "name": "direct_reefer"
+    },
+    {
+      "dist": [
+        {
+          "cost": 30,
+          "weight": 85
+        },
+        {
+          "cost": 31,
+          "weight": 15
+        }
+      ],
+      "name": "rail_intermodal"
+    },
+    {
+      "dist": [
+        {
+          "cost": 30,
+          "weight": 97
+        },
+        {
+          "cost": 31,
+          "weight": 3
+        }
+      ],
+      "name": "sea_freight"
+    }
+  ],
+  "case_id": "act-r006",
+  "cluster_id": "act-cluster-ra02",
+  "gold_action": "sea_freight",
+  "prompt": "Work order ACT-R006 (coldchain-route). Cross-checking quotes: the direct reefer run splits 70/30 between 30 and 32 points, rail sits at 30 with a 15% chance of 31, and sea comes in at 30 with only a 3% tail at 31. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): direct_reefer: (cost 30, weight 70), (cost 32, weight 30); rail_intermodal: (cost 30, weight 85), (cost 31, weight 15); sea_freight: (cost 30, weight 97), (cost 31, weight 3). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-coldchain-route"
+  },
+  "qtype": "act",
+  "split": "test"
+}

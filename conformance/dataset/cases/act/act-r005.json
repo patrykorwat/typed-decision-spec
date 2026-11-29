@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 38,
+          "weight": 100
+        }
+      ],
+      "name": "direct_reefer"
+    },
+    {
+      "dist": [
+        {
+          "cost": 34,
+          "weight": 100
+        }
+      ],
+      "name": "rail_intermodal"
+    },
+    {
+      "dist": [
+        {
+          "cost": 34,
+          "weight": 100
+        }
+      ],
+      "name": "sea_freight"
+    }
+  ],
+  "case_id": "act-r005",
+  "cluster_id": "act-cluster-ra02",
+  "gold_action": "rail_intermodal",
+  "prompt": "Work order ACT-R005 (coldchain-route). A smaller 4-tonne lot: the direct reefer run reprices to a flat 38 (fixed handling dominates), while rail intermodal and sea freight both settle at a flat 34. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): direct_reefer: (cost 38, weight 100); rail_intermodal: (cost 34, weight 100); sea_freight: (cost 34, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-coldchain-route"
+  },
+  "qtype": "act",
+  "split": "test"
+}

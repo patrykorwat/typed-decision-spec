@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 43,
+          "weight": 100
+        }
+      ],
+      "name": "agency_pool"
+    },
+    {
+      "dist": [
+        {
+          "cost": 41,
+          "weight": 100
+        }
+      ],
+      "name": "overtime_rota"
+    },
+    {
+      "dist": [
+        {
+          "cost": 41,
+          "weight": 100
+        }
+      ],
+      "name": "locum_tenens"
+    }
+  ],
+  "case_id": "act-r010",
+  "cluster_id": "act-cluster-ra04",
+  "gold_action": "overtime_rota",
+  "prompt": "Work order ACT-R010 (clinic-staffing). A holiday-weekend premium reprices the agency pool to a flat 43; the overtime rota and the locum booking both land at a flat 41. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): agency_pool: (cost 43, weight 100); overtime_rota: (cost 41, weight 100); locum_tenens: (cost 41, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-clinic-staffing"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

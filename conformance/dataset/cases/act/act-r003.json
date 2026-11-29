@@ -1,0 +1,59 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 80
+        },
+        {
+          "cost": 48,
+          "weight": 20
+        }
+      ],
+      "name": "planned_overhaul"
+    },
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 90
+        },
+        {
+          "cost": 47,
+          "weight": 10
+        }
+      ],
+      "name": "run_to_failure"
+    },
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 94
+        },
+        {
+          "cost": 46,
+          "weight": 6
+        }
+      ],
+      "name": "contract_service"
+    }
+  ],
+  "case_id": "act-r003",
+  "cluster_id": "act-cluster-ra01",
+  "gold_action": "contract_service",
+  "prompt": "Work order ACT-R003 (forklift-maintenance). Fleet data from the last quarter: the overhaul carries a 20% parts-inflation tail at 48, running to failure a 10% tail at 47, and the contract plan a 6% tail at 46 — the tails sit within a few points of each other. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): planned_overhaul: (cost 45, weight 80), (cost 48, weight 20); run_to_failure: (cost 45, weight 90), (cost 47, weight 10); contract_service: (cost 45, weight 94), (cost 46, weight 6). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-forklift-maintenance"
+  },
+  "qtype": "act",
+  "split": "test"
+}

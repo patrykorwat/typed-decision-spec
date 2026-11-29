@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 37,
+          "weight": 100
+        }
+      ],
+      "name": "replace_early"
+    },
+    {
+      "dist": [
+        {
+          "cost": 36,
+          "weight": 100
+        }
+      ],
+      "name": "replace_on_wear"
+    },
+    {
+      "dist": [
+        {
+          "cost": 36,
+          "weight": 100
+        }
+      ],
+      "name": "retread_only"
+    }
+  ],
+  "case_id": "act-r018",
+  "cluster_id": "act-cluster-ra07",
+  "gold_action": "replace_on_wear",
+  "prompt": "Work order ACT-R018 (fleet-tires). A winter-tender repricing: early replacement is flat at 37, while replacement on wear and retreading both settle at a flat 36. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): replace_early: (cost 37, weight 100); replace_on_wear: (cost 36, weight 100); retread_only: (cost 36, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-fleet-tires"
+  },
+  "qtype": "act",
+  "split": "test"
+}

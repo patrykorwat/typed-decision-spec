@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 50,
+          "weight": 90
+        },
+        {
+          "cost": 51,
+          "weight": 10
+        }
+      ],
+      "name": "annual_cycle"
+    },
+    {
+      "dist": [
+        {
+          "cost": 50,
+          "weight": 100
+        }
+      ],
+      "name": "biennial_cycle"
+    },
+    {
+      "dist": [
+        {
+          "cost": 50,
+          "weight": 85
+        },
+        {
+          "cost": 52,
+          "weight": 15
+        }
+      ],
+      "name": "triennial_cycle"
+    }
+  ],
+  "case_id": "act-r012",
+  "cluster_id": "act-cluster-ra05",
+  "gold_action": "biennial_cycle",
+  "prompt": "Work order ACT-R012 (bridge-inspection). The county must set an inspection cadence for a river bridge. The annual cycle runs 50 with a 10% chance of 51 (traffic control); the biennial cycle is a flat 50; the triennial cycle runs 52 in 15% of years (emergency mobilisation). Explicit cost table (points on the 0-100 scale, integer weights summing to 100): annual_cycle: (cost 50, weight 90), (cost 51, weight 10); biennial_cycle: (cost 50, weight 100); triennial_cycle: (cost 50, weight 85), (cost 52, weight 15). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-bridge-inspection"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

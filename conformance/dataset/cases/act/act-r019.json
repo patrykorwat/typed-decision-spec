@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 60,
+          "weight": 100
+        }
+      ],
+      "name": "heat_pump_retrofit"
+    },
+    {
+      "dist": [
+        {
+          "cost": 60,
+          "weight": 97
+        },
+        {
+          "cost": 61,
+          "weight": 3
+        }
+      ],
+      "name": "condenser_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 60,
+          "weight": 85
+        },
+        {
+          "cost": 63,
+          "weight": 15
+        }
+      ],
+      "name": "controls_only"
+    }
+  ],
+  "case_id": "act-r019",
+  "cluster_id": "act-cluster-ra08",
+  "gold_action": "heat_pump_retrofit",
+  "prompt": "Work order ACT-R019 (boiler-retrofit). A housing cooperative must retrofit heating in one building. The heat-pump retrofit is a flat 60; the condenser swap carries a 3% tail at 61; a controls-only package runs 63 in 15% of winters. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): heat_pump_retrofit: (cost 60, weight 100); condenser_swap: (cost 60, weight 97), (cost 61, weight 3); controls_only: (cost 60, weight 85), (cost 63, weight 15). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-boiler-retrofit"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

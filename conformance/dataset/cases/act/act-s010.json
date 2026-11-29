@@ -55,5 +55,5 @@
     "source_ref": "act-family-depot-9"
   },
   "qtype": "act",
-  "split": "calibration"
+  "split": "dev"
 }

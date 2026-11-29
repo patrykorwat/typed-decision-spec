@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 92
+        },
+        {
+          "cost": 56,
+          "weight": 8
+        }
+      ],
+      "name": "adiabatic_upgrade"
+    },
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 100
+        }
+      ],
+      "name": "chiller_refit"
+    },
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 85
+        },
+        {
+          "cost": 57,
+          "weight": 15
+        }
+      ],
+      "name": "raise_setpoint"
+    }
+  ],
+  "case_id": "act-r008",
+  "cluster_id": "act-cluster-ra03",
+  "gold_action": "chiller_refit",
+  "prompt": "Work order ACT-R008 (server-cooling). Procurement refreshes the quotes: the adiabatic upgrade now carries an 8% tail at 56, the chiller refit is flat at 55, and the setpoint change runs 57 in 15% of summers. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): adiabatic_upgrade: (cost 55, weight 92), (cost 56, weight 8); chiller_refit: (cost 55, weight 100); raise_setpoint: (cost 55, weight 85), (cost 57, weight 15). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-server-cooling"
+  },
+  "qtype": "act",
+  "split": "dev"
+}
