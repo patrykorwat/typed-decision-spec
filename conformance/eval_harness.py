@@ -156,10 +156,10 @@ def scalar_calib(tau: int) -> dict:
 def binary_gates(q: str):
     def make(tau: int):
         calib = bin_calib(q, tau)
-        # B7 (issue #42): the response is bound to its request's question
-        # type; the gate takes the bound object (no independent q argument)
-        return lambda u: adapter.decide(
-            calib, adapter.bind(q, u["resp"])) is not None
+        # B7 (issue #42): the units carry responses already BOUND to their
+        # request's question type at construction (binary_dataset); the
+        # gate takes the bound object — no independent q argument
+        return lambda u: adapter.decide(calib, u["resp"]) is not None
     return make
 
 
@@ -290,7 +290,9 @@ def binary_dataset(q: str, prefix: str = None, bound: int = BOUND_BASE):
         resp = adapter.build(q, {"loopIdx": T_CAL, "declared": declared,
                                  "probs": [p_noisy, 100 - p_noisy]})
         correct = resp.argmax == truth
-        units.append({"_i": i, "resp": resp, "q": q,
+        # B7 (issue #42): bind AT CONSTRUCTION — the bound object travels
+        # in the unit, the gate never re-pairs it
+        units.append({"_i": i, "resp": adapter.bind(q, resp),
                       "correct": correct})
         out = adapter.decide(bin_calib(q, TAU0), adapter.bind(q, resp))
         if out is not None:

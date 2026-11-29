@@ -731,12 +731,13 @@ class BoundResponse:
     response: object
 
     def __post_init__(self):
+        if type(self.qtype) is not str:
+            raise TypeError(
+                f"bound qtype must be a str (a QType), "
+                f"got {type(self.qtype).__name__}"
+            )
         shape = BOUND_SHAPES.get(self.qtype)
         if shape is None:
-            if self.qtype in LATER_SLICES:
-                raise NotImplementedError(
-                    f"q={self.qtype!r}: a later Phase B slice (B6), not this one"
-                )
             raise ValueError(
                 f"unknown question type: {self.qtype!r} (expected one of {QTYPES})"
             )
@@ -784,13 +785,13 @@ def decide(calib, bound):
     the response object, not from a caller argument.
     `calib` mirrors `Calib` ({qtype, loopIdx, tau}); `None` mirrors
     `gateOptCalib none` (no calibration record — no decision)."""
-    if calib is None:
-        return None
-    if not isinstance(bound, BoundResponse):
+    if type(bound) is not BoundResponse:
         raise TypeError(
             f"decide takes a BoundResponse (bind the response to its "
             f"question type at construction), got {type(bound).__name__}"
         )
+    if calib is None:
+        return None
     if not isinstance(calib, dict):
         raise TypeError(f"calib must be a dict or None, got {type(calib).__name__}")
     for key in ("qtype", "loopIdx", "tau"):

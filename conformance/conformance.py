@@ -27,6 +27,7 @@ Run:  python3 conformance/conformance.py            # all tests
 """
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import subprocess
@@ -1347,6 +1348,37 @@ def test_adapter_build_choice_noul() -> None:
         raise AssertionError("decide takes a BoundResponse, not a bare response")
     except TypeError:
         pass
+    # ...and the BoundResponse check runs BEFORE the no-record early
+    # return: decide(None, bare) fails LOUD, never silently abstains
+    try:
+        adapter.decide(None, r2)
+        raise AssertionError("decide(None, bare response) must raise TypeError")
+    except TypeError:
+        pass
+    # immutability: the bound pairing cannot be re-paired post construction
+    try:
+        b2.qtype = "noul"
+        raise AssertionError("BoundResponse must be frozen")
+    except dataclasses.FrozenInstanceError:
+        pass
+    # a non-str qtype is a clean TypeError, not a dict-lookup crash
+    try:
+        adapter.BoundResponse(qtype=["choice"], response=r2)
+        raise AssertionError("non-str bound qtype must raise TypeError")
+    except TypeError:
+        pass
+    # a multi response bound to its own qtype is still not a binary
+    # response — the binary gate refuses it (separate families)
+    m = adapter.MultiResponse(
+        labels=("x",),
+        decisions=(adapter.BinaryDecision(declared=("YES", "NO"),
+                                          probs=(50, 50), argmax=0, conf=50),))
+    bm = adapter.bind("multi", m)
+    try:
+        adapter.decide({"qtype": "multi", "loopIdx": 2, "tau": 75}, bm)
+        raise AssertionError("the binary gate must not gate a multi response")
+    except TypeError:
+        pass
     # slice boundary: the later branches are EXPLICIT (NotImplementedError),
     # an unknown qtype is a ValueError — never a silent fallback
     for later in adapter.LATER_SLICES:
@@ -1577,6 +1609,13 @@ def test_adapter_bridge_report() -> None:
     assert adapter.decide({"qtype": "noul", "loopIdx": 5,
                            "tau": V["conf_trace"][4] + 1},
                           adapter.bind("noul", n)) is None
+    # B7 symmetric (judge P2-4): a bound NOUL response never decides
+    # through a CHOICE calibration, even with a τ that WOULD decide —
+    # the qtype guard is real in BOTH directions
+    assert _gate_p(V["conf_trace"][4] - 1, n.conf) == "argmax"
+    assert adapter.decide({"qtype": "choice", "loopIdx": 5,
+                           "tau": V["conf_trace"][4] - 1},
+                          adapter.bind("noul", n)) is None
 
 
 # ---- Phase B/B4: score slice of the reference adapter (issue #21) ----
@@ -1765,11 +1804,12 @@ def test_adapter_score() -> None:
         pass
     # ...and a binary Calib does NOT gate a score response (decide()'s own
     # type guard — mirror of Calib/ScoreCalib being separate structures).
-    # B7: the score response is bound to ITS OWN qtype; the binary gate
-    # still refuses it (wrong family inside the bound object)
+    # B7: the score response is bound to ITS OWN qtype — bound OUTSIDE the
+    # try so a bind() failure cannot mask the guard under test; the binary
+    # gate still refuses it (wrong family inside the bound object)
+    bmain = adapter.bind("score", main)
     try:
-        adapter.decide({"qtype": "score", "loopIdx": 5, "tau": tau0},
-                       adapter.bind("score", main))
+        adapter.decide({"qtype": "score", "loopIdx": 5, "tau": tau0}, bmain)
         raise AssertionError("a binary Calib must not gate a score response")
     except TypeError:
         pass
@@ -2087,11 +2127,12 @@ def test_adapter_act_tool() -> None:
         except TypeError:
             pass
     # a binary Calib does NOT gate an act/tool response (decide()'s own
-    # type guard; B7: each bound to its OWN qtype first)
-    for r in (main, tmain):
+    # type guard; B7: each bound to its OWN qtype first, OUTSIDE the try —
+    # a bind() failure inside the try would mask the guard under test)
+    for q, r in (("act", main), ("tool", tmain)):
+        b = adapter.bind(q, r)
         try:
-            adapter.decide({"qtype": "act", "loopIdx": 5, "tau": tau0},
-                           adapter.bind("act", r))
+            adapter.decide({"qtype": q, "loopIdx": 5, "tau": tau0}, b)
             raise AssertionError(
                 f"a binary Calib must not gate {type(r).__name__}")
         except TypeError:
