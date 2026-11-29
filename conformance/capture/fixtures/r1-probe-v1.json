@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "description": "M2 live schema-probe fixture: exactly one case per QType, copied verbatim from r1-sample-v1.json (first case of each type). Used for the first live contact with the pinned engine (tier bring-up); not an evaluation input.",
+  "cases": [
+    {
+      "qtype": "choice",
+      "case_id": "choice-001",
+      "question": {
+        "instructions": "Choose the best vendor for procurement scenario 1.",
+        "options": [
+          "north",
+          "south",
+          "east",
+          "west"
+        ]
+      }
+    },
+    {
+      "qtype": "noul",
+      "case_id": "noul-001",
+      "question": {
+        "instructions": "Is the quarterly report for division 1 approved?",
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "multi",
+      "case_id": "multi-001",
+      "question": {
+        "instructions": "Assess project proposal 1 on each dimension: is it satisfactory?",
+        "labels": [
+          "budget",
+          "schedule",
+          "quality"
+        ],
+        "options": [
+          "YES",
+          "NO"
+        ]
+      }
+    },
+    {
+      "qtype": "score",
+      "case_id": "score-001",
+      "question": {
+        "instructions": "Rate the process maturity of unit 1.",
+        "options": [
+          "very low",
+          "low",
+          "medium",
+          "high",
+          "very high"
+        ],
+        "level_values": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      }
+    },
+    {
+      "qtype": "act",
+      "case_id": "act-001",
+      "question": {
+        "instructions": "Decide the release action for build 1 (paper decision, sandbox).",
+        "options": [
+          "deploy",
+          "rollback",
+          "wait"
+        ],
+        "action_costs": {
+          "deploy": 31,
+          "rollback": 70,
+          "wait": 10
+        }
+      }
+    },
+    {
+      "qtype": "tool",
+      "case_id": "tool-001",
+      "question": {
+        "instructions": "Pick the next tool step for ticket 1.",
+        "options": [
+          "read_file",
+          "write_file",
+          "search"
+        ]
+      }
+    }
+  ]
+}

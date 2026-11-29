@@ -277,32 +277,55 @@ def _engine_confidence_ignored_note() -> str:
 
 class JevDriver(BackendDriver):
     """TypeSafe Jev (`POST /v1/systemone`), pinned revisions jev-1.14.0 /
-    jev-1.13.0 — never jev-latest. Mapping provisional until the first
-    live schema probe (M2); verified live shapes recorded on #43."""
+    jev-1.13.0 — never jev-latest. Live-verified envelope (M2 schema probe,
+    2026-11-29): request = SystemOneRequest {model, state, questions} with
+    exactly ONE caller-named question per request (capture loop invariant);
+    `state` is required by the API but the fixture questions are
+    self-contained, so the driver sends an empty string (accepted live).
+    Response = {model: <resolved revision>, answers: {name: Answer}, usage} —
+    the resolved `model` field (jev-1.14.0 for alias jev-latest) is the pin
+    evidence recorded per R1-D1. Engine-only by R1-D10: a Jev schema change
+    edits this driver, never schema.json or the capture loop."""
 
     name = "jev"
+
+    def __init__(self, model: str = "jev-latest"):
+        # only names GET /v1/models returns (jev-latest / jev-preview);
+        # the pinned revision comes from the response `model` field
+        self.model = model
+
+    @staticmethod
+    def _question_name(case: dict, sub_index: int) -> str:
+        if case["qtype"] == "multi":
+            return f"{case['case_id']}-{sub_index}"
+        return case["case_id"]
 
     def render_request(self, case: dict, sub_index: int = 0) -> dict:
         q = case["question"]
         t = case["qtype"]
         if t == "noul":
-            return {"type": "noul", "instructions": q["instructions"]}
-        if t == "multi":
+            question: dict = {"type": "noul",
+                              "instructions": q["instructions"]}
+        elif t == "multi":
             # N sub-requests per case — one per label, no batching (R1-D1)
             label = q["labels"][sub_index]
-            return {"type": "noul",
-                    "instructions": f"{q['instructions']} Dimension: {label}."}
-        if t == "choice":
-            return {"type": "choice", "instructions": q["instructions"],
-                    "criteria": {o: o for o in q["options"]}}
-        if t in ("act", "tool"):
-            # Choice over the declared action/tool vocabulary (R1-D1)
-            return {"type": "choice", "instructions": q["instructions"],
-                    "criteria": {o: o for o in q["options"]}}
-        if t == "score":
-            return {"type": "score", "instructions": q["instructions"],
-                    "criteria": list(q["options"])}
-        raise ValueError(f"unknown qtype: {t!r}")
+            question = {"type": "noul",
+                        "instructions":
+                            f"{q['instructions']} Dimension: {label}."}
+        elif t in ("choice", "act", "tool"):
+            # choice/act/tool: choice over the declared vocabulary (R1-D1)
+            question = {"type": "choice",
+                        "instructions": q["instructions"],
+                        "criteria": {o: o for o in q["options"]}}
+        elif t == "score":
+            question = {"type": "score",
+                        "instructions": q["instructions"],
+                        "criteria": list(q["options"])}
+        else:
+            raise ValueError(f"unknown qtype: {t!r}")
+        return {"model": self.model, "state": "",
+                "questions": {self._question_name(case, sub_index):
+                              question}}
 
     def parse_to_engine_output(self, case: dict, request_body: dict,
                                raw_text: str) -> dict:
@@ -310,6 +333,18 @@ class JevDriver(BackendDriver):
         ans = _single_answer(body)
         q = case["question"]
         t = case["qtype"]
+        # the single question we sent (envelope shape, live-verified M2);
+        # the bare typed body (playground shape) passes through
+        if isinstance(request_body, dict) and "questions" in request_body:
+            questions = request_body["questions"]
+            if not (isinstance(questions, dict) and len(questions) == 1):
+                raise NormalizationError(
+                    R_NO_DIST,
+                    "expected exactly one question in the request envelope",
+                    repr(request_body)[:200])
+            qbody = next(iter(questions.values()))
+        else:
+            qbody = request_body
 
         if t == "noul":
             p_yes = _scale100(ans.get("noul"))
@@ -329,7 +364,7 @@ class JevDriver(BackendDriver):
             return {"labels": [label], "probs": [[p_yes, 100 - p_yes]]}
 
         if t in ("choice", "act", "tool"):
-            declared = list(request_body["criteria"].keys())
+            declared = list(qbody["criteria"].keys())
             probs_raw = ans.get("probabilities")
             if not isinstance(probs_raw, dict):
                 raise NormalizationError(
