@@ -238,7 +238,14 @@ Per the issue's review amendments, sharpened in v2:
   adjudication log (written rationale per resolved disagreement). Hard
   separation enforced: `second_labeler != adjudicator` on every
   adjudicated item. The amendment is a governance-record change and
-  lands as its own commit before M2.
+  lands as its own commit before M2. **ADOPTED as R2 M0
+  (2026-11-29)**: canonical text in
+  `docs/governance/value-experiment-preregistration.md` ("Adjudicator
+  governance (Amendment 5)" + Amendment 5 row in the append-only
+  history; the TBD block records P. Orwat as adjudicator); the
+  manifest fields this creates (adjudicator identity, adjudication-log
+  pointer, per-item second_labeler/adjudicator separation) are part of
+  M1's schema work.
 
 ## R2-D8 — Manifest, freeze procedure, dataset hash
 

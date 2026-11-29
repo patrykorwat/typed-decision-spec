@@ -53,11 +53,35 @@
   the freeze.
 - **Second labeler**: >=10% overall AND >=15 cases per contract type;
   agreement = Cohen's kappa + case count; disagreement adjudicator named in
-  the manifest, NOT the supervisor's author.
+  the manifest (Amendment 5 governs who that is).
 - **Conservative action rule**: reviewer may veto the verdict category; on
   disagreement both readings are recorded and the MORE CONSERVATIVE applies
   (stop > reference-spec > continue).
 - **Reviewer packet**: raw per-arm tables + this file (not a summary).
+
+## Adjudicator governance (Amendment 5, fixed 2026-11-29 — R2 M0)
+
+No external human adjudicator is recruitable before the 2026-12-06 timebox,
+so the dataset adjudicator role is filled as follows:
+
+- **P. Orwat is recorded as CONFLICTED SOLE-HUMAN adjudicator** — he directs
+  the supervisor project and therefore shares assumptions with the system
+  under test. The conflict is DISCLOSED, not resolved away; the dataset
+  report and any R3/#45 verdict must carry this disclosure.
+- **Barred from Labeler 2**: the adjudicator never acts as the second labeler
+  on any item he may have to adjudicate (otherwise he would grade his own
+  disagreement).
+- **Hard separation**: `second_labeler != adjudicator` on EVERY adjudicated
+  item; the manifest records both identities machine-readably so this is
+  checkable in the suite (R2-D9 check 8).
+- **Committed adjudication log**: every resolved disagreement gets a written
+  rationale (why the spec/data fix or the case drop was chosen), committed
+  next to the dataset, referenced from the manifest's adjudication-log
+  pointer. Adjudication fixes the SPEC or DROPS the case — never hand-edits
+  a label (R2-D9 check 4 would fail a hand-edited label).
+- **Revisit trigger**: if an external, non-conflicted adjudicator becomes
+  available before the dataset freeze, Amendment 5 is superseded by a dated
+  append to this file and the manifest names that person instead.
 
 ## Ordering (fixed)
 
@@ -82,12 +106,15 @@ arms, smaller case set) — the next artifact is DATA, not another amendment.
 | 2026-11-29 | Amendment 2: honest-or-declared blind-B; fuzz-tests-Python note; generator authorship; numeric MDD; ordering; reviewer packet | Review round 5 (Sonnet 5.5) |
 | 2026-11-29 | Amendment 3: reviewer veto + conservative rule; declared-path interpretation pre-committed (B-C tie = NO EDGE); parallel recruitment; timebox 2026-12-06 | Review round 5 (Sonnet 5.5) |
 | 2026-11-29 | Amendment 4: minimum contract set (act, tool, noul); labeler floor (>=15/type) + Cohen's kappa + adjudicator; recruitment record at freeze; committed governance files are canonical | Review round 6 (Sonnet 5.5) |
+| 2026-11-29 | **Amendment 5 (R2 M0)**: adjudicator governance — no external adjudicator recruitable before the 2026-12-06 timebox, so P. Orwat recorded as CONFLICTED SOLE-HUMAN adjudicator (disclosed, not resolved away); barred from Labeler 2 on any item he may adjudicate; hard rule `second_labeler != adjudicator` on every adjudicated item (machine-readable in the manifest, suite-checkable per R2-D9-8); committed adjudication log with rationale per resolved disagreement (fix spec/data or drop, never hand-edit a label); revisit trigger if an external adjudicator appears before dataset freeze. Supersedes Amendment 4's "NOT the supervisor's author" for the adjudicator role only | R2 design note v2 (docs/r2-dataset-design.md R2-D7), adopted as R2 M0 |
 
 ## To be filled at the freeze point (2026-12-06)
 
 - Dataset hash(es): TBD
 - Arm B author + what they had seen: TBD
 - Fuzz generator author + what they had seen: TBD
-- Disagreement adjudicator: TBD
+- Disagreement adjudicator: P. Orwat (CONFLICTED SOLE-HUMAN per Amendment 5;
+  external replacement before dataset freeze would supersede via a dated
+  append)
 - Expected unsafe-execution rates (A, B) + sample sizes + smallest counting
   difference + false-rejection expectations: TBD (numbers BEFORE the run)
