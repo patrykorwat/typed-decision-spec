@@ -196,13 +196,17 @@ deliberately NOT changed (each re-derivable from the code):
   LeanEconomics/DynamicProgramming `FiniteStates/MarkovDecisionProcesses`
   (builds clean, 2330 jobs, zero sorries — but ℝ-valued Mathlib theory
   pinned at v4.34.0) can be pulled into this core-only 4.36.0 project
-  without a full Mathlib source build under 4.36.0 (concrete probe:
-  pinned Mathlib oleans rejected with `incompatible header`). The
+  without accepting Mathlib (concrete probe: pinned Mathlib oleans
+  rejected with `incompatible header`; a separate-Mathlib-workspace
+  architecture was considered and rejected because a second toolchain
+  cannot share kernel-checked types with this repo's modules). The
   finite-horizon exact-Nat machinery this repo would need is measured
-  cheap by the probe (~100 lines mechanical core, divisibility invariant
-  the only non-obvious proof); a future experimental `typed-decision-mdp`
-  package would be core-only with both libraries as references only.
-  Full report: `docs/mdp-foundation-spike.md`.
+  by the probe (horizon-indexed W^t scaling, no division; ~130 lines
+  mechanical core with non-vacuous invariants; full 5–10-state demo with
+  Bellman optimality estimated 350–650 lines, flagged as extrapolation);
+  a future experimental `typed-decision-mdp` package would be core-only
+  with both libraries as references only. Full report:
+  `docs/mdp-foundation-spike.md`.
 
 ## Confidence semantics for evaluation data (act and tool)
 
@@ -541,15 +545,21 @@ question, not a contract property.
 
 * **v2.11** (2026-11-28, #31 — spike report only): the MDP-foundation
   compatibility spike `docs/mdp-foundation-spike.md` — concrete build
-  attempts of both candidates (MDPLib fails at HEAD with missing files
-  and 7 sorries; DP-MDP builds clean under v4.34.0/Mathlib), the
-  4.36.0-under-candidate probe (`incompatible header` on pinned Mathlib
-  oleans), and the core-only exact-Nat backward-induction probe (102
-  lines, 6 theorems, ~1.7 s; scale-mixing finding + the divisibility
-  invariant it forces). Recorded decision: NONE (defer any MDP
-  foundation; core-only by hand if finite-horizon expected-cost
-  optimization is ever built; both libraries as references only).
-  Docs-only; zero Lean/Python/frozen changes.
+  attempts of both candidates at pinned revisions (MDPLib fails at HEAD
+  with missing files and 7 sorries; DP-MDP builds clean under
+  v4.34.0/Mathlib), the 4.36.0-under-candidate probe (`incompatible
+  header` on pinned Mathlib oleans), and the core-only exact-Nat
+  backward-induction probe v2 (132 lines, 8 theorems, ~0.5 s;
+  horizon-indexed W^t scaling with no division — the v1 fixed-scale
+  divisibility claim was false and is documented as a finding — plus
+  non-vacuous bound theorems consuming the weight-normalization
+  invariant). Recorded decision: NONE (defer any MDP foundation;
+  core-only by hand if finite-horizon expected-cost optimization is ever
+  built; both libraries as references only). Independently audited
+  (AGY judge, FIX-FIRST round: all P1/P2 findings addressed — false
+  divisibility invariant removed, cost estimate itemized with probed vs
+  extrapolated parts, commit SHAs pinned, Attempt 3 reframed, scope
+  subsection added). Docs-only; zero Lean/Python/frozen changes.
 * **v2.10** (2026-11-28, #34): the supervisory schema artifacts — the
   #33 design note implemented. New module
   `TypedDecision/Supervise/Wire.lean`: the data-only `SystemWire`
