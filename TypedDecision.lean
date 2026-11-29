@@ -6,4 +6,5 @@ import TypedDecision.Supervise.Domain
 import TypedDecision.Supervise.Safety
 import TypedDecision.Supervise.Exec
 import TypedDecision.Supervise.Enforce
+import TypedDecision.Supervise.Agent
 import TypedDecision.Supervise.Wire
