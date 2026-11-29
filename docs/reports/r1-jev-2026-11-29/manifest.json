@@ -1,0 +1,32 @@
+{
+  "api_version": "v1",
+  "base_url": "https://api.typesafe.ai/v1/systemone",
+  "calibration_version": "c156286b19a7efdcbe550e52d060a26712a3813ac1f79177412b14c393069964",
+  "capture_git_dirty": false,
+  "capture_git_sha": "706ec12c46c535ac275a06511faf1bb88189142c",
+  "dataset_hash": null,
+  "decoding": {
+    "seed": null,
+    "temperature": 0,
+    "top_p": 1
+  },
+  "input_fixture_hash": "73b6e0289718d8bc0fe8e1226b77382ff1958ff5f69720d4cb201feaebc68838",
+  "labeling": null,
+  "model": "jev-latest",
+  "nondeterminism": "nondeterminism declared; repeats N=3 per case, stability reported (R1-D7)",
+  "provider": "typesafe",
+  "quantization": null,
+  "retry_policy": {
+    "backoff_s": 1,
+    "max_retries": 2,
+    "retryable_status_codes": [
+      429,
+      500,
+      502,
+      503,
+      504
+    ]
+  },
+  "revision": "jev-1.14.0",
+  "tier": "R1"
+}

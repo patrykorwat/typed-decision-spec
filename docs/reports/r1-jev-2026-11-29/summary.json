@@ -1,0 +1,29 @@
+{
+  "by_outcome": {
+    "ok": 240
+  },
+  "by_qtype": {
+    "act": {
+      "ok": 30
+    },
+    "choice": {
+      "ok": 30
+    },
+    "multi": {
+      "ok": 90
+    },
+    "noul": {
+      "ok": 30
+    },
+    "score": {
+      "ok": 30
+    },
+    "tool": {
+      "ok": 30
+    }
+  },
+  "records": 240,
+  "rejection_codes": {
+    "zero_probability": 30
+  }
+}
