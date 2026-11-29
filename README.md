@@ -220,6 +220,22 @@ deliberately NOT changed (each re-derivable from the code):
   constructed response (byte-identical, next frozen round) — CLOSED in
   v2.13 (#37).
   Details: `docs/score-provenance-spike.md`.
+* **Generic gate over `ResponseFor`: do not implement (non-goal
+  argued)** (#39 spike, 2026-11-29) — the last open deferral from the
+  Phase A record was evaluated as a spike against four shapes (naive
+  dependent gate; idiomatic `CalibFor`/`ResultFor` alias families;
+  typeclass gate; generic property over the family). Decision **D**:
+  keep the per-contract gates. The only content uniform across all six
+  contracts is already factored into `gateP`; a family gate is either
+  a dispatch table that no caller can consume without re-matching on
+  `q` (and drops per-type provenance if naively `Option`-typed), or a
+  property packaging six already-proven per-gate theorems with no
+  consumer; the dispatch-keyed adapter mirrors would not shrink. Four
+  revisit triggers recorded (loop-bound boilerplate growth,
+  polymorphic proof vs code consumers, a Lean-side executable gate
+  path, schema convergence). Judge audit (FIX-FIRST, 4×P1) applied in
+  full; the decision itself assessed sound.
+  Details: `docs/responsefor-generic-gate-spike.md`.
 * **MDP foundation: NONE (deferred)** (#31 spike, 2026-11-28) — neither
   MDPLib (broken at HEAD: imports two files absent from the tree, 7
   `sorry` warnings in the modules that do build) nor
@@ -573,6 +589,16 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.15** (2026-11-29, #39 — docs-only spike): the generic gate over
+  the `ResponseFor` family — the last open deferral from the Phase A
+  record — is evaluated and CLOSED as **do not implement** with an
+  argued record (`docs/responsefor-generic-gate-spike.md`): `gateP`
+  already factors the uniform threshold logic; the strongest idiomatic
+  formulation (`CalibFor`/`ResultFor` alias families) is a dispatch
+  table without a uniform consumer and adds no contract invariant;
+  four revisit triggers recorded. Judge audit (FIX-FIRST, 4×P1)
+  applied in full; the decision assessed sound. Zero Lean, Python,
+  frozen, or pin changes; suite 33/33 with Lean export.
 * **v2.14** (2026-11-29, #38 — exporter hygiene only): the micro
   follow-up recorded on #37 (judge P2-2) is CLOSED — the exporter
   emits `score_value` as a projection of the named `scoreResp` (the
@@ -1050,6 +1076,11 @@ longer holds fails the build loudly instead of silently drifting.
   full-strength loop-indexed), adapter-mirrorability and
   builder-feasibility analysis, and the recorded decision (C — do not
   implement; deferral justified by argument)
+* `docs/responsefor-generic-gate-spike.md` — the generic-gate spike
+  (#39): the Phase A non-goal "no generic gate over `ResponseFor`"
+  evaluated against four shapes, with the recorded decision (D — do
+  not implement), four revisit triggers, and the non-vacuity record
+  reusing the existing frozen witness set
 * `docs/reports/eval-selective-risk-2026-11-28.md` (+ `.json` twin) —
   the committed eval report (#29): metrics table per contract type,
   risk-coverage curves, structural misuse checks, "what these numbers
