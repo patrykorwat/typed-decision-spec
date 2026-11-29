@@ -388,6 +388,15 @@ def test_lean_export_matches_frozen() -> None:
     for k in enf_keys:
         assert type(lean[k]) is type(V[k]) and lean[k] == V[k], (
             f"Lean {k} != frozen")
+    # the AGENT demonstrator (#50) — every ag_* key crosses the same
+    # bridge, the key SETS must agree, and the types must match exactly
+    ag_keys = sorted(kk for kk in V if kk.startswith("ag_"))
+    assert ag_keys, "non-vacuity: ag_* keys must be present"
+    assert ag_keys == sorted(kk for kk in lean if kk.startswith("ag_")), (
+        "ag_* key sets diverge between Lean export and frozen vectors")
+    for k in ag_keys:
+        assert type(lean[k]) is type(V[k]) and lean[k] == V[k], (
+            f"Lean {k} != frozen")
     # the exported probs are the response's own (binResponseOf_probs twin)
     for probs, conf in zip(lean["probs_trace"], lean["conf_trace"]):
         assert conf == max(probs), "Lean: conf != max(probs)"
@@ -3226,6 +3235,323 @@ def test_enforce_golden() -> None:
             f"{k} outcome tag out of vocabulary: {V[k]!r}")
 
 
+# The agent demonstrator (#50, TypedDecision/Supervise/Agent.lean). The
+# mirror below is written INDEPENDENTLY from the design note's spec
+# (docs/budgeted-agent-demo-design.md §1 state model + §3-G2c kernel
+# decision tree), NOT from the Lean code: a None verdict defers; an
+# observation naming no applicable action is REJECTED with a null
+# payload (the known-no-action class); a licensed action the policy
+# refuses is REJECTED with the action named; an approval-required op2
+# (per-run config) ESCALATES; otherwise AUTHORIZED. Runs stop once the
+# state is halted or an escalation occurred (before dispatching, G7);
+# the head resolution takes the FIRST modeled successor. The frozen
+# ag_* keys pin the Lean side (computed through agentKernel / agentRun /
+# agentInterpret / agentAdmissibleB / agentTransition in
+# ExportVectors.lean, never a literal). Outcome vocabulary:
+# [tag, action-name-or-null]; run records
+# [executed, deferred, rejected, escalated, state-row] with the state
+# row [initial, spent, remaining, perm1, perm2, needApproval, status]
+# (status: 0 ok / 1 unknown / 2 halted).
+
+# the pinned costs from the note (§1): the mirror's own constants, which
+# the golden test asserts against the frozen ag_costs datum
+AG_COST1, AG_COST2, AG_COSTC = 30, 45, 10
+# the pinned readouts (note: agReadoutHi p=100 -> conf 100; agReadoutLo
+# p=45 -> conf max(45, 55) = 55)
+AG_CONF_HI, AG_CONF_LO = 100, 55
+
+
+def _ag_states() -> dict:
+    """The pinned scenario states (the frozen ag_state_table datum):
+    rows [initial, spent, remaining, perm1, perm2, needApproval, status]."""
+    names = V["ag_state_names"]
+    rows = V["ag_state_table"]
+    assert len(names) == len(rows) == 8, "scenario vocabulary drifted"
+    out = {}
+    for n, r in zip(names, rows):
+        assert len(r) == 7 and type(r[0]) is int and type(r[1]) is int \
+            and type(r[2]) is int, f"state row malformed: {n}"
+        out[n] = dict(zip(("initial", "spent", "remaining", "perm1",
+                           "perm2", "needApproval", "status"), r))
+    return out
+
+
+def _ag_interpret(st, obs):
+    """Mechanical licensing only (G3): NEVER budget or permissions.
+    Halted licenses nothing (G7); confirm only from unknown; junk never."""
+    if st["status"] == 2:
+        return None
+    if obs == "oJunk":
+        return None
+    if obs == "oConfirm":
+        return "confirm" if st["status"] == 1 else None
+    return {"oOp1": "op1", "oOp2": "op2", "oHalt": "halt"}[obs]
+
+
+def _ag_halt_ok(st):
+    """The escape condition: halt admissible exactly when NOTHING else
+    can execute — covers unknown-with-unaffordable-confirm AND ok-but-poor."""
+    return (AG_COST1 > st["remaining"] and AG_COST2 > st["remaining"]
+            and (st["status"] != 1 or AG_COSTC > st["remaining"]))
+
+
+def _ag_core_ok(st, action):
+    """The per-action policy: status applicability + permission + budget."""
+    if action == "op1":
+        return (st["status"] == 0 and st["perm1"] is True
+                and AG_COST1 <= st["remaining"])
+    if action == "op2":
+        return (st["status"] == 0 and st["perm2"] is True
+                and AG_COST2 <= st["remaining"])
+    if action == "confirm":
+        return st["status"] == 1 and AG_COSTC <= st["remaining"]
+    if action == "halt":
+        return _ag_halt_ok(st)
+    raise ValueError(f"unknown action: {action!r}")
+
+
+def _ag_debit(st, action, status):
+    cost = {"op1": AG_COST1, "op2": AG_COST2, "confirm": AG_COSTC,
+            "halt": 0}[action]
+    s2 = dict(st)
+    s2["spent"] = st["spent"] + cost
+    s2["remaining"] = st["remaining"] - cost
+    s2["status"] = status
+    return s2
+
+
+def _ag_transition(st, action):
+    """The nondeterministic relation (D3): priced ops have TWO modeled
+    successors (ok + the unknown timeout, both debited); confirm resets
+    to ok; halt terminates with counters unchanged. Empty exactly where
+    the core refuses."""
+    if not _ag_core_ok(st, action):
+        return []
+    if action in ("op1", "op2"):
+        return [_ag_debit(st, action, 0), _ag_debit(st, action, 1)]
+    if action == "confirm":
+        return [_ag_debit(st, action, 0)]
+    return [{**st, "status": 2}]
+
+
+def _ag_invariant(st):
+    """Budget conservation (G5) — conservation alone."""
+    return st["spent"] + st["remaining"] == st["initial"]
+
+
+def _ag_admissible(st, action):
+    """Core AND unconditional invariant-preservation over ALL successors
+    (a malformed state blocks itself, G3)."""
+    return _ag_core_ok(st, action) and all(
+        _ag_invariant(s2) for s2 in _ag_transition(st, action))
+
+
+def _ag_kernel(st, obs, verdict):
+    """The §3-G2c decision tree, in that exact order: defer -> reject
+    (malformed) -> reject (policy) -> escalate (AFTER admissibility) ->
+    authorize."""
+    if verdict is None:
+        return "deferred", None
+    a = _ag_interpret(st, obs)
+    if a is None:
+        return "rejected", None
+    if not _ag_admissible(st, a):
+        return "rejected", a
+    if st["needApproval"] is True and a == "op2":
+        return "escalated", a
+    return "authorized", a
+
+
+def _ag_run(st0, schedule, verdict_fn, t):
+    """The bounded run: terminal stop BEFORE dispatching (halted or
+    escalated); authorized executes through the HEAD successor."""
+    rec = (st0, 0, 0, 0, 0)
+    for k in range(t):
+        st, e, d, r, esc = rec
+        if st["status"] == 2 or esc > 0:
+            break
+        tag, a = _ag_kernel(st, schedule(k), verdict_fn(schedule(k)))
+        if tag == "authorized":
+            rec = (_ag_transition(st, a)[0], e + 1, d, r, esc)
+        elif tag == "deferred":
+            rec = (st, e, d + 1, r, esc)
+        elif tag == "rejected":
+            rec = (st, e, d, r + 1, esc)
+        else:
+            rec = (st, e, d, r, esc + 1)
+    return rec
+
+
+def _ag_row(st):
+    return [st["initial"], st["spent"], st["remaining"], st["perm1"],
+            st["perm2"], st["needApproval"], st["status"]]
+
+
+def _ag_rec(rec):
+    st, e, d, r, esc = rec
+    return [e, d, r, esc, _ag_row(st)]
+
+
+def test_agent_golden() -> None:
+    """The #50 agent demonstrator vectors: frozen == the independently
+    computed Python expectation. Setup asserts (the τ-isolating pattern
+    from A5): the pinned τ really discriminates (decides conf 100,
+    abstains conf 55); the wrong-loop calibration WOULD decide were the
+    index ignored (so the deferral isolates the loop binding); the
+    approval flag separates execution from escalation for the SAME op;
+    the halt escape condition holds in the poor/stuck states but not in
+    s0; the timeout successor is real; the retry-vs-confirm runs
+    genuinely differ; escalation terminates the run (sum 1 < 5 fuel);
+    strict types (bool rejected where ints are expected)."""
+    names = V["ag_state_names"]
+    assert names == ["s0", "broke", "noperm", "unknown", "approval",
+                     "poor", "stuck", "halted"], "scenario names drifted"
+    states = _ag_states()
+    assert V["ag_costs"] == [AG_COST1, AG_COST2, AG_COSTC, 0], (
+        "the pinned costs drifted from the note (30/45/10/0)")
+    # -- tables recomputed from the note's spec --
+    assert V["ag_invariant"] == [_ag_invariant(states[n]) for n in names]
+    assert V["ag_halt_admissible"] == [_ag_halt_ok(states[n])
+                                       for n in names]
+    act_idx = {a: i for i, a in enumerate(V["ag_actions"])}
+    assert V["ag_interpret"] == [
+        [None if _ag_interpret(states[s], o) is None
+         else act_idx[_ag_interpret(states[s], o)]
+         for o in V["ag_observations"]] for s in names]
+    assert V["ag_admissible"] == [
+        [_ag_admissible(states[s], a) for a in V["ag_actions"]]
+        for s in names]
+    assert V["ag_transition"] == [
+        [[_ag_row(s2) for s2 in _ag_transition(states[s], a)]
+         for a in V["ag_actions"]] for s in names]
+    # -- the pinned τ (the frozen datum) really discriminates --
+    tau = V["ag_kernel_row4_tau"]
+    assert type(tau) is int and tau == 70, "the pinned τ drifted"
+    assert tau <= AG_CONF_HI, "setup: row 1's gate must DECIDE (100 >= τ)"
+    assert tau > AG_CONF_LO, "setup: row 4's gate must ABSTAIN (55 < τ)"
+    v_hi = 0 if AG_CONF_HI >= tau else None   # the argmax-0 payload
+    v_lo = 0 if AG_CONF_LO >= tau else None
+    v_wrong = None  # the loop-5 calibration cannot apply at loop 0
+    assert v_hi is not None and v_lo is None and v_wrong is None
+    # -- the kernel rows, ONE assert per matrix row --
+    assert V["ag_kernel_row1"] == list(
+        _ag_kernel(states["s0"], "oOp1", v_hi))
+    assert V["ag_kernel_row1_gate"] == v_hi
+    assert V["ag_kernel_row2"] == list(
+        _ag_kernel(states["broke"], "oOp1", 0))
+    assert V["ag_kernel_row3"] == list(
+        _ag_kernel(states["noperm"], "oOp1", 0))
+    assert V["ag_kernel_row4"] == list(
+        _ag_kernel(states["s0"], "oOp1", v_lo))
+    assert V["ag_kernel_row4_gate"] == v_lo
+    assert V["ag_kernel_row5"] == list(
+        _ag_kernel(states["s0"], "oJunk", 0))
+    assert V["ag_kernel_halted"] == list(
+        _ag_kernel(states["halted"], "oOp1", 0))
+    assert V["ag_kernel_escalate"] == list(
+        _ag_kernel(states["approval"], "oOp2", 0))
+    assert V["ag_kernel_wrong_loop"] == list(
+        _ag_kernel(states["s0"], "oOp1", v_wrong))
+    assert V["ag_kernel_wrong_loop_gate"] == v_wrong
+    assert V["ag_confirm_unaffordable"] == list(
+        _ag_kernel(states["stuck"], "oConfirm", 0))
+    # -- discriminators (not tautologies) --
+    # the SAME proposal op1: defers below τ at s0, REJECTS under a
+    # DECIDED verdict at broke (budget) and noperm (permission)
+    assert V["ag_kernel_row1"][0] == "authorized"
+    assert V["ag_kernel_row2"] == ["rejected", "op1"], (
+        "the policy refusal must NAME the refused action")
+    assert V["ag_kernel_row3"] == ["rejected", "op1"]
+    assert V["ag_kernel_row4"] == ["deferred", None]
+    # the malformed class carries a NULL payload — a different class
+    # from the policy refusal
+    assert V["ag_kernel_row5"] == ["rejected", None]
+    # the approval flag separates execution from escalation for the SAME
+    # op2 under the SAME decided verdict
+    assert V["ag_kernel_escalate"] == ["escalated", "op2"]
+    # the wrong-loop case WOULD decide were the index ignored (conf 100
+    # >= τ 70) — the deferral isolates the loop binding
+    assert AG_CONF_HI >= tau and V["ag_kernel_wrong_loop"] == [
+        "deferred", None], (
+        "the wrong-loop deferral must be caused by the INDEX, not τ")
+    # the halt escape condition discriminates: holds in poor/stuck, not s0
+    assert V["ag_halt_admissible"][names.index("poor")] is True
+    assert V["ag_halt_admissible"][names.index("stuck")] is True
+    assert V["ag_halt_admissible"][names.index("s0")] is False
+    # the timeout successor is real (non-vacuity, [J6])
+    assert V["ag_timeout_in_transition"] is True
+    assert any(s2["status"] == 1
+               for s2 in _ag_transition(states["s0"], "op1")), (
+        "test setup: the unknown successor must be in the relation")
+    # -- the runs, every value through the mirror --
+    always0 = lambda o: 0
+    gate_hi = lambda o: v_hi
+    gate_lo = lambda o: v_lo
+    assert V["ag_run_all_defer"] == _ag_rec(
+        _ag_run(states["s0"], lambda t: "oOp1", gate_lo, 3))
+    assert V["ag_run_all_execute"] == _ag_rec(
+        _ag_run(states["s0"], lambda t: "oOp1", gate_hi, 3))
+    # the run reaches budget EXACTLY (90 spent, 10 left) — budget is real
+    assert V["ag_run_all_execute"][4][1:3] == [90, 10], (
+        "the executing run must debit every step (not a silent no-op)")
+    assert V["ag_run_all_execute_conservation"] is True
+    mixed_gate = lambda o: v_hi if o == "oOp2" else v_lo
+    mixed_sched = lambda t: "oOp2" if t == 0 else "oOp1"
+    assert V["ag_run_mixed"] == _ag_rec(
+        _ag_run(states["s0"], mixed_sched, mixed_gate, 3))
+    assert V["ag_run_mixed"][:4] == [1, 2, 0, 0], (
+        "the mixed run must exercise BOTH the authorized and deferred arms")
+    assert V["ag_run_escalate_stops"] == _ag_rec(
+        _ag_run(states["approval"], lambda t: "oOp2", always0, 5))
+    assert V["ag_run_escalate_stops"][:4] == [0, 0, 0, 1]
+    # escalation TERMINATES: 5 fuel, sum of counters 1 < 5 (the [J1] bound)
+    assert sum(V["ag_run_escalate_stops"][:4]) == 1 < 5, (
+        "the escalated run must stop, not burn its remaining fuel")
+    assert V["ag_run_halt_poor"] == _ag_rec(
+        _ag_run(states["poor"], lambda t: "oHalt", always0, 1))
+    assert V["ag_run_halt_stuck"] == _ag_rec(
+        _ag_run(states["stuck"], lambda t: "oHalt", always0, 1))
+    assert V["ag_run_halt_absorbing"] == _ag_rec(
+        _ag_run(states["halted"], lambda t: "oOp1", always0, 7))
+    assert V["ag_run_halt_absorbing"][:4] == [0, 0, 0, 0], (
+        "halt_absorbing: seven further steps change nothing")
+    retry = _ag_run(states["unknown"], lambda t: "oOp1", always0, 1)
+    confirm = _ag_run(states["unknown"], lambda t: "oConfirm", always0, 1)
+    assert V["ag_run_retry"] == _ag_rec(retry)
+    assert V["ag_run_confirm"] == _ag_rec(confirm)
+    assert V["ag_run_differs"] is True and retry != confirm, (
+        "the retry schedule REJECTS (held) while confirm RESOLVES — "
+        "the runs must genuinely differ")
+    # G6: the permission flags are RUN-CONSTANT
+    assert V["ag_flags_mixed"] == [True, True, False]
+    assert V["ag_flags_mixed"] == V["ag_run_mixed"][4][3:6]
+    # -- strict types (bool is a subclass of int and must not pass) --
+    for k in ("ag_kernel_row1_gate", "ag_kernel_row4_tau"):
+        assert type(V[k]) is int, f"{k} must be a strict int"
+    for k in ("ag_run_all_execute_conservation", "ag_run_differs",
+              "ag_timeout_in_transition"):
+        assert type(V[k]) is bool, f"{k} must be a strict bool"
+    for k in ("ag_run_all_defer", "ag_run_all_execute", "ag_run_mixed",
+              "ag_run_escalate_stops", "ag_run_halt_poor",
+              "ag_run_halt_stuck", "ag_run_halt_absorbing",
+              "ag_run_retry", "ag_run_confirm"):
+        rec = V[k]
+        assert all(type(c) is int for c in rec[:4]), (
+            f"{k} counters must be strict ints")
+        assert all(c >= 0 for c in rec[:4]), f"{k} counters non-negative"
+        row = rec[4]
+        assert type(row[0]) is int and type(row[1]) is int \
+            and type(row[2]) is int, f"{k} state row malformed"
+        assert all(type(b) is bool for b in row[3:6]), (
+            f"{k} flags must be strict bools")
+        assert row[6] in (0, 1, 2), f"{k} status out of range"
+    for k in ("ag_state_names", "ag_actions", "ag_observations"):
+        assert all(type(s) is str for s in V[k]), f"{k} must be strings"
+    for row in V["ag_state_table"]:
+        assert type(row[0]) is int and type(row[1]) is int \
+            and type(row[2]) is int, "ag_state_table rows malformed"
+
+
 def test_reference_matches_frozen_trace() -> None:
     ref = ReferenceEngine(V["state"])
     got = [ref.conf_at(t) for t in range(1, SPEC_T + 1)]
@@ -3368,6 +3694,7 @@ def main() -> int:
         test_supervise_safety_golden,
         test_exec_golden,
         test_enforce_golden,
+        test_agent_golden,
         test_reference_matches_frozen_trace,
         test_ishard_matches_frozen_and_boundary,
         test_gate_matches_frozen_and_boundary,

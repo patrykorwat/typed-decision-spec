@@ -4,6 +4,7 @@ import TypedDecision.Supervise.Domain
 import TypedDecision.Supervise.Safety
 import TypedDecision.Supervise.Exec
 import TypedDecision.Supervise.Enforce
+import TypedDecision.Supervise.Agent
 import TypedDecision.Supervise.Wire
 
 open TypedDecision QTypes
@@ -259,6 +260,86 @@ def main (args : List String) : IO UInt32 := do
       match o with
       | .authorized x => execPair (execStep demoSystem s x)
       | _ => "null"
+    -- the AGENT demonstrator (#50): the pinned budgeted-agent scenario,
+    -- every value COMPUTED through the Agent-module definitions
+    -- (agentKernel / agentRun / agentInterpret / agentAdmissibleB /
+    -- agentTransition / agentInvariantB / agentHaltAdmissibleB /
+    -- agentCost), zero literals — the states are the named agS* defs,
+    -- the gate verdicts the REAL gateLoop on the pinned agCalib
+    -- (τ = 70, loop 0)
+    let agNames : List String :=
+      ["s0", "broke", "noperm", "unknown", "approval", "poor", "stuck",
+        "halted"]
+    let agActs : List AgentAction := [AgentAction.op1, AgentAction.op2,
+      AgentAction.confirm, AgentAction.halt]
+    let agObs : List AgentObs := [AgentObs.oOp1, AgentObs.oOp2,
+      AgentObs.oConfirm, AgentObs.oHalt, AgentObs.oJunk]
+    let agStates : List AgentState :=
+      [agS0, agSBroke, agSNoPerm, agSUnknown, agSApproval, agSPoor,
+        agSStuck, agSHalted]
+    let agActName : AgentAction → String
+      | .op1 => "op1" | .op2 => "op2"
+      | .confirm => "confirm" | .halt => "halt"
+    let agActIdx : AgentAction → Nat
+      | .op1 => 0 | .op2 => 1 | .confirm => 2 | .halt => 3
+    let agObsName : AgentObs → String
+      | .oOp1 => "oOp1" | .oOp2 => "oOp2" | .oConfirm => "oConfirm"
+      | .oHalt => "oHalt" | .oJunk => "oJunk"
+    let agStatusIdx : OpStatus → Nat
+      | .ok => 0 | .unknown => 1 | .halted => 2
+    let agStateRow (s : AgentState) : String :=
+      "[" ++ toString s.initial ++ "," ++ toString s.spent ++ ","
+        ++ toString s.remaining ++ "," ++ toString s.perm1 ++ ","
+        ++ toString s.perm2 ++ "," ++ toString s.needApproval ++ ","
+        ++ toString (agStatusIdx s.status) ++ "]"
+    let agTable (rows : List String) : String :=
+      "[" ++ String.intercalate "," rows ++ "]"
+    let agOptAct (o : Option AgentAction) : String :=
+      match o with | some a => toString (agActIdx a) | none => "null"
+    let agListOf (l : List AgentState) : String :=
+      "[" ++ String.intercalate "," (l.map agStateRow) ++ "]"
+    let agOutPair (s : AgentState) (o : AgentObs) (v : Decision) : String :=
+      match agentKernel s o v with
+      | .authorized x => "[\"authorized\",\"" ++ agActName x.action ++ "\"]"
+      | .deferred => "[\"deferred\",null]"
+      | .rejected none => "[\"rejected\",null]"
+      | .rejected (some a) => "[\"rejected\",\"" ++ agActName a ++ "\"]"
+      | .escalated x => "[\"escalated\",\"" ++ agActName x.action ++ "\"]"
+    let agRec (r : AgentRunRecord) : String :=
+      "[" ++ toString r.executed ++ "," ++ toString r.deferred ++ ","
+        ++ toString r.rejected ++ "," ++ toString r.escalated ++ ","
+        ++ agStateRow r.state ++ "]"
+    -- the WRONG-LOOP calibration: τ = 70 at loop 5 against the loop-0
+    -- response (conf 100 ≥ 70 — WOULD decide if the index were ignored)
+    let agWrong : Calib := ⟨QType.choice, 70, 5, by decide⟩
+    -- the REAL gate verdicts on the pinned calibrations
+    let vAgHi : Decision := gateLoop agCalib agLRHi
+    let vAgLo : Decision := gateLoop agCalib agLRLow
+    let vAgWrong : Decision := gateLoop agWrong agLRHi
+    -- the runs, COMPUTED through agentRun (the schedules and gates are
+    -- the pinned demo call-sites of the ag_* witnesses)
+    let runAgDeferAll := agentRun (fun _ => gateLoop agCalib agLRLow) agS0
+      (fun _ => AgentObs.oOp1) 3
+    let runAgExecAll := agentRun (fun _ => gateLoop agCalib agLRHi) agS0
+      (fun _ => AgentObs.oOp1) 3
+    let agGateMixed : AgentObs → Decision := fun o =>
+      match o with
+      | AgentObs.oOp2 => gateLoop agCalib agLRHi
+      | _ => gateLoop agCalib agLRLow
+    let runAgMixed := agentRun agGateMixed agS0
+      (fun t => if t = 0 then AgentObs.oOp2 else AgentObs.oOp1) 3
+    let runAgEscalate := agentRun (fun _ => (some 0 : Decision)) agSApproval
+      (fun _ => AgentObs.oOp2) 5
+    let runAgHaltPoor := agentRun (fun _ => (some 0 : Decision)) agSPoor
+      (fun _ => AgentObs.oHalt) 1
+    let runAgHaltStuck := agentRun (fun _ => (some 0 : Decision)) agSStuck
+      (fun _ => AgentObs.oHalt) 1
+    let runAgAbsorb := agentRun (fun _ => (some 0 : Decision)) agSHalted
+      (fun _ => AgentObs.oOp1) 7
+    let runAgRetry := agentRun (fun _ => (some 0 : Decision)) agSUnknown
+      (fun _ => AgentObs.oOp1) 1
+    let runAgConfirm := agentRun (fun _ => (some 0 : Decision)) agSUnknown
+      (fun _ => AgentObs.oConfirm) 1
     -- v2.14 hygiene (#38): `score_value` is also a PROJECTION of the
     -- named `scoreResp` (the same constructed term the main gate call
     -- consumes) — the last raw readout literal leaves the score
@@ -545,6 +626,76 @@ def main (args : List String) : IO UInt32 := do
            ++ toString runEnfDeferAll.deferred
       ++ ", \"enf_safeRun_all_defer_rejected\": "
            ++ toString runEnfDeferAll.rejected
+      -- the AGENT demonstrator (#50): pinned scenario tables, kernel
+      -- matrix rows and runs, every value through the Agent-module
+      -- definitions (states are the named agS* defs; the gate verdicts
+      -- the REAL gateLoop on the pinned agCalib / agWrong calibrations)
+      ++ ", \"ag_state_names\": " ++ toString
+           (agNames.map (fun s => "\"" ++ s ++ "\""))
+      ++ ", \"ag_state_table\": " ++ agTable (agStates.map agStateRow)
+      ++ ", \"ag_actions\": " ++ toString
+           (agActs.map (fun a => "\"" ++ agActName a ++ "\""))
+      ++ ", \"ag_costs\": " ++ toString (agActs.map agentCost)
+      ++ ", \"ag_observations\": " ++ toString
+           (agObs.map (fun o => "\"" ++ agObsName o ++ "\""))
+      ++ ", \"ag_invariant\": " ++ toString (agStates.map agentInvariantB)
+      ++ ", \"ag_halt_admissible\": " ++ toString
+           (agStates.map agentHaltAdmissibleB)
+      ++ ", \"ag_interpret\": " ++ agTable
+           ((agStates.map (fun s => agObs.map (fun o =>
+             agOptAct (agentInterpret s o)))).map
+             (fun row => "[" ++ String.intercalate "," row ++ "]"))
+      ++ ", \"ag_admissible\": " ++ toString
+           (agStates.map (fun s => agActs.map (fun a =>
+             agentAdmissibleB s a)))
+      ++ ", \"ag_transition\": " ++ agTable
+           ((agStates.map (fun s => agActs.map (fun a =>
+             agListOf (agentTransition s a)))).map
+             (fun row => "[" ++ String.intercalate "," row ++ "]"))
+      -- the kernel rows, ONE key per matrix row, the gate verdict BESIDE
+      -- the outcome (the τ-isolating pattern from A5); row 4 goes through
+      -- the REAL thresholded gate (conf 55 < τ = 70 abstains)
+      ++ ", \"ag_kernel_row1\": " ++ agOutPair agS0 .oOp1 vAgHi
+      ++ ", \"ag_kernel_row1_gate\": " ++ optVerdict vAgHi
+      ++ ", \"ag_kernel_row2\": " ++ agOutPair agSBroke .oOp1 (some 0)
+      ++ ", \"ag_kernel_row3\": " ++ agOutPair agSNoPerm .oOp1 (some 0)
+      ++ ", \"ag_kernel_row4\": " ++ agOutPair agS0 .oOp1 vAgLo
+      ++ ", \"ag_kernel_row4_gate\": " ++ optVerdict vAgLo
+      ++ ", \"ag_kernel_row4_tau\": " ++ toString agCalib.τ
+      ++ ", \"ag_kernel_row5\": " ++ agOutPair agS0 .oJunk (some 0)
+      ++ ", \"ag_kernel_halted\": " ++ agOutPair agSHalted .oOp1 (some 0)
+      ++ ", \"ag_kernel_escalate\": "
+           ++ agOutPair agSApproval .oOp2 (some 0)
+      -- WRONG LOOP: τ = 70 at loop 5 vs the loop-0 response (conf 100 ≥
+      -- 70 — WOULD decide if the index were ignored); the kernel defers
+      ++ ", \"ag_kernel_wrong_loop\": " ++ agOutPair agS0 .oOp1 vAgWrong
+      ++ ", \"ag_kernel_wrong_loop_gate\": " ++ optVerdict vAgWrong
+      -- the timeout successor is REAL (the existential witness, [J6])
+      ++ ", \"ag_timeout_in_transition\": " ++ toString (decide
+           ((agentTransition agS0 .op1).any
+             (fun s' => s'.status == .unknown)))
+      ++ ", \"ag_confirm_unaffordable\": "
+           ++ agOutPair agSStuck .oConfirm (some 0)
+      -- the RUNS: all four counters OBSERVABLE + the final state row
+      ++ ", \"ag_run_all_defer\": " ++ agRec runAgDeferAll
+      ++ ", \"ag_run_all_execute\": " ++ agRec runAgExecAll
+      ++ ", \"ag_run_all_execute_conservation\": " ++ toString (decide
+           (runAgExecAll.state.spent + runAgExecAll.state.remaining
+             = runAgExecAll.state.initial))
+      ++ ", \"ag_run_mixed\": " ++ agRec runAgMixed
+      ++ ", \"ag_run_escalate_stops\": " ++ agRec runAgEscalate
+      ++ ", \"ag_run_halt_poor\": " ++ agRec runAgHaltPoor
+      ++ ", \"ag_run_halt_stuck\": " ++ agRec runAgHaltStuck
+      ++ ", \"ag_run_halt_absorbing\": " ++ agRec runAgAbsorb
+      ++ ", \"ag_run_retry\": " ++ agRec runAgRetry
+      ++ ", \"ag_run_confirm\": " ++ agRec runAgConfirm
+      ++ ", \"ag_run_differs\": " ++ toString (decide
+           (runAgRetry ≠ runAgConfirm))
+      -- the permission flags are RUN-CONSTANT (G6): the mixed run's
+      -- final state carries the grants unchanged
+      ++ ", \"ag_flags_mixed\": " ++ toString
+           [runAgMixed.state.perm1, runAgMixed.state.perm2,
+             runAgMixed.state.needApproval]
       ++ "}"
     IO.println j
     return 0
