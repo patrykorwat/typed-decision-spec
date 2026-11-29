@@ -143,7 +143,9 @@ matches the world — that gap stays empirical, like accuracy and ECE.
   non-vacuity witnesses as construction-time fields. Non-vacuity guards
   per the recorded discipline: the relation is inhabited, success and
   failure outcomes are both representable, a rejection witness exists.
-* **#27 (A3) — safety theorems**: CONFIRMED. `safe_actions_only` (every
+* **#27 (A3) — safety theorems**: CONFIRMED. `safe_actions_only`
+  (renamed to `interpreted_actions_admissible` by #40/A5 — it proves
+  admissibility of licensed actions, not safety) (every
   action the layer takes is a `SafeAction`), `all_successors_safe`
   (invariance: stepping through a safe action from an invariant state
   lands in an invariant state — the induction step of the safety argument),

@@ -2784,7 +2784,8 @@ def test_supervise_safety_golden() -> None:
                  for i, s in enumerate(SUP_STATES)]
     assert V["sup_safe"] == want_safe, (
         "sup_safe != admissible AND all-successors-invariant")
-    # -- safe_actions_only, computed per (state, observation): a DECIDED
+    # -- interpreted_actions_admissible (renamed from safe_actions_only in
+    # -- #40/A5), computed per (state, observation): a DECIDED
     #    action is admissible (demo_interpret_coherent), junk defers --
     want_da = [[(SUP_ADMISSIBLE[(s, SUP_INTERPRET[(s, o)])]
                  if SUP_INTERPRET[(s, o)] is not None else None)
@@ -2795,7 +2796,7 @@ def test_supervise_safety_golden() -> None:
                if c is not None]
     assert decided, "non-vacuity: the interpretation must decide somewhere"
     assert all(c is True for c in decided), (
-        "every decided action must be admissible (safe_actions_only)")
+        "every decided action must be admissible (interpreted_actions_admissible)")
     # -- strict types in the new keys (bool is a subclass of int) --
     for row in V["saf_all_successors"]:
         for flag in row:

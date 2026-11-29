@@ -451,7 +451,10 @@ validator (each malformed system raises).
 ## Supervisory layer, part 2 (A3): the safety theorems
 
 `TypedDecision/Supervise/Safety.lean` (#27) proves the three guarantees
-of the design note over the A2 domain. `safe_actions_only`: a DECIDED
+of the design note over the A2 domain. `interpreted_actions_admissible`
+(renamed from the overclaiming `safe_actions_only` in #40/A5 — the
+gate-free theorem proves ADMISSIBILITY, not safety; enforcement lives in
+`Supervise.Enforce`): a DECIDED
 (non-deferred) action is admissible — with the instantiation's
 coherence (`InterpretCoherent`: whatever `interpret` licenses is
 admissible) as an OBLIGATION, the mirror of `sel_min` on `ActResponse`;
@@ -828,7 +831,8 @@ question, not a contract property.
   recount (270 named declarations, zero `sorryAx`).
 * **v2.4** (2026-11-28, #27 A3): the safety theorems —
   `TypedDecision/Supervise/Safety.lean`: `safe_actions_only`
-  (`InterpretCoherent` as an instantiation obligation, demo
+  (renamed to `interpreted_actions_admissible` by #40/A5;
+  `InterpretCoherent` as an instantiation obligation, demo
   discharged), `all_successors_safe` (the invariance induction step,
   instantiated over the failure-carrying model), and
   `defer_on_uncertainty` — `gatedInterpret` carries the gate's `Option`
@@ -1002,7 +1006,8 @@ longer holds fails the build loudly instead of silently drifting.
   obligations as construction-time fields), `SafeAction`, the demo
   deploy pipeline with non-vacuity witnesses, `demoSafeB`/`demoSafe_iff`
 * `TypedDecision/Supervise/Safety.lean` — the safety theorems (A3,
-  #27): `safe_actions_only`, `all_successors_safe`,
+  #27): `interpreted_actions_admissible` (ex `safe_actions_only`,
+  renamed in #40/A5), `all_successors_safe`,
   `defer_on_uncertainty` (`gatedInterpret`), per-cause deferral mirrors,
   the demo instantiations incl. the gated rejection witness
 * `TypedDecision/Supervise/Exec.lean` — bounded execution and recovery

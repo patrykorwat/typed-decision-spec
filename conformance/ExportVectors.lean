@@ -373,7 +373,8 @@ def main (args : List String) : IO UInt32 := do
              allSupActions.map (fun a =>
                toString ((demoSystem.transition s a).all demoInvariantB))))
              |>.map (fun row => "[" ++ String.intercalate "," row ++ "]")) ++ "]")
-      -- safe_actions_only, computed per (state, observation): a DECIDED
+      -- interpreted_actions_admissible (renamed from safe_actions_only in
+      -- #40/A5), computed per (state, observation): a DECIDED
       -- action is admissible (demo_interpret_coherent), junk → null
       ++ ", \"saf_decided_admissible\": " ++ ("[" ++
            String.intercalate "," ((allSupStates.map (fun s =>

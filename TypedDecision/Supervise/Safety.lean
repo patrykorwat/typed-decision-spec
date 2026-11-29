@@ -9,7 +9,8 @@ Implements the #27 slice of the supervisory-layer design note
 (`TypedDecision.Supervise.Domain`). Three guarantees, each the mirror of
 an existing gate-family shape:
 
-* `safe_actions_only` — a DECIDED (non-deferred) action is admissible in
+* `interpreted_actions_admissible` (formerly `safe_actions_only`) —
+  a DECIDED (non-deferred) action is admissible in
   the current state. The generic statement takes the instantiation's
   coherence as an obligation (`InterpretCoherent`, the mirror of
   `sel_min` on `ActResponse`): a system whose interpretation licenses an
@@ -49,7 +50,7 @@ def supervise (D : DecisionSystem) (s : D.State) (o : D.Observation) :
     Option D.Action :=
   D.interpret s o
 
-/-! ## Theorem 1: `safe_actions_only` -/
+/-! ## Theorem 1: `interpreted_actions_admissible` -/
 
 /-- Coherence of an instantiation: whatever `interpret` licenses is
 admissible. This is an OBLIGATION on the instantiation (the mirror of
@@ -58,9 +59,13 @@ demo system discharges it below (`demo_interpret_coherent`). -/
 def InterpretCoherent (D : DecisionSystem) : Prop :=
   ∀ s o a, D.interpret s o = some a → D.admissible s a
 
-/-- `safe_actions_only`: a DECIDED (non-deferred) action is admissible in
+/-- `interpreted_actions_admissible` (renamed from the overclaiming
+`safe_actions_only` in #40/A5 — the subject is the gate-free
+`supervise = D.interpret`, so the theorem proves ADMISSIBILITY of
+licensed actions, not safety; safety enforcement lives in
+`Supervise.Enforce`): a DECIDED (non-deferred) action is admissible in
 the current state. -/
-theorem safe_actions_only (D : DecisionSystem) (s : D.State) (o : D.Observation)
+theorem interpreted_actions_admissible (D : DecisionSystem) (s : D.State) (o : D.Observation)
     (a : D.Action) (hc : InterpretCoherent D) (h : supervise D s o = some a) :
     D.admissible s a := hc s o a h
 
@@ -147,11 +152,12 @@ theorem demo_interpret_coherent : InterpretCoherent demoSystem := by
       | contradiction
       | (subst h; simp [demoAdmissible, demoAdmissibleB])
 
-/-- Demo `safe_actions_only`: a decided demo action is admissible. -/
-theorem demo_safe_actions_only (s : SysState) (o : SysObs) (a : SysAction)
+/-- Demo `interpreted_actions_admissible`: a decided demo action is
+admissible. -/
+theorem demo_interpreted_actions_admissible (s : SysState) (o : SysObs) (a : SysAction)
     (h : supervise demoSystem s o = some a) :
     demoSystem.admissible s a :=
-  safe_actions_only demoSystem s o a demo_interpret_coherent h
+  interpreted_actions_admissible demoSystem s o a demo_interpret_coherent h
 
 /-- Demo refusal witness: an uninterpretable proposal defers — the
 supervisor never fabricates an action from junk. -/
