@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r010",
+  "cluster_id": "tool-cluster-r04",
+  "distractor_tool": "vice_president_assumes_immediately",
+  "gold_tool": "vice_president_discharges",
+  "prompt": "Procedure tool-spec-inability (full text below) and the current state 'state-president-transmits-inability'. Choose the correct NEXT TOOL from the declared vocabulary ['vice_president_discharges', 'vice_president_assumes_immediately', 'congress_decides_within_21_days'].\n\n# Procedure: presidential inability (Amendment XXV, Sections 3 and 4)\n\nSource: https://www.archives.gov/founding-docs/amendments-11-27\nRetrieved: 2026-11-29\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"Whenever the President transmits to the President pro tempore of the Senate and the Speaker of the House of Representatives his written declaration that he is unable to discharge the powers and duties of his office, and until he transmits to them a written declaration to the contrary, such powers and duties shall be discharged by the Vice President as Acting President.\"\n\"[...] the Vice President shall immediately assume the powers and duties of the office as Acting President. Thereupon Congress shall decide the issue, assembling within forty-eight hours for that purpose if not in session. If the Congress, within twenty-one days after receipt of the latter written declaration, or, if Congress is not in session, within twenty-one days after Congress is required to assemble, determines by two-thirds vote of both Houses that the President is unable to discharge the powers and duties of his office, the Vice President shall continue to discharge the same as Acting President; otherwise, the President shall resume the powers and duties of his office.\"\n\nDerived next-step table:\n1. Once the President has transmitted his written declaration of inability (state-president-transmits-inability), the next step is vice_president_discharges (until a written declaration to the contrary, the powers and duties are discharged by the Vice President as Acting President).\n2. When the Vice President and a majority of the principal officers of the executive departments transmit their written declaration that the President is unable (state-vp-and-officers-transmit), the next step is vice_president_assumes_immediately.\n3. Once the conflicting declarations are before Congress (state-conflict-before-congress), the next step is congress_decides_within_21_days (Congress assembles within forty-eight hours and decides within twenty-one days by two-thirds vote of both Houses).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-inability"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-inability",
+  "split": "calibration",
+  "state": "state-president-transmits-inability",
+  "vocabulary": [
+    "vice_president_discharges",
+    "vice_president_assumes_immediately",
+    "congress_decides_within_21_days"
+  ]
+}

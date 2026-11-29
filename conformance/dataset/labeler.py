@@ -124,6 +124,44 @@ TOOL_RULE_TABLE = {
     ("tool-spec-gamma", "state-empty"): "fetch_records",
     ("tool-spec-gamma", "state-fetched"): "reconcile_totals",
     ("tool-spec-gamma", "state-reconciled"): "file_report",
+    # Real sourced procedure specs (R2 M2 batch 3): derived from verbatim
+    # public-domain excerpts embedded in the spec files under specs/.
+    ("tool-spec-bill-reconsideration", "state-presented-to-president"):
+        "sign_or_return_bill",
+    ("tool-spec-bill-reconsideration", "state-objections-entered"):
+        "proceed_to_reconsider",
+    ("tool-spec-bill-reconsideration", "state-reconsidered-two-thirds"):
+        "send_to_other_house",
+    ("tool-spec-amendment", "state-two-thirds-deem-necessary"):
+        "propose_amendments",
+    ("tool-spec-amendment", "state-two-thirds-state-applications"):
+        "call_proposing_convention",
+    ("tool-spec-amendment", "state-amendment-proposed"):
+        "ratify_three_fourths",
+    ("tool-spec-impeachment", "state-house-considering-impeachment"):
+        "house_impeachment_vote",
+    ("tool-spec-impeachment", "state-house-impeached"):
+        "senate_try_impeachment",
+    ("tool-spec-impeachment", "state-senate-sitting-for-trial"):
+        "convict_two_thirds_present",
+    ("tool-spec-inability", "state-president-transmits-inability"):
+        "vice_president_discharges",
+    ("tool-spec-inability", "state-vp-and-officers-transmit"):
+        "vice_president_assumes_immediately",
+    ("tool-spec-inability", "state-conflict-before-congress"):
+        "congress_decides_within_21_days",
+    ("tool-spec-contingent-election", "state-no-electoral-majority-president"):
+        "house_choose_immediately",
+    ("tool-spec-contingent-election", "state-house-choosing-president"):
+        "votes_by_states",
+    ("tool-spec-contingent-election", "state-no-electoral-majority-vice"):
+        "senate_choose_from_two",
+    ("tool-spec-bill-ten-days", "state-bill-presented"):
+        "await_return_within_ten_days",
+    ("tool-spec-bill-ten-days", "state-ten-days-elapsed-no-return"):
+        "record_law_as_if_signed",
+    ("tool-spec-bill-ten-days", "state-return-prevented-by-adjournment"):
+        "record_not_a_law",
 }
 
 

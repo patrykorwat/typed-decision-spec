@@ -209,6 +209,36 @@
       "cluster_id": "tool-cluster-gamma",
       "qtype": "tool",
       "split": "dev"
+    },
+    {
+      "cluster_id": "tool-cluster-r01",
+      "qtype": "tool",
+      "split": "dev"
+    },
+    {
+      "cluster_id": "tool-cluster-r02",
+      "qtype": "tool",
+      "split": "test"
+    },
+    {
+      "cluster_id": "tool-cluster-r03",
+      "qtype": "tool",
+      "split": "test"
+    },
+    {
+      "cluster_id": "tool-cluster-r04",
+      "qtype": "tool",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "tool-cluster-r05",
+      "qtype": "tool",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "tool-cluster-r06",
+      "qtype": "tool",
+      "split": "dev"
     }
   ],
   "generated_by": "conformance/dataset/gen_mapping.py",

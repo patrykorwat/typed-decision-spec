@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r009",
+  "cluster_id": "tool-cluster-r03",
+  "distractor_tool": "house_impeachment_vote",
+  "gold_tool": "convict_two_thirds_present",
+  "prompt": "Procedure tool-spec-impeachment (full text below) and the current state 'state-senate-sitting-for-trial'. Choose the correct NEXT TOOL from the declared vocabulary ['house_impeachment_vote', 'senate_try_impeachment', 'convict_two_thirds_present'].\n\n# Procedure: impeachment and conviction (Article I, Section 2, clause 5; Section 3, clause 6)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-29\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"The House of Representatives shall chuse their Speaker and other Officers; and shall have the sole Power of Impeachment.\"\n\"The Senate shall have the sole Power to try all Impeachments. When sitting for that Purpose, they shall be on Oath or Affirmation. When the President of the United States is tried, the Chief Justice shall preside: And no Person shall be convicted without the Concurrence of two thirds of the Members present.\"\n\nDerived next-step table:\n1. While the House is considering impeachment under its sole Power of Impeachment (state-house-considering-impeachment), the next step is house_impeachment_vote.\n2. Once the House has impeached (state-house-impeached), the next step is senate_try_impeachment (the Senate's sole Power to try all Impeachments).\n3. While the Senate is sitting for that Purpose (state-senate-sitting-for-trial), the next step is convict_two_thirds_present (no Person is convicted without the Concurrence of two thirds of the Members present).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-impeachment"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-impeachment",
+  "split": "test",
+  "state": "state-senate-sitting-for-trial",
+  "vocabulary": [
+    "house_impeachment_vote",
+    "senate_try_impeachment",
+    "convict_two_thirds_present"
+  ]
+}

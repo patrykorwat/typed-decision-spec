@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r006",
+  "cluster_id": "tool-cluster-r02",
+  "distractor_tool": "propose_amendments",
+  "gold_tool": "ratify_three_fourths",
+  "prompt": "Procedure tool-spec-amendment (full text below) and the current state 'state-amendment-proposed'. Choose the correct NEXT TOOL from the declared vocabulary ['propose_amendments', 'call_proposing_convention', 'ratify_three_fourths'].\n\n# Procedure: proposal and ratification of amendments (Article V)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-29\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"The Congress, whenever two thirds of both Houses shall deem it necessary, shall propose Amendments to this Constitution, or, on the Application of the Legislatures of two thirds of the several States, shall call a Convention for proposing Amendments, which, in either Case, shall be valid to all Intents and Purposes, as Part of this Constitution, when ratified by the Legislatures of three fourths of the several States, or by Conventions in three fourths thereof, as the one or the other Mode of Ratification may be proposed by the Congress\"\n\nDerived next-step table:\n1. While Congress is in the state-two-thirds-deem-necessary (two thirds of both Houses deem an amendment necessary), the next step is propose_amendments.\n2. While the legislatures of two thirds of the several States have submitted their application (state-two-thirds-state-applications), the next step is call_proposing_convention.\n3. While an amendment stands state-amendment-proposed (by either route), the next step is ratify_three_fourths (ratification by the legislatures of three fourths of the several States, or by Conventions in three fourths thereof).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-amendment"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-amendment",
+  "split": "test",
+  "state": "state-amendment-proposed",
+  "vocabulary": [
+    "propose_amendments",
+    "call_proposing_convention",
+    "ratify_three_fourths"
+  ]
+}

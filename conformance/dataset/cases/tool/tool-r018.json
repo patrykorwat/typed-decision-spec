@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r018",
+  "cluster_id": "tool-cluster-r06",
+  "distractor_tool": "await_return_within_ten_days",
+  "gold_tool": "record_not_a_law",
+  "prompt": "Procedure tool-spec-bill-ten-days (full text below) and the current state 'state-return-prevented-by-adjournment'. Choose the correct NEXT TOOL from the declared vocabulary ['await_return_within_ten_days', 'record_law_as_if_signed', 'record_not_a_law'].\n\n# Procedure: the ten-Days rule on presented bills (Article I, Section 7, clause 2)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-29\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"If any Bill shall not be returned by the President within ten Days (Sundays excepted) after it shall have been presented to him, the Same shall be a Law, in like Manner as if he had signed it, unless the Congress by their Adjournment prevent its Return, in which Case it shall not be a Law.\"\n\nDerived next-step table:\n1. While a presented bill sits with the President (state-bill-presented), the next step is await_return_within_ten_days (ten Days, Sundays excepted).\n2. Once ten Days have elapsed without a return (state-ten-days-elapsed-no-return), the next step is record_law_as_if_signed (the Same shall be a Law, in like Manner as if he had signed it).\n3. If the Congress by their Adjournment prevents the return within those ten Days (state-return-prevented-by-adjournment), the next step is record_not_a_law.\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-bill-ten-days"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-bill-ten-days",
+  "split": "dev",
+  "state": "state-return-prevented-by-adjournment",
+  "vocabulary": [
+    "await_return_within_ten_days",
+    "record_law_as_if_signed",
+    "record_not_a_law"
+  ]
+}
