@@ -758,6 +758,18 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.19** (2026-11-29, #41 — A6 design note, docs-only):
+  `docs/a6-execution-design.md` — decisions A6-D1–A6-D8 for end-to-end
+  nondeterministic execution (ONE supervised execution path — the raw
+  `runStep`/`boundedRun` bypass retires; constructive proposal binding
+  via state-dependent member-carrying schedules; `SupStep`/`SupTrace`
+  relational semantics over ALL modeled transitions with the
+  executor↔relation correspondence; initial invariant as a named
+  obligation with a single demo discharge site; executable recovery
+  policy returning PROPOSALS, not actions; frozen-impact declaration —
+  the `exec_*` keys re-derive through the new path with honestly
+  changed values). Judge audit before any code; slice breakdown
+  A6-D8 (executor / relation / recovery / closure).
 * **v2.18** (2026-11-29, #50 — budgeted-agent demonstrator): the
   working demo scenario is now a CONCRETE agent task. New module
   `TypedDecision/Supervise/Agent.lean` (design note
@@ -1270,6 +1282,12 @@ longer holds fails the build loudly instead of silently drifting.
 * `docs/budgeted-agent-demo-design.md` — the #50 design note (G1–G7,
   judge-audited FIX-FIRST; the three recorded kernel divergences from
   A5)
+* `docs/a6-execution-design.md` — the A6 design note (decisions
+  A6-D1–A6-D8: one supervised execution path, module relocation,
+  constructive proposal binding, `SupStep`/`SupTrace` relational
+  semantics with the executor correspondence, named initial-invariant
+  obligation, executable recovery policy, frozen-impact declaration,
+  slice breakdown; judge audit before code)
 * `docs/supervisory-enforcement-design.md` — the A5 design note
   (decisions E1–E8, judge-audited; resolutions recorded)
 * `TypedDecision/Supervise/Wire.lean` — the `SystemWire` index-table
