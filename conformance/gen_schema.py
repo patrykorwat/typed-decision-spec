@@ -316,13 +316,13 @@ def render_schema(d: dict) -> dict:
     integer = {"type": "integer"}
     defs["BoundedRunStep"] = {
         "type": "array",
-        "prefixItems": [dict(integer, minimum=0), dict(integer, minimum=0)],
+        "prefixItems": [dict(integer, minimum=0) for _ in range(4)],
         "items": False,
-        "minItems": 2,
-        "maxItems": 2,
-        "description": ("One bounded-run step: the bare "
-                        "[stateIndex, counterRemaining] pair — the "
-                        "execPair encoding of a boundedRun result."),
+        "minItems": 4,
+        "maxItems": 4,
+        "description": ("One bounded-run step record: the four-field "
+                        "[stateIndex, executed, deferred, rejected] — the "
+                        "enfPair encoding of a boundedRun result (A6-D7)."),
         "examples": sup["bounded_run_step"]["samples"],
     }
     defs["BoundedRunTrace"] = {
@@ -577,10 +577,10 @@ def render_ts(d: dict) -> str:
                             sup["supervised_verdict"]["fields"],
                             [sup["supervised_verdict"]["sample"],
                              sup["supervised_verdict"]["abstain_sample"]]) + "\n")
-    out.append("/** One bounded-run step: the bare [stateIndex,\n"
-               " *  counterRemaining] pair (the execPair encoding of a\n"
-               " *  boundedRun result). */\n"
-               "export type BoundedRunStep = [number, number];")
+    out.append("/** One bounded-run step record: the four-field\n"
+               " *  [stateIndex, executed, deferred, rejected] (the enfPair\n"
+               " *  encoding of a boundedRun result, A6-D7). */\n"
+               "export type BoundedRunStep = [number, number, number, number];")
     out.append("/** A bounded-run trace: state indices >= 0, the start\n"
                " *  state included (length = budget + 1). */\n"
                "export type BoundedRunTrace = number[];")

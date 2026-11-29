@@ -173,19 +173,26 @@ def main (args : List String) : IO UInt32 := do
       match gatedInterpret demoSystem SysState.ready (SysObs.oDeploy, v) with
       | some a => toString (supActionIdx a)
       | none => "null"
-    -- the EXECUTION layer (A4): bounded runs over the demo system, every
-    -- value COMPUTED through the Exec-module definitions (boundedRun /
-    -- runStep / runTrace), zero literals — the runs are concrete terms
-    let runRecovery : SysState × Nat :=
-      boundedRun demoSystem SysState.failed (fun _ => SysObs.oRollback) 1
-    let runRetry : SysState × Nat :=
-      boundedRun demoSystem SysState.failed (fun _ => SysObs.oDeploy) 1
-    let runHold : SysState × Nat :=
-      boundedRun demoSystem SysState.ready (fun _ => SysObs.oHold) 5
-    let runDefer : SysState × Nat :=
-      boundedRun demoSystem SysState.failed (fun _ => SysObs.oDeploy) 5
+    -- the EXECUTION layer (A6): the runs go through the UNIFIED enforced
+    -- path — boundedRun consumes `enforce` and the REAL `demoGate` (the
+    -- pinned A5 calibration, Enforce.lean) over the PROPOSAL-BOUND demo
+    -- schedules — every value COMPUTED through the Exec-module
+    -- definitions, zero literals
+    let runRecovery : SafeRunResult demoSystem :=
+      boundedRun demoSystem demoSafetyChecker demoGate SysState.failed
+        demoRollbackSched 1
+    let runRetry : SafeRunResult demoSystem :=
+      boundedRun demoSystem demoSafetyChecker demoGate SysState.failed
+        demoDeploySched 1
+    let runHold : SafeRunResult demoSystem :=
+      boundedRun demoSystem demoSafetyChecker demoGate SysState.ready
+        demoHoldSched 5
+    let runDefer : SafeRunResult demoSystem :=
+      boundedRun demoSystem demoSafetyChecker demoGate SysState.failed
+        demoDeploySched 5
     let runTrace2 :=
-      runTrace demoSystem SysState.failed (fun _ => SysObs.oRollback) 2
+      runTrace demoSystem demoSafetyChecker demoGate SysState.failed
+        demoRollbackSched 2
     let execPair (r : SysState × Nat) : String :=
       "[" ++ toString (supStateIdx r.1) ++ "," ++ toString r.2 ++ "]"
     let optAct (o : Option SysAction) : String :=
@@ -217,28 +224,23 @@ def main (args : List String) : IO UInt32 := do
     -- safe, authorized — and the step really moves the state)
     let enfRecovery := enforceGated demoSystem demoSafetyChecker gateDec
       SysState.failed SysObs.oRollback
-    let runUnsafe : SysState × Nat :=
-      runStep demoSystem SysState.ready SysObs.oDeploy
     let pickHead : SysState := pick demoSystem SysState.ready SysAction.deploy
     let runEnfDeploy : SafeRunResult demoSystem :=
-      safeRun demoSystem demoSafetyChecker (fun _ => gateLoop calibDec lr5)
-        SysState.ready (fun _ => SysObs.oDeploy) 3
+      boundedRun demoSystem demoSafetyChecker (fun _ => gateLoop calibDec lr5)
+        SysState.ready demoDeploySched 3
     let runEnfHold : SafeRunResult demoSystem :=
-      safeRun demoSystem demoSafetyChecker gateDec
-        SysState.ready (fun _ => SysObs.oHold) 3
+      boundedRun demoSystem demoSafetyChecker gateDec
+        SysState.ready demoHoldSched 3
     -- the MIXED schedule: rejected, authorized, deferred — all three
-    -- safeRunCons arms AND the step-indexing in ONE run
-    let mixedSched : Nat → SysObs
-      | 0 => SysObs.oDeploy
-      | 1 => SysObs.oHold
-      | _ => SysObs.oJunk
+    -- safeRunCons arms AND the step-indexing in ONE run (the Enforce
+    -- module's own proposal-bound demoMixedSched)
     let runEnfMixed : SafeRunResult demoSystem :=
-      safeRun demoSystem demoSafetyChecker gateDec
-        SysState.ready mixedSched 3
+      boundedRun demoSystem demoSafetyChecker gateDec
+        SysState.ready demoMixedSched 3
     -- the ALL-DEFER run: the abstaining gate holds the state at scale
     let runEnfDeferAll : SafeRunResult demoSystem :=
-      safeRun demoSystem demoSafetyChecker gateAbove
-        SysState.ready (fun _ => SysObs.oDeploy) 3
+      boundedRun demoSystem demoSafetyChecker gateAbove
+        SysState.ready demoDeploySched 3
     let enfOut (s : SysState) (o : SupervisedOutcome demoSystem s) : String :=
       match o with
       | .authorized _ => "\"authorized\""
@@ -538,24 +540,30 @@ def main (args : List String) : IO UInt32 := do
                | some a => toString (demoAdmissibleB s a)
                | none => "null")))
              |>.map (fun row => "[" ++ String.intercalate "," row ++ "]")) ++ "]")
-      -- the EXECUTION layer (A4): every verdict COMPUTED through the
-      -- Exec-module definitions (boundedRun / runStep / runTrace), zero
-      -- literals — the runs are concrete terms over the demo system
-      ++ ", \"exec_recovery_run\": " ++ execPair runRecovery
-      ++ ", \"exec_retry_run\": " ++ execPair runRetry
-      -- NO-SILENT-RETRY: the two runs differ, computed over the REAL
-      -- boundedRun (the executable twin of demo_recovery_differs_from_retry)
-      ++ ", \"exec_recovery_differs\": " ++ toString (decide (runRecovery ≠ runRetry))
+      -- the EXECUTION layer (A6): every run COMPUTED through the unified
+      -- enforced path (boundedRun → enforce → gatedInterpret → check) on
+      -- the REAL demoGate — zero literals. Shape: [state, executed,
+      -- deferred, rejected] (A6-D7's four-field run schema)
+      ++ ", \"exec_recovery_run\": " ++ enfPair runRecovery
+      ++ ", \"exec_retry_run\": " ++ enfPair runRetry
+      -- NO-SILENT-RETRY: the two runs differ over the REAL boundedRun
+      -- (the executable twin of demo_recovery_differs_from_retry),
+      -- field-wise on ALL FOUR fields
+      ++ ", \"exec_recovery_differs\": " ++ toString (decide
+           (runRecovery.state ≠ runRetry.state
+             ∨ runRecovery.executed ≠ runRetry.executed
+             ∨ runRecovery.deferred ≠ runRetry.deferred
+             ∨ runRecovery.rejected ≠ runRetry.rejected))
       -- the failed step cannot re-execute: the deploy observation licenses
       -- NOTHING in the failure state (the structural cause of the deferral)
       ++ ", \"exec_deploy_not_licensed\": " ++ optAct
            (demoSystem.interpret SysState.failed SysObs.oDeploy)
       -- the bounded run REACHING its bound: one action per hold step,
-      -- final count = budget = 5, final state = ready (hold loops)
-      ++ ", \"exec_hold_budget\": " ++ execPair runHold
+      -- executed = budget = 5, final state = ready (hold loops)
+      ++ ", \"exec_hold_budget\": " ++ enfPair runHold
       -- the DEFER-ONLY run: every step defers (deploy not licensed from
-      -- failed), the state is HELD and nothing executes (count 0 < budget 5)
-      ++ ", \"exec_defer_budget\": " ++ execPair runDefer
+      -- failed), the state is HELD and nothing executes (deferred = budget 5)
+      ++ ", \"exec_defer_budget\": " ++ enfPair runDefer
       -- the trace of visited states (start included): failed -> ready ->
       -- ready — the rollback step executes, the second step defers
       ++ ", \"exec_runtrace\": " ++ toString (runTrace2.map supStateIdx)
@@ -563,7 +571,7 @@ def main (args : List String) : IO UInt32 := do
       -- INVARIANCE computed: the hold-schedule run from the invariant
       -- `ready` ends in an invariant state (the executable face of
       -- demo_boundedRun_invariant)
-      ++ ", \"exec_invariant_final\": " ++ toString (demoInvariantB runHold.1)
+      ++ ", \"exec_invariant_final\": " ++ toString (demoInvariantB runHold.state)
       -- the LICENSED RECOVERY PATH from `failed`: the observation is in the
       -- failure state's proposal vocabulary, licenses rollback, and the
       -- transition set reaches the invariant `ready`
@@ -577,14 +585,13 @@ def main (args : List String) : IO UInt32 := do
       -- ready + oDeploy under the DECIDED gate (calibDec at loop 5, the
       -- boundary): the gate verdict is exported BESIDE the outcome so the
       -- mirror can assert the gate really decided; the outcome is
-      -- REJECTED and the refused action travels; the unenforced executor
-      -- really executes the same proposal (the before/after pair) and
-      -- the failure successor grounds the refusal
+      -- REJECTED and the refused action travels; the pick-level head
+      -- resolution and the failure successor ground the refusal (the
+      -- raw unenforced executor is retired — A6-D1)
       ++ ", \"enf_verdict\": " ++ optVerdict vDec
       ++ ", \"enf_deploy_ready\": " ++ enfOut SysState.ready enfDeploy
       ++ ", \"enf_deploy_ready_action\": " ++ enfAct SysState.ready enfDeploy
       ++ ", \"enf_deploy_gated_licensed\": " ++ gi vDec
-      ++ ", \"enf_unenforced_executes\": " ++ execPair runUnsafe
       ++ ", \"enf_pick_head\": " ++ toString (supStateIdx pickHead)
       ++ ", \"enf_failure_in_relation\": " ++ toString (decide
            (SysState.failed ∈ demoSystem.transition SysState.ready

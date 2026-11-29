@@ -1042,19 +1042,31 @@
         {
           "type": "integer",
           "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0
         }
       ],
       "items": false,
-      "minItems": 2,
-      "maxItems": 2,
-      "description": "One bounded-run step: the bare [stateIndex, counterRemaining] pair — the execPair encoding of a boundedRun result.",
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "One bounded-run step record: the four-field [stateIndex, executed, deferred, rejected] — the enfPair encoding of a boundedRun result (A6-D7).",
       "examples": [
         [
           0,
-          1
+          1,
+          0,
+          0
         ],
         [
           3,
+          0,
+          1,
           0
         ]
       ]

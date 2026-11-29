@@ -651,10 +651,10 @@ def test_schema_artifacts_fresh() -> None:
             inst, "SupervisedVerdict", schema_doc)
         assert errs, f"schema ACCEPTED an invalid verdict ({label})"
     step_negatives = [
-        ("wrong-arity run step (short)", [0]),
-        ("wrong-arity run step (long)", [0, 1, 2]),
-        ("negative index in a run step", [-1, 0]),
-        ("boolean index in a run step", [True, 0]),
+        ("wrong-arity run step (short)", [0, 0, 0]),
+        ("wrong-arity run step (long)", [0, 1, 2, 3, 4]),
+        ("negative index in a run step", [-1, 0, 0, 0]),
+        ("boolean index in a run step", [True, 0, 0, 0]),
     ]
     for label, inst in step_negatives:
         errs = gen_schema.validate_against_def(
@@ -2837,8 +2837,9 @@ def test_supervise_safety_golden() -> None:
 # HOLDS the state in place and executes nothing; a decided action executes
 # through the HEAD of the successor list (the pinned resolution rule); the
 # run carries the number of EXECUTED actions (deferrals count nothing).
-# The frozen exec_* keys pin the Lean side (computed through boundedRun /
-# runStep / runTrace in ExportVectors.lean, never a literal).
+# The frozen exec_* keys pin the Lean side (computed through the UNIFIED
+# enforced path — boundedRun -> enforce -> gatedInterpret -> check — in
+# ExportVectors.lean, never a literal).
 
 def _mirror_pick(state, action):
     """Head resolution of the transition relation (mirror of pick): a
@@ -2849,45 +2850,30 @@ def _mirror_pick(state, action):
     return succ[0] if succ else state
 
 
-def _mirror_run_step(state, obs):
-    """One supervised step (mirror of runStep): deferral holds the state
-    and executes nothing (count 0); a decided action executes (count 1)."""
-    action = SUP_INTERPRET[(state, obs)]
-    if action is None:
-        return state, 0
-    return _mirror_pick(state, action), 1
-
-
-def _mirror_bounded_run(state, schedule, budget):
-    """Bounded run (mirror of boundedRun): at most `budget` steps, one
-    observation consumed per step from `schedule` (the only input stream
-    between steps — no untyped re-injection); returns (final state,
-    executed count)."""
-    count = 0
-    for t in range(budget):
-        state, executed = _mirror_run_step(state, schedule(t))
-        count += executed
-    return state, count
-
-
-def _mirror_run_trace(state, schedule, budget):
-    """The trace of visited states (mirror of runTrace): one entry per
-    step plus the initial state."""
-    trace = [state]
-    for t in range(budget):
-        state, _ = _mirror_run_step(state, schedule(t))
-        trace.append(state)
-    return trace
+def _exec_gate_verdict():
+    """The demo gate's verdict, computed by the mirror's OWN gateLoop
+    implementation (never transcribed): the pinned A5 demo calibration
+    (tau = 0, loop 0) against the loop-0 response of the zero readout
+    (raw 0, conf 100) — the boundary that decides EVERY step."""
+    return _mirror_gate_loop_payload(0, 0, 0, 0)
 
 
 def test_exec_golden() -> None:
-    """The A4 execution vectors: frozen == the independently computed
-    Python expectation, with the setup asserts that make each case
-    DISCRIMINATING (the retry deferral is caused by the STATE, not by the
-    observation; recovery is genuinely licensed), the budget-bound mirror
-    of `runSteps_le`, and strict types/bounds in both directions (bool is
-    a subclass of int and must be rejected)."""
-    # -- setup: the discriminators are real on the mirror tables --
+    """The A6 execution vectors: frozen == the independently computed
+    Python expectation, each run dispatched through the mirror's OWN
+    enforced pipeline (`_mirror_safe_run`: verdict dispatch -> gated
+    interpretation -> demo-safe check) on the demo gate's verdict, with
+    the setup asserts that make each case DISCRIMINATING (the retry
+    deferral is caused by the STATE, not by the observation; recovery is
+    genuinely licensed AND check-passing; the gate really decides), the
+    conservation mirror of `boundedRun_conservation` (the three counters
+    account for EVERY step exactly), and strict types/bounds in both
+    directions (bool is a subclass of int and must be rejected)."""
+    # -- setup: the demo gate REALLY decides (pinned tau=0, loop 0) --
+    verdict = _exec_gate_verdict()
+    assert verdict is not None and type(verdict) is int, (
+        "test setup: the demo gate must decide (tau=0 at its own loop)")
+    # -- the discriminators are real on the mirror tables --
     assert SUP_INTERPRET[("failed", "oDeploy")] is None, (
         "test setup: deploy must NOT be licensed from the failure state")
     assert SUP_INTERPRET[("ready", "oDeploy")] == "deploy", (
@@ -2895,16 +2881,23 @@ def test_exec_golden() -> None:
         "deferral is caused by the state, not by the observation")
     assert SUP_INTERPRET[("failed", "oRollback")] == "rollback", (
         "test setup: rollback IS licensed from failed — recovery is real")
+    assert _demo_safe("failed", "rollback") is True, (
+        "test setup: the recovery step must pass the checker (authorized)")
+    assert _demo_safe("ready", "deploy") is False, (
+        "test setup: deploy-from-ready must be REFUSED by the checker")
     # -- the failure->recovery step (one step, rollback schedule) --
-    recovery = _mirror_bounded_run("failed", lambda i: "oRollback", 1)
-    assert recovery == ("ready", 1), (
-        f"mirror recovery run != (ready, 1): {recovery}")
-    assert V["exec_recovery_run"] == [SUP_STATES.index("ready"), 1], (
+    recovery = _mirror_safe_run("failed", lambda i: "oRollback", 1,
+                                lambda i: verdict)
+    assert recovery == ("ready", 1, 0, 0), (
+        f"mirror recovery run != (ready, 1, 0, 0): {recovery}")
+    assert V["exec_recovery_run"] == [SUP_STATES.index("ready"), 1, 0, 0], (
         "frozen recovery run != independent expectation")
     # -- the uncontrolled retry: the failed step cannot re-execute --
-    retry = _mirror_bounded_run("failed", lambda i: "oDeploy", 1)
-    assert retry == ("failed", 0), f"mirror retry run != (failed, 0): {retry}"
-    assert V["exec_retry_run"] == [SUP_STATES.index("failed"), 0], (
+    retry = _mirror_safe_run("failed", lambda i: "oDeploy", 1,
+                             lambda i: verdict)
+    assert retry == ("failed", 0, 1, 0), (
+        f"mirror retry run != (failed, 0, 1, 0): {retry}")
+    assert V["exec_retry_run"] == [SUP_STATES.index("failed"), 0, 1, 0], (
         "frozen retry run != independent expectation")
     # -- NO-SILENT-RETRY: the two runs genuinely differ --
     assert recovery != retry, "no-silent-retry: the runs must differ"
@@ -2913,25 +2906,33 @@ def test_exec_golden() -> None:
         "deploy must license nothing in the failure state (the structural "
         "cause of the deferral)")
     # -- the bounded run REACHING its bound: one action per step --
-    hold = _mirror_bounded_run("ready", lambda i: "oHold", 5)
-    assert hold == ("ready", 5), f"mirror hold run != (ready, 5): {hold}"
-    assert V["exec_hold_budget"] == [SUP_STATES.index("ready"), 5], (
-        "frozen hold run != independent expectation (count must equal the "
-        "budget — the bound is real, not slack)")
+    hold = _mirror_safe_run("ready", lambda i: "oHold", 5, lambda i: verdict)
+    assert hold == ("ready", 5, 0, 0), f"mirror hold run != (ready, 5, 0, 0): {hold}"
+    assert V["exec_hold_budget"] == [SUP_STATES.index("ready"), 5, 0, 0], (
+        "frozen hold run != independent expectation (executed must equal "
+        "the budget — the bound is real, not slack)")
     # -- the DEFER-ONLY run: abstention holds the state at budget scale --
-    defer5 = _mirror_bounded_run("failed", lambda i: "oDeploy", 5)
-    assert defer5 == ("failed", 0), (
-        f"mirror defer run != (failed, 0): {defer5}")
-    assert V["exec_defer_budget"] == [SUP_STATES.index("failed"), 0]
-    # -- BUDGET THEOREM mirror (runSteps_le): executed <= budget, and the
-    #    count is never negative (the budget invariant is Nat) --
-    for (st, cnt), budget in ((recovery, 1), (retry, 1), (hold, 5),
-                              (defer5, 5)):
-        assert 0 <= cnt <= budget, (
-            f"budget invariant violated: count {cnt} outside [0, {budget}]")
+    defer5 = _mirror_safe_run("failed", lambda i: "oDeploy", 5,
+                              lambda i: verdict)
+    assert defer5 == ("failed", 0, 5, 0), (
+        f"mirror defer run != (failed, 0, 5, 0): {defer5}")
+    assert V["exec_defer_budget"] == [SUP_STATES.index("failed"), 0, 5, 0]
+    # -- CONSERVATION mirror (boundedRun_conservation): the counters
+    #    account for EVERY step exactly (stronger than a bound) --
+    for run, budget in ((recovery, 1), (retry, 1), (hold, 5), (defer5, 5)):
+        assert run[1] + run[2] + run[3] == budget, (
+            f"conservation violated: {run} at budget {budget}")
+        assert all(0 <= c <= budget for c in run[1:]), (
+            f"counter outside [0, budget={budget}]: {run}")
     # -- the trace: start + one entry per step; step 1 executes (rollback),
     #    step 2 defers (rollback not licensed from ready) --
-    trace = _mirror_run_trace("failed", lambda i: "oRollback", 2)
+    st = "failed"
+    trace = [st]
+    for _ in range(2):
+        tag, action = _mirror_enforce(st, "oRollback", verdict)
+        if tag == "authorized":
+            st = _mirror_pick(st, action)
+        trace.append(st)
     assert trace == ["failed", "ready", "ready"], (
         f"mirror trace != [failed, ready, ready]: {trace}")
     assert V["exec_runtrace"] == [SUP_STATES.index(s) for s in trace], (
@@ -2960,20 +2961,20 @@ def test_exec_golden() -> None:
         "the recovery path must land in an invariant state")
     # -- strict types and bounds in BOTH directions (bool is a subclass
     #    of int and must be rejected; state indices in vocabulary;
-    #    counts within their pinned budgets) --
+    #    counters within their pinned budgets) --
     budgets = {"exec_recovery_run": 1, "exec_retry_run": 1,
                "exec_hold_budget": 5, "exec_defer_budget": 5}
     for k, b in budgets.items():
-        pair = V[k]
-        assert (type(pair) is list and len(pair) == 2
-                and type(pair[0]) is int and type(pair[1]) is int), (
-            f"{k} entries must be strict ints: {pair!r}")
-        assert type(pair[0]) is not bool and type(pair[1]) is not bool, (
-            f"{k} must reject bools: {pair!r}")
-        assert 0 <= pair[0] < len(SUP_STATES), (
-            f"{k} state index out of vocabulary: {pair!r}")
-        assert 0 <= pair[1] <= b, (
-            f"{k} count outside [0, budget={b}]: {pair!r}")
+        rec = V[k]
+        assert (type(rec) is list and len(rec) == 4
+                and all(type(x) is int for x in rec)), (
+            f"{k} entries must be strict ints: {rec!r}")
+        assert all(type(x) is not bool for x in rec), (
+            f"{k} must reject bools: {rec!r}")
+        assert 0 <= rec[0] < len(SUP_STATES), (
+            f"{k} state index out of vocabulary: {rec!r}")
+        assert all(0 <= c <= b for c in rec[1:]), (
+            f"{k} counter outside [0, budget={b}]: {rec!r}")
     for k in ("exec_recovery_differs", "exec_invariant_final"):
         assert type(V[k]) is bool, f"{k} must be a strict bool: {V[k]!r}"
     assert type(V["exec_runtrace_length"]) is int, (
@@ -3053,11 +3054,12 @@ def test_enforce_golden() -> None:
     """The A5 enforcement vectors: frozen == the independently computed
     Python expectation, with the decisive case fully grounded — ONE bound
     verdict from the real gate mirror, four setup asserts (the gate
-    decided; the bridge licenses deploy; the UNENFORCED executor really
-    executes the same proposal; the failure successor is in the modeled
-    relation), the reject-vs-defer discriminator, the non-vacuous run
-    pair (every step rejected vs every step executed), and strict types
-    (bool rejected where ints are expected)."""
+    decided; the bridge licenses deploy; the pick-level head resolution
+    lands where the unenforced executor WOULD have gone — the raw
+    executor itself is retired by A6-D1; the failure successor is in the
+    modeled relation), the reject-vs-defer discriminator, the non-vacuous
+    run pair (every step rejected vs every step executed), and strict
+    types (bool rejected where ints are expected)."""
     eng = ReferenceEngine(V["state"])
     conf5 = eng.conf_at(5)
     raw5 = eng.raw_at(5)
@@ -3074,14 +3076,11 @@ def test_enforce_golden() -> None:
     assert _gated_interpret("ready", "oDeploy", verdict) == "deploy", (
         "test setup: the gated bridge must license deploy")
     assert V["enf_deploy_gated_licensed"] == SUP_ACTIONS.index("deploy")
-    # -- (c) the UNENFORCED executor really executes the same proposal --
-    unenforced = _mirror_run_step("ready", "oDeploy")
-    want_unenforced = (_mirror_pick("ready", "deploy"), 1)
-    assert unenforced == want_unenforced, (
-        f"mirror unenforced step != {want_unenforced}")
-    assert V["enf_unenforced_executes"] == [
-        SUP_STATES.index(want_unenforced[0]), 1], (
-        "the unenforced executor must really execute (before/after pair)")
+    # -- (c) the head resolution (the pick-level before/after contrast:
+    #    the raw unenforced executor is RETIRED by A6-D1 — the pick head
+    #    is where the unsafe proposal WOULD have landed) --
+    want_unenforced = _mirror_pick("ready", "deploy")
+    assert want_unenforced == "deploying"
     assert V["enf_pick_head"] == SUP_STATES.index("deploying"), (
         "the head resolution lands in deploying — the refusal is grounded "
         "in the modeled FAILURE successor, not in the head")
@@ -3214,9 +3213,6 @@ def test_enforce_golden() -> None:
     assert 0 <= V["enf_pick_head"] < len(SUP_STATES)
     assert 0 <= V["enf_verdict"] < 2, (
         "the binary argmax payload must index the declared vocabulary")
-    pair = V["enf_unenforced_executes"]
-    assert (type(pair) is list and len(pair) == 2
-            and all(type(x) is int and type(x) is not bool for x in pair))
     for k in ("enf_safeRun_deploy", "enf_safeRun_hold"):
         row = V[k]
         assert (type(row) is list and len(row) == 4

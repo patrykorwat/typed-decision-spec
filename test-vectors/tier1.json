@@ -421,12 +421,16 @@
   ],
   "exec_defer_budget": [
     3,
+    0,
+    5,
     0
   ],
   "exec_deploy_not_licensed": null,
   "exec_hold_budget": [
     0,
-    5
+    5,
+    0,
+    0
   ],
   "exec_invariant_final": true,
   "exec_recovery_differs": true,
@@ -440,10 +444,14 @@
   ],
   "exec_recovery_run": [
     0,
-    1
+    1,
+    0,
+    0
   ],
   "exec_retry_run": [
     3,
+    0,
+    1,
     0
   ],
   "exec_runtrace": [
@@ -456,10 +464,6 @@
   "enf_deploy_ready": "rejected",
   "enf_deploy_ready_action": "deploy",
   "enf_deploy_gated_licensed": 1,
-  "enf_unenforced_executes": [
-    1,
-    1
-  ],
   "enf_pick_head": 1,
   "enf_failure_in_relation": true,
   "enf_hold_authorized": "authorized",
@@ -1150,5 +1154,5 @@
     "rejected",
     "op1"
   ],
-  "vectors_sha256": "dcc00242a4e48f6f08b24104242906c258608537b6b7726ce19394f34a19ca52"
+  "vectors_sha256": "1210d33ac770722c74788ce783c5a5254487fd2d154812f3bc7a036d1db133ef"
 }

@@ -662,7 +662,7 @@ def agentRun (gate : AgentObs → Decision) (s0 : AgentState)
     else agentRunStep r (schedule t) (gate (schedule t))
 
 /-- The step equation of `agentRun` (rfl-pinned, mirror of
-`boundedRun_state`/`boundedRun_count`). -/
+`boundedRun_state`). -/
 theorem agentRun_step_eq (gate : AgentObs → Decision) (s0 : AgentState)
     (schedule : Nat → AgentObs) (t : Nat) :
     agentRun gate s0 schedule (t + 1)

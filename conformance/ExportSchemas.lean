@@ -1,6 +1,7 @@
 import TypedDecision.Loop
 import TypedDecision.QTypes
 import TypedDecision.Supervise.Wire
+import TypedDecision.Supervise.Enforce
 
 /-!
 # Contract-schema export (issue #30: Lean as the single source)
@@ -394,17 +395,18 @@ def verdictEntry (decided abstain : Decision) : String :=
        | some a => toString (supActionIdx a) | none => "null") ++ "}")
   ++ "}"
 
-/-- One bounded-run step on the WIRE: the bare `[stateIndex,
-counterRemaining]` pair (the `execPair` encoding of a `boundedRun`
-result — the frozen `exec_*_run` keys). -/
-def runStepJson (r : SysState × Nat) : String :=
-  "[" ++ toString (supStateIdx r.1) ++ "," ++ toString r.2 ++ "]"
+/-- One bounded-run step on the WIRE: the four-field `[stateIndex,
+executed, deferred, rejected]` record (the `enfPair` encoding of a
+`boundedRun` result — the frozen `exec_*_run` keys, A6-D7 schema). -/
+def runStepJson (r : SafeRunResult demoSystem) : String :=
+  "[" ++ toString (supStateIdx r.state) ++ "," ++ toString r.executed
+    ++ "," ++ toString r.deferred ++ "," ++ toString r.rejected ++ "]"
 
 /-- The `BoundedRunStep` descriptor: a non-object def (the `CostEntry`
 precedent — shape in the generator), with the samples computed from the
 same demo runs as the frozen `exec_recovery_run` / `exec_retry_run`. -/
-def runStepEntry (recovery retry : SysState × Nat) : String :=
-  "{" ++ member "kind" (qs "run_step_pair")
+def runStepEntry (recovery retry : SafeRunResult demoSystem) : String :=
+  "{" ++ member "kind" (qs "run_step_record")
   ++ ", " ++ member "samples"
     ("[" ++ runStepJson recovery ++ ", " ++ runStepJson retry ++ "]")
   ++ "}"
@@ -438,13 +440,19 @@ def main (_args : List String) : IO UInt32 := do
   let verdictDecided : Decision := gateLoop ⟨QType.choice, 50, 5, by decide⟩ lr5
   let verdictAbstain : Decision := gateLoop ⟨QType.choice, 51, 5, by decide⟩ lr5
   -- the EXEC shapes' demo runs: the SAME `boundedRun` / `runTrace` call
-  -- sites the frozen `exec_*` keys export (recovery licenses rollback
-  -- from failed; the retry defers — deploy is not licensed there)
-  let runRecovery : SysState × Nat :=
-    boundedRun demoSystem SysState.failed (fun _ => SysObs.oRollback) 1
-  let runRetry : SysState × Nat :=
-    boundedRun demoSystem SysState.failed (fun _ => SysObs.oDeploy) 1
-  let runTrace2 := runTrace demoSystem SysState.failed (fun _ => SysObs.oRollback) 2
+  -- sites the frozen `exec_*` keys export (the UNIFIED enforced path:
+  -- boundedRun consumes `enforce` + the REAL `demoGate` over the
+  -- proposal-bound demo schedules — recovery licenses rollback from
+  -- failed; the retry defers — deploy is not licensed there)
+  let runRecovery : SafeRunResult demoSystem :=
+    boundedRun demoSystem demoSafetyChecker demoGate SysState.failed
+      demoRollbackSched 1
+  let runRetry : SafeRunResult demoSystem :=
+    boundedRun demoSystem demoSafetyChecker demoGate SysState.failed
+      demoDeploySched 1
+  let runTrace2 :=
+    runTrace demoSystem demoSafetyChecker demoGate SysState.failed
+      demoRollbackSched 2
   let j :=
     "{" ++ member "source" (qs "conformance/ExportSchemas.lean")
     ++ ", " ++ member "note"

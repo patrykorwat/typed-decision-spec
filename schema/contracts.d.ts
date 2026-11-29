@@ -178,10 +178,10 @@ export interface SupervisedVerdict {
   action: number | null;
 }
 
-/** One bounded-run step: the bare [stateIndex,
- *  counterRemaining] pair (the execPair encoding of a
- *  boundedRun result). */
-export type BoundedRunStep = [number, number];
+/** One bounded-run step record: the four-field
+ *  [stateIndex, executed, deferred, rejected] (the enfPair
+ *  encoding of a boundedRun result, A6-D7). */
+export type BoundedRunStep = [number, number, number, number];
 /** A bounded-run trace: state indices >= 0, the start
  *  state included (length = budget + 1). */
 export type BoundedRunTrace = number[];
