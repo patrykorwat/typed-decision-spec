@@ -61,14 +61,14 @@ theorem binConf_is_top (p : Nat) (hp : p ≤ 100) :
     max p (100 - p) = [p, 100 - p][if 50 ≤ p then 0 else 1]! := by
   by_cases h50 : 50 ≤ p
   · have hmax : max p (100 - p) = p := Nat.max_eq_left (by omega)
-    rw [hmax, if_pos h50]
+    rw [hmax, ite_eq_left h50]
     rfl
   · have hmax : max p (100 - p) = 100 - p := Nat.max_eq_right (by omega)
-    rw [hmax, if_neg (by omega)]
+    rw [hmax, ite_eq_right (by omega)]
     rfl
 
 /-- probs[j]! ≤ conf for the binary shape, as a standalone lemma. -/
-theorem binConf_is_max (p : Nat) (hp : p ≤ 100) (j : Nat) (hj : j < [p, 100 - p].length) :
+theorem binConf_is_max (p : Nat) (_hp : p ≤ 100) (j : Nat) (hj : j < [p, 100 - p].length) :
     [p, 100 - p][j]! ≤ max p (100 - p) := by
   have h2 : [p, 100 - p].length = 2 := rfl
   have hjn : j < 2 := by omega
@@ -96,7 +96,7 @@ theorem binProbs_sum (p : Nat) (hp : p ≤ 100) : [p, 100 - p].sum = 100 := by
 /-- The binary distribution as a named export: `binProbsOf p hp = [p, 100-p]`.
 This is the shape the frozen vectors' `probs_trace` compares (the full
 per-loop distribution, not only the confidence). -/
-def binProbsOf (p : Nat) (hp : p ≤ 100) : List Pct := [p, 100 - p]
+def binProbsOf (p : Nat) (_hp : p ≤ 100) : List Pct := [p, 100 - p]
 
 /-- The exported distribution is a length-2 list summing to 100. -/
 theorem binProbsOf_sound (p : Nat) (hp : p ≤ 100) :
@@ -121,7 +121,7 @@ def binResponseOf (p : Nat) (hp : p ≤ 100) : Response :=
     argmax_mem := by
       by_cases h50 : 50 ≤ p
       · simp [h50]
-      · simp only [if_neg (by omega)]
+      · simp only [ite_eq_right (by omega)]
         simp
     argmax_is_max := by
       intro j hj
@@ -276,7 +276,7 @@ def gateCalib (c : Calib) (ty : QType) (t : Nat) (r : Response) : Decision :=
 theorem wrong_loop_never_decides (c : Calib) (ty : QType) (t : Nat) (r : Response)
     (h : c.loopIdx ≠ t) : gateCalib c ty t r = none := by
   simp only [gateCalib]
-  exact if_neg (fun hc => h hc.2)
+  exact ite_eq_right (fun hc => h hc.2)
 
 /-- Wrong question type: the calibration does not apply (mirror of the
 wrong-loop refusal — the conjunctive condition has TWO guards, both
@@ -284,7 +284,7 @@ proved). -/
 theorem wrong_type_never_decides (c : Calib) (ty : QType) (t : Nat) (r : Response)
     (h : c.qtype ≠ ty) : gateCalib c ty t r = none := by
   simp only [gateCalib]
-  exact if_neg (fun hc => h hc.1)
+  exact ite_eq_right (fun hc => h hc.1)
 
 /-- Below the calibration's own threshold: no decision (the bound call
 site falls through to `gate`, which defers by `gate_conforming`). -/
@@ -293,9 +293,9 @@ theorem gateCalib_defers_below (c : Calib) (ty : QType) (t : Nat) (r : Response)
   have hC := gate_conforming
   simp only [gateCalib]
   by_cases hcond : c.qtype = ty ∧ c.loopIdx = t
-  · rw [if_pos hcond]
+  · rw [ite_eq_left hcond]
     exact hC.1 ty r c.τ h
-  · rw [if_neg hcond]
+  · rw [ite_eq_right hcond]
 
 /-- The deciding path: at the calibration's OWN type and loop, with
 confidence at or above τ, the gate decides with the argmax as payload. -/
@@ -303,9 +303,9 @@ theorem gateCalib_decides (c : Calib) (ty : QType) (t : Nat) (r : Response)
     (hty : c.qtype = ty) (hloop : c.loopIdx = t) (hdec : c.τ ≤ r.conf) :
     gateCalib c ty t r = some r.argmax := by
   simp only [gateCalib]
-  rw [if_pos ⟨hty, hloop⟩]
+  rw [ite_eq_left ⟨hty, hloop⟩]
   simp only [gate, gateP, decide_eq_true_eq]
-  rw [if_pos hdec]
+  rw [ite_eq_left hdec]
 
 /-- No calibration record, no decision — the engine refuses instead of
 guessing a threshold (same refusal class as refusing a quantized
@@ -361,14 +361,14 @@ decide on a response whose OWN loop index differs. -/
 theorem wrong_loop_structural (c : Calib) (lr : LoopResponse)
     (h : c.loopIdx ≠ lr.loopIdx) : gateLoop c lr = none := by
   simp only [gateLoop]
-  exact if_neg (fun hc => h hc.2)
+  exact ite_eq_right (fun hc => h hc.2)
 
 /-- Structural twin of `wrong_type_never_decides`: a calibration cannot
 decide on a response of a DIFFERENT question type. -/
 theorem wrong_type_structural (c : Calib) (lr : LoopResponse)
     (h : c.qtype ≠ lr.qtype) : gateLoop c lr = none := by
   simp only [gateLoop]
-  exact if_neg (fun hc => h hc.1)
+  exact ite_eq_right (fun hc => h hc.1)
 
 /-- Structural twin of `gateCalib_defers_below`: the response's own
 confidence below the calibration's τ — no decision. -/
@@ -377,9 +377,9 @@ theorem gateLoop_defers_below (c : Calib) (lr : LoopResponse)
   have hC := gate_conforming
   simp only [gateLoop]
   by_cases hcond : c.qtype = lr.qtype ∧ c.loopIdx = lr.loopIdx
-  · rw [if_pos hcond]
+  · rw [ite_eq_left hcond]
     exact hC.1 lr.qtype lr.response c.τ h
-  · rw [if_neg hcond]
+  · rw [ite_eq_right hcond]
 
 /-- Structural twin of `gateCalib_decides`: own type, own loop, at or
 above τ — the gate decides with the argmax as payload. -/
@@ -388,9 +388,9 @@ theorem gateLoop_decides (c : Calib) (lr : LoopResponse)
     (hdec : c.τ ≤ lr.response.conf) :
     gateLoop c lr = some lr.response.argmax := by
   simp only [gateLoop]
-  rw [if_pos ⟨hty, hloop⟩]
+  rw [ite_eq_left ⟨hty, hloop⟩]
   simp only [gate, gateP, decide_eq_true_eq]
-  rw [if_pos hdec]
+  rw [ite_eq_left hdec]
 
 /-- The no-calibration refusal, structural layer: without a calibration
 record the bound response is never decided. -/

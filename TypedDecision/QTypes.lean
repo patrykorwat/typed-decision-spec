@@ -178,13 +178,13 @@ def noulResponseOf (p : Nat) (hp : p ≤ 100) : BinaryResponse :=
         len_declared := rfl
         conf_is_top := by
           by_cases h50 : 50 ≤ p
-          · rw [if_pos h50]; exact Nat.max_eq_left (by omega)
-          · rw [if_neg (by omega)]; exact Nat.max_eq_right (by omega)
+          · rw [ite_eq_left h50]; exact Nat.max_eq_left (by omega)
+          · rw [ite_eq_right (by omega)]; exact Nat.max_eq_right (by omega)
         argmax_mem := by
           by_cases h50 : 50 ≤ p
-          · rw [if_pos h50]; simp
+          · rw [ite_eq_left h50]; simp
           · have hl : ["YES", "NO"].length = 2 := rfl
-            rw [if_neg (by omega), hl]; omega
+            rw [ite_eq_right (by omega), hl]; omega
         argmax_is_max := by
           intro j hj
           have hl : [p, 100 - p].length = 2 := rfl
@@ -486,14 +486,14 @@ abstains regardless of the confidence (mirror of
 theorem gateScore_wrong_loop_never_decides (c : ScoreCalib) (r : ScoreResponse)
     (h : c.loopIdx ≠ r.confidenceLoopIdx) : gateScore c r = none := by
   simp only [gateScore]
-  exact if_neg (fun hc => h hc.1)
+  exact ite_eq_right (fun hc => h hc.1)
 
 /-- **Below the score threshold the gate abstains** (mirror of
 `gate_conforming` for the score contract). -/
 theorem gateScore_defers_below (c : ScoreCalib) (r : ScoreResponse)
     (h : r.confidence < c.τ) : gateScore c r = none := by
   simp only [gateScore]
-  exact if_neg (fun hc => Nat.not_le.mpr h hc.2)
+  exact ite_eq_right (fun hc => Nat.not_le.mpr h hc.2)
 
 /-- **The payload is the predicted VALUE** — at an honest call site
 (loop match) with the confidence admitting the threshold, the deciding
@@ -502,7 +502,7 @@ theorem gateScore_payload_is_value (c : ScoreCalib) (r : ScoreResponse)
     (hloop : c.loopIdx = r.confidenceLoopIdx) (hdec : c.τ ≤ r.confidence) :
     gateScore c r = some r.value := by
   simp only [gateScore]
-  rw [if_pos (by exact ⟨hloop, hdec⟩)]
+  rw [ite_eq_left (by exact ⟨hloop, hdec⟩)]
 
 def score30of40 : ScoreResponse :=
   { value := 30, confidence := 40, confidenceLoopIdx := 2,
@@ -738,14 +738,14 @@ def gateAct (c : ActCalib) (r : ActResponse) : Option String :=
 theorem gateAct_wrong_loop_never_decides (c : ActCalib) (r : ActResponse)
     (h : c.loopIdx ≠ r.confidenceLoopIdx) : gateAct c r = none := by
   simp only [gateAct]
-  exact if_neg (fun hc => h hc.1)
+  exact ite_eq_right (fun hc => h hc.1)
 
 /-- **Below the act threshold the gate abstains** (mirror of
 `gateScore_defers_below`). -/
 theorem gateAct_defers_below (c : ActCalib) (r : ActResponse)
     (h : r.confidence < c.τ) : gateAct c r = none := by
   simp only [gateAct]
-  exact if_neg (fun hc => Nat.not_le.mpr h hc.2)
+  exact ite_eq_right (fun hc => Nat.not_le.mpr h hc.2)
 
 /-- **The payload is the SELECTED ACTION** — at an honest call site the
 deciding gate returns the action identifier, never a cost and never the
@@ -754,7 +754,7 @@ theorem gateAct_payload_is_action (c : ActCalib) (r : ActResponse)
     (hloop : c.loopIdx = r.confidenceLoopIdx) (hdec : c.τ ≤ r.confidence) :
     gateAct c r = some r.selected := by
   simp only [gateAct]
-  rw [if_pos (by exact ⟨hloop, hdec⟩)]
+  rw [ite_eq_left (by exact ⟨hloop, hdec⟩)]
 
 /-- The selected action's own index is IN bounds — the non-vacuity
 guard for the `!`-indexed `sel_min`/`sel_first`: with `sel_mem` present
@@ -1078,14 +1078,14 @@ def gateTool (c : ToolCalib) (r : ToolResponse) : Option String :=
 theorem gateTool_wrong_loop_never_decides (c : ToolCalib) (r : ToolResponse)
     (h : c.loopIdx ≠ r.confidenceLoopIdx) : gateTool c r = none := by
   simp only [gateTool]
-  exact if_neg (fun hc => h hc.1)
+  exact ite_eq_right (fun hc => h hc.1)
 
 /-- **Below the tool threshold the gate abstains** (mirror of
 `gateAct_defers_below`). -/
 theorem gateTool_defers_below (c : ToolCalib) (r : ToolResponse)
     (h : r.confidence < c.τ) : gateTool c r = none := by
   simp only [gateTool]
-  exact if_neg (fun hc => Nat.not_le.mpr h hc.2)
+  exact ite_eq_right (fun hc => Nat.not_le.mpr h hc.2)
 
 /-- **The payload is the SELECTED TOOL** — at an honest call site the
 deciding gate returns the tool identifier, never the confidence. -/
@@ -1093,7 +1093,7 @@ theorem gateTool_payload_is_tool (c : ToolCalib) (r : ToolResponse)
     (hloop : c.loopIdx = r.confidenceLoopIdx) (hdec : c.τ ≤ r.confidence) :
     gateTool c r = some r.selected := by
   simp only [gateTool]
-  rw [if_pos (by exact ⟨hloop, hdec⟩)]
+  rw [ite_eq_left (by exact ⟨hloop, hdec⟩)]
 
 /-- **The tool result of gating**: the decision plus BOTH loop indices —
 the response's confidence loop AND the calibration's bound loop (mirror

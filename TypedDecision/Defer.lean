@@ -44,7 +44,7 @@ def gateP (τ : Pct) (c : Pct) : Bool := τ ≤ c
 
 /-- The conforming gate: decide only at or above the threshold —
 for EVERY question type. -/
-def gate (ty : QType) (τ : Pct) (r : Response) : Decision :=
+def gate (_ty : QType) (τ : Pct) (r : Response) : Decision :=
   if gateP τ r.conf then some r.argmax else none
 
 /-- A gating policy is CONFORMING when it implements the FULL gate
@@ -63,10 +63,10 @@ theorem gate_conforming : Conforming (fun ty r τ => gate ty τ r) := by
   constructor
   · intro ty r τ h
     simp only [gate, gateP, decide_eq_true_eq]
-    exact if_neg (Nat.not_le.mpr h)
+    exact ite_eq_right (Nat.not_le.mpr h)
   · intro ty r τ h
     simp only [gate, gateP, decide_eq_true_eq]
-    rw [if_pos h]
+    rw [ite_eq_left h]
 
 /-- The engine bug of basal 2.8.1, as a type: a gate that decides
 for every question type except `act`/`tool`. -/
