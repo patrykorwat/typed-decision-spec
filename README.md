@@ -213,9 +213,10 @@ deliberately NOT changed (each re-derivable from the code):
   builder-infeasible (`score_value` is a raw `rd 2` readout), and the
   binary/score asymmetry is grounded, not accidental: binary responses
   are loop-derived in the model (the bridge is loop-indexed by
-  construction), score confidences are engine-reported. Deferred
+  construction), score confidences are engine-reported. The deferred
   hygiene candidate: exporter `score_conf_loop` as a projection of the
-  constructed response (byte-identical, next frozen round).
+  constructed response (byte-identical, next frozen round) — CLOSED in
+  v2.13 (#37).
   Details: `docs/score-provenance-spike.md`.
 * **MDP foundation: NONE (deferred)** (#31 spike, 2026-11-28) — neither
   MDPLib (broken at HEAD: imports two files absent from the tree, 7
@@ -570,6 +571,14 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.13** (2026-11-29, #37 — exporter hygiene only): the deferred
+  hygiene candidate from v2.12 is CLOSED — the exporter emits
+  `score_conf_loop` (and `score_conf`) as projections of a named
+  constructed score response that also feeds the main `gateScore`
+  call-site, mirroring `act_conf_loop` / `tool_conf_loop`; output
+  byte-identical (sha256 of the fresh export equal to the base-commit
+  export, frozen file and its pin untouched). Zero contract, mirror,
+  or test changes; suite 33/33 with Lean export.
 * **v2.12** (2026-11-29, #36 — spike decision only): the
   score-provenance deferral is now justified by argument instead of
   asserted — README (provenance paragraph, recorded-decisions list,
