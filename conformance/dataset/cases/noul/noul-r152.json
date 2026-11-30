@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, can cold shock be just as severe from water temperatures of 50-60°F (10-15°C) as it is from water at 35°F (2°C)?",
-  "split": "test"
+  "split": "calibration"
 }

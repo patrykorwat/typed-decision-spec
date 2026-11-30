@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r272",
+  "cluster_id": "noul-cluster-r91",
+  "excerpt_path": "sources/noul-r91.txt",
+  "excerpt_sha256": "124c1f6e3abf576cef35d9ed279984bddeb36f7d1dba319fa3ca74865af0f228",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc3986.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does the URI generic syntax specification define a generative grammar for URIs?",
+  "split": "test"
+}

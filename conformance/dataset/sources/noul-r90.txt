@@ -1,0 +1,7 @@
+Source: https://www.rfc-editor.org/rfc/rfc854.html
+Retrieved: 2026-11-30
+License: IETF Trust Legal Provisions (unlimited distribution)
+---
+RFC 854 - TELNET PROTOCOL SPECIFICATION (May 1983), excerpt:
+
+The TELNET Protocol is built upon three main ideas: first, the concept of a "Network Virtual Terminal"; second, the principle of negotiated options; and third, a symmetric view of terminals and processes. When a TELNET connection is first established, each end is assumed to originate and terminate at a "Network Virtual Terminal", or NVT. An NVT is an imaginary device which provides a standard, network-wide, intermediate representation of a canonical terminal. Therefore, the sequence "CR LF" must be treated as a single "new line" character and used whenever their combined action is intended; the sequence "CR NUL" must be used where a carriage return alone is actually desired.

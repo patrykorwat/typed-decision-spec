@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r276",
+  "cluster_id": "noul-cluster-r92",
+  "excerpt_path": "sources/noul-r92.txt",
+  "excerpt_sha256": "ef54d66d70cc890275fa18bb18ff07d1aab4a51f26c2b33ead599f6252b3af7f",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/passport-fees"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does a child under-16 standard 34-page passport cost £80 when applying online?",
+  "split": "test"
+}

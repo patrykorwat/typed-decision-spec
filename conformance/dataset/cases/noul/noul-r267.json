@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r267",
+  "cluster_id": "noul-cluster-r89",
+  "excerpt_path": "sources/noul-r89.txt",
+  "excerpt_sha256": "ba74834bac6884b0283adf2ca6fa67389a9f9dd357ae6d55a358d0656726efb0",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc1350.txt"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, do TFTP block numbers begin with zero?",
+  "split": "calibration"
+}

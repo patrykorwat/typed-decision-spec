@@ -1,0 +1,7 @@
+Source: https://www.gov.uk/inheritance-tax
+Retrieved: 2026-11-30
+License: Open Government Licence v3.0 (attribution required)
+---
+Inheritance Tax (GOV.UK), excerpt:
+
+Inheritance Tax is a tax on the estate (the property, money and possessions) of someone who's died. There's normally no Inheritance Tax to pay if either: the value of your estate is below the £325,000 threshold, or you leave everything above the £325,000 threshold to your spouse, civil partner, a charity or a community amateur sports club. If you give away your home to your children (including adopted, foster or stepchildren) or grandchildren your threshold can increase to £500,000. The standard Inheritance Tax rate is 40%. It's only charged on the part of your estate that's above the threshold.

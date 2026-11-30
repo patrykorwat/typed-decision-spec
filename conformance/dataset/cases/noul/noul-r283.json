@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r283",
+  "cluster_id": "noul-cluster-r95",
+  "excerpt_path": "sources/noul-r95.txt",
+  "excerpt_sha256": "8dbb139d1268c68c203283c82308d17398fd229dc34f3f6b44ec02518cb482ed",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.weather.gov/safety/cold"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does a freeze occur when the temperature drops below 32°F?",
+  "split": "dev"
+}

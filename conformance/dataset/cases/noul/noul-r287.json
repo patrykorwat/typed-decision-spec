@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r287",
+  "cluster_id": "noul-cluster-r96",
+  "excerpt_path": "sources/noul-r96.txt",
+  "excerpt_sha256": "356d012acc6c793c20afc63358471aa9a823ed094f818d5b0bf9333867228cb4",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/national-insurance"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, do self-employed people stop paying Class 4 National Insurance immediately when they reach State Pension age?",
+  "split": "test"
+}

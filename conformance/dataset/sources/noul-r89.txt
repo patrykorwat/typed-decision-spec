@@ -1,0 +1,7 @@
+Source: https://www.rfc-editor.org/rfc/rfc1350.txt
+Retrieved: 2026-11-30
+License: IETF Trust Legal Provisions (unlimited distribution)
+---
+RFC 1350 - THE TFTP PROTOCOL (REVISION 2) (July 1992), excerpt:
+
+TFTP is a simple protocol to transfer files, and therefore was named the Trivial File Transfer Protocol or TFTP. It has been implemented on top of the Internet User Datagram protocol (UDP or Datagram) so it may be used to move files between machines on different networks implementing UDP. The file is sent in fixed length blocks of 512 bytes. Each data packet contains one block of data, and must be acknowledged by an acknowledgment packet before the next packet can be sent. A data packet of less than 512 bytes signals termination of a transfer. Each data packet has associated with it a block number; block numbers are consecutive and begin with one.

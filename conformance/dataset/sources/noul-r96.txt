@@ -1,0 +1,7 @@
+Source: https://www.gov.uk/national-insurance
+Retrieved: 2026-11-30
+License: Open Government Licence v3.0 (attribution required)
+---
+National Insurance: introduction (GOV.UK), excerpt:
+
+There are different types of National Insurance (known as 'classes'). The type you pay depends on your employment status and how much you earn. When you stop paying: If you're employed, you stop paying Class 1 National Insurance when you reach State Pension age. If you're self-employed you stop paying Class 4 National Insurance from 6 April (start of the tax year) after you reach State Pension age.
