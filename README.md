@@ -824,6 +824,21 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.26** (2026-11-30, #44 — R2 M3 design note, docs-only under the #51
+  Lean freeze): `docs/r2-m3-freeze-design.md` — the dataset-freeze plan:
+  human content-review SLA (100% of the 59 tool specs and 79 act family
+  clusters, ≥ 25% stratified noul audit with an integer defect-rate
+  stop-rule), pre-registered Labeler-2 selection rule (open-weight model
+  served on DGX Spark; deterministic candidate order; replayable artifacts),
+  sample sized to BOTH readings of the Amendment 4 10% floor (act 23, tool
+  23, noul 30; test split ≥ 15/type), kappa ≥ 0.80 per type on the final
+  run with published disagreement counts, Amendment 5 adjudication +
+  drop-contingency (re-pin → re-draw → re-run), freeze mechanics with a
+  hash-input enumeration assertion (dataset_sha256 = exactly the four
+  R2-D8 inputs; authorship/adjudication bound via the freeze commit, not
+  the hash), preregistration fill. Independent judge audit (Mistral Vibe)
+  FIX-FIRST 4×P1/5×P2/3×P3 — all applied in v2 BEFORE the implementation
+  issue. No Lean/Python/frozen changes.
 * **v2.25** (2026-11-29, #44 — R2 M2 batch 1: the first REAL-SOURCE noul
   cases, Python+data only under the #51 Lean freeze): 24 cases over 8
   archived sources (`cases/noul/noul-r001..r024`, clusters
@@ -1715,3 +1730,11 @@ longer holds fails the build loudly instead of silently drifting.
   input fixture + deterministic-replay reproducibility,
   `BackendDriver` isolation, staged M1/M2 milestones); judge-audited
   FIX-FIRST before any capture code
+* `docs/r2-m3-freeze-design.md` — the R2 M3 (dataset freeze) design
+  note (#44, v2.26): human content-review SLA + integer stop-rule,
+  pre-registered Labeler-2 selection rule (open-weight model on DGX
+  Spark, both readings of the 10% floor, test-split ≥ 15/type),
+  Amendment 5 adjudication + drop contingency, freeze mechanics with
+  the hash-input enumeration assertion, preregistration fill; judge
+  audit FIX-FIRST (4×P1/5×P2/3×P3) — all applied before the
+  implementation issue
