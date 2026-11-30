@@ -1,0 +1,51 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 66,
+          "weight": 100
+        }
+      ],
+      "name": "fleet_standard_retrofit"
+    },
+    {
+      "dist": [
+        {
+          "cost": 65,
+          "weight": 50
+        },
+        {
+          "cost": 67,
+          "weight": 50
+        }
+      ],
+      "name": "validator_upgrade_module"
+    },
+    {
+      "dist": [
+        {
+          "cost": 68,
+          "weight": 100
+        }
+      ],
+      "name": "door_harness_replacement"
+    }
+  ],
+  "case_id": "act-r137",
+  "cluster_id": "act-cluster-ra58",
+  "gold_action": "fleet_standard_retrofit",
+  "prompt": "Work order ACT-R137 (transit-farebox-retrofit). The transit agency retrofits its fareboxes. A fleet-standard retrofit kit is a flat 66; a validator-upgrade module prices at 50% firmware-certification risk of 65 and 50% of 67; a full door-harness replacement runs a flat 68. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): fleet_standard_retrofit: (cost 66, weight 100); validator_upgrade_module: (cost 65, weight 50), (cost 67, weight 50); door_harness_replacement: (cost 68, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-transit-farebox-retrofit"
+  },
+  "qtype": "act",
+  "split": "test"
+}

@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 27,
+          "weight": 91
+        },
+        {
+          "cost": 28,
+          "weight": 9
+        }
+      ],
+      "name": "membrane_wear_course"
+    },
+    {
+      "dist": [
+        {
+          "cost": 27,
+          "weight": 96
+        },
+        {
+          "cost": 28,
+          "weight": 4
+        }
+      ],
+      "name": "traffic_grade_overlay"
+    },
+    {
+      "dist": [
+        {
+          "cost": 27,
+          "weight": 100
+        }
+      ],
+      "name": "silane_treatment"
+    }
+  ],
+  "case_id": "act-r123",
+  "cluster_id": "act-cluster-ra51",
+  "gold_action": "silane_treatment",
+  "prompt": "Work order ACT-R123 (parking-garage-deck-reseal). A phased closure revises the bid: the membrane-and-wear-course system carries a 9% joint-detailing tail at 28 over a 27 base; the traffic-grade overlay coat has a 4% delamination tail at 28; the penetrating silane treatment is a flat 27. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): membrane_wear_course: (cost 27, weight 91), (cost 28, weight 9); traffic_grade_overlay: (cost 27, weight 96), (cost 28, weight 4); silane_treatment: (cost 27, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-parking-garage-deck-reseal"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

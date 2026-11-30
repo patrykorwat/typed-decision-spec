@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 22,
+          "weight": 100
+        }
+      ],
+      "name": "double_poly_film"
+    },
+    {
+      "dist": [
+        {
+          "cost": 22,
+          "weight": 95
+        },
+        {
+          "cost": 23,
+          "weight": 5
+        }
+      ],
+      "name": "twinwall_polycarbonate"
+    },
+    {
+      "dist": [
+        {
+          "cost": 22,
+          "weight": 87
+        },
+        {
+          "cost": 23,
+          "weight": 13
+        }
+      ],
+      "name": "tempered_glass_reglaze"
+    }
+  ],
+  "case_id": "act-r140",
+  "cluster_id": "act-cluster-ra59",
+  "gold_action": "double_poly_film",
+  "prompt": "Work order ACT-R140 (greenhouse-glazing-replacement). The parks conservancy reglazes the display greenhouse. A double-poly film system is a flat 22; a twin-wall polycarbonate retrofit carries a 5% gasket-recall tail at 23; a tempered glass reglaze has a 13% glazing-bar replacement tail at 23. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): double_poly_film: (cost 22, weight 100); twinwall_polycarbonate: (cost 22, weight 95), (cost 23, weight 5); tempered_glass_reglaze: (cost 22, weight 87), (cost 23, weight 13). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-greenhouse-glazing-replacement"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

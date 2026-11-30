@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 46,
+          "weight": 88
+        },
+        {
+          "cost": 47,
+          "weight": 12
+        }
+      ],
+      "name": "screen_redevelopment"
+    },
+    {
+      "dist": [
+        {
+          "cost": 46,
+          "weight": 97
+        },
+        {
+          "cost": 47,
+          "weight": 3
+        }
+      ],
+      "name": "bowl_shaft_overhaul"
+    },
+    {
+      "dist": [
+        {
+          "cost": 46,
+          "weight": 100
+        }
+      ],
+      "name": "submersible_conversion"
+    }
+  ],
+  "case_id": "act-r144",
+  "cluster_id": "act-cluster-ra60",
+  "gold_action": "submersible_conversion",
+  "prompt": "Work order ACT-R144 (well-pump-rehabilitation). The standby well closes the program: the well-screen redevelopment carries a 12% screen-fishing tail at 47 over a 46 base; the bowl-and-line-shaft overhaul has a 3% pump-vendor tail at 47; the submersible conversion is a flat 46. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): screen_redevelopment: (cost 46, weight 88), (cost 47, weight 12); bowl_shaft_overhaul: (cost 46, weight 97), (cost 47, weight 3); submersible_conversion: (cost 46, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-well-pump-rehabilitation"
+  },
+  "qtype": "act",
+  "split": "test"
+}

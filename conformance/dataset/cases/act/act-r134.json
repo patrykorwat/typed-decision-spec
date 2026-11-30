@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 26,
+          "weight": 100
+        }
+      ],
+      "name": "cushioned_acrylic_system"
+    },
+    {
+      "dist": [
+        {
+          "cost": 26,
+          "weight": 97
+        },
+        {
+          "cost": 27,
+          "weight": 3
+        }
+      ],
+      "name": "acrylic_color_coat"
+    },
+    {
+      "dist": [
+        {
+          "cost": 26,
+          "weight": 91
+        },
+        {
+          "cost": 27,
+          "weight": 9
+        }
+      ],
+      "name": "post_tension_concrete_recoat"
+    }
+  ],
+  "case_id": "act-r134",
+  "cluster_id": "act-cluster-ra56",
+  "gold_action": "cushioned_acrylic_system",
+  "prompt": "Work order ACT-R134 (tennis-court-resurfacing). The practice courts reprice: the cushioned acrylic system is a flat 26; the acrylic color-coat system carries a 3% rain-delay tail at 27; the post-tension concrete recoat has a 9% crack-repair tail at 27. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): cushioned_acrylic_system: (cost 26, weight 100); acrylic_color_coat: (cost 26, weight 97), (cost 27, weight 3); post_tension_concrete_recoat: (cost 26, weight 91), (cost 27, weight 9). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-tennis-court-resurfacing"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

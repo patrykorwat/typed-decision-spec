@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 29,
+          "weight": 100
+        }
+      ],
+      "name": "silane_treatment"
+    },
+    {
+      "dist": [
+        {
+          "cost": 29,
+          "weight": 95
+        },
+        {
+          "cost": 30,
+          "weight": 5
+        }
+      ],
+      "name": "traffic_grade_overlay"
+    },
+    {
+      "dist": [
+        {
+          "cost": 29,
+          "weight": 89
+        },
+        {
+          "cost": 30,
+          "weight": 11
+        }
+      ],
+      "name": "membrane_wear_course"
+    }
+  ],
+  "case_id": "act-r121",
+  "cluster_id": "act-cluster-ra51",
+  "gold_action": "silane_treatment",
+  "prompt": "Work order ACT-R121 (parking-garage-deck-reseal). The parking authority reseals the Level 2 deck. A penetrating silane treatment is a flat 29; a traffic-grade overlay coat carries a 5% delamination tail at 30; a membrane-and-wear-course system has an 11% joint-detailing tail at 30. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): silane_treatment: (cost 29, weight 100); traffic_grade_overlay: (cost 29, weight 95), (cost 30, weight 5); membrane_wear_course: (cost 29, weight 89), (cost 30, weight 11). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-parking-garage-deck-reseal"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

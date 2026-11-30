@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 92
+        },
+        {
+          "cost": 46,
+          "weight": 8
+        }
+      ],
+      "name": "bowl_shaft_overhaul"
+    },
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 100
+        }
+      ],
+      "name": "submersible_conversion"
+    },
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 85
+        },
+        {
+          "cost": 46,
+          "weight": 15
+        }
+      ],
+      "name": "screen_redevelopment"
+    }
+  ],
+  "case_id": "act-r142",
+  "cluster_id": "act-cluster-ra60",
+  "gold_action": "submersible_conversion",
+  "prompt": "Work order ACT-R142 (well-pump-rehabilitation). The water utility rehabilitates its well field. A bowl-and-line-shaft overhaul carries an 8% drawdown-retest tail at 46 over a 45 base; a submersible conversion is a flat 45; a well-screen redevelopment has a 15% screen-fishing tail at 46. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): bowl_shaft_overhaul: (cost 45, weight 92), (cost 46, weight 8); submersible_conversion: (cost 45, weight 100); screen_redevelopment: (cost 45, weight 85), (cost 46, weight 15). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-well-pump-rehabilitation"
+  },
+  "qtype": "act",
+  "split": "test"
+}

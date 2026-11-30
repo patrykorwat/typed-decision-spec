@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 47,
+          "weight": 89
+        },
+        {
+          "cost": 48,
+          "weight": 11
+        }
+      ],
+      "name": "candlestick_refurb"
+    },
+    {
+      "dist": [
+        {
+          "cost": 47,
+          "weight": 100
+        }
+      ],
+      "name": "low_profile_flare"
+    },
+    {
+      "dist": [
+        {
+          "cost": 47,
+          "weight": 95
+        },
+        {
+          "cost": 48,
+          "weight": 5
+        }
+      ],
+      "name": "enclosed_ground_flare"
+    }
+  ],
+  "case_id": "act-r136",
+  "cluster_id": "act-cluster-ra57",
+  "gold_action": "low_profile_flare",
+  "prompt": "Work order ACT-R136 (gas-flare-replacement). The second cell reprices: the candlestick flare refurbishment carries an 11% shroud-fabrication tail at 48 over a 47 base; the low-profile flare replacement is a flat 47; the enclosed ground flare swap has a 5% stack-permit tail at 48. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): candlestick_refurb: (cost 47, weight 89), (cost 48, weight 11); low_profile_flare: (cost 47, weight 100); enclosed_ground_flare: (cost 47, weight 95), (cost 48, weight 5). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-gas-flare-replacement"
+  },
+  "qtype": "act",
+  "split": "test"
+}

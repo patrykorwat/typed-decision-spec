@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 43,
+          "weight": 87
+        },
+        {
+          "cost": 44,
+          "weight": 13
+        }
+      ],
+      "name": "concrete_armor_unit_cast"
+    },
+    {
+      "dist": [
+        {
+          "cost": 43,
+          "weight": 95
+        },
+        {
+          "cost": 44,
+          "weight": 5
+        }
+      ],
+      "name": "geotextile_stone_mattress"
+    },
+    {
+      "dist": [
+        {
+          "cost": 43,
+          "weight": 100
+        }
+      ],
+      "name": "armor_stone_replenishment"
+    }
+  ],
+  "case_id": "act-r125",
+  "cluster_id": "act-cluster-ra52",
+  "gold_action": "armor_stone_replenishment",
+  "prompt": "Work order ACT-R125 (marina-breakwater-repair). The inner channel section reprices: the concrete armor unit cast carries a 13% curing-delivery tail at 44 over a 43 base; the geotextile-and-stone mattress has a 5% fabric-lot tail at 44; the armor stone replenishment is a flat 43. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): concrete_armor_unit_cast: (cost 43, weight 87), (cost 44, weight 13); geotextile_stone_mattress: (cost 43, weight 95), (cost 44, weight 5); armor_stone_replenishment: (cost 43, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-marina-breakwater-repair"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

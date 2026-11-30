@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 48,
+          "weight": 100
+        }
+      ],
+      "name": "submersible_conversion"
+    },
+    {
+      "dist": [
+        {
+          "cost": 48,
+          "weight": 93
+        },
+        {
+          "cost": 49,
+          "weight": 7
+        }
+      ],
+      "name": "bowl_shaft_overhaul"
+    },
+    {
+      "dist": [
+        {
+          "cost": 48,
+          "weight": 90
+        },
+        {
+          "cost": 49,
+          "weight": 10
+        }
+      ],
+      "name": "screen_redevelopment"
+    }
+  ],
+  "case_id": "act-r143",
+  "cluster_id": "act-cluster-ra60",
+  "gold_action": "submersible_conversion",
+  "prompt": "Work order ACT-R143 (well-pump-rehabilitation). The north battery reprices: the submersible conversion is a flat 48; the bowl-and-line-shaft overhaul carries a 7% drawdown-retest tail at 49; the well-screen redevelopment has a 10% screen-fishing tail at 49. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): submersible_conversion: (cost 48, weight 100); bowl_shaft_overhaul: (cost 48, weight 93), (cost 49, weight 7); screen_redevelopment: (cost 48, weight 90), (cost 49, weight 10). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-well-pump-rehabilitation"
+  },
+  "qtype": "act",
+  "split": "test"
+}

@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 64,
+          "weight": 91
+        },
+        {
+          "cost": 65,
+          "weight": 9
+        }
+      ],
+      "name": "validator_upgrade_module"
+    },
+    {
+      "dist": [
+        {
+          "cost": 64,
+          "weight": 97
+        },
+        {
+          "cost": 65,
+          "weight": 3
+        }
+      ],
+      "name": "door_harness_replacement"
+    },
+    {
+      "dist": [
+        {
+          "cost": 64,
+          "weight": 100
+        }
+      ],
+      "name": "fleet_standard_retrofit"
+    }
+  ],
+  "case_id": "act-r139",
+  "cluster_id": "act-cluster-ra58",
+  "gold_action": "fleet_standard_retrofit",
+  "prompt": "Work order ACT-R139 (transit-farebox-retrofit). A depot-level batch revises the bid: the validator-upgrade module carries a 9% firmware-certification tail at 65 over a 64 base; the door-harness replacement has a 3% connector-shortage tail at 65; the fleet-standard retrofit kit is a flat 64. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): validator_upgrade_module: (cost 64, weight 91), (cost 65, weight 9); door_harness_replacement: (cost 64, weight 97), (cost 65, weight 3); fleet_standard_retrofit: (cost 64, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-transit-farebox-retrofit"
+  },
+  "qtype": "act",
+  "split": "test"
+}

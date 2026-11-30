@@ -1,0 +1,51 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 62,
+          "weight": 100
+        }
+      ],
+      "name": "hthw_conversion"
+    },
+    {
+      "dist": [
+        {
+          "cost": 60,
+          "weight": 100
+        }
+      ],
+      "name": "condensing_boiler_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 59,
+          "weight": 50
+        },
+        {
+          "cost": 61,
+          "weight": 50
+        }
+      ],
+      "name": "dual_fuel_retrofit"
+    }
+  ],
+  "case_id": "act-r127",
+  "cluster_id": "act-cluster-ra53",
+  "gold_action": "condensing_boiler_swap",
+  "prompt": "Work order ACT-R127 (courthouse-boiler-replacement). The annex plant reprices the same replacement: a high-temp hot-water conversion runs a flat 62; the condensing-boiler swap is a flat 60; the dual-fuel retrofit prices at 50% gas-train inspection risk of 59 and 50% of 61. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): hthw_conversion: (cost 62, weight 100); condensing_boiler_swap: (cost 60, weight 100); dual_fuel_retrofit: (cost 59, weight 50), (cost 61, weight 50). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-courthouse-boiler-replacement"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

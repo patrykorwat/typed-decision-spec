@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 21,
+          "weight": 94
+        },
+        {
+          "cost": 22,
+          "weight": 6
+        }
+      ],
+      "name": "tempered_glass_reglaze"
+    },
+    {
+      "dist": [
+        {
+          "cost": 21,
+          "weight": 100
+        }
+      ],
+      "name": "double_poly_film"
+    },
+    {
+      "dist": [
+        {
+          "cost": 21,
+          "weight": 96
+        },
+        {
+          "cost": 22,
+          "weight": 4
+        }
+      ],
+      "name": "twinwall_polycarbonate"
+    }
+  ],
+  "case_id": "act-r141",
+  "cluster_id": "act-cluster-ra59",
+  "gold_action": "double_poly_film",
+  "prompt": "Work order ACT-R141 (greenhouse-glazing-replacement). The propagation house reprices: the tempered glass reglaze carries a 6% glazing-bar replacement tail at 22 over a 21 base; the double-poly film system is a flat 21; the twin-wall polycarbonate retrofit has a 4% gasket-recall tail at 22. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): tempered_glass_reglaze: (cost 21, weight 94), (cost 22, weight 6); double_poly_film: (cost 21, weight 100); twinwall_polycarbonate: (cost 21, weight 96), (cost 22, weight 4). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-greenhouse-glazing-replacement"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

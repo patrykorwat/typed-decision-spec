@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 16,
+          "weight": 90
+        },
+        {
+          "cost": 17,
+          "weight": 10
+        }
+      ],
+      "name": "poured_in_place_rubber"
+    },
+    {
+      "dist": [
+        {
+          "cost": 16,
+          "weight": 94
+        },
+        {
+          "cost": 17,
+          "weight": 6
+        }
+      ],
+      "name": "engineered_wood_fiber"
+    },
+    {
+      "dist": [
+        {
+          "cost": 16,
+          "weight": 100
+        }
+      ],
+      "name": "bonded_gravel"
+    }
+  ],
+  "case_id": "act-r129",
+  "cluster_id": "act-cluster-ra54",
+  "gold_action": "bonded_gravel",
+  "prompt": "Work order ACT-R129 (playground-surfacing). Parks resurfaces the central playground. Poured-in-place rubber carries a 10% sub-base correction tail at 17 over a 16 base; engineered wood fiber chips have a 6% moisture-settling tail at 17; bonded gravel surfacing is a flat 16. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): poured_in_place_rubber: (cost 16, weight 90), (cost 17, weight 10); engineered_wood_fiber: (cost 16, weight 94), (cost 17, weight 6); bonded_gravel: (cost 16, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-playground-surfacing"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

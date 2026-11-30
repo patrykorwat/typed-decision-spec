@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 37,
+          "weight": 92
+        },
+        {
+          "cost": 38,
+          "weight": 8
+        }
+      ],
+      "name": "steel_liner_retrofit"
+    },
+    {
+      "dist": [
+        {
+          "cost": 37,
+          "weight": 97
+        },
+        {
+          "cost": 38,
+          "weight": 3
+        }
+      ],
+      "name": "repoint_anchor_program"
+    },
+    {
+      "dist": [
+        {
+          "cost": 37,
+          "weight": 100
+        }
+      ],
+      "name": "full_masonry_rebuild"
+    }
+  ],
+  "case_id": "act-r132",
+  "cluster_id": "act-cluster-ra55",
+  "gold_action": "full_masonry_rebuild",
+  "prompt": "Work order ACT-R132 (hose-tower-restoration). The ladder company's tower reprices the work: the steel liner retrofit carries an 8% hidden-damage tail at 38 over a 37 base; the repoint-and-anchor program has a 3% mortar-lot tail at 38; the full masonry rebuild is a flat 37. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): steel_liner_retrofit: (cost 37, weight 92), (cost 38, weight 8); repoint_anchor_program: (cost 37, weight 97), (cost 38, weight 3); full_masonry_rebuild: (cost 37, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-hose-tower-restoration"
+  },
+  "qtype": "act",
+  "split": "test"
+}

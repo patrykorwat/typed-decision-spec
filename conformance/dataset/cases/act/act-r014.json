@@ -43,5 +43,5 @@
     "source_ref": "act-scenario-seed-storage"
   },
   "qtype": "act",
-  "split": "test"
+  "split": "calibration"
 }
