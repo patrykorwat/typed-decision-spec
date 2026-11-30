@@ -6,6 +6,12 @@ Design decisions (recorded BEFORE implementation):
 * EIGHT MECHANICAL CHECKS, each SYMMETRIC (passes the honest corpus,
   fails a targeted tamper — the teeth live in test_dataset.py, which
   tampers a COPY for every check).
+* REVIEW LOG (check 9, #53, D-M3-2): the M3 human-review record must
+  cover EXACTLY the D-M3-1 units (all tool specs, all act clusters, the
+  deterministic stratified noul sample), keep pending units truly
+  pending, route every fixed/dropped verdict through the adjudication
+  log (D-M3-5), and hold the freeze gate CLOSED while anything is
+  pending — the M3-e precondition as a mechanical failure, not prose.
 * DRAFT MODE (freeze_state: "draft", R2-D8): checks 1, 2, 4-8 run in
   full; check 3 (floors: >= 15 second-labeler cases per type, >= 10%
   overall stratified incl. test, kappa >= 0.80, cluster floors) runs
@@ -54,6 +60,7 @@ SPECS_DIR = HERE / "specs"
 SOURCES_DIR = HERE / "sources"
 TABLE_PATH = HERE / "mapping_table.json"
 MANIFEST_PATH = HERE / "manifest.json"
+REVIEW_LOG_PATH = HERE / "review_log_m3.json"
 SPLITS = ("dev", "calibration", "test")
 TYPES = ("act", "tool", "noul")
 
@@ -66,6 +73,18 @@ CLUSTER_FLOORS = {"noul": 50, "act": 30, "tool": 30}
 MAX_CASES_PER_CLUSTER = 5
 KAPPA_GATE_PER_MILLE = 800
 SECOND_LABELER_MIN_PER_TYPE = 15
+
+# M3-b review-log constants (#53, D-M3-1/D-M3-2 of the freeze design):
+# coverage = EXACTLY the review units (all 59 tool procedure specs, all
+# 79 act family clusters, and the deterministic stratified noul sample);
+# verdicts pending (null) until the human review (M3-b part 2); the
+# disclosed reviewer is a single human in a content-only role, distinct
+# from the adjudicator and from Labeler 2 (governance ruling, D-M3-1).
+REVIEW_VERDICTS = (None, "pass", "fixed", "dropped")
+REVIEW_RECORD_FIELDS = ("unit_id", "track", "verdict", "reviewed_by",
+                        "date", "notes")
+DISCLOSED_REVIEWER = "P. Orwat"
+REVIEW_UNIT_TRACKS = ("tool", "act", "noul")
 
 
 def canonical(obj) -> bytes:
@@ -412,6 +431,158 @@ def check_8_family_exclusion(manifest: dict) -> list:
     return fails
 
 
+def _review_expected_units(table: dict, spec_hashes: dict,
+                           noul_sample: dict) -> dict:
+    """{unit_id: track} — EXACTLY the D-M3-1 review units: every tool
+    procedure spec, every act family cluster, every sampled noul case."""
+    expected: dict = {}
+    for spec_id in spec_hashes:
+        expected[spec_id] = "tool"
+    for a in table["assignments"]:
+        if a["qtype"] == "act":
+            expected[a["cluster_id"]] = "act"
+    for split in ("dev", "calibration", "test"):
+        for cid in noul_sample[split]:
+            expected[cid] = "noul"
+    return expected
+
+
+def review_sample_floors(sample_sizes: dict, noul_counts: dict) -> list:
+    """D-M3-1 stratification floors for the review sample: >= 25% of each
+    split's noul cases, with the integer minimums dev >= 5 / calib >= 20 /
+    test >= 50. `sample_sizes` maps split -> committed sample count.
+    Separate from coverage: a sample could be exactly the committed units
+    yet under-floor if the corpus shrank after a drop."""
+    fails = []
+    mins = {"dev": 5, "calibration": 20, "test": 50}
+    for split in ("dev", "calibration", "test"):
+        n = sample_sizes.get(split, 0)
+        if n < mins[split]:
+            fails.append(f"check9: noul review sample {split} {n} < "
+                         f"floor {mins[split]}")
+        total = noul_counts.get(split, 0)
+        if total and n * 4 < total:  # n / total < 25%
+            fails.append(f"check9: noul review sample {split} {n}/{total} "
+                         f"under the 25% floor")
+    return fails
+
+
+def check_9_review_log(manifest: dict, cases: dict, table: dict) -> list:
+    """M3-b mechanical coverage check (#53, D-M3-2): the review record
+    exists, covers EXACTLY the D-M3-1 units (no extras, no missing), the
+    noul sample is the deterministic seeded draw and meets the floors,
+    every fixed/dropped verdict points at an adjudication-log entry, and
+    the freeze gate stays CLOSED while any unit is pending."""
+    fails = []
+    if not REVIEW_LOG_PATH.exists():
+        return ["check9: review log missing "
+                f"({REVIEW_LOG_PATH.name})"]
+    try:
+        log = json.loads(REVIEW_LOG_PATH.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"check9: review log not valid JSON: {exc}"]
+    if not isinstance(log, list) or not log:
+        return ["check9: review log must be a non-empty array of records"]
+
+    import select_noul_review_sample as sel
+    try:
+        noul_sample = sel.select_noul_sample(
+            sel.noul_ids_by_split(cases))
+    except ValueError as exc:
+        return [f"check9: {exc}"]
+
+    expected = _review_expected_units(table,
+                                      manifest["dataset_inputs"]
+                                      ["procedure_spec_hashes"],
+                                      noul_sample)
+
+    seen: set = set()
+    for i, rec in enumerate(log):
+        where = f"check9: record {i}"
+        if not isinstance(rec, dict):
+            fails.append(f"{where} not an object")
+            continue
+        for field in REVIEW_RECORD_FIELDS:
+            if field not in rec:
+                fails.append(f"{where} ({rec.get('unit_id', '?')}) missing "
+                             f"field {field!r}")
+        unknown = set(rec) - set(REVIEW_RECORD_FIELDS)
+        if unknown:
+            fails.append(f"{where} unknown fields {sorted(unknown)}")
+        uid = rec.get("unit_id")
+        if uid is None:
+            continue
+        if uid in seen:
+            fails.append(f"check9: duplicate review record {uid}")
+        seen.add(uid)
+        want_track = expected.get(uid)
+        if want_track is None:
+            fails.append(f"check9: unknown review unit {uid!r} "
+                         "(not a tool spec, act cluster, or sampled noul "
+                         "case)")
+            continue
+        if rec.get("track") != want_track:
+            fails.append(f"check9: unit {uid} track {rec.get('track')!r} "
+                         f"!= expected {want_track!r}")
+        verdict = rec.get("verdict")
+        if verdict not in REVIEW_VERDICTS:
+            fails.append(f"check9: unit {uid} verdict {verdict!r} not in "
+                         f"{[v for v in REVIEW_VERDICTS]}")
+        if verdict is None:
+            for field in ("reviewed_by", "date"):
+                if rec.get(field) is not None:
+                    fails.append(f"check9: unit {uid} pending but carries "
+                                 f"{field} {rec.get(field)!r}")
+        else:
+            if rec.get("reviewed_by") != DISCLOSED_REVIEWER:
+                fails.append(f"check9: unit {uid} reviewed_by "
+                             f"{rec.get('reviewed_by')!r} != the disclosed "
+                             f"content-only reviewer {DISCLOSED_REVIEWER!r}")
+            if not rec.get("date"):
+                fails.append(f"check9: unit {uid} decided without a date")
+        if verdict in ("fixed", "dropped"):
+            adj = manifest["adjudication"].get("adjudication_log")
+            if not adj:
+                fails.append(f"check9: unit {uid} verdict {verdict!r} "
+                             "without an adjudication-log entry (D-M3-5)")
+
+    missing = sorted(set(expected) - seen)
+    if missing:
+        fails.append(f"check9: {len(missing)} review unit(s) missing: "
+                     f"{missing[:8]}{' ...' if len(missing) > 8 else ''}")
+
+    # determinism: the committed noul section IS the seeded draw (same
+    # units per split; the log keeps canonical unit_id order within the
+    # track, so the comparison is per split); floors checked against the
+    # committed sample.
+    committed_by_split: dict = {s: [] for s in ("dev", "calibration", "test")}
+    for r in log:
+        if r.get("track") == "noul":
+            case = cases.get(r.get("unit_id"))
+            split = case["split"] if case else "?"
+            if split in committed_by_split:
+                committed_by_split[split].append(r["unit_id"])
+    for split in ("dev", "calibration", "test"):
+        if sorted(committed_by_split[split]) != noul_sample[split]:
+            fails.append(f"check9: committed noul review sample {split} != "
+                         "deterministic draw "
+                         f"(seed {sel.SAMPLE_SEED})")
+    committed_sizes = {s: len(v) for s, v in committed_by_split.items()}
+    noul_counts: dict = {s: 0 for s in ("dev", "calibration", "test")}
+    for case in cases.values():
+        if case["qtype"] == "noul":
+            noul_counts[case["split"]] += 1
+    fails += review_sample_floors(committed_sizes, noul_counts)
+
+    # freeze gate (M3-e precondition, expressed mechanically now): while
+    # any unit is pending the dataset is NOT freezable.
+    pending = sum(1 for r in log if r.get("verdict") is None)
+    if manifest["freeze_state"] == "frozen" and pending:
+        fails.append(f"check9: freeze gate blocked — {pending} review "
+                     f"unit(s) still pending (not freezable yet)")
+    return fails
+
+
 def run_all(manifest: dict | None = None, cases: dict | None = None,
             table: dict | None = None) -> list:
     """Aggregate failures from every applicable check."""
@@ -427,6 +598,7 @@ def run_all(manifest: dict | None = None, cases: dict | None = None,
     fails += check_6_semantics(manifest, cases)
     fails += check_7_balance(manifest, cases)
     fails += check_8_family_exclusion(manifest)
+    fails += check_9_review_log(manifest, cases, table)
     return fails
 
 

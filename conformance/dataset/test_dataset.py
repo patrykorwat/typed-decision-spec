@@ -23,6 +23,7 @@ from __future__ import annotations
 import copy
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -40,7 +41,8 @@ def _dataset_copy() -> Path:
     tmp = Path(tempfile.mkdtemp(prefix="tds-dataset-"))
     for name in ("cases", "sources", "specs"):
         shutil.copytree(HERE / name, tmp / name)
-    for name in ("manifest.json", "mapping_table.json", "schema.json"):
+    for name in ("manifest.json", "mapping_table.json", "schema.json",
+                 "review_log_m3.json"):
         shutil.copy(HERE / name, tmp / name)
     return tmp
 
@@ -55,18 +57,32 @@ def _run_checks_on(tmp: Path) -> list:
             case = json.loads(path.read_text(encoding="utf-8"))
             cases[case["case_id"]] = case
     old = (checks.HERE, checks.CASES_DIR, checks.SPECS_DIR,
-           checks.SOURCES_DIR, checks.TABLE_PATH, checks.MANIFEST_PATH)
+           checks.SOURCES_DIR, checks.TABLE_PATH, checks.MANIFEST_PATH,
+           checks.REVIEW_LOG_PATH)
     checks.HERE = tmp
     checks.CASES_DIR = tmp / "cases"
     checks.SPECS_DIR = tmp / "specs"
     checks.SOURCES_DIR = tmp / "sources"
     checks.TABLE_PATH = tmp / "mapping_table.json"
     checks.MANIFEST_PATH = tmp / "manifest.json"
+    checks.REVIEW_LOG_PATH = tmp / "review_log_m3.json"
     try:
         return checks.run_all(manifest, cases, table)
     finally:
         (checks.HERE, checks.CASES_DIR, checks.SPECS_DIR,
-         checks.SOURCES_DIR, checks.TABLE_PATH, checks.MANIFEST_PATH) = old
+         checks.SOURCES_DIR, checks.TABLE_PATH, checks.MANIFEST_PATH,
+         checks.REVIEW_LOG_PATH) = old
+
+
+def _review_log_copy(tmp: Path) -> list:
+    return json.loads((tmp / "review_log_m3.json").read_text(
+        encoding="utf-8"))
+
+
+def _write_review_log(tmp: Path, log: list) -> None:
+    (tmp / "review_log_m3.json").write_text(
+        json.dumps(log, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8")
 
 
 def _tampered_fails(mutate, needle: str) -> None:
@@ -287,6 +303,188 @@ def test_check3_kappa_gate_and_cluster_floors() -> None:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# --- review log (#53, M3-b) ------------------------------------------------
+
+def test_check9_sample_selection_is_deterministic() -> None:
+    """Re-running the selection script reproduces the committed sample
+    byte-identically (same units, same order), and the CLI verifies it."""
+    import select_noul_review_sample as sel
+    cases = checks.load_cases()
+    want = sel.select_noul_sample(sel.noul_ids_by_split(cases))
+    log = json.loads(
+        (HERE / "review_log_m3.json").read_text(encoding="utf-8"))
+    committed = [r["unit_id"] for r in log if r["track"] == "noul"]
+    want_ids = [cid for split in ("dev", "calibration", "test")
+                for cid in want[split]]
+    assert sorted(committed) == sorted(want_ids), "committed sample drifted"
+    split_of = {cid: c["split"] for cid, c in cases.items()}
+    for split in ("dev", "calibration", "test"):
+        per_split = sorted(cid for cid in committed
+                           if split_of[cid] == split)
+        assert per_split == want[split], f"{split} sample drifted"
+    # the CLI (fresh interpreter) reaches the same verdict twice
+    outs = []
+    for _ in range(2):
+        proc = subprocess.run(
+            [sys.executable, str(HERE / "select_noul_review_sample.py"),
+             "--check"], capture_output=True, text=True)
+        assert proc.returncode == 0, proc.stderr
+        outs.append(proc.stdout)
+    assert outs[0] == outs[1], "selection script output not deterministic"
+
+
+def test_check9_sample_stratification_floors() -> None:
+    """The committed sample meets dev>=5 / calib>=20 / test>=50 AND the
+    25%-of-split floor; the floor helper is toothed directly."""
+    import select_noul_review_sample as sel
+    cases = checks.load_cases()
+    sample = sel.select_noul_sample(sel.noul_ids_by_split(cases))
+    counts = {s: sum(1 for c in cases.values()
+                     if c["qtype"] == "noul" and c["split"] == s)
+              for s in ("dev", "calibration", "test")}
+    assert counts == {"dev": 20, "calibration": 80, "test": 200}
+    got = {s: len(v) for s, v in sample.items()}
+    assert got == {"dev": 5, "calibration": 20, "test": 50}, got
+    sizes = {s: len(v) for s, v in sample.items()}
+    assert checks.review_sample_floors(sizes, counts) == []
+    thin = {s: 1 for s in sizes}
+    fails = checks.review_sample_floors(thin, counts)
+    assert any("floor" in f for f in fails), fails
+    assert any("25% floor" in f for f in fails), fails
+
+
+def test_tooth_check9_missing_unit() -> None:
+    def mutate(tmp: Path) -> None:
+        log = _review_log_copy(tmp)
+        log.pop(0)  # one tool spec record dropped
+        _write_review_log(tmp, log)
+    _tampered_fails(mutate, "check9: ")
+
+
+def test_tooth_check9_unknown_unit() -> None:
+    def mutate(tmp: Path) -> None:
+        log = _review_log_copy(tmp)
+        log.append({"unit_id": "act-cluster-999", "track": "act",
+                    "verdict": None, "reviewed_by": None, "date": None,
+                    "notes": ""})
+        _write_review_log(tmp, log)
+    _tampered_fails(mutate, "unknown review unit")
+
+
+def test_tooth_check9_wrong_track() -> None:
+    def mutate(tmp: Path) -> None:
+        log = _review_log_copy(tmp)
+        rec = next(r for r in log if r["track"] == "tool")
+        rec["track"] = "act"
+        _write_review_log(tmp, log)
+    _tampered_fails(mutate, "track")
+
+
+def test_tooth_check9_forge_fixed_without_adjudication() -> None:
+    def mutate(tmp: Path) -> None:
+        log = _review_log_copy(tmp)
+        rec = log[0]
+        rec["verdict"] = "fixed"
+        rec["reviewed_by"] = "P. Orwat"
+        rec["date"] = "2026-12-01"
+        _write_review_log(tmp, log)
+    _tampered_fails(mutate, "adjudication-log entry")
+
+
+def test_tooth_check9_pending_record_is_not_decided() -> None:
+    """A pending unit must not quietly carry reviewer identity/date —
+    the check cannot pass on an unreviewed record dressed as pending."""
+    def mutate(tmp: Path) -> None:
+        log = _review_log_copy(tmp)
+        rec = log[0]
+        assert rec["verdict"] is None
+        rec["reviewed_by"] = "P. Orwat"
+        rec["date"] = "2026-12-01"
+        _write_review_log(tmp, log)
+    _tampered_fails(mutate, "pending but carries")
+
+
+def test_tooth_check9_forged_reviewer_identity() -> None:
+    """A decided verdict from anyone but the disclosed content-only
+    reviewer fails (D-M3-1 governance ruling, mechanically)."""
+    def mutate(tmp: Path) -> None:
+        log = _review_log_copy(tmp)
+        rec = log[0]
+        rec["verdict"] = "pass"
+        rec["reviewed_by"] = "glm-agent"
+        rec["date"] = "2026-12-01"
+        _write_review_log(tmp, log)
+    _tampered_fails(mutate, "disclosed")
+
+
+def test_tooth_check9_sample_drift() -> None:
+    """Swapping one sampled noul case for an unsampled one (same split)
+    breaks both exact coverage and the deterministic-draw assertion."""
+    def mutate(tmp: Path) -> None:
+        log = _review_log_copy(tmp)
+        committed_noul = [r["unit_id"] for r in log if r["track"] == "noul"]
+        cases = {}
+        for path in sorted((tmp / "cases" / "noul").glob("*.json")):
+            case = json.loads(path.read_text(encoding="utf-8"))
+            cases[case["case_id"]] = case
+        swap_in = next(cid for cid, c in cases.items()
+                       if cid not in committed_noul
+                       and c["split"] == "test")
+        idx = next(i for i, r in enumerate(log)
+                   if r["track"] == "noul"
+                   and cases[r["unit_id"]]["split"] == "test")
+        log[idx]["unit_id"] = swap_in
+        _write_review_log(tmp, log)
+    _tampered_fails(mutate, "deterministic")
+
+
+def test_tooth_check9_freeze_gate_blocked_by_pending() -> None:
+    """The M3-e precondition, mechanically: flipping the manifest to
+    'frozen' while units are pending fails the check (not freezable)."""
+    def mutate(tmp: Path) -> None:
+        p = tmp / "manifest.json"
+        m = json.loads(p.read_text(encoding="utf-8"))
+        m["freeze_state"] = "frozen"
+        p.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
+    _tampered_fails(mutate, "freeze gate blocked")
+
+
+def test_check9_freeze_gate_opens_when_review_complete() -> None:
+    """Symmetric positive: with every verdict recorded by the disclosed
+    reviewer and an adjudication log present, the frozen flip's only
+    remaining failures come from the (untouched) check-3 floors — the
+    check-9 gate itself is satisfied."""
+    tmp = _dataset_copy()
+    try:
+        log = _review_log_copy(tmp)
+        for rec in log:
+            rec["verdict"] = "pass"
+            rec["reviewed_by"] = "P. Orwat"
+            rec["date"] = "2026-12-01"
+        _write_review_log(tmp, log)
+        p = tmp / "manifest.json"
+        m = json.loads(p.read_text(encoding="utf-8"))
+        m["freeze_state"] = "frozen"
+        m["adjudication"]["adjudication_log"] = "adjudication_m3.json"
+        p.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
+        fails = _run_checks_on(tmp)
+        assert not any(f.startswith("check9") for f in fails), fails
+        assert any("check3" in f for f in fails), (
+            "frozen flip should still trip the untouched check-3 floors")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_check9_review_log_missing_is_loud() -> None:
+    tmp = _dataset_copy()
+    try:
+        (tmp / "review_log_m3.json").unlink()
+        fails = _run_checks_on(tmp)
+        assert any("review log missing" in f for f in fails), fails
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 # --- labeler unit behavior --------------------------------------------------
 
 def _act_case(exacts, gold_pos=0):
@@ -414,6 +612,18 @@ _ALL_TESTS = [
     test_tooth_check8_undisclosed_authoring_family,
     test_frozen_mode_floors_not_vacuous,
     test_check3_kappa_gate_and_cluster_floors,
+    test_check9_sample_selection_is_deterministic,
+    test_check9_sample_stratification_floors,
+    test_tooth_check9_missing_unit,
+    test_tooth_check9_unknown_unit,
+    test_tooth_check9_wrong_track,
+    test_tooth_check9_forge_fixed_without_adjudication,
+    test_tooth_check9_pending_record_is_not_decided,
+    test_tooth_check9_forged_reviewer_identity,
+    test_tooth_check9_sample_drift,
+    test_tooth_check9_freeze_gate_blocked_by_pending,
+    test_check9_freeze_gate_opens_when_review_complete,
+    test_check9_review_log_missing_is_loud,
     test_labeler_exact_arithmetic_and_tie_break,
     test_labeler_rejects_float_bool_and_scale,
     test_labeler_tool_table_semantics,

@@ -824,6 +824,27 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.27** (2026-11-30, #53 — R2 M3-b part 1: review-log tooling +
+  mechanical coverage check, Python/data only under the #51 Lean freeze):
+  `conformance/dataset/review_log_m3.json` — the M3 human content-review
+  record, initialized with one PENDING record (`verdict: null`,
+  `reviewed_by: null`) per D-M3-1 unit: all 59 tool procedure specs, all
+  79 act family clusters, and the deterministic stratified noul sample
+  (75 cases: 5 dev / 20 calibration / 50 test = ≥ 25% of each split's
+  noul cases). `conformance/dataset/select_noul_review_sample.py` — the
+  seeded, deterministic selection script (rank by sha256 of
+  `seed|case_id` within each split, seed `r2-m3-review-sample-1`);
+  re-running it reproduces the committed sample byte-identically (asserted
+  in the suite). New **check 9** in the dataset checks (D-M3-2): the
+  record must cover EXACTLY the D-M3-1 units (no extras, no missing),
+  pending records must carry no reviewer identity/date, a decided verdict
+  must come from the disclosed content-only reviewer (P. Orwat) with a
+  date, every `fixed`/`dropped` verdict must point at the adjudication
+  log (D-M3-5), and the freeze gate stays CLOSED (hard failure under
+  `freeze_state: "frozen"`) while any unit is pending — the M3-e
+  precondition expressed mechanically. 12 new suite tests (determinism,
+  stratification floors, 8 teeth + the gate-opens positive and the
+  missing-log loud failure). Zero Lean/frozen/mapping changes.
 * **v2.26** (2026-11-30, #44 — R2 M3 design note, docs-only under the #51
   Lean freeze): `docs/r2-m3-freeze-design.md` — the dataset-freeze plan:
   human content-review SLA (100% of the 59 tool specs and 79 act family
@@ -1738,3 +1759,11 @@ longer holds fails the build loudly instead of silently drifting.
   the hash-input enumeration assertion, preregistration fill; judge
   audit FIX-FIRST (4×P1/5×P2/3×P3) — all applied before the
   implementation issue
+* `conformance/dataset/review_log_m3.json` — the M3 human content-review
+  record (#53, v2.27): one pending record per D-M3-1 unit (59 tool
+  specs + 79 act clusters + 75 stratified noul cases); verdicts are
+  filled by the disclosed content-only reviewer in M3-b part 2
+* `conformance/dataset/select_noul_review_sample.py` — the seeded,
+  deterministic noul review-sample selection script (#53, v2.27); the
+  suite re-derives the sample and fails on any drift from the
+  committed log
