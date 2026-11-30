@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r150",
+  "cluster_id": "noul-cluster-r50",
+  "excerpt_path": "sources/noul-r50.txt",
+  "excerpt_sha256": "08dac76b0fa666224ec2c195bf38252e60e82f23323dfa977777211488ba2a7a",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.weather.gov/safety/thunderstorm"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, can all severe thunderstorms produce hail larger than softballs?",
+  "split": "calibration"
+}

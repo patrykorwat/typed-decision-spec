@@ -1,0 +1,25 @@
+Source: https://www.rfc-editor.org/rfc/rfc1035.html
+Retrieved: 2026-11-30
+License: IETF Trust Legal Provisions (unlimited distribution)
+---
+RFC 1035 - Domain Names - Implementation and Specification (November 1987) excerpt:
+
+The labels must follow the rules for ARPANET host names. They must
+start with a letter, end with a letter or digit, and have as interior
+characters only letters, digits, and hyphen. There are also some
+restrictions on the length. Labels must be 63 characters or less.
+
+To simplify implementations, the total length of a domain name (i.e.,
+label octets and label length octets) is restricted to 255 octets or
+less.
+
+size limits: labels 63 octets or less; names 255 octets or less; TTL
+positive values of a signed 32 bit number; UDP messages 512 octets or
+less.
+
+TYPE values (excerpt of the TYPE value table rows):
+
+CNAME 5 the canonical name for an alias
+PTR 12 a domain name pointer
+MX 15 mail exchange
+TXT 16 text strings

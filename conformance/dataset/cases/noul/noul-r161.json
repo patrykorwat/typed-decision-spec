@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r161",
+  "cluster_id": "noul-cluster-r54",
+  "excerpt_path": "sources/noul-r54.txt",
+  "excerpt_sha256": "31d655e03cb297339c7904aedcb0acfda8407cae8b2626a499b34cddf03bbce6",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc1035.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is the total length of a domain name restricted to 510 octets or less?",
+  "split": "calibration"
+}

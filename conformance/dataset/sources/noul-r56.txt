@@ -1,0 +1,5 @@
+Source: https://www.gov.uk/check-mot-history
+Retrieved: 2026-11-30
+License: Open Government Licence v3.0 (attribution required)
+---
+Check the MOT history of a vehicle: Check the past results of a vehicle's MOT tests, including: if it passed or failed, the mileage recorded when it was tested, when the next MOT is due. Which test results you can get: For cars, motorcycles and vans you can only get results for tests done since 2005. For HGVs, trailers, buses and coaches you can only get results for tests done since 2018. If you got your test in Northern Ireland: You can only get results for tests done since 2017.

@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, were heat index values devised for direct-sun, high-wind conditions?",
-  "split": "calibration"
+  "split": "test"
 }

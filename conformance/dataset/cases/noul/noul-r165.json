@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r165",
+  "cluster_id": "noul-cluster-r55",
+  "excerpt_path": "sources/noul-r55.txt",
+  "excerpt_sha256": "e2b7477eef7d97180598d133fcdd38490892c6b95d4081deb70506f61e989da1",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/renew-driving-licence"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is your new licence valid from the expiry date of your current licence?",
+  "split": "calibration"
+}

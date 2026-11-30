@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r167",
+  "cluster_id": "noul-cluster-r56",
+  "excerpt_path": "sources/noul-r56.txt",
+  "excerpt_sha256": "efff31665dc6b48db2f53b607b3c6ea9bfe96d3ad2d49e14ca32dbcc879cc4ec",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/check-mot-history"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, for HGVs, trailers, buses and coaches can you only get results for tests done since 2005?",
+  "split": "test"
+}

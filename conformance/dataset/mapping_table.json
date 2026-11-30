@@ -503,7 +503,7 @@
     {
       "cluster_id": "noul-cluster-r10",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r11",
@@ -694,6 +694,46 @@
       "cluster_id": "noul-cluster-r48",
       "qtype": "noul",
       "split": "dev"
+    },
+    {
+      "cluster_id": "noul-cluster-r49",
+      "qtype": "noul",
+      "split": "dev"
+    },
+    {
+      "cluster_id": "noul-cluster-r50",
+      "qtype": "noul",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "noul-cluster-r51",
+      "qtype": "noul",
+      "split": "test"
+    },
+    {
+      "cluster_id": "noul-cluster-r52",
+      "qtype": "noul",
+      "split": "dev"
+    },
+    {
+      "cluster_id": "noul-cluster-r53",
+      "qtype": "noul",
+      "split": "test"
+    },
+    {
+      "cluster_id": "noul-cluster-r54",
+      "qtype": "noul",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "noul-cluster-r55",
+      "qtype": "noul",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "noul-cluster-r56",
+      "qtype": "noul",
+      "split": "test"
     },
     {
       "cluster_id": "tool-cluster-alpha",

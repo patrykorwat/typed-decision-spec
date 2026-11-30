@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r159",
+  "cluster_id": "noul-cluster-r53",
+  "excerpt_path": "sources/noul-r53.txt",
+  "excerpt_sha256": "e3d8512cbe4436d462fd9f89d36e05cde4f464894444b38148334229ad7140ea",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc793.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is damage handled by checking the checksum and keeping damaged segments for reassembly?",
+  "split": "test"
+}

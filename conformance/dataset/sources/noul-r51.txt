@@ -1,0 +1,5 @@
+Source: https://www.weather.gov/safety/coldwater
+Retrieved: 2026-11-30
+License: Public domain (U.S. Government work)
+---
+Cold Water Hazards and Safety: Warm air doesn't always mean warm water in lakes, streams or oceans, and even water temperature that may not sound very cold can be deadly. Facts: Wearing a life jacket significantly increases chances of survival. Cold shock can be just as severe and dangerous from water temperatures of 50-60°F (10-15°C) as it is from water at 35°F (2°C). Gasping for a breath or rapid breathing from sudden immersion can be triggered by water as warm as 77°F (25°C).
