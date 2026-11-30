@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 48,
+          "weight": 95
+        },
+        {
+          "cost": 49,
+          "weight": 5
+        }
+      ],
+      "name": "full_gate_reseating"
+    },
+    {
+      "dist": [
+        {
+          "cost": 48,
+          "weight": 90
+        },
+        {
+          "cost": 49,
+          "weight": 10
+        }
+      ],
+      "name": "hoist_chain_rebuild"
+    },
+    {
+      "dist": [
+        {
+          "cost": 48,
+          "weight": 100
+        }
+      ],
+      "name": "gate_seal_replacement"
+    }
+  ],
+  "case_id": "act-r158",
+  "cluster_id": "act-cluster-ra66",
+  "gold_action": "gate_seal_replacement",
+  "prompt": "Work order ACT-R158 (spillway-gate-service). The auxiliary weir reprices: a full gate reseating carries a 5% dewatering tail at 49 over a 48 base; the hoist-chain rebuild has a 10% diving-support tail at 49; the gate-seal replacement is a flat 48. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): full_gate_reseating: (cost 48, weight 95), (cost 49, weight 5); hoist_chain_rebuild: (cost 48, weight 90), (cost 49, weight 10); gate_seal_replacement: (cost 48, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-spillway-gate-service"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

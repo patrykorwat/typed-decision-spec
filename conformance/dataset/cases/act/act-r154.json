@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 19,
+          "weight": 96
+        },
+        {
+          "cost": 20,
+          "weight": 4
+        }
+      ],
+      "name": "flow_test_rebuild"
+    },
+    {
+      "dist": [
+        {
+          "cost": 19,
+          "weight": 91
+        },
+        {
+          "cost": 20,
+          "weight": 9
+        }
+      ],
+      "name": "break_away_retrofit"
+    },
+    {
+      "dist": [
+        {
+          "cost": 19,
+          "weight": 100
+        }
+      ],
+      "name": "like_for_like_swap"
+    }
+  ],
+  "case_id": "act-r154",
+  "cluster_id": "act-cluster-ra64",
+  "gold_action": "like_for_like_swap",
+  "prompt": "Work order ACT-R154 (hydrant-replacement). The riverside close-out: a flow-test-and-rebuild program carries a 4% thread-corrosion tail at 20 over a 19 base; the break-away retrofit has a 9% valve-seat tail at 20; the like-for-like swap is a flat 19. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): flow_test_rebuild: (cost 19, weight 96), (cost 20, weight 4); break_away_retrofit: (cost 19, weight 91), (cost 20, weight 9); like_for_like_swap: (cost 19, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-hydrant-replacement"
+  },
+  "qtype": "act",
+  "split": "test"
+}

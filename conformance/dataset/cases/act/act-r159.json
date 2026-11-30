@@ -1,0 +1,51 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 61,
+          "weight": 50
+        },
+        {
+          "cost": 63,
+          "weight": 50
+        }
+      ],
+      "name": "retube_recharge"
+    },
+    {
+      "dist": [
+        {
+          "cost": 62,
+          "weight": 100
+        }
+      ],
+      "name": "compressor_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 66,
+          "weight": 100
+        }
+      ],
+      "name": "unit_replacement"
+    }
+  ],
+  "case_id": "act-r159",
+  "cluster_id": "act-cluster-ra67",
+  "gold_action": "retube_recharge",
+  "prompt": "Work order ACT-R159 (courthouse-chiller-retube). Facilities retubes the courthouse chiller. A retube-and-recharge prices at 50% tube-bundle risk of 61 and 50% of 63; a compressor-swap package is a flat 62; a full unit replacement runs a flat 66. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): retube_recharge: (cost 61, weight 50), (cost 63, weight 50); compressor_swap: (cost 62, weight 100); unit_replacement: (cost 66, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-courthouse-chiller-retube"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

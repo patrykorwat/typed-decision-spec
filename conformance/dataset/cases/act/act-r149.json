@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 25,
+          "weight": 94
+        },
+        {
+          "cost": 26,
+          "weight": 6
+        }
+      ],
+      "name": "tower_lower_reguy"
+    },
+    {
+      "dist": [
+        {
+          "cost": 25,
+          "weight": 90
+        },
+        {
+          "cost": 26,
+          "weight": 10
+        }
+      ],
+      "name": "anchor_rod_replacement"
+    },
+    {
+      "dist": [
+        {
+          "cost": 25,
+          "weight": 100
+        }
+      ],
+      "name": "retension_swap"
+    }
+  ],
+  "case_id": "act-r149",
+  "cluster_id": "act-cluster-ra62",
+  "gold_action": "retension_swap",
+  "prompt": "Work order ACT-R149 (radio-tower-guying). The backup site reprices: a tower-lower-and-reguy carries a 6% crane-window tail at 26 over a 25 base; a full anchor-rod replacement has a 10% concrete-cure tail at 26; the retension-and-swap program is a flat 25. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): tower_lower_reguy: (cost 25, weight 94), (cost 26, weight 6); anchor_rod_replacement: (cost 25, weight 90), (cost 26, weight 10); retension_swap: (cost 25, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-radio-tower-guying"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

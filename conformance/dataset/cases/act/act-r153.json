@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 23,
+          "weight": 92
+        },
+        {
+          "cost": 24,
+          "weight": 8
+        }
+      ],
+      "name": "break_away_retrofit"
+    },
+    {
+      "dist": [
+        {
+          "cost": 23,
+          "weight": 100
+        }
+      ],
+      "name": "like_for_like_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 23,
+          "weight": 88
+        },
+        {
+          "cost": 24,
+          "weight": 12
+        }
+      ],
+      "name": "flow_test_rebuild"
+    }
+  ],
+  "case_id": "act-r153",
+  "cluster_id": "act-cluster-ra64",
+  "gold_action": "like_for_like_swap",
+  "prompt": "Work order ACT-R153 (hydrant-replacement). The Ward 7 loop reprices: a break-away retrofit carries an 8% valve-seat tail at 24 over a 23 base; the like-for-like swap is a flat 23; the flow-test-and-rebuild program has a 12% thread-corrosion tail at 24. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): break_away_retrofit: (cost 23, weight 92), (cost 24, weight 8); like_for_like_swap: (cost 23, weight 100); flow_test_rebuild: (cost 23, weight 88), (cost 24, weight 12). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-hydrant-replacement"
+  },
+  "qtype": "act",
+  "split": "test"
+}

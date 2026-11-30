@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 38,
+          "weight": 97
+        },
+        {
+          "cost": 39,
+          "weight": 3
+        }
+      ],
+      "name": "balanced_erv_retrofit"
+    },
+    {
+      "dist": [
+        {
+          "cost": 38,
+          "weight": 100
+        }
+      ],
+      "name": "exhaust_only_refresh"
+    },
+    {
+      "dist": [
+        {
+          "cost": 38,
+          "weight": 89
+        },
+        {
+          "cost": 39,
+          "weight": 11
+        }
+      ],
+      "name": "heat_pump_ventilator"
+    }
+  ],
+  "case_id": "act-r151",
+  "cluster_id": "act-cluster-ra63",
+  "gold_action": "exhaust_only_refresh",
+  "prompt": "Work order ACT-R151 (cattery-ventilation). The dog-wing air handler reuses the design: the balanced-ERV retrofit carries a 3% ductwork tail at 39 over a 38 base; the exhaust-only refresh is a flat 38; the heat-pump ventilator has an 11% refrigerant-line tail at 39. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): balanced_erv_retrofit: (cost 38, weight 97), (cost 39, weight 3); exhaust_only_refresh: (cost 38, weight 100); heat_pump_ventilator: (cost 38, weight 89), (cost 39, weight 11). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-cattery-ventilation"
+  },
+  "qtype": "act",
+  "split": "test"
+}

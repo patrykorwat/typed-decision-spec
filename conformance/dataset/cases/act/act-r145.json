@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 100
+        }
+      ],
+      "name": "heat_pump_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 95
+        },
+        {
+          "cost": 34,
+          "weight": 5
+        }
+      ],
+      "name": "condensing_boiler"
+    },
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 88
+        },
+        {
+          "cost": 34,
+          "weight": 12
+        }
+      ],
+      "name": "electric_resistance"
+    }
+  ],
+  "case_id": "act-r145",
+  "cluster_id": "act-cluster-ra61",
+  "gold_action": "heat_pump_swap",
+  "prompt": "Work order ACT-R145 (aquatic-center-pool-heater). The aquatic center replaces the main-pool heater. A heat-pump swap is a flat 33; a condensing-boiler retrofit carries a 5% gas-service tail at 34; an electric-resistance conversion has a 12% panel-upgrade tail at 34. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): heat_pump_swap: (cost 33, weight 100); condensing_boiler: (cost 33, weight 95), (cost 34, weight 5); electric_resistance: (cost 33, weight 88), (cost 34, weight 12). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-aquatic-center-pool-heater"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

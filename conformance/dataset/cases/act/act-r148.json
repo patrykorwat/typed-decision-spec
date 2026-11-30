@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 27,
+          "weight": 100
+        }
+      ],
+      "name": "retension_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 27,
+          "weight": 96
+        },
+        {
+          "cost": 28,
+          "weight": 4
+        }
+      ],
+      "name": "anchor_rod_replacement"
+    },
+    {
+      "dist": [
+        {
+          "cost": 27,
+          "weight": 89
+        },
+        {
+          "cost": 28,
+          "weight": 11
+        }
+      ],
+      "name": "tower_lower_reguy"
+    }
+  ],
+  "case_id": "act-r148",
+  "cluster_id": "act-cluster-ra62",
+  "gold_action": "retension_swap",
+  "prompt": "Work order ACT-R148 (radio-tower-guying). Emergency communications services the radio tower guys. A retension-and-swap program is a flat 27; a full anchor-rod replacement carries a 4% concrete-cure tail at 28; a tower-lower-and-reguy has an 11% crane-window tail at 28. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): retension_swap: (cost 27, weight 100); anchor_rod_replacement: (cost 27, weight 96), (cost 28, weight 4); tower_lower_reguy: (cost 27, weight 89), (cost 28, weight 11). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-radio-tower-guying"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

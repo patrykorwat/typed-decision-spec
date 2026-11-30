@@ -1,0 +1,51 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 24,
+          "weight": 100
+        }
+      ],
+      "name": "timber_slat_replacement"
+    },
+    {
+      "dist": [
+        {
+          "cost": 23,
+          "weight": 100
+        }
+      ],
+      "name": "composite_panel_retrofit"
+    },
+    {
+      "dist": [
+        {
+          "cost": 22,
+          "weight": 50
+        },
+        {
+          "cost": 24,
+          "weight": 50
+        }
+      ],
+      "name": "steel_grate_deck"
+    }
+  ],
+  "case_id": "act-r163",
+  "cluster_id": "act-cluster-ra69",
+  "gold_action": "composite_panel_retrofit",
+  "prompt": "Work order ACT-R163 (trail-bridge-decking). Parks redecks the trail bridge: a timber-slat replacement runs a flat 24; a composite-panel retrofit is a flat 23; a steel-grate deck prices at 50% fabrication-lot risk of 22 and 50% of 24. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): timber_slat_replacement: (cost 24, weight 100); composite_panel_retrofit: (cost 23, weight 100); steel_grate_deck: (cost 22, weight 50), (cost 24, weight 50). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-trail-bridge-decking"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

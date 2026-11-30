@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 94
+        },
+        {
+          "cost": 41,
+          "weight": 6
+        }
+      ],
+      "name": "resistive_only_test"
+    },
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 88
+        },
+        {
+          "cost": 41,
+          "weight": 12
+        }
+      ],
+      "name": "reactive_combo_test"
+    },
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 100
+        }
+      ],
+      "name": "full_capacity_banked"
+    }
+  ],
+  "case_id": "act-r165",
+  "cluster_id": "act-cluster-ra70",
+  "gold_action": "full_capacity_banked",
+  "prompt": "Work order ACT-R165 (generator-load-bank-test). Emergency management load-banks the 911-center generator: a resistive-only test carries a 6% grid-notice tail at 41 over a 40 base; a reactive-combo test has a 12% trailer-mobilization tail at 41; a full-capacity banked test is a flat 40. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): resistive_only_test: (cost 40, weight 94), (cost 41, weight 6); reactive_combo_test: (cost 40, weight 88), (cost 41, weight 12); full_capacity_banked: (cost 40, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-generator-load-bank-test"
+  },
+  "qtype": "act",
+  "split": "test"
+}

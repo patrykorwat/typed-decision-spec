@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 22,
+          "weight": 97
+        },
+        {
+          "cost": 23,
+          "weight": 3
+        }
+      ],
+      "name": "steel_grate_deck"
+    },
+    {
+      "dist": [
+        {
+          "cost": 22,
+          "weight": 100
+        }
+      ],
+      "name": "composite_panel_retrofit"
+    },
+    {
+      "dist": [
+        {
+          "cost": 22,
+          "weight": 89
+        },
+        {
+          "cost": 23,
+          "weight": 11
+        }
+      ],
+      "name": "timber_slat_replacement"
+    }
+  ],
+  "case_id": "act-r164",
+  "cluster_id": "act-cluster-ra69",
+  "gold_action": "composite_panel_retrofit",
+  "prompt": "Work order ACT-R164 (trail-bridge-decking). The creek crossing reuses the design: a steel-grate deck carries a 3% fabrication-lot tail at 23 over a 22 base; the composite-panel retrofit is a flat 22; a timber-slat replacement has an 11% lumber-grade tail at 23. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): steel_grate_deck: (cost 22, weight 97), (cost 23, weight 3); composite_panel_retrofit: (cost 22, weight 100); timber_slat_replacement: (cost 22, weight 89), (cost 23, weight 11). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-trail-bridge-decking"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

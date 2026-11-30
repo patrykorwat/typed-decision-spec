@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 57,
+          "weight": 97
+        },
+        {
+          "cost": 58,
+          "weight": 3
+        }
+      ],
+      "name": "unit_replacement"
+    },
+    {
+      "dist": [
+        {
+          "cost": 57,
+          "weight": 93
+        },
+        {
+          "cost": 58,
+          "weight": 7
+        }
+      ],
+      "name": "compressor_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 57,
+          "weight": 100
+        }
+      ],
+      "name": "retube_recharge"
+    }
+  ],
+  "case_id": "act-r160",
+  "cluster_id": "act-cluster-ra67",
+  "gold_action": "retube_recharge",
+  "prompt": "Work order ACT-R160 (courthouse-chiller-retube). The annex plant closes the program: a full unit replacement carries a 3% rigging tail at 58 over a 57 base; the compressor-swap package has a 7% startup tail at 58; the retube-and-recharge is a flat 57. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): unit_replacement: (cost 57, weight 97), (cost 58, weight 3); compressor_swap: (cost 57, weight 93), (cost 58, weight 7); retube_recharge: (cost 57, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-courthouse-chiller-retube"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

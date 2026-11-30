@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 91
+        },
+        {
+          "cost": 34,
+          "weight": 9
+        }
+      ],
+      "name": "heat_recovery_loop"
+    },
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 100
+        }
+      ],
+      "name": "heat_pump_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 86
+        },
+        {
+          "cost": 34,
+          "weight": 14
+        }
+      ],
+      "name": "condensing_boiler"
+    }
+  ],
+  "case_id": "act-r146",
+  "cluster_id": "act-cluster-ra61",
+  "gold_action": "heat_pump_swap",
+  "prompt": "Work order ACT-R146 (aquatic-center-pool-heater). The therapy pool reprices: a heat-recovery loop carries a 9% exchanger-fit tail at 34 over a 33 base; the heat-pump swap is a flat 33; the condensing-boiler retrofit has a 14% venting tail at 34. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): heat_recovery_loop: (cost 33, weight 91), (cost 34, weight 9); heat_pump_swap: (cost 33, weight 100); condensing_boiler: (cost 33, weight 86), (cost 34, weight 14). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-aquatic-center-pool-heater"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

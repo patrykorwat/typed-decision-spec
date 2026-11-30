@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 46,
+          "weight": 97
+        },
+        {
+          "cost": 47,
+          "weight": 3
+        }
+      ],
+      "name": "unit_replacement"
+    },
+    {
+      "dist": [
+        {
+          "cost": 46,
+          "weight": 94
+        },
+        {
+          "cost": 47,
+          "weight": 6
+        }
+      ],
+      "name": "chassis_up_refresh"
+    },
+    {
+      "dist": [
+        {
+          "cost": 46,
+          "weight": 100
+        }
+      ],
+      "name": "hopper_broom_rebuild"
+    }
+  ],
+  "case_id": "act-r156",
+  "cluster_id": "act-cluster-ra65",
+  "gold_action": "hopper_broom_rebuild",
+  "prompt": "Work order ACT-R156 (street-sweeper-refurb). The night-shift unit closes the program: a full unit replacement carries a 3% parts-lot tail at 47 over a 46 base; the chassis-up refresh has a 6% frame-weld tail at 47; the hopper-and-broom rebuild is a flat 46. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): unit_replacement: (cost 46, weight 97), (cost 47, weight 3); chassis_up_refresh: (cost 46, weight 94), (cost 47, weight 6); hopper_broom_rebuild: (cost 46, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-street-sweeper-refurb"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

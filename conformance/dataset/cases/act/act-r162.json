@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 28,
+          "weight": 100
+        }
+      ],
+      "name": "pole_top_solar_kit"
+    },
+    {
+      "dist": [
+        {
+          "cost": 28,
+          "weight": 96
+        },
+        {
+          "cost": 29,
+          "weight": 4
+        }
+      ],
+      "name": "off_grid_battery"
+    },
+    {
+      "dist": [
+        {
+          "cost": 28,
+          "weight": 87
+        },
+        {
+          "cost": 29,
+          "weight": 13
+        }
+      ],
+      "name": "grid_tie_connection"
+    }
+  ],
+  "case_id": "act-r162",
+  "cluster_id": "act-cluster-ra68",
+  "gold_action": "pole_top_solar_kit",
+  "prompt": "Work order ACT-R162 (shelter-solar-lighting). The Route 12 shelters reprice: a pole-top solar kit is a flat 28; an off-grid battery cabinet carries a 4% cabinet tail at 29; a grid-tie connection has a 13% trenching tail at 29. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): pole_top_solar_kit: (cost 28, weight 100); off_grid_battery: (cost 28, weight 96), (cost 29, weight 4); grid_tie_connection: (cost 28, weight 87), (cost 29, weight 13). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-shelter-solar-lighting"
+  },
+  "qtype": "act",
+  "split": "test"
+}

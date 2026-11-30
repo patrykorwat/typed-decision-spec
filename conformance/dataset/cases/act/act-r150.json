@@ -1,0 +1,51 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 39,
+          "weight": 50
+        },
+        {
+          "cost": 41,
+          "weight": 50
+        }
+      ],
+      "name": "balanced_erv_retrofit"
+    },
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 100
+        }
+      ],
+      "name": "exhaust_only_refresh"
+    },
+    {
+      "dist": [
+        {
+          "cost": 43,
+          "weight": 100
+        }
+      ],
+      "name": "heat_pump_ventilator"
+    }
+  ],
+  "case_id": "act-r150",
+  "cluster_id": "act-cluster-ra63",
+  "gold_action": "balanced_erv_retrofit",
+  "prompt": "Work order ACT-R150 (cattery-ventilation). Animal services ventilates the cattery. A balanced-ERV retrofit prices at 50% ductwork-surprise risk of 39 and 50% of 41; an exhaust-only refresh is a flat 40; a heat-pump ventilator runs a flat 43. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): balanced_erv_retrofit: (cost 39, weight 50), (cost 41, weight 50); exhaust_only_refresh: (cost 40, weight 100); heat_pump_ventilator: (cost 43, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-cattery-ventilation"
+  },
+  "qtype": "act",
+  "split": "test"
+}

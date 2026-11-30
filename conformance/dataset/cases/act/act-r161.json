@@ -1,0 +1,51 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 31,
+          "weight": 100
+        }
+      ],
+      "name": "grid_tie_connection"
+    },
+    {
+      "dist": [
+        {
+          "cost": 30,
+          "weight": 100
+        }
+      ],
+      "name": "off_grid_battery"
+    },
+    {
+      "dist": [
+        {
+          "cost": 29,
+          "weight": 50
+        },
+        {
+          "cost": 31,
+          "weight": 50
+        }
+      ],
+      "name": "pole_top_solar_kit"
+    }
+  ],
+  "case_id": "act-r161",
+  "cluster_id": "act-cluster-ra68",
+  "gold_action": "off_grid_battery",
+  "prompt": "Work order ACT-R161 (shelter-solar-lighting). Transit shelters add solar lighting on Route 9: the grid-tie connection runs a flat 31; the off-grid battery cabinet is a flat 30; the pole-top solar kit prices at 50% cabinet-surprise risk of 29 and 50% of 31. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): grid_tie_connection: (cost 31, weight 100); off_grid_battery: (cost 30, weight 100); pole_top_solar_kit: (cost 29, weight 50), (cost 31, weight 50). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-shelter-solar-lighting"
+  },
+  "qtype": "act",
+  "split": "test"
+}
