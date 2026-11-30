@@ -1,0 +1,5 @@
+Source: https://www.weather.gov/safety/tornado
+Retrieved: 2026-11-30
+License: Public domain (U.S. Government work)
+---
+Tornadoes, Wind, Hail: A tornado is a violently rotating column of air extending from the base of a thunderstorm down to the ground. Tornadoes are capable of completely destroying well-made structures, uprooting trees, and hurling objects through the air like deadly missiles. Tornadoes can occur at any time of day or night and at any time of the year. Although tornadoes are most common in the Central Plains and the southeastern United States, they have been reported in all 50 states.

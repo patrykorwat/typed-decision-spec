@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r092",
+  "cluster_id": "noul-cluster-r31",
+  "excerpt_path": "sources/noul-r31.txt",
+  "excerpt_sha256": "fde57b999a4bc2608bf153da2d079e96d5deddfd131aa31d076f3f7e57ce5e64",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc862.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does a UDP echo server listen for TCP connections?",
+  "split": "dev"
+}

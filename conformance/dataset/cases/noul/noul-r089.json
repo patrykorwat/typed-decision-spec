@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r089",
+  "cluster_id": "noul-cluster-r30",
+  "excerpt_path": "sources/noul-r30.txt",
+  "excerpt_sha256": "8831fba19cab12780532c3377a6c9fb5da52b1a47c0921d77d8bf9cc8400e151",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.ready.gov/power-outages"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does the excerpt say a generator may be used indoors?",
+  "split": "calibration"
+}

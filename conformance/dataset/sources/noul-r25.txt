@@ -1,0 +1,12 @@
+Source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html
+Retrieved: 2026-11-30
+License: Public domain (U.S. Government work)
+---
+Jupiter Fact Sheet - Jupiter/Earth Comparison, Bulk parameters (excerpt of table rows):
+
+|                              | Jupiter  | Earth   | Ratio (Jupiter/Earth) |
+| Mass (10 24 kg)              | 1,898.13 | 5.9722  | 317.83                |
+| Mean density (kg/m 3)        | 1,326    | 5,513   | 0.241                 |
+| Escape velocity (km/s)       | 59.5     | 11.19   | 5.32                  |
+| Number of natural satellites | 95       | 1       |                       |
+| Planetary ring system        | Yes      | No      |                       |

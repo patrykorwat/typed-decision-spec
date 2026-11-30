@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "Does the bulletin say the municipality reads water meters every month?",
-  "split": "dev"
+  "split": "calibration"
 }

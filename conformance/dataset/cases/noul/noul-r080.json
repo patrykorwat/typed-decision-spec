@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r080",
+  "cluster_id": "noul-cluster-r27",
+  "excerpt_path": "sources/noul-r27.txt",
+  "excerpt_sha256": "f73bc830a4f3e06b08bdecce8111edeaeecfd784e541743482bbdb6e9ae10287",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.weather.gov/safety/tornado"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, have tornadoes been reported in all 50 states?",
+  "split": "dev"
+}

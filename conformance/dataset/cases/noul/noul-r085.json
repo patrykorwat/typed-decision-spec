@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r085",
+  "cluster_id": "noul-cluster-r29",
+  "excerpt_path": "sources/noul-r29.txt",
+  "excerpt_sha256": "c8ebb2c57a4422448e3e333173d04d41c45e38239b3b5e5833fa481338bda60c",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.ready.gov/wildfires"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, are wildfires unplanned fires that burn out of control in natural areas like forests, grasslands or prairies?",
+  "split": "test"
+}

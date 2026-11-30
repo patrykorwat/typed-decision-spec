@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r095",
+  "cluster_id": "noul-cluster-r32",
+  "excerpt_path": "sources/noul-r32.txt",
+  "excerpt_sha256": "a69d28cc16d6e70f9f1bb3b168a5916ebd042bcd0f6020bd4ae3116257f3b7ba",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/bank-holidays"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does the excerpt say your employer has to give you paid leave on bank or public holidays?",
+  "split": "test"
+}

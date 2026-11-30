@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r084",
+  "cluster_id": "noul-cluster-r28",
+  "excerpt_path": "sources/noul-r28.txt",
+  "excerpt_sha256": "2ead3a46f56722b465f5957779a3470b9848465f3025077ed27df64670f96c57",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.weather.gov/safety/winter"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, do blizzards occur when strong wind causes blowing snow and whiteout conditions?",
+  "split": "dev"
+}

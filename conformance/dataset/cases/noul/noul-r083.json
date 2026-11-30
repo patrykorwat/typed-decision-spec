@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r083",
+  "cluster_id": "noul-cluster-r28",
+  "excerpt_path": "sources/noul-r28.txt",
+  "excerpt_sha256": "2ead3a46f56722b465f5957779a3470b9848465f3025077ed27df64670f96c57",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.weather.gov/safety/winter"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does the excerpt say even Alaska gets snow in its Big Island?",
+  "split": "dev"
+}

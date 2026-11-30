@@ -1,0 +1,5 @@
+Source: https://www.weather.gov/safety/winter
+Retrieved: 2026-11-30
+License: Public domain (U.S. Government work)
+---
+Winter Resources: Winter storms can bring snow, sleet, and freezing rain across the entire United States and its territories. Even Hawaii gets snow in its Big Island, and major cities as far south as Atlanta and Dallas have been paralyzed by snow and ice. Blizzards occur when strong wind causes blowing snow and whiteout conditions, making roads impassable.

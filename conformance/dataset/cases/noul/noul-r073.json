@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r073",
+  "cluster_id": "noul-cluster-r25",
+  "excerpt_path": "sources/noul-r25.txt",
+  "excerpt_sha256": "cf8660ecaf8d353cc5f5f8ed78c5878626a0e2236a93e0341571c059a36dd51e",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is the mass of Jupiter listed as 1,889.13 x 10^24 kg?",
+  "split": "calibration"
+}

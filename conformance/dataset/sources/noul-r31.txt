@@ -1,0 +1,21 @@
+Source: https://www.rfc-editor.org/rfc/rfc862.html
+Retrieved: 2026-11-30
+License: IETF Trust Legal Provisions (unlimited distribution)
+---
+RFC 862 - Echo Protocol (May 1983) excerpt:
+
+A very useful debugging and measurement tool is an echo service. An
+echo service simply sends back to the originating source any data it
+receives.
+
+TCP Based Echo Service
+ One echo service is defined as a connection based application on TCP.
+ A server listens for TCP connections on TCP port 7. Once a
+ connection is established any data received is sent back. This
+ continues until the calling user terminates the connection.
+
+UDP Based Echo Service
+ Another echo service is defined as a datagram based application on
+ UDP. A server listens for UDP datagrams on UDP port 7. When a
+ datagram is received, the data from it is sent back in an answering
+ datagram.

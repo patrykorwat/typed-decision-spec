@@ -1,0 +1,17 @@
+Source: https://www.gov.uk/bank-holidays
+Retrieved: 2026-11-30
+License: Open Government Licence v3.0 (attribution required)
+---
+Upcoming bank holidays in England and Wales (excerpt of table rows):
+
+2026
+| Date         | Day of the week | Bank holiday                     |
+| 25 December  | Friday          | Christmas Day                    |
+| 28 December  | Monday          | Boxing Day (substitute day)      |
+2027
+| Date         | Day of the week | Bank holiday                     |
+| 1 January    | Friday          | New Year's Day                   |
+| 26 March     | Friday          | Good Friday                      |
+| 29 March     | Monday          | Easter Monday                    |
+
+If a bank holiday is on a weekend, a 'substitute' weekday becomes a bank holiday, normally the following Monday. Your employer does not have to give you paid leave on bank or public holidays.
