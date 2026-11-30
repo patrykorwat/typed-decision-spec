@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the Moon an average of 384,400 kilometers away from Earth?",
-  "split": "dev"
+  "split": "calibration"
 }

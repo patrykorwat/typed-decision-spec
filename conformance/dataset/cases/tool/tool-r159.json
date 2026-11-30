@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-ratification",
-  "split": "calibration",
+  "split": "test",
   "state": "state-establishment-scope-question",
   "vocabulary": [
     "ratification_by_conventions_of_states",

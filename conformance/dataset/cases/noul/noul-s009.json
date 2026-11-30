@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "Does the bulletin promise street-lamp replacement within two weeks of a report?",
-  "split": "calibration"
+  "split": "test"
 }

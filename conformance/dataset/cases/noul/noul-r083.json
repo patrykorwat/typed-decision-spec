@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does the excerpt say even Alaska gets snow in its Big Island?",
-  "split": "dev"
+  "split": "calibration"
 }

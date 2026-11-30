@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the Network Virtual Terminal a physical device?",
-  "split": "calibration"
+  "split": "test"
 }

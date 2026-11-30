@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, can you get Marriage Allowance and Married Couple's Allowance at the same time?",
-  "split": "dev"
+  "split": "calibration"
 }

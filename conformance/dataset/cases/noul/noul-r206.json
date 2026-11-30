@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, if you passed your test before 1 January 1997, are you usually allowed to drive a vehicle and trailer combination up to 8,520kg maximum authorised mass?",
-  "split": "calibration"
+  "split": "test"
 }

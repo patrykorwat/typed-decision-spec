@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the total length of a domain name restricted to 510 octets or less?",
-  "split": "calibration"
+  "split": "test"
 }

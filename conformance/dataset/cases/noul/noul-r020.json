@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "Does the excerpt state that at a wind chill of -19°F exposed skin can freeze in 30 minutes?",
-  "split": "calibration"
+  "split": "test"
 }

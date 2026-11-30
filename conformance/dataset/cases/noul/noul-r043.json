@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, can just six inches of fast-moving water knock you down?",
-  "split": "calibration"
+  "split": "test"
 }

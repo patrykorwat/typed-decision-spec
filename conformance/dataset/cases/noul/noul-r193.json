@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does the time service listen on port 37?",
-  "split": "calibration"
+  "split": "test"
 }

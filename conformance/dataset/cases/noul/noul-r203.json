@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does transferring your Personal Allowance reduce your partner's tax by up to £225 in the tax year?",
-  "split": "dev"
+  "split": "calibration"
 }

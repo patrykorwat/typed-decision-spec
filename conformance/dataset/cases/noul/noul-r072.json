@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the ratio of the Sun's volumetric mean radius to Earth's listed as 10.92?",
-  "split": "calibration"
+  "split": "test"
 }

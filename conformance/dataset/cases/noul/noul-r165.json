@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is your new licence valid from the expiry date of your current licence?",
-  "split": "calibration"
+  "split": "test"
 }

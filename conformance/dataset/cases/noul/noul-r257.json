@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, are costs from air pollution-related illness estimated at $510 billion per year?",
-  "split": "calibration"
+  "split": "test"
 }

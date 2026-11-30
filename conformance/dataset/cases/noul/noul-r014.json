@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "Does the excerpt protect the right of citizens of the United States who are nineteen years of age to vote?",
-  "split": "calibration"
+  "split": "test"
 }

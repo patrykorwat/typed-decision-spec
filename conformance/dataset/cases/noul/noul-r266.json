@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does a data packet of exactly 512 bytes signal termination of a transfer?",
-  "split": "calibration"
+  "split": "test"
 }

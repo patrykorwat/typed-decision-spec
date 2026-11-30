@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the mass of Venus listed as 4.8673 x 10^24 kg?",
-  "split": "dev"
+  "split": "calibration"
 }

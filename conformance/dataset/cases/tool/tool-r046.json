@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-executive-duties",
-  "split": "calibration",
+  "split": "test",
   "state": "state-periodic-reporting-time",
   "vocabulary": [
     "give_state_of_union_information",

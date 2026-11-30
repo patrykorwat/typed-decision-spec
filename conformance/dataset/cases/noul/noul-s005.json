@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "Does the bulletin state that a 90-day pass costs less than three monthly passes?",
-  "split": "calibration"
+  "split": "test"
 }

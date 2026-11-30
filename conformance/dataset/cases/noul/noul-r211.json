@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, should you turn off fans, air conditioning and forced air heating systems?",
-  "split": "calibration"
+  "split": "test"
 }

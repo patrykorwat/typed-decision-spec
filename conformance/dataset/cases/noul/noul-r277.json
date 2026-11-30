@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the standard Inheritance Tax rate 40%?",
-  "split": "calibration"
+  "split": "test"
 }

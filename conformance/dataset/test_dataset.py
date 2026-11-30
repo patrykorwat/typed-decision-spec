@@ -146,6 +146,30 @@ def test_tooth_check2_cluster_split_move() -> None:
     _tampered_fails(mutate, "check2")
 
 
+def test_tooth_check2_unpinned_policy() -> None:
+    """Machinery retirement (#52): un-pinning the table must fail."""
+    def mutate(tmp: Path) -> None:
+        p = tmp / "mapping_table.json"
+        t = json.loads(p.read_text(encoding="utf-8"))
+        t["policy"] = "draft"
+        p.write_text(json.dumps(t, indent=2) + "\n", encoding="utf-8")
+    _tampered_fails(mutate, "check2")
+
+
+def test_tooth_check2_case_split_drift() -> None:
+    """R2-D5 exact targets (#52): a case-file split flip must fail."""
+    def mutate(tmp: Path) -> None:
+        for path in sorted((tmp / "cases" / "noul").glob("*.json")):
+            case = json.loads(path.read_text(encoding="utf-8"))
+            if case["split"] == "dev":
+                case["split"] = "test"
+                path.write_text(json.dumps(case, indent=2) + "\n",
+                                encoding="utf-8")
+                return
+        raise AssertionError("no dev noul case found to tamper")
+    _tampered_fails(mutate, "check2")
+
+
 def test_tooth_check4_hand_edited_gold() -> None:
     def mutate(tmp: Path) -> None:
         p = tmp / "cases" / "act" / "act-s003.json"
@@ -379,6 +403,8 @@ _ALL_TESTS = [
     test_tooth_check1_case_file_edit,
     test_tooth_check1_manifest_hash_edit,
     test_tooth_check2_cluster_split_move,
+    test_tooth_check2_unpinned_policy,
+    test_tooth_check2_case_split_drift,
     test_tooth_check4_hand_edited_gold,
     test_tooth_check5_missing_provenance,
     test_tooth_check6_invocation_success_field,

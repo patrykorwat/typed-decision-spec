@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, are there 161 potentially active volcanoes in the United States?",
-  "split": "calibration"
+  "split": "test"
 }

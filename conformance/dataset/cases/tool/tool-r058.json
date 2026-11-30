@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-jurisdiction",
-  "split": "calibration",
+  "split": "test",
   "state": "state-case-arising-under-constitution",
   "vocabulary": [
     "judicial_power_extends",

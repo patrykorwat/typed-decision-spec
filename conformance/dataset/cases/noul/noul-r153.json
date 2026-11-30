@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does wearing a life jacket significantly decrease chances of survival?",
-  "split": "calibration"
+  "split": "test"
 }

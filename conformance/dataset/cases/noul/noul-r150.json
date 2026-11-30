@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, can all severe thunderstorms produce hail larger than softballs?",
-  "split": "calibration"
+  "split": "test"
 }

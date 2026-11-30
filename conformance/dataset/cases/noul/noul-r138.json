@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the AllDRouters multicast address assigned the value 224.0.0.5?",
-  "split": "dev"
+  "split": "calibration"
 }

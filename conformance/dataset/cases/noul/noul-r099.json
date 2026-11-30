@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the mean density of Neptune listed as greater than that of Earth?",
-  "split": "dev"
+  "split": "calibration"
 }

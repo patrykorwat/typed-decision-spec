@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "Is the standard Personal Allowance stated as £12,000?",
-  "split": "calibration"
+  "split": "test"
 }

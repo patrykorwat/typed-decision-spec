@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does a freeze occur when the temperature drops below 32°F?",
-  "split": "dev"
+  "split": "calibration"
 }

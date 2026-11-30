@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does the client broadcast the DHCPDISCOVER on the local hardware broadcast address to the 'DHCP client' UDP port?",
-  "split": "dev"
+  "split": "calibration"
 }

@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is there no season for tsunamis?",
-  "split": "calibration"
+  "split": "test"
 }

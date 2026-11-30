@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, should you seal all windows, doors and air vents with thick plastic sheeting and duct tape?",
-  "split": "calibration"
+  "split": "test"
 }

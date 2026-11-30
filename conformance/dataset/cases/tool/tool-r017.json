@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-bill-ten-days",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-ten-days-elapsed-no-return",
   "vocabulary": [
     "await_return_within_ten_days",

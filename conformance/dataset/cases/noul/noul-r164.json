@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, must you renew a photocard licence every 5 years?",
-  "split": "calibration"
+  "split": "test"
 }

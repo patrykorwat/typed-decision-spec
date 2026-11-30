@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is taxable income of £60,000 taxed at 40% under the Higher rate band?",
-  "split": "calibration"
+  "split": "test"
 }

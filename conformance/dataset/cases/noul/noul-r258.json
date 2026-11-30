@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, has air quality worsened significantly since the passage of the Clean Air Act in 1970?",
-  "split": "calibration"
+  "split": "test"
 }

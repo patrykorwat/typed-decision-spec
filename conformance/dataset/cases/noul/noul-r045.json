@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, during a thunderstorm warning should you use electronic devices connected to an electrical outlet?",
-  "split": "calibration"
+  "split": "test"
 }

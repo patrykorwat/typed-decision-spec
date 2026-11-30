@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does the Moon make a complete orbit around Earth in 27 Earth days?",
-  "split": "dev"
+  "split": "calibration"
 }

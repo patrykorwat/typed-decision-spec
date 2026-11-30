@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-treason",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-treason-punishment-bill",
   "vocabulary": [
     "treason_only_levying_war_or_aiding_enemies",

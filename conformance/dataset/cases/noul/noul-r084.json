@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, do blizzards occur when strong wind causes blowing snow and whiteout conditions?",
-  "split": "dev"
+  "split": "calibration"
 }

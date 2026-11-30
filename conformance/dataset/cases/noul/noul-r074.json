@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the escape velocity of Jupiter listed as 59.5 km/s?",
-  "split": "calibration"
+  "split": "test"
 }

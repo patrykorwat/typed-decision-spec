@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-house-officers",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-house-convening-organizing",
   "vocabulary": [
     "chuse_speaker",

@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-commerce-naturalization",
-  "split": "calibration",
+  "split": "test",
   "state": "state-naturalization-rule-question",
   "vocabulary": [
     "regulate_commerce_with_foreign_nations_and_states",

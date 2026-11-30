@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, can tsunamis travel 20-30 miles per hour with waves 10-100 feet high?",
-  "split": "dev"
+  "split": "calibration"
 }

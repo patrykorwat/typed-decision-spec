@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, may a power outage cause food spoilage and water contamination?",
-  "split": "calibration"
+  "split": "test"
 }

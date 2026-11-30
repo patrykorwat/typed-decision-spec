@@ -47,5 +47,5 @@
     "source_ref": "act-scenario-traffic-signal-retiming"
   },
   "qtype": "act",
-  "split": "calibration"
+  "split": "test"
 }

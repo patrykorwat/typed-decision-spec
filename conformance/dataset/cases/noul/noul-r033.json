@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the solar irradiance at the Moon listed at the same value as at Earth, with a ratio of 1.000?",
-  "split": "calibration"
+  "split": "test"
 }

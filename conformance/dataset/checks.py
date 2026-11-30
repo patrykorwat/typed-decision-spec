@@ -168,9 +168,30 @@ def check_1_hash_integrity(manifest: dict, cases: dict) -> list:
 def check_2_split_integrity(manifest: dict, cases: dict, table: dict) -> list:
     fails = []
     # mapping-table regeneration must reproduce the committed table
+    # (tamper alarm; keyed by seed + algorithm_version + inventory hash)
     import gen_mapping
     if gen_mapping.regenerate() != table:
         fails.append("check2: committed mapping table != seeded regeneration")
+    # machinery retirement (#52): the table is pinned and the pinned
+    # cluster inventory still matches the committed case files
+    if table.get("policy") != "pinned":
+        fails.append("check2: mapping table policy != 'pinned' "
+                     "(machinery-seed retirement #52)")
+    inv_hash = gen_mapping.inventory_hash(gen_mapping.cluster_inventory())
+    if table.get("inventory_hash") != inv_hash:
+        fails.append("check2: mapping-table inventory hash mismatch "
+                     "(cluster inventory changed after the pin)")
+    # exact R2-D5 targets (#52): per-type per-split case counts
+    counts: dict = {}
+    for case in cases.values():
+        per_type = counts.setdefault(case["qtype"], {})
+        per_type[case["split"]] = per_type.get(case["split"], 0) + 1
+    for qtype, targets in gen_mapping.R2D5_TARGETS.items():
+        for split, want in targets.items():
+            got = counts.get(qtype, {}).get(split, 0)
+            if got != want:
+                fails.append(f"check2: {qtype} {split} case count {got} "
+                             f"!= R2-D5 target {want}")
     # case_ids globally unique + per-case split matches the cluster assignment
     assignment = {a["cluster_id"]: a["split"] for a in table["assignments"]}
     if len(assignment) != len(table["assignments"]):
@@ -181,7 +202,10 @@ def check_2_split_integrity(manifest: dict, cases: dict, table: dict) -> list:
             fails.append(f"check2: duplicate case_id {cid}")
         seen.add(cid)
         want = assignment.get(case["cluster_id"])
-        if want != case["split"]:
+        if want is None:
+            fails.append(f"check2: case {cid} cluster "
+                         f"{case['cluster_id']} not in mapping table")
+        elif want != case["split"]:
             fails.append(f"check2: case {cid} split {case['split']} != "
                          f"cluster assignment {want}")
     # calibration ∩ test = ∅ by cluster

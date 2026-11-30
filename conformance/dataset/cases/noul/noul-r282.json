@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, can volcanic ash travel only a few miles from the volcano?",
-  "split": "calibration"
+  "split": "test"
 }

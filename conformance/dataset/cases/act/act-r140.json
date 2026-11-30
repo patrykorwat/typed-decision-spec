@@ -51,5 +51,5 @@
     "source_ref": "act-scenario-greenhouse-glazing-replacement"
   },
   "qtype": "act",
-  "split": "calibration"
+  "split": "test"
 }

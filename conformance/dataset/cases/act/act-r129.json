@@ -51,5 +51,5 @@
     "source_ref": "act-scenario-playground-surfacing"
   },
   "qtype": "act",
-  "split": "calibration"
+  "split": "test"
 }

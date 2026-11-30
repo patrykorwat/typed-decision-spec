@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the value of the OPEN message type 2 in the BGP Message Types registry?",
-  "split": "dev"
+  "split": "test"
 }

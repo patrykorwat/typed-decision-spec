@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the TYPE value of CNAME 10?",
-  "split": "calibration"
+  "split": "test"
 }

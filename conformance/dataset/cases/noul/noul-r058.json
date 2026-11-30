@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is lightning a giant spark of electricity in the atmosphere or between the atmosphere and the ground?",
-  "split": "calibration"
+  "split": "test"
 }

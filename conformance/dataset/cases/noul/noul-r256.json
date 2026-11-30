@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is poor air quality responsible for an estimated more than 100,000 premature deaths in the United States each year?",
-  "split": "calibration"
+  "split": "test"
 }

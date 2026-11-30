@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, are areas most prone to frostbite the covered skin and the torso?",
-  "split": "dev"
+  "split": "calibration"
 }

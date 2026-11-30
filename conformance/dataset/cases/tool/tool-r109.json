@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-elections-time-manner",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-election-regulations-question",
   "vocabulary": [
     "prescribe_election_regulations_in_each_state",

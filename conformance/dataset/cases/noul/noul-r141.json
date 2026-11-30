@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, did a woman have to be born before 6 April 1951 to be eligible for the basic State Pension?",
-  "split": "calibration"
+  "split": "test"
 }

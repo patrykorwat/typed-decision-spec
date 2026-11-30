@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is there normally no Inheritance Tax to pay if the value of your estate is below the £325,000 threshold?",
-  "split": "calibration"
+  "split": "test"
 }

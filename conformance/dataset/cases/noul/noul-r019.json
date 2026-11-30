@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the Wind Chill Temperature defined for a wind speed of 2 mph?",
-  "split": "calibration"
+  "split": "test"
 }

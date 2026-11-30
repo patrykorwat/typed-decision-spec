@@ -47,5 +47,5 @@
     "source_ref": "act-scenario-courthouse-chiller-retube"
   },
   "qtype": "act",
-  "split": "dev"
+  "split": "calibration"
 }

@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the ellipticity (flattening) of Venus listed as 0.000?",
-  "split": "dev"
+  "split": "calibration"
 }

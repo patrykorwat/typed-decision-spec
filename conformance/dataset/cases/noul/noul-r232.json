@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, could you get £86.45 a week if you care for someone at least 35 hours a week and they get certain benefits?",
-  "split": "calibration"
+  "split": "test"
 }

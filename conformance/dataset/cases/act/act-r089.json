@@ -51,5 +51,5 @@
     "source_ref": "act-scenario-harbor-pilot-scheduling"
   },
   "qtype": "act",
-  "split": "calibration"
+  "split": "test"
 }

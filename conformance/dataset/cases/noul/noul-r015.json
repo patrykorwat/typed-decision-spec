@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, may a law varying the compensation of Senators and Representatives take effect before an election of Representatives shall have intervened?",
-  "split": "calibration"
+  "split": "test"
 }

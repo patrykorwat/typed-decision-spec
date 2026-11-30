@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-militia-organization",
-  "split": "calibration",
+  "split": "test",
   "state": "state-officer-appointment-reserved",
   "vocabulary": [
     "provide_for_calling_forth_militia",

@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-journal-yeas-nays",
-  "split": "calibration",
+  "split": "test",
   "state": "state-proceedings-underway",
   "vocabulary": [
     "keep_journal_of_proceedings",

@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-district-necessary-proper",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-purchased-place-erection",
   "vocabulary": [
     "exercise_exclusive_legislation_over_district",

@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "Does the excerpt list the Moon's surface gravity as greater than 2 m/s2?",
-  "split": "calibration"
+  "split": "test"
 }

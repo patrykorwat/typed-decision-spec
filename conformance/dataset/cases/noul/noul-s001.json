@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "Does the bulletin schedule bulky-item pickup every month?",
-  "split": "calibration"
+  "split": "test"
 }

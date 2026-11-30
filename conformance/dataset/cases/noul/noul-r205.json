@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, can you drive motorbikes with a power output more than 35kW in category A?",
-  "split": "calibration"
+  "split": "test"
 }

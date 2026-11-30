@@ -51,5 +51,5 @@
     "source_ref": "act-scenario-backup-power"
   },
   "qtype": "act",
-  "split": "calibration"
+  "split": "test"
 }

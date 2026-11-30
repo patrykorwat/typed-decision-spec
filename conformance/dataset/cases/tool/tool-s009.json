@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-gamma",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-reconciled",
   "vocabulary": [
     "fetch_records",

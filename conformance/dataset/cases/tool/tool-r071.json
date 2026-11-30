@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-coinage-counterfeiting",
-  "split": "calibration",
+  "split": "test",
   "state": "state-foreign-coin-value-question",
   "vocabulary": [
     "coin_money_and_regulate_value",

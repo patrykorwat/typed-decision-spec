@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "Does the bulletin refund the auction fee when a bidder withdraws?",
-  "split": "calibration"
+  "split": "test"
 }

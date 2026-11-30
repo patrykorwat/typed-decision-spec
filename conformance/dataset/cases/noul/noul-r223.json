@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, may BOOTP relay agents pass the DHCPDISCOVER message on to DHCP servers not on the same physical subnet?",
-  "split": "dev"
+  "split": "calibration"
 }

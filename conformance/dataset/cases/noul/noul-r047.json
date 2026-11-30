@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does the Moon get about a foot farther away from Earth each year?",
-  "split": "dev"
+  "split": "calibration"
 }

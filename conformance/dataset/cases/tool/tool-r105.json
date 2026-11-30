@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-state-treaties-coinage",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-contract-impairment-proposed",
   "vocabulary": [
     "no_state_treaty_alliance_or_confederation",

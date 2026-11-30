@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, can gasping for a breath or rapid breathing from sudden immersion be triggered by water as warm as 77°F (25°C)?",
-  "split": "calibration"
+  "split": "test"
 }

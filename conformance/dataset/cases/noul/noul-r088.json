@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, may a power outage prevent use of medical devices?",
-  "split": "calibration"
+  "split": "test"
 }

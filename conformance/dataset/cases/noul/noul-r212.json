@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, should you go into an exterior room with many windows if possible?",
-  "split": "calibration"
+  "split": "test"
 }

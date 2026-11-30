@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-commander-pardons",
-  "split": "calibration",
+  "split": "test",
   "state": "state-federal-offence-clemency",
   "vocabulary": [
     "act_as_commander_in_chief",

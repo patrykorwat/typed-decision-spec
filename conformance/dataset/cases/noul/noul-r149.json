@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is a severe thunderstorm officially defined as a storm with wind gusts over 85 mph?",
-  "split": "calibration"
+  "split": "test"
 }

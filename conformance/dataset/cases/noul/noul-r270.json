@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the TELNET Protocol built upon the principle of negotiated options?",
-  "split": "calibration"
+  "split": "test"
 }

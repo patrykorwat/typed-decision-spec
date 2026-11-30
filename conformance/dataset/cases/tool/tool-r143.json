@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-office-incompatibility",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-emoluments-enlarged-during-term",
   "vocabulary": [
     "ineligible_new_created_office",

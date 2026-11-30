@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-bill-reconsideration",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-reconsidered-two-thirds",
   "vocabulary": [
     "sign_or_return_bill",

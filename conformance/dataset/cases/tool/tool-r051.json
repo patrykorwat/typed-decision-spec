@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-treaties-appointments",
-  "split": "calibration",
+  "split": "test",
   "state": "state-senate-consent-granted",
   "vocabulary": [
     "submit_treaty_two_thirds_concurrence",

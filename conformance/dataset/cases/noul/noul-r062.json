@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does the encoding process represent 24-bit groups of input bits as output strings of 6 encoded characters?",
-  "split": "calibration"
+  "split": "test"
 }

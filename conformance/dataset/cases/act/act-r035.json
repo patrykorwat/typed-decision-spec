@@ -51,5 +51,5 @@
     "source_ref": "act-scenario-airport-deicing"
   },
   "qtype": "act",
-  "split": "dev"
+  "split": "calibration"
 }

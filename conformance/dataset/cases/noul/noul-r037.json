@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does the word 'RECOMMENDED' mean that the item must never be ignored?",
-  "split": "calibration"
+  "split": "test"
 }

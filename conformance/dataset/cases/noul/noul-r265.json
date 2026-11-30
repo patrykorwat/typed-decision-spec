@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, must each data packet be acknowledged by an acknowledgment packet before the next packet can be sent?",
-  "split": "calibration"
+  "split": "test"
 }

@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, can lava and other debris flow at speeds of up to 100 mph during a volcanic eruption?",
-  "split": "calibration"
+  "split": "test"
 }

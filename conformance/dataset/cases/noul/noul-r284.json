@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does hypothermia occur when the body produces heat faster than it loses it?",
-  "split": "dev"
+  "split": "calibration"
 }

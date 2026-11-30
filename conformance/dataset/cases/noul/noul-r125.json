@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, can a tsunami strike any ocean coast at any time?",
-  "split": "calibration"
+  "split": "test"
 }

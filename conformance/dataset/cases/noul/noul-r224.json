@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is an arriving DHCPOFFER whose 'xid' does not match the 'xid' of the most recent DHCPDISCOVER accepted by the client?",
-  "split": "dev"
+  "split": "calibration"
 }

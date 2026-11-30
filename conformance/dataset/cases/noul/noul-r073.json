@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the mass of Jupiter listed as 1,889.13 x 10^24 kg?",
-  "split": "calibration"
+  "split": "test"
 }

@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, can exposure to full sunshine increase heat index values by up to 25°F?",
-  "split": "calibration"
+  "split": "test"
 }

@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-office-incompatibility",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-created-office-appointment",
   "vocabulary": [
     "ineligible_new_created_office",

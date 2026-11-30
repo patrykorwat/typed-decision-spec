@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is flooding a threat limited to coastal regions of the United States?",
-  "split": "calibration"
+  "split": "test"
 }

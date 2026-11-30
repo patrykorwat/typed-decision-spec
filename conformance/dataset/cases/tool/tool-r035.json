@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-orders-resolutions",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-order-resolution-presented",
   "vocabulary": [
     "present_order_resolution_to_president",

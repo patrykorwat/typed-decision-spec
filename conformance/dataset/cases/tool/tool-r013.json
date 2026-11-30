@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-contingent-election",
-  "split": "calibration",
+  "split": "test",
   "state": "state-no-electoral-majority-president",
   "vocabulary": [
     "house_choose_immediately",

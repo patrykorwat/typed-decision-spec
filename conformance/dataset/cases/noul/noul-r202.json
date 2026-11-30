@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does Marriage Allowance let you transfer £1,260 of your Personal Allowance to your husband, wife or civil partner?",
-  "split": "dev"
+  "split": "calibration"
 }

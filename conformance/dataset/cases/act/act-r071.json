@@ -51,5 +51,5 @@
     "source_ref": "act-scenario-forest-thinning"
   },
   "qtype": "act",
-  "split": "dev"
+  "split": "calibration"
 }

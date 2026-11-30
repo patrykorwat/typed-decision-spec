@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-electors-voting-day",
-  "split": "dev",
+  "split": "test",
   "state": "state-electors-votes-day-question",
   "vocabulary": [
     "congress_may_determine_time_of_choosing_electors",

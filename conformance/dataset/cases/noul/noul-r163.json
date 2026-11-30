@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does renewing your driving licence online cost £14?",
-  "split": "calibration"
+  "split": "test"
 }

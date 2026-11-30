@@ -43,5 +43,5 @@
     "source_ref": "act-scenario-park-irrigation-control"
   },
   "qtype": "act",
-  "split": "calibration"
+  "split": "test"
 }

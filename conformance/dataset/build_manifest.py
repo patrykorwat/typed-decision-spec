@@ -15,9 +15,10 @@ Design decisions (recorded BEFORE implementation):
 * SPLIT HASH DEFINITION: sha256 over the canonical JSON of the sorted
   [case_id, file_sha256] pairs of the split (checks.py recomputes the
   same way — one definition, two independent consumers).
-* DRAFT ARTIFACTS: freeze_state "draft"; regeneration is allowed and
-  expected until M3 freezes (after freeze a change is a NEW dataset
-  version, never an edit).
+* DRAFT ARTIFACTS: freeze_state "draft"; the mapping table is PINNED
+  since the #52 re-cut (policy "pinned") — re-cuts require a new pin
+  via gen_mapping --new-pin, never a silent regeneration. After the M3
+  freeze any change is a NEW dataset version, never an edit.
 * FLOATS NEVER ENTER THE MANIFEST: the ideal-zero-abstention floor is
   stored as {rule: "3/n_test", n_test: N} integers; kappa as per-mille
   (null in draft) — the repo validator subset is integer-only.
@@ -63,14 +64,25 @@ def build() -> dict:
                     f"{cid}: gold_tool {case['gold_tool']!r} != "
                     f"labeler rule {gold!r}")
 
-    table = gen_mapping.regenerate()
+    # The pinned mapping table is the DATUM (#52): load it, never
+    # re-cut. Reproduction is enforced independently by check 2.
+    table = gen_mapping.load_committed()
+    if table is None:
+        raise SystemExit("mapping_table.json missing — pin it first")
+    if table.get("policy") != "pinned":
+        raise SystemExit("mapping table is not pinned (#52); run the "
+                         "one-shot re-cut before building the manifest")
     assignment = {a["cluster_id"]: a["split"] for a in table["assignments"]}
     for cid, case in sorted(cases.items()):
-        want = assignment[case["cluster_id"]]
+        want = assignment.get(case["cluster_id"])
+        if want is None:
+            raise SystemExit(
+                f"{cid}: cluster {case['cluster_id']} not in the pinned "
+                "mapping table")
         if want != case["split"]:
             raise SystemExit(
                 f"{cid}: split {case['split']} != mapping {want}; "
-                "regenerate the seed dataset")
+                "sync the case split fields to the pinned table")
 
     split_hashes = {s: checks.split_hash(cases, s) for s in checks.SPLITS}
     spec_hashes = {
@@ -119,7 +131,8 @@ def build() -> dict:
         n_test = sum(1 for c in cases.values()
                      if c["qtype"] == qtype and c["split"] == "test")
         per_type[qtype] = {
-            "target_sizes": {"dev": 0, "calibration": 0, "test": 0},
+            "target_sizes": {
+                s: gen_mapping.R2D5_TARGETS[qtype][s] for s in checks.SPLITS},
             "ideal_zero_abstention_floor": {"rule": "3/n_test",
                                             "n_test": n_test},
             "cluster_floors": {

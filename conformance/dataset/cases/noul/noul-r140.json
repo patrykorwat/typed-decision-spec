@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does a man born before 1945 usually need 11 qualifying years?",
-  "split": "calibration"
+  "split": "test"
 }

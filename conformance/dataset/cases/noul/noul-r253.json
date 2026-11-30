@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is storm surge currently the leading cause of fatalities from hurricanes?",
-  "split": "calibration"
+  "split": "test"
 }

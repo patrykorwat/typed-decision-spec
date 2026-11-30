@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-sixth-amendment-trial",
-  "split": "calibration",
+  "split": "test",
   "state": "state-jury-district-selection-question",
   "vocabulary": [
     "speedy_and_public_trial_right",

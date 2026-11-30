@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-impeachment-removal",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-conviction-other-high-crimes",
   "vocabulary": [
     "remove_on_impeachment_conviction_treason",

@@ -47,5 +47,5 @@
     "source_ref": "act-scenario-trail-bridge-decking"
   },
   "qtype": "act",
-  "split": "dev"
+  "split": "calibration"
 }

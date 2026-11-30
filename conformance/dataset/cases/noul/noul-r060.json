@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, when the differences in charges becomes too great, does the insulating capacity of the air strengthen?",
-  "split": "calibration"
+  "split": "test"
 }

@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does the excerpt say a generator may be used indoors?",
-  "split": "calibration"
+  "split": "test"
 }

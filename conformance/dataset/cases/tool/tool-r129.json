@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-senator-qualifications",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-residency-at-election-question",
   "vocabulary": [
     "require_age_thirty_years",

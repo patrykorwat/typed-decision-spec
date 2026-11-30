@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, in the initial stages of development does air act as a conductor between the positive and negative charges?",
-  "split": "calibration"
+  "split": "test"
 }

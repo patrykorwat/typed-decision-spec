@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, must the sequence 'CR LF' be treated as a single 'new line' character?",
-  "split": "calibration"
+  "split": "test"
 }

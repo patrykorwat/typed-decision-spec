@@ -51,5 +51,5 @@
     "source_ref": "act-scenario-submarine-cable"
   },
   "qtype": "act",
-  "split": "dev"
+  "split": "calibration"
 }

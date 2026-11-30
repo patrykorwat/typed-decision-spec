@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the bulletin, do non-residents pay more than residents for seasonal park permits?",
-  "split": "calibration"
+  "split": "test"
 }

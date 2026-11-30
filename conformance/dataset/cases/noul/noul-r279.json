@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, can your threshold increase to £450,000 if you give away your home to your children or grandchildren?",
-  "split": "calibration"
+  "split": "test"
 }

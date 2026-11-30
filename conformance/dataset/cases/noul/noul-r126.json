@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, are most tsunamis large and destructive?",
-  "split": "calibration"
+  "split": "test"
 }

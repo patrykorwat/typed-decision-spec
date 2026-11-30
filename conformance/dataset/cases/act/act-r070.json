@@ -47,5 +47,5 @@
     "source_ref": "act-scenario-ev-charger-rollout"
   },
   "qtype": "act",
-  "split": "calibration"
+  "split": "test"
 }

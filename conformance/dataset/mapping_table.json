@@ -1,4 +1,5 @@
 {
+  "algorithm_version": "r2-d5-exact-v1",
   "assignments": [
     {
       "cluster_id": "act-cluster-001",
@@ -8,22 +9,22 @@
     {
       "cluster_id": "act-cluster-002",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-003",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-004",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-005",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-006",
@@ -33,7 +34,7 @@
     {
       "cluster_id": "act-cluster-007",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-008",
@@ -58,7 +59,7 @@
     {
       "cluster_id": "act-cluster-ra03",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra04",
@@ -68,12 +69,12 @@
     {
       "cluster_id": "act-cluster-ra05",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra06",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra07",
@@ -83,17 +84,17 @@
     {
       "cluster_id": "act-cluster-ra08",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra09",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra10",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra11",
@@ -113,12 +114,12 @@
     {
       "cluster_id": "act-cluster-ra14",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra15",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra16",
@@ -138,7 +139,7 @@
     {
       "cluster_id": "act-cluster-ra19",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra20",
@@ -163,7 +164,7 @@
     {
       "cluster_id": "act-cluster-ra24",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra25",
@@ -178,7 +179,7 @@
     {
       "cluster_id": "act-cluster-ra27",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra28",
@@ -188,22 +189,22 @@
     {
       "cluster_id": "act-cluster-ra29",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra30",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra31",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra32",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra33",
@@ -213,32 +214,32 @@
     {
       "cluster_id": "act-cluster-ra34",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra35",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra36",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra37",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra38",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra39",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra40",
@@ -253,12 +254,12 @@
     {
       "cluster_id": "act-cluster-ra42",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra43",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra44",
@@ -298,7 +299,7 @@
     {
       "cluster_id": "act-cluster-ra51",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra52",
@@ -313,7 +314,7 @@
     {
       "cluster_id": "act-cluster-ra54",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra55",
@@ -323,7 +324,7 @@
     {
       "cluster_id": "act-cluster-ra56",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra57",
@@ -338,7 +339,7 @@
     {
       "cluster_id": "act-cluster-ra59",
       "qtype": "act",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "act-cluster-ra60",
@@ -348,12 +349,12 @@
     {
       "cluster_id": "act-cluster-ra61",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra62",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra63",
@@ -368,17 +369,17 @@
     {
       "cluster_id": "act-cluster-ra65",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra66",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra67",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra68",
@@ -388,7 +389,7 @@
     {
       "cluster_id": "act-cluster-ra69",
       "qtype": "act",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "act-cluster-ra70",
@@ -398,7 +399,7 @@
     {
       "cluster_id": "noul-cluster-001",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-002",
@@ -408,7 +409,7 @@
     {
       "cluster_id": "noul-cluster-003",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-004",
@@ -418,7 +419,7 @@
     {
       "cluster_id": "noul-cluster-005",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-006",
@@ -428,7 +429,7 @@
     {
       "cluster_id": "noul-cluster-007",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-008",
@@ -438,12 +439,12 @@
     {
       "cluster_id": "noul-cluster-009",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-010",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-011",
@@ -458,7 +459,7 @@
     {
       "cluster_id": "noul-cluster-r01",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r02",
@@ -473,22 +474,22 @@
     {
       "cluster_id": "noul-cluster-r04",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r05",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r06",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r07",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r08",
@@ -503,22 +504,22 @@
     {
       "cluster_id": "noul-cluster-r10",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r11",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r12",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r13",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r14",
@@ -528,12 +529,12 @@
     {
       "cluster_id": "noul-cluster-r15",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r16",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r17",
@@ -543,27 +544,27 @@
     {
       "cluster_id": "noul-cluster-r18",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r19",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r20",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r21",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r22",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r23",
@@ -573,12 +574,12 @@
     {
       "cluster_id": "noul-cluster-r24",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r25",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r26",
@@ -588,12 +589,12 @@
     {
       "cluster_id": "noul-cluster-r27",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r28",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r29",
@@ -603,12 +604,12 @@
     {
       "cluster_id": "noul-cluster-r30",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r31",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r32",
@@ -618,7 +619,7 @@
     {
       "cluster_id": "noul-cluster-r33",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r34",
@@ -633,7 +634,7 @@
     {
       "cluster_id": "noul-cluster-r36",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r37",
@@ -663,37 +664,37 @@
     {
       "cluster_id": "noul-cluster-r42",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r43",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r44",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r45",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r46",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r47",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r48",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r49",
@@ -703,17 +704,17 @@
     {
       "cluster_id": "noul-cluster-r50",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r51",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r52",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r53",
@@ -723,12 +724,12 @@
     {
       "cluster_id": "noul-cluster-r54",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r55",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r56",
@@ -743,7 +744,7 @@
     {
       "cluster_id": "noul-cluster-r58",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r59",
@@ -773,12 +774,12 @@
     {
       "cluster_id": "noul-cluster-r64",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r65",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r66",
@@ -788,17 +789,17 @@
     {
       "cluster_id": "noul-cluster-r67",
       "qtype": "noul",
-      "split": "dev"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r68",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r69",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r70",
@@ -808,12 +809,12 @@
     {
       "cluster_id": "noul-cluster-r71",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r72",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r73",
@@ -828,7 +829,7 @@
     {
       "cluster_id": "noul-cluster-r75",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r76",
@@ -843,22 +844,22 @@
     {
       "cluster_id": "noul-cluster-r78",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r79",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r80",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r81",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r82",
@@ -878,12 +879,12 @@
     {
       "cluster_id": "noul-cluster-r85",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r86",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r87",
@@ -893,17 +894,17 @@
     {
       "cluster_id": "noul-cluster-r88",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r89",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r90",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r91",
@@ -918,17 +919,17 @@
     {
       "cluster_id": "noul-cluster-r93",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r94",
       "qtype": "noul",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "noul-cluster-r95",
       "qtype": "noul",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "noul-cluster-r96",
@@ -948,12 +949,12 @@
     {
       "cluster_id": "tool-cluster-gamma",
       "qtype": "tool",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r01",
       "qtype": "tool",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r02",
@@ -973,12 +974,12 @@
     {
       "cluster_id": "tool-cluster-r05",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "tool-cluster-r06",
       "qtype": "tool",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r07",
@@ -988,7 +989,7 @@
     {
       "cluster_id": "tool-cluster-r08",
       "qtype": "tool",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r09",
@@ -1003,17 +1004,17 @@
     {
       "cluster_id": "tool-cluster-r11",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "tool-cluster-r12",
       "qtype": "tool",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r25",
       "qtype": "tool",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r26",
@@ -1028,12 +1029,12 @@
     {
       "cluster_id": "tool-cluster-r28",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "tool-cluster-r29",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "tool-cluster-r30",
@@ -1043,12 +1044,12 @@
     {
       "cluster_id": "tool-cluster-r31",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "tool-cluster-r32",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "tool-cluster-r33",
@@ -1058,7 +1059,7 @@
     {
       "cluster_id": "tool-cluster-r34",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "tool-cluster-r35",
@@ -1068,7 +1069,7 @@
     {
       "cluster_id": "tool-cluster-r36",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "tool-cluster-r37",
@@ -1078,7 +1079,7 @@
     {
       "cluster_id": "tool-cluster-r38",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "tool-cluster-r39",
@@ -1103,12 +1104,12 @@
     {
       "cluster_id": "tool-cluster-r43",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "tool-cluster-r44",
       "qtype": "tool",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r45",
@@ -1123,7 +1124,7 @@
     {
       "cluster_id": "tool-cluster-r47",
       "qtype": "tool",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r48",
@@ -1133,12 +1134,12 @@
     {
       "cluster_id": "tool-cluster-r49",
       "qtype": "tool",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r50",
       "qtype": "tool",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r51",
@@ -1148,7 +1149,7 @@
     {
       "cluster_id": "tool-cluster-r52",
       "qtype": "tool",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r53",
@@ -1163,7 +1164,7 @@
     {
       "cluster_id": "tool-cluster-r55",
       "qtype": "tool",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r56",
@@ -1188,7 +1189,7 @@
     {
       "cluster_id": "tool-cluster-r60",
       "qtype": "tool",
-      "split": "dev"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r61",
@@ -1213,7 +1214,7 @@
     {
       "cluster_id": "tool-cluster-r65",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "tool-cluster-r66",
@@ -1223,21 +1224,41 @@
     {
       "cluster_id": "tool-cluster-r67",
       "qtype": "tool",
-      "split": "dev"
+      "split": "test"
     },
     {
       "cluster_id": "tool-cluster-r68",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "test"
     }
   ],
   "generated_by": "conformance/dataset/gen_mapping.py",
-  "note": "Draft (M1) proportions; M2 regenerates with R2-D5 ratios.",
+  "inventory_hash": "aa0eb91cdd15be65eee06bd9b73b3765cbe6057eb3c6b1349cc1b061d48d96f2",
+  "note": "R2-D5 exact-target re-cut at M2 volume completion (#52); machinery retired — this table is the datum, re-cuts require a new pin.",
+  "pin_revision": 1,
+  "policy": "pinned",
   "proportions": {
-    "calibration": 1,
+    "calibration": 4,
     "dev": 1,
-    "test": 1
+    "test": 10
   },
-  "schema_version": 1,
-  "seed": "r2-m1-seed-4"
+  "schema_version": 2,
+  "seed": "r2-m1-seed-4",
+  "targets": {
+    "act": {
+      "calibration": 60,
+      "dev": 15,
+      "test": 100
+    },
+    "noul": {
+      "calibration": 80,
+      "dev": 20,
+      "test": 200
+    },
+    "tool": {
+      "calibration": 60,
+      "dev": 15,
+      "test": 100
+    }
+  }
 }

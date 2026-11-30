@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the April 2026 minimum wage rate for workers aged 21 and over £12.71 per hour?",
-  "split": "dev"
+  "split": "calibration"
 }

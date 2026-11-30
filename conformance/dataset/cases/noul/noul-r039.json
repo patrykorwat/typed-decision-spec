@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does 'MAY' mean that an item is mandatory?",
-  "split": "calibration"
+  "split": "test"
 }

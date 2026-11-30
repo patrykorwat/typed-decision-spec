@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-electors",
-  "split": "calibration",
+  "split": "test",
   "state": "state-legislature-directing-appointment",
   "vocabulary": [
     "appoint_electors_as_legislature_directs",

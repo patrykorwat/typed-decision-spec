@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does the National Weather Service keep you aware of potentially dangerous flooding situations through alerts and warnings?",
-  "split": "calibration"
+  "split": "test"
 }
