@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 42,
+          "weight": 94
+        },
+        {
+          "cost": 43,
+          "weight": 6
+        }
+      ],
+      "name": "masonry_run_addition"
+    },
+    {
+      "dist": [
+        {
+          "cost": 42,
+          "weight": 98
+        },
+        {
+          "cost": 43,
+          "weight": 2
+        }
+      ],
+      "name": "modular_kennel_blocks"
+    },
+    {
+      "dist": [
+        {
+          "cost": 42,
+          "weight": 100
+        }
+      ],
+      "name": "converted_storage_bay"
+    }
+  ],
+  "case_id": "act-r116",
+  "cluster_id": "act-cluster-ra48",
+  "gold_action": "converted_storage_bay",
+  "prompt": "Work order ACT-R116 (shelter-kennel-expansion). The cat annex reprices the expansion: the converted storage bay is a flat 42, the masonry run addition carries a 6% footing-inspection tail at 43, and the modular kennel blocks have a 2% freight-surcharge tail at 43. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): masonry_run_addition: (cost 42, weight 94), (cost 43, weight 6); modular_kennel_blocks: (cost 42, weight 98), (cost 43, weight 2); converted_storage_bay: (cost 42, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-shelter-kennel-expansion"
+  },
+  "qtype": "act",
+  "split": "test"
+}

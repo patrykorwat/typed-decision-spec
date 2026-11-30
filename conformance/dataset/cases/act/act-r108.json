@@ -1,0 +1,51 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 57,
+          "weight": 100
+        }
+      ],
+      "name": "zone_damper_retrofit"
+    },
+    {
+      "dist": [
+        {
+          "cost": 56,
+          "weight": 50
+        },
+        {
+          "cost": 58,
+          "weight": 50
+        }
+      ],
+      "name": "heat_pump_conversion"
+    },
+    {
+      "dist": [
+        {
+          "cost": 59,
+          "weight": 100
+        }
+      ],
+      "name": "high_eff_furnace_swap"
+    }
+  ],
+  "case_id": "act-r108",
+  "cluster_id": "act-cluster-ra44",
+  "gold_action": "zone_damper_retrofit",
+  "prompt": "Work order ACT-R108 (community-center-hvac). An energy grant sets the envelope: the zone damper retrofit is a flat 57, the heat-pump conversion prices at 50% rebate-timing risk of 56 and 50% of 58, and the high-efficiency furnace swap runs a flat 59. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): zone_damper_retrofit: (cost 57, weight 100); heat_pump_conversion: (cost 56, weight 50), (cost 58, weight 50); high_eff_furnace_swap: (cost 59, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-community-center-hvac"
+  },
+  "qtype": "act",
+  "split": "test"
+}

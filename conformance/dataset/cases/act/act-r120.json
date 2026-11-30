@@ -1,0 +1,51 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 54,
+          "weight": 100
+        }
+      ],
+      "name": "seal_and_packing_renewal"
+    },
+    {
+      "dist": [
+        {
+          "cost": 53,
+          "weight": 50
+        },
+        {
+          "cost": 55,
+          "weight": 50
+        }
+      ],
+      "name": "hoist_refurbishment"
+    },
+    {
+      "dist": [
+        {
+          "cost": 56,
+          "weight": 100
+        }
+      ],
+      "name": "gate_leaf_replacement"
+    }
+  ],
+  "case_id": "act-r120",
+  "cluster_id": "act-cluster-ra50",
+  "gold_action": "seal_and_packing_renewal",
+  "prompt": "Work order ACT-R120 (reservoir-gate-maintenance). The second reservoir reprices the service: the seal and packing renewal is a flat 54, the hoist refurbishment prices at 50% casting-risk of 53 and 50% of 55, and the gate leaf replacement runs a flat 56. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): seal_and_packing_renewal: (cost 54, weight 100); hoist_refurbishment: (cost 53, weight 50), (cost 55, weight 50); gate_leaf_replacement: (cost 56, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-reservoir-gate-maintenance"
+  },
+  "qtype": "act",
+  "split": "test"
+}

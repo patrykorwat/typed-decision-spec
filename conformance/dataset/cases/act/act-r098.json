@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 36,
+          "weight": 95
+        },
+        {
+          "cost": 37,
+          "weight": 5
+        }
+      ],
+      "name": "coat_in_place"
+    },
+    {
+      "dist": [
+        {
+          "cost": 36,
+          "weight": 89
+        },
+        {
+          "cost": 37,
+          "weight": 11
+        }
+      ],
+      "name": "membrane_resurfacing"
+    },
+    {
+      "dist": [
+        {
+          "cost": 36,
+          "weight": 100
+        }
+      ],
+      "name": "sheet_metal_cap"
+    }
+  ],
+  "case_id": "act-r098",
+  "cluster_id": "act-cluster-ra41",
+  "gold_action": "sheet_metal_cap",
+  "prompt": "Work order ACT-R098 (library-roof-repair). The branch library reprices the same repair: the coat-in-place treatment carries a 5% adhesion-test tail at 37, the membrane resurfacing has an 11% fastener-corrosion tail at 37, and the sheet-metal cap option is a flat 36. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): coat_in_place: (cost 36, weight 95), (cost 37, weight 5); membrane_resurfacing: (cost 36, weight 89), (cost 37, weight 11); sheet_metal_cap: (cost 36, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-library-roof-repair"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

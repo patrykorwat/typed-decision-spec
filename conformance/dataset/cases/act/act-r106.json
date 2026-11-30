@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 100
+        }
+      ],
+      "name": "heat_pump_conversion"
+    },
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 96
+        },
+        {
+          "cost": 56,
+          "weight": 4
+        }
+      ],
+      "name": "high_eff_furnace_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 90
+        },
+        {
+          "cost": 56,
+          "weight": 10
+        }
+      ],
+      "name": "rooftop_unit_replacement"
+    }
+  ],
+  "case_id": "act-r106",
+  "cluster_id": "act-cluster-ra44",
+  "gold_action": "heat_pump_conversion",
+  "prompt": "Work order ACT-R106 (community-center-hvac). The community center upgrades its aging HVAC. A heat-pump conversion is a flat 55; a high-efficiency furnace swap carries a 4% venting-inspection tail at 56; a rooftop unit replacement has a 10% crane-day tail at 56. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): heat_pump_conversion: (cost 55, weight 100); high_eff_furnace_swap: (cost 55, weight 96), (cost 56, weight 4); rooftop_unit_replacement: (cost 55, weight 90), (cost 56, weight 10). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-community-center-hvac"
+  },
+  "qtype": "act",
+  "split": "test"
+}

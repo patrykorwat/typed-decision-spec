@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 62,
+          "weight": 100
+        }
+      ],
+      "name": "phased_console_rotation"
+    },
+    {
+      "dist": [
+        {
+          "cost": 62,
+          "weight": 94
+        },
+        {
+          "cost": 63,
+          "weight": 6
+        }
+      ],
+      "name": "single_vendor_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 62,
+          "weight": 85
+        },
+        {
+          "cost": 63,
+          "weight": 15
+        }
+      ],
+      "name": "full_desk_reconfiguration"
+    }
+  ],
+  "case_id": "act-r111",
+  "cluster_id": "act-cluster-ra46",
+  "gold_action": "phased_console_rotation",
+  "prompt": "Work order ACT-R111 (dispatch-console-refresh). Emergency communications refreshes its dispatch consoles. A phased console rotation is a flat 62; a single-vendor swap carries a 6% delivery-slip tail at 63; a full desk reconfiguration has a 15% cabling-discovery tail at 63. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): phased_console_rotation: (cost 62, weight 100); single_vendor_swap: (cost 62, weight 94), (cost 63, weight 6); full_desk_reconfiguration: (cost 62, weight 85), (cost 63, weight 15). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-dispatch-console-refresh"
+  },
+  "qtype": "act",
+  "split": "test"
+}

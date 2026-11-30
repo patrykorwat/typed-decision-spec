@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 100
+        }
+      ],
+      "name": "membrane_resurfacing"
+    },
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 96
+        },
+        {
+          "cost": 34,
+          "weight": 4
+        }
+      ],
+      "name": "coat_in_place"
+    },
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 91
+        },
+        {
+          "cost": 34,
+          "weight": 9
+        }
+      ],
+      "name": "full_tearoff_rebuild"
+    }
+  ],
+  "case_id": "act-r097",
+  "cluster_id": "act-cluster-ra41",
+  "gold_action": "membrane_resurfacing",
+  "prompt": "Work order ACT-R097 (library-roof-repair). The county library system bids out its flat-roof repair. A membrane resurfacing is a flat 33; a coat-in-place treatment carries a 4% adhesion-test tail at 34; a full tear-off rebuild has a 9% disposal-fee tail at 34. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): membrane_resurfacing: (cost 33, weight 100); coat_in_place: (cost 33, weight 96), (cost 34, weight 4); full_tearoff_rebuild: (cost 33, weight 91), (cost 34, weight 9). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-library-roof-repair"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

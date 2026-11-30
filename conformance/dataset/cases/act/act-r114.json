@@ -1,0 +1,51 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 21,
+          "weight": 100
+        }
+      ],
+      "name": "asphalt_overlay"
+    },
+    {
+      "dist": [
+        {
+          "cost": 20,
+          "weight": 100
+        }
+      ],
+      "name": "chip_seal_coat"
+    },
+    {
+      "dist": [
+        {
+          "cost": 19,
+          "weight": 50
+        },
+        {
+          "cost": 21,
+          "weight": 50
+        }
+      ],
+      "name": "graded_gravel_refresh"
+    }
+  ],
+  "case_id": "act-r114",
+  "cluster_id": "act-cluster-ra47",
+  "gold_action": "chip_seal_coat",
+  "prompt": "Work order ACT-R114 (cemetery-road-resurfacing). A second access lane is added to the program: the asphalt overlay is a flat 21, the chip seal coat settles at a flat 20, and the graded gravel refresh prices at 50% haul-distance risk of 19 and 50% of 21. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): asphalt_overlay: (cost 21, weight 100); chip_seal_coat: (cost 20, weight 100); graded_gravel_refresh: (cost 19, weight 50), (cost 21, weight 50). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-cemetery-road-resurfacing"
+  },
+  "qtype": "act",
+  "split": "test"
+}

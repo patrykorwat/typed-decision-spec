@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 25,
+          "weight": 97
+        },
+        {
+          "cost": 26,
+          "weight": 3
+        }
+      ],
+      "name": "freestanding_shelters"
+    },
+    {
+      "dist": [
+        {
+          "cost": 25,
+          "weight": 100
+        }
+      ],
+      "name": "pole_mounted_shelters"
+    },
+    {
+      "dist": [
+        {
+          "cost": 25,
+          "weight": 88
+        },
+        {
+          "cost": 26,
+          "weight": 12
+        }
+      ],
+      "name": "shared_wall_shelters"
+    }
+  ],
+  "case_id": "act-r118",
+  "cluster_id": "act-cluster-ra49",
+  "gold_action": "pole_mounted_shelters",
+  "prompt": "Work order ACT-R118 (bus-stop-shelter-program). A downtown segment reprices the program: the pole-mounted shelters are a flat 25, the freestanding shelters carry a 3% foundation-permit tail at 26, and the shared-wall shelters have a 12% right-of-way tail at 26. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): freestanding_shelters: (cost 25, weight 97), (cost 26, weight 3); pole_mounted_shelters: (cost 25, weight 100); shared_wall_shelters: (cost 25, weight 88), (cost 26, weight 12). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-bus-stop-shelter-program"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

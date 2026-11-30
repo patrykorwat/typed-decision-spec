@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 23,
+          "weight": 91
+        },
+        {
+          "cost": 24,
+          "weight": 9
+        }
+      ],
+      "name": "freestanding_shelters"
+    },
+    {
+      "dist": [
+        {
+          "cost": 23,
+          "weight": 100
+        }
+      ],
+      "name": "pole_mounted_shelters"
+    },
+    {
+      "dist": [
+        {
+          "cost": 23,
+          "weight": 96
+        },
+        {
+          "cost": 24,
+          "weight": 4
+        }
+      ],
+      "name": "shared_wall_shelters"
+    }
+  ],
+  "case_id": "act-r117",
+  "cluster_id": "act-cluster-ra49",
+  "gold_action": "pole_mounted_shelters",
+  "prompt": "Work order ACT-R117 (bus-stop-shelter-program). The transit board expands its bus stop shelters. Pole-mounted shelters are a flat 23; shared-wall shelters carry a 4% right-of-way tail at 24; freestanding shelters have a 9% foundation-permit tail at 24. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): freestanding_shelters: (cost 23, weight 91), (cost 24, weight 9); pole_mounted_shelters: (cost 23, weight 100); shared_wall_shelters: (cost 23, weight 96), (cost 24, weight 4). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-bus-stop-shelter-program"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 53,
+          "weight": 91
+        },
+        {
+          "cost": 54,
+          "weight": 9
+        }
+      ],
+      "name": "rooftop_unit_replacement"
+    },
+    {
+      "dist": [
+        {
+          "cost": 53,
+          "weight": 97
+        },
+        {
+          "cost": 54,
+          "weight": 3
+        }
+      ],
+      "name": "heat_pump_conversion"
+    },
+    {
+      "dist": [
+        {
+          "cost": 53,
+          "weight": 100
+        }
+      ],
+      "name": "zone_damper_retrofit"
+    }
+  ],
+  "case_id": "act-r107",
+  "cluster_id": "act-cluster-ra44",
+  "gold_action": "zone_damper_retrofit",
+  "prompt": "Work order ACT-R107 (community-center-hvac). A second building on the campus reprices the options: the rooftop unit replacement carries a 9% crane-day tail at 54, the heat-pump conversion has a 3% electrical-service tail at 54, and the zone damper retrofit is a flat 53. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): rooftop_unit_replacement: (cost 53, weight 91), (cost 54, weight 9); heat_pump_conversion: (cost 53, weight 97), (cost 54, weight 3); zone_damper_retrofit: (cost 53, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-community-center-hvac"
+  },
+  "qtype": "act",
+  "split": "test"
+}

@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 18,
+          "weight": 97
+        },
+        {
+          "cost": 19,
+          "weight": 3
+        }
+      ],
+      "name": "asphalt_overlay"
+    },
+    {
+      "dist": [
+        {
+          "cost": 18,
+          "weight": 92
+        },
+        {
+          "cost": 19,
+          "weight": 8
+        }
+      ],
+      "name": "chip_seal_coat"
+    },
+    {
+      "dist": [
+        {
+          "cost": 18,
+          "weight": 100
+        }
+      ],
+      "name": "graded_gravel_refresh"
+    }
+  ],
+  "case_id": "act-r113",
+  "cluster_id": "act-cluster-ra47",
+  "gold_action": "graded_gravel_refresh",
+  "prompt": "Work order ACT-R113 (cemetery-road-resurfacing). The parks division resurfaces the cemetery loop road. A graded gravel refresh is a flat 18; an asphalt overlay carries a 3% subgrade-patch tail at 19; a chip seal coat has an 8% aggregate-delivery tail at 19. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): asphalt_overlay: (cost 18, weight 97), (cost 19, weight 3); chip_seal_coat: (cost 18, weight 92), (cost 19, weight 8); graded_gravel_refresh: (cost 18, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-cemetery-road-resurfacing"
+  },
+  "qtype": "act",
+  "split": "test"
+}

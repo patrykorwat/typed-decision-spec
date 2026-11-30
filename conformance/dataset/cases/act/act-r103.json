@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 47,
+          "weight": 98
+        },
+        {
+          "cost": 48,
+          "weight": 2
+        }
+      ],
+      "name": "floating_fender_frames"
+    },
+    {
+      "dist": [
+        {
+          "cost": 47,
+          "weight": 100
+        }
+      ],
+      "name": "hanging_panel_fenders"
+    },
+    {
+      "dist": [
+        {
+          "cost": 47,
+          "weight": 93
+        },
+        {
+          "cost": 48,
+          "weight": 7
+        }
+      ],
+      "name": "pile_mounted_fenders"
+    }
+  ],
+  "case_id": "act-r103",
+  "cluster_id": "act-cluster-ra43",
+  "gold_action": "hanging_panel_fenders",
+  "prompt": "Work order ACT-R103 (ferry-dock-fender-replacement). The ferry district replaces its dock fenders. Hanging panel fenders are a flat 47; floating fender frames carry a 2% mooring-survey tail at 48; pile-mounted fenders have a 7% driving-permit tail at 48. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): floating_fender_frames: (cost 47, weight 98), (cost 48, weight 2); hanging_panel_fenders: (cost 47, weight 100); pile_mounted_fenders: (cost 47, weight 93), (cost 48, weight 7). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-ferry-dock-fender-replacement"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

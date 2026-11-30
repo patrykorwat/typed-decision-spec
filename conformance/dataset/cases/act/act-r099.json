@@ -1,0 +1,51 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 35,
+          "weight": 100
+        }
+      ],
+      "name": "full_tearoff_rebuild"
+    },
+    {
+      "dist": [
+        {
+          "cost": 34,
+          "weight": 100
+        }
+      ],
+      "name": "membrane_resurfacing"
+    },
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 50
+        },
+        {
+          "cost": 35,
+          "weight": 50
+        }
+      ],
+      "name": "coat_in_place"
+    }
+  ],
+  "case_id": "act-r099",
+  "cluster_id": "act-cluster-ra41",
+  "gold_action": "membrane_resurfacing",
+  "prompt": "Work order ACT-R099 (library-roof-repair). A winter scheduling window forces a revision: the full tear-off rebuild is a flat 35, the membrane resurfacing settles at a flat 34, and the coat-in-place treatment prices at 50% dry-mildew risk of 33 and 50% of 35. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): full_tearoff_rebuild: (cost 35, weight 100); membrane_resurfacing: (cost 34, weight 100); coat_in_place: (cost 33, weight 50), (cost 35, weight 50). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-library-roof-repair"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

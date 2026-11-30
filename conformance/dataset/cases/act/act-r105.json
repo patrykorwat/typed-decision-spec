@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 50,
+          "weight": 97
+        },
+        {
+          "cost": 51,
+          "weight": 3
+        }
+      ],
+      "name": "pile_mounted_fenders"
+    },
+    {
+      "dist": [
+        {
+          "cost": 50,
+          "weight": 92
+        },
+        {
+          "cost": 51,
+          "weight": 8
+        }
+      ],
+      "name": "hanging_panel_fenders"
+    },
+    {
+      "dist": [
+        {
+          "cost": 50,
+          "weight": 100
+        }
+      ],
+      "name": "floating_fender_frames"
+    }
+  ],
+  "case_id": "act-r105",
+  "cluster_id": "act-cluster-ra43",
+  "gold_action": "floating_fender_frames",
+  "prompt": "Work order ACT-R105 (ferry-dock-fender-replacement). A storm-damage claim narrows the scope: the floating fender frames are a flat 50, the hanging panel fenders carry an 8% mooring-survey tail at 51, and the pile-mounted fenders have a 3% driving-permit tail at 51. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): pile_mounted_fenders: (cost 50, weight 97), (cost 51, weight 3); hanging_panel_fenders: (cost 50, weight 92), (cost 51, weight 8); floating_fender_frames: (cost 50, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-ferry-dock-fender-replacement"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 26,
+          "weight": 100
+        }
+      ],
+      "name": "corridor_retiming"
+    },
+    {
+      "dist": [
+        {
+          "cost": 26,
+          "weight": 94
+        },
+        {
+          "cost": 27,
+          "weight": 6
+        }
+      ],
+      "name": "adaptive_controller_pilot"
+    },
+    {
+      "dist": [
+        {
+          "cost": 26,
+          "weight": 86
+        },
+        {
+          "cost": 27,
+          "weight": 14
+        }
+      ],
+      "name": "signal_head_replacement"
+    }
+  ],
+  "case_id": "act-r100",
+  "cluster_id": "act-cluster-ra42",
+  "gold_action": "corridor_retiming",
+  "prompt": "Work order ACT-R100 (traffic-signal-retiming). The traffic engineer retimes the arterial corridor. A corridor retiming study is a flat 26; an adaptive-controller pilot carries a 6% integration tail at 27; a signal head replacement has a 14% equipment-lead-time tail at 27. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): corridor_retiming: (cost 26, weight 100); adaptive_controller_pilot: (cost 26, weight 94), (cost 27, weight 6); signal_head_replacement: (cost 26, weight 86), (cost 27, weight 14). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-traffic-signal-retiming"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

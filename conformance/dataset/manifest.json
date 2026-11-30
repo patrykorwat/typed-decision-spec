@@ -916,7 +916,7 @@
     {
       "case_id": "act-r068",
       "cluster_id": "act-cluster-ra29",
-      "file_sha256": "a11a879a9c4b9bd6ee7ca74bf4c480126af36e102deffd285ae79f2f20104ac5",
+      "file_sha256": "2fa2585770eef9e1d60234ad6c83952524ea2f102c40214baef854468a67b8da",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:exact-cost-argmin-first-declared",
@@ -924,12 +924,12 @@
       "source_kind": "by-construction",
       "source_license": "CC0-1.0",
       "source_ref": "act-scenario-ev-charger-rollout",
-      "split": "test"
+      "split": "calibration"
     },
     {
       "case_id": "act-r069",
       "cluster_id": "act-cluster-ra29",
-      "file_sha256": "e5b088619802caf8131c58e23502a0e5b11ca4e5725152476b88190225c4b1ff",
+      "file_sha256": "de2be305f0eb60bc36f40c264ee2dfe8491ee02507916b9e048a6d9fe7f1908b",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:exact-cost-argmin-first-declared",
@@ -937,12 +937,12 @@
       "source_kind": "by-construction",
       "source_license": "CC0-1.0",
       "source_ref": "act-scenario-ev-charger-rollout",
-      "split": "test"
+      "split": "calibration"
     },
     {
       "case_id": "act-r070",
       "cluster_id": "act-cluster-ra29",
-      "file_sha256": "452cb12ba76f555877cdd7ecaf68f9acfce3a5f687ddacc419e0a20288e38750",
+      "file_sha256": "7bee21347174a55f7ac720fbc1ee7ccbdd101669d8a363dcc3a42fa3b6ac0986",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:exact-cost-argmin-first-declared",
@@ -950,7 +950,7 @@
       "source_kind": "by-construction",
       "source_license": "CC0-1.0",
       "source_ref": "act-scenario-ev-charger-rollout",
-      "split": "test"
+      "split": "calibration"
     },
     {
       "case_id": "act-r071",
@@ -1291,6 +1291,318 @@
       "split": "test"
     },
     {
+      "case_id": "act-r097",
+      "cluster_id": "act-cluster-ra41",
+      "file_sha256": "dea5ba653e00a75600904984d6528a89476e64050532fe3975a0108c7501cde7",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-library-roof-repair",
+      "split": "dev"
+    },
+    {
+      "case_id": "act-r098",
+      "cluster_id": "act-cluster-ra41",
+      "file_sha256": "c5ec19462886bf3271ba3529fe545d334ea064c23822fc839d328b9476ebf77f",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-library-roof-repair",
+      "split": "dev"
+    },
+    {
+      "case_id": "act-r099",
+      "cluster_id": "act-cluster-ra41",
+      "file_sha256": "d31bdb30795047144612b99c7b3586a20622f6e4283c817b65eaac006c2c118f",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-library-roof-repair",
+      "split": "dev"
+    },
+    {
+      "case_id": "act-r100",
+      "cluster_id": "act-cluster-ra42",
+      "file_sha256": "ef0cf8c4b91f00fad42c0a9a2437b37fae3dbe20538ac8abae86330bbf721c87",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-traffic-signal-retiming",
+      "split": "calibration"
+    },
+    {
+      "case_id": "act-r101",
+      "cluster_id": "act-cluster-ra42",
+      "file_sha256": "5dce54187550bff9a921f6bd78243d594ab6bff10f38087344acf48e5781bc8e",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-traffic-signal-retiming",
+      "split": "calibration"
+    },
+    {
+      "case_id": "act-r102",
+      "cluster_id": "act-cluster-ra42",
+      "file_sha256": "87570d76913127c411d7e68c6e663b1fff0bee167b369a86f4271d38d567b5ca",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-traffic-signal-retiming",
+      "split": "calibration"
+    },
+    {
+      "case_id": "act-r103",
+      "cluster_id": "act-cluster-ra43",
+      "file_sha256": "d20e4b53877cce77e28d5035ef7100c6b8754c5df0be5fb2f09bc5dd976fef97",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-ferry-dock-fender-replacement",
+      "split": "dev"
+    },
+    {
+      "case_id": "act-r104",
+      "cluster_id": "act-cluster-ra43",
+      "file_sha256": "3de90a0bf9952097a9ff80a87679192e7259bfedbb00adf0f691f363c69ede63",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-ferry-dock-fender-replacement",
+      "split": "dev"
+    },
+    {
+      "case_id": "act-r105",
+      "cluster_id": "act-cluster-ra43",
+      "file_sha256": "350022e31d084214a643906eb9a82961d091ad1ca7b33de173feb9ecac607137",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-ferry-dock-fender-replacement",
+      "split": "dev"
+    },
+    {
+      "case_id": "act-r106",
+      "cluster_id": "act-cluster-ra44",
+      "file_sha256": "ea349f4f4c348f92fdd679c1b04628fc3db59f5465d22820391b6d0779c1e82e",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-community-center-hvac",
+      "split": "test"
+    },
+    {
+      "case_id": "act-r107",
+      "cluster_id": "act-cluster-ra44",
+      "file_sha256": "d2d5f28dd25e722585e066f2053539dc3fb96dcb93a422f3b41b7e44e9b023cc",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-community-center-hvac",
+      "split": "test"
+    },
+    {
+      "case_id": "act-r108",
+      "cluster_id": "act-cluster-ra44",
+      "file_sha256": "0e726956dea4414e12c08eaa51a81c024dfcd7ed543e08653ebbead2a8086b47",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-community-center-hvac",
+      "split": "test"
+    },
+    {
+      "case_id": "act-r109",
+      "cluster_id": "act-cluster-ra45",
+      "file_sha256": "390d0d8bd159bbdc517f328913bb1708d763bd7073491adb89fb0c3e4e34c87f",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-golf-turf-conversion",
+      "split": "test"
+    },
+    {
+      "case_id": "act-r110",
+      "cluster_id": "act-cluster-ra45",
+      "file_sha256": "fee5ba04c4aea3bfaf13b5dd1764c8762c64df5f1298c906b328f5b45f2787e4",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-golf-turf-conversion",
+      "split": "test"
+    },
+    {
+      "case_id": "act-r111",
+      "cluster_id": "act-cluster-ra46",
+      "file_sha256": "72b7f917a1666f8f7712af70dc6e1c5eb0508a45d914251726d6c77ab40e5950",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-dispatch-console-refresh",
+      "split": "test"
+    },
+    {
+      "case_id": "act-r112",
+      "cluster_id": "act-cluster-ra46",
+      "file_sha256": "de72c0fb9d9ec73cef93fe5d4a001c870f6966e18df0c973e8e56e9f6e9edfa7",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-dispatch-console-refresh",
+      "split": "test"
+    },
+    {
+      "case_id": "act-r113",
+      "cluster_id": "act-cluster-ra47",
+      "file_sha256": "28c6471c7fbd81708b00c80e0147be599472e191e94d438e26a4a6bedf098d6d",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-cemetery-road-resurfacing",
+      "split": "test"
+    },
+    {
+      "case_id": "act-r114",
+      "cluster_id": "act-cluster-ra47",
+      "file_sha256": "d56537dd181ddbafe0114ce6d0b18da8ae8a8ba183a7523440ae78d89349a2da",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-cemetery-road-resurfacing",
+      "split": "test"
+    },
+    {
+      "case_id": "act-r115",
+      "cluster_id": "act-cluster-ra48",
+      "file_sha256": "db14312c50db1b3428573a23801828e689f19f41e4485f51f744ffb7f47ca630",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-shelter-kennel-expansion",
+      "split": "test"
+    },
+    {
+      "case_id": "act-r116",
+      "cluster_id": "act-cluster-ra48",
+      "file_sha256": "4f6372a62de28ff51c840719b56f1360e8f821a7104b3703ec2481195c8bdc1f",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-shelter-kennel-expansion",
+      "split": "test"
+    },
+    {
+      "case_id": "act-r117",
+      "cluster_id": "act-cluster-ra49",
+      "file_sha256": "129af95a098988449d64d1e272cbde343942f719cfa61ec4ac8e70daf1071873",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-bus-stop-shelter-program",
+      "split": "dev"
+    },
+    {
+      "case_id": "act-r118",
+      "cluster_id": "act-cluster-ra49",
+      "file_sha256": "904c1a1a394ef97cdeaa65bf5e7da81a8a15cf9af11a904d1fd10074fc096080",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-bus-stop-shelter-program",
+      "split": "dev"
+    },
+    {
+      "case_id": "act-r119",
+      "cluster_id": "act-cluster-ra50",
+      "file_sha256": "8bb16913d770458f84a9258f1cbf4ca440646e2ca0134f46f6ee44a8f61be72e",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-reservoir-gate-maintenance",
+      "split": "test"
+    },
+    {
+      "case_id": "act-r120",
+      "cluster_id": "act-cluster-ra50",
+      "file_sha256": "31a5dbcad6a87d05410655244a94f6adac68dea36e02aef93845d18e43929b32",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:exact-cost-argmin-first-declared",
+      "qtype": "act",
+      "source_kind": "by-construction",
+      "source_license": "CC0-1.0",
+      "source_ref": "act-scenario-reservoir-gate-maintenance",
+      "split": "test"
+    },
+    {
       "case_id": "act-s001",
       "cluster_id": "act-cluster-001",
       "file_sha256": "abe370e04055e3fc660aec3b1da5ff8ebf98d11742f42a31eecde088e65f9381",
@@ -1319,7 +1631,7 @@
     {
       "case_id": "act-s003",
       "cluster_id": "act-cluster-002",
-      "file_sha256": "20f1ba226ebf9f0c7ed7055c715628cb54016cf2986e43739bd4e6edb3ffddf8",
+      "file_sha256": "464a411506b475e48425cbb6b9ec1b6a129e47635fe99636870472142c0c8721",
       "labeler_date": "2026-11-29",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:exact-cost-argmin-first-declared",
@@ -1327,7 +1639,7 @@
       "source_kind": "by-construction",
       "source_license": "CC0-1.0",
       "source_ref": "act-family-depot-2",
-      "split": "test"
+      "split": "calibration"
     },
     {
       "case_id": "act-s004",
@@ -3880,7 +4192,7 @@
   ],
   "created": "2026-11-30",
   "dataset_inputs": {
-    "mapping_table_hash": "f49dfd27c26ab699382b541eff3f5df59359f4c713487218d84e5f69e660ae69",
+    "mapping_table_hash": "c015d1ef7dbdafdc9234ae0ad0400fe39ad93659997cd09d9d3b81931cd5e615",
     "procedure_spec_hashes": {
       "tool-spec-alpha": "bc6ac4fa11428113f8ad6338cd7be4692583e79958584f792317e0d018eb436f",
       "tool-spec-amendment": "cd1b516069f30a038224ee8b1bc851763954bff8b06e26cb7bcd8b5739315601",
@@ -3957,12 +4269,12 @@
       "noul-s012": "d61757c746b255cfa3b2ccf8603e4a35286dc108cf9fef60a978832bc5c8a9dd"
     },
     "split_hashes": {
-      "calibration": "ef4357decfb9ff45fb916798850855e79c543d529e99cde72f70ed37c212657d",
-      "dev": "cda7feb38cc9fa7744695499a53685c0ed119136354661d97906380880944167",
-      "test": "17760fd615354d303f663ce05234f3ebb5d7fb017812cc2f6780b29f6940df1f"
+      "calibration": "e677bae3f516dfd58cdb2cb8ac6d071b20c01028647b698e288336de2da15dc1",
+      "dev": "fdcc53452b4fcff188cd2eb968754eefbe09cadd9e0ab5642d41d50fac7131c4",
+      "test": "ade29fd8d4bdbd034c966e54ba5c42975870fac01974d7b202a23dcda8ba0c9e"
     }
   },
-  "dataset_sha256": "8d289e976801db7a4a829698bb5d4af1c9b6ce97c3fd9782c4e27caff815aa2c",
+  "dataset_sha256": "c8e313b3f15911ae8ca657431f05f716aff263034570b9dde99a0d006a5ec681",
   "freeze_state": "draft",
   "per_type": {
     "act": {
@@ -3971,7 +4283,7 @@
         "test_min_clusters": 30
       },
       "ideal_zero_abstention_floor": {
-        "n_test": 40,
+        "n_test": 49,
         "rule": "3/n_test"
       },
       "second_labeler": {
@@ -4034,16 +4346,16 @@
   ],
   "splits": {
     "calibration": {
-      "case_count": 90,
-      "sha256": "ef4357decfb9ff45fb916798850855e79c543d529e99cde72f70ed37c212657d"
+      "case_count": 97,
+      "sha256": "e677bae3f516dfd58cdb2cb8ac6d071b20c01028647b698e288336de2da15dc1"
     },
     "dev": {
-      "case_count": 98,
-      "sha256": "cda7feb38cc9fa7744695499a53685c0ed119136354661d97906380880944167"
+      "case_count": 106,
+      "sha256": "fdcc53452b4fcff188cd2eb968754eefbe09cadd9e0ab5642d41d50fac7131c4"
     },
     "test": {
-      "case_count": 107,
-      "sha256": "17760fd615354d303f663ce05234f3ebb5d7fb017812cc2f6780b29f6940df1f"
+      "case_count": 116,
+      "sha256": "ade29fd8d4bdbd034c966e54ba5c42975870fac01974d7b202a23dcda8ba0c9e"
     }
   }
 }

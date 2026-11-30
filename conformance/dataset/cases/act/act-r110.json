@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 95
+        },
+        {
+          "cost": 41,
+          "weight": 5
+        }
+      ],
+      "name": "hybrid_bluegrass_blend"
+    },
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 98
+        },
+        {
+          "cost": 41,
+          "weight": 2
+        }
+      ],
+      "name": "full_fescue_conversion"
+    },
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 100
+        }
+      ],
+      "name": "native_prairie_mix"
+    }
+  ],
+  "case_id": "act-r110",
+  "cluster_id": "act-cluster-ra45",
+  "gold_action": "native_prairie_mix",
+  "prompt": "Work order ACT-R110 (golf-turf-conversion). The back nine reprices the conversion: the native prairie mix is a flat 40, the hybrid bluegrass blend carries a 5% establishment-period tail at 41, and the full fescue conversion has a 2% germination-failure tail at 41. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): hybrid_bluegrass_blend: (cost 40, weight 95), (cost 41, weight 5); full_fescue_conversion: (cost 40, weight 98), (cost 41, weight 2); native_prairie_mix: (cost 40, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-golf-turf-conversion"
+  },
+  "qtype": "act",
+  "split": "test"
+}

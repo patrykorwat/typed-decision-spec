@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 24,
+          "weight": 92
+        },
+        {
+          "cost": 25,
+          "weight": 8
+        }
+      ],
+      "name": "signal_head_replacement"
+    },
+    {
+      "dist": [
+        {
+          "cost": 24,
+          "weight": 100
+        }
+      ],
+      "name": "corridor_retiming"
+    },
+    {
+      "dist": [
+        {
+          "cost": 24,
+          "weight": 97
+        },
+        {
+          "cost": 25,
+          "weight": 3
+        }
+      ],
+      "name": "adaptive_controller_pilot"
+    }
+  ],
+  "case_id": "act-r101",
+  "cluster_id": "act-cluster-ra42",
+  "gold_action": "corridor_retiming",
+  "prompt": "Work order ACT-R101 (traffic-signal-retiming). The next corridor section reprices the options: the signal head replacement carries an 8% equipment-lead-time tail at 25, the corridor retiming study is a flat 24, and the adaptive-controller pilot has a 3% integration tail at 25. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): signal_head_replacement: (cost 24, weight 92), (cost 25, weight 8); corridor_retiming: (cost 24, weight 100); adaptive_controller_pilot: (cost 24, weight 97), (cost 25, weight 3). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-traffic-signal-retiming"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}
