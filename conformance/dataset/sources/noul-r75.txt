@@ -1,0 +1,9 @@
+Source: https://www.rfc-editor.org/rfc/rfc2131.html
+Retrieved: 2026-11-30
+License: IETF Trust Legal Provisions (unlimited distribution)
+---
+RFC 2131 - Dynamic Host Configuration Protocol (March 1997), excerpt:
+
+1. The client broadcasts a DHCPDISCOVER message on its local physical subnet. The DHCPDISCOVER message MAY include options that suggest values for the network address and lease duration. BOOTP relay agents may pass the message on to DHCP servers not on the same physical subnet.
+
+The client then broadcasts the DHCPDISCOVER on the local hardware broadcast address to the 0xffffffff IP broadcast address and 'DHCP server' UDP port. If the 'xid' of an arriving DHCPOFFER message does not match the 'xid' of the most recent DHCPDISCOVER message, the DHCPOFFER message must be silently discarded. Any arriving DHCPACK messages must be silently discarded.

@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r218",
+  "cluster_id": "noul-cluster-r73",
+  "excerpt_path": "sources/noul-r73.txt",
+  "excerpt_sha256": "efc6feea21e7c0ed7089a213718c9bab6eef75b2d466a3f9f9de495586804788",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc826.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is the protocol usable only for the DEC/Intel/Xerox 10Mbit Ethernet and not for other types of networks?",
+  "split": "test"
+}

@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r223",
+  "cluster_id": "noul-cluster-r75",
+  "excerpt_path": "sources/noul-r75.txt",
+  "excerpt_sha256": "c63a94764733cc3fac6e0a3cd1eed426ba7f88e16469af8b288e445535d59bc4",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc2131.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, may BOOTP relay agents pass the DHCPDISCOVER message on to DHCP servers not on the same physical subnet?",
+  "split": "dev"
+}

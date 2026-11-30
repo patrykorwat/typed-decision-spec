@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r234",
+  "cluster_id": "noul-cluster-r78",
+  "excerpt_path": "sources/noul-r78.txt",
+  "excerpt_sha256": "d353ce930d2ddfa760d922f25c6912c919608d9e9e725ba5b2df2ee6067efb83",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/carers-allowance"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, do you have to be related to the person you care for to claim Carer’s Allowance?",
+  "split": "test"
+}

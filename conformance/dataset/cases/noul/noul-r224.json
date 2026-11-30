@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r224",
+  "cluster_id": "noul-cluster-r75",
+  "excerpt_path": "sources/noul-r75.txt",
+  "excerpt_sha256": "c63a94764733cc3fac6e0a3cd1eed426ba7f88e16469af8b288e445535d59bc4",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc2131.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is an arriving DHCPOFFER whose 'xid' does not match the 'xid' of the most recent DHCPDISCOVER accepted by the client?",
+  "split": "dev"
+}

@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, does a person whose income is £130,000 receive a Personal Allowance?",
-  "split": "test"
+  "split": "calibration"
 }

@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r220",
+  "cluster_id": "noul-cluster-r74",
+  "excerpt_path": "sources/noul-r74.txt",
+  "excerpt_sha256": "a5afc9380c1c28598f313e0d75c2dca9c230d4091e308a8c530285a864a848dd",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc1058.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does each host that uses RIP send and receive datagrams on UDP port number 520?",
+  "split": "test"
+}

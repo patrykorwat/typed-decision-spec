@@ -1,0 +1,5 @@
+Source: https://www.gov.uk/attendance-allowance
+Retrieved: 2026-11-30
+License: Open Government Licence v3.0 (attribution required)
+---
+Attendance Allowance: Attendance Allowance helps with extra costs if you have a disability or health condition severe enough that you need someone to help look after you. It’s paid at 2 different rates and how much you get depends on the level of care that you need because of your disability or health condition. You could get £76.70 or £114.60 a week to help with personal support if both of the following apply: you have a physical disability, a mental disability, or a health condition you’re State Pension age or older It does not cover mobility needs.

@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r236",
+  "cluster_id": "noul-cluster-r79",
+  "excerpt_path": "sources/noul-r79.txt",
+  "excerpt_sha256": "079a40a7c7b7104c0421275d8c8547401ec271b0fc8b941d010a8fbf2a9f508a",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.ready.gov/hurricanes"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does the Atlantic Hurricane Season run from July 1 to November 30?",
+  "split": "dev"
+}
