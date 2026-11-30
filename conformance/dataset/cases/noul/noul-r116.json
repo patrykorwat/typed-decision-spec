@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r116",
+  "cluster_id": "noul-cluster-r39",
+  "excerpt_path": "sources/noul-r39.txt",
+  "excerpt_sha256": "910155bb415f8d059872a06e6785d361eea7fad3f142fda40dd0a35bae97e707",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc768.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is a value of zero inserted in the Source Port field when it is not used?",
+  "split": "dev"
+}

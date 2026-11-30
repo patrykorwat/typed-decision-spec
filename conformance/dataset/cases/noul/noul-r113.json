@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r113",
+  "cluster_id": "noul-cluster-r38",
+  "excerpt_path": "sources/noul-r38.txt",
+  "excerpt_sha256": "5ef6daf818def3cb7ede9779d2084add9d674cb37a88a1aa8cb57fae629dd72f",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.ready.gov/heat"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, should you rely on a fan as your primary cooling device?",
+  "split": "test"
+}

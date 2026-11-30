@@ -1,0 +1,5 @@
+Source: https://www.weather.gov/safety/flood
+Retrieved: 2026-11-30
+License: Public domain (U.S. Government work)
+---
+Flood Safety Tips and Resources: Flooding is a coast-to-coast threat to some part of the United States and its territories nearly every day of the year. This site is designed to teach you how to stay safe in a flood event. If you know what to do before, during, and after a flood you can increase your chances of survival and better protect your property. For instance, it is vital to know what to do if you are driving and hit a flooded road. Here you will find an interactive flood map, information describing the different types of flooding and educational material. You will also learn how the National Weather Service keeps you aware of potentially dangerous flooding situations through alerts and warnings.

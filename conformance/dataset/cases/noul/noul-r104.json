@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r104",
+  "cluster_id": "noul-cluster-r35",
+  "excerpt_path": "sources/noul-r35.txt",
+  "excerpt_sha256": "a1d841a3f6fcc1b120677f0287fb6fb433e76e8963acb9a897fc9d3351e225a2",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.weather.gov/safety/hurricane"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is storm surge historically the leading cause of hurricane related deaths in the United States?",
+  "split": "test"
+}

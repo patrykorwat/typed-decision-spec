@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r108",
+  "cluster_id": "noul-cluster-r36",
+  "excerpt_path": "sources/noul-r36.txt",
+  "excerpt_sha256": "34094011366e12c83e0f99de87168f86c90a4f82a4ec2b773b9edd7fe9e8b539",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.weather.gov/safety/flood"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is it unnecessary to know what to do if you are driving and hit a flooded road?",
+  "split": "calibration"
+}

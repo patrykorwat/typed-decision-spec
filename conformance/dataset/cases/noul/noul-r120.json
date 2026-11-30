@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r120",
+  "cluster_id": "noul-cluster-r40",
+  "excerpt_path": "sources/noul-r40.txt",
+  "excerpt_sha256": "3d3ad3a8cef0e9a45e1760bbcba8465bb0bdce66679a7cadc1e7a3dc98b9bdec",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/tax-free-childcare"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, must your child be 13 or younger to qualify (16 or younger if they're disabled)?",
+  "split": "test"
+}

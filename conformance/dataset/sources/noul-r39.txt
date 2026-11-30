@@ -1,0 +1,26 @@
+Source: https://www.rfc-editor.org/rfc/rfc768.html
+Retrieved: 2026-11-30
+License: IETF Trust Legal Provisions (unlimited distribution)
+---
+RFC 768 - User Datagram Protocol (28 Aug 1980) excerpt:
+
+Introduction
+------------
+This User Datagram Protocol (UDP) is defined to make available a
+datagram mode of packet-switched computer communication in the
+environment of an interconnected set of computer networks. This
+protocol assumes that the Internet Protocol (IP) [ 1 ] is used as the
+underlying protocol.
+
+This protocol provides a procedure for application programs to send
+messages to other programs with a minimum of protocol mechanism. The
+protocol is transaction oriented, and delivery and duplicate protection
+are not guaranteed. Applications requiring ordered reliable delivery of
+streams of data should use the Transmission Control Protocol (TCP) [ 2 ].
+
+Fields
+------
+Source Port is an optional field, when meaningful, it indicates the port
+of the sending process, and may be assumed to be the port to which a
+reply should be addressed in the absence of any other information. If
+not used, a value of zero is inserted.
