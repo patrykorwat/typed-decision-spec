@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r072",
+  "cluster_id": "tool-cluster-r36",
+  "distractor_tool": "coin_money_and_regulate_value",
+  "gold_tool": "provide_punishment_of_counterfeiting",
+  "prompt": "Procedure tool-spec-coinage-counterfeiting (full text below) and the current state 'state-counterfeiting-detected'. Choose the correct NEXT TOOL from the declared vocabulary ['coin_money_and_regulate_value', 'regulate_value_of_foreign_coin', 'provide_punishment_of_counterfeiting'].\n\n# Procedure: coinage and counterfeiting (Article I, Section 8, clauses 5-6)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"To coin Money, regulate the Value thereof, and of foreign Coin, and fix the Standard of Weights and Measures;\nTo provide for the Punishment of counterfeiting the Securities and current Coin of the United States;\"\n\nDerived next-step table:\n1. When a uniform domestic currency is being established (state-domestic-currency-being-established), the next step is coin_money_and_regulate_value (To coin Money, regulate the Value thereof, and of foreign Coin, and fix the Standard of Weights and Measures).\n2. When the value of foreign coin circulating domestically is in question (state-foreign-coin-value-question), the next step is regulate_value_of_foreign_coin (regulate the Value thereof, and of foreign Coin).\n3. When counterfeiting of United States securities or current coin is detected (state-counterfeiting-detected), the next step is provide_punishment_of_counterfeiting (To provide for the Punishment of counterfeiting the Securities and current Coin of the United States).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-coinage-counterfeiting"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-coinage-counterfeiting",
+  "split": "calibration",
+  "state": "state-counterfeiting-detected",
+  "vocabulary": [
+    "coin_money_and_regulate_value",
+    "regulate_value_of_foreign_coin",
+    "provide_punishment_of_counterfeiting"
+  ]
+}

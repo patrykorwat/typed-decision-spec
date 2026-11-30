@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r063",
+  "cluster_id": "tool-cluster-r33",
+  "distractor_tool": "compensation_by_law_from_treasury",
+  "gold_tool": "not_questioned_in_any_other_place",
+  "prompt": "Procedure tool-spec-compensation-privilege (full text below) and the current state 'state-speech-debate-questioned-elsewhere'. Choose the correct NEXT TOOL from the declared vocabulary ['compensation_by_law_from_treasury', 'privileged_from_arrest_except_high_crimes', 'not_questioned_in_any_other_place'].\n\n# Procedure: congressional compensation and privilege (Article I, Section 6, clause 1)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"The Senators and Representatives shall receive a Compensation for their Services, to be ascertained by Law, and paid out of the Treasury of the United States. They shall in all Cases, except Treason, Felony and Breach of the Peace, be privileged from Arrest during their Attendance at the Session of their respective Houses, and in going to and returning from the same; and for any Speech or Debate in either House, they shall not be questioned in any other Place.\"\n\nDerived next-step table:\n1. When the compensation of Senators and Representatives is being set (state-compensation-being-set), the next step is compensation_by_law_from_treasury (a Compensation for their Services, to be ascertained by Law, and paid out of the Treasury of the United States).\n2. When a Member is arrested during attendance at a Session or in going to and returning from it (state-member-arrested-during-attendance), the next step is privileged_from_arrest_except_high_crimes (They shall in all Cases, except Treason, Felony and Breach of the Peace, be privileged from Arrest during their Attendance at the Session of their respective Houses, and in going to and returning from the same).\n3. When a Member's Speech or Debate in either House is questioned in another place (state-speech-debate-questioned-elsewhere), the next step is not_questioned_in_any_other_place (for any Speech or Debate in either House, they shall not be questioned in any other Place).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-compensation-privilege"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-compensation-privilege",
+  "split": "calibration",
+  "state": "state-speech-debate-questioned-elsewhere",
+  "vocabulary": [
+    "compensation_by_law_from_treasury",
+    "privileged_from_arrest_except_high_crimes",
+    "not_questioned_in_any_other_place"
+  ]
+}

@@ -239,6 +239,44 @@ TOOL_RULE_TABLE = {
         "adjourn_day_to_day",
     ("tool-spec-quorum", "state-absent-members-persistent"):
         "compel_attendance_of_absent_members",
+    # Real sourced procedure specs (R2 M2 batch 12): derived from verbatim
+    # public-domain excerpts embedded in the spec files under specs/.
+    ("tool-spec-commander-pardons", "state-campaign-direction-needed"):
+        "act_as_commander_in_chief",
+    ("tool-spec-commander-pardons", "state-departmental-opinion-needed"):
+        "require_written_opinion_of_principal_officer",
+    ("tool-spec-commander-pardons", "state-federal-offence-clemency"):
+        "grant_reprieve_or_pardon_except_impeachment",
+    ("tool-spec-jurisdiction", "state-case-arising-under-constitution"):
+        "judicial_power_extends",
+    ("tool-spec-jurisdiction", "state-case-affecting-ambassador-or-state"):
+        "supreme_court_original_jurisdiction",
+    ("tool-spec-jurisdiction", "state-other-case-on-appeal"):
+        "supreme_court_appellate_jurisdiction_with_exceptions",
+    ("tool-spec-compensation-privilege", "state-compensation-being-set"):
+        "compensation_by_law_from_treasury",
+    ("tool-spec-compensation-privilege", "state-member-arrested-during-attendance"):
+        "privileged_from_arrest_except_high_crimes",
+    ("tool-spec-compensation-privilege", "state-speech-debate-questioned-elsewhere"):
+        "not_questioned_in_any_other_place",
+    ("tool-spec-electors", "state-legislature-directing-appointment"):
+        "appoint_electors_as_legislature_directs",
+    ("tool-spec-electors", "state-electors-number-question"):
+        "electors_equal_senators_and_representatives",
+    ("tool-spec-electors", "state-officeholder-proposed-as-elector"):
+        "officeholders_ineligible_as_electors",
+    ("tool-spec-oath-supremacy", "state-officer-assuming-office"):
+        "be_bound_by_oath_to_support_constitution",
+    ("tool-spec-oath-supremacy", "state-religious-qualification-demanded"):
+        "no_religious_test_ever_required",
+    ("tool-spec-oath-supremacy", "state-state-law-conflicts-with-federal"):
+        "constitution_is_supreme_law_of_land",
+    ("tool-spec-coinage-counterfeiting", "state-domestic-currency-being-established"):
+        "coin_money_and_regulate_value",
+    ("tool-spec-coinage-counterfeiting", "state-foreign-coin-value-question"):
+        "regulate_value_of_foreign_coin",
+    ("tool-spec-coinage-counterfeiting", "state-counterfeiting-detected"):
+        "provide_punishment_of_counterfeiting",
 }
 
 

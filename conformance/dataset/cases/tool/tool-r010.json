@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-inability",
-  "split": "calibration",
+  "split": "dev",
   "state": "state-president-transmits-inability",
   "vocabulary": [
     "vice_president_discharges",

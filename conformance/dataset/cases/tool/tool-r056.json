@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r056",
+  "cluster_id": "tool-cluster-r31",
+  "distractor_tool": "grant_reprieve_or_pardon_except_impeachment",
+  "gold_tool": "require_written_opinion_of_principal_officer",
+  "prompt": "Procedure tool-spec-commander-pardons (full text below) and the current state 'state-departmental-opinion-needed'. Choose the correct NEXT TOOL from the declared vocabulary ['act_as_commander_in_chief', 'require_written_opinion_of_principal_officer', 'grant_reprieve_or_pardon_except_impeachment'].\n\n# Procedure: commander-in-chief, departmental opinions, clemency (Article II, Section 2, clause 1)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"The President shall be Commander in Chief of the Army and Navy of the United States, and of the Militia of the several States, when called into the actual Service of the United States; he may require the Opinion, in writing, of the principal Officer in each of the executive Departments, upon any Subject relating to the Duties of their respective Offices, and he shall have Power to grant Reprieves and Pardons for Offences against the United States, except in Cases of Impeachment.\"\n\nDerived next-step table:\n1. When military forces require direction (state-campaign-direction-needed), the next step is act_as_commander_in_chief (the President shall be Commander in Chief of the Army and Navy of the United States, and of the Militia of the several States, when called into the actual Service of the United States).\n2. When a subject relates to the duties of an executive department's principal officer (state-departmental-opinion-needed), the next step is require_written_opinion_of_principal_officer (he may require the Opinion, in writing, of the principal Officer in each of the executive Departments, upon any Subject relating to the Duties of their respective Offices).\n3. When an offence against the United States raises a clemency question (state-federal-offence-clemency), the next step is grant_reprieve_or_pardon_except_impeachment (he shall have Power to grant Reprieves and Pardons for Offences against the United States, except in Cases of Impeachment).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-commander-pardons"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-commander-pardons",
+  "split": "test",
+  "state": "state-departmental-opinion-needed",
+  "vocabulary": [
+    "act_as_commander_in_chief",
+    "require_written_opinion_of_principal_officer",
+    "grant_reprieve_or_pardon_except_impeachment"
+  ]
+}

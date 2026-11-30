@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r059",
+  "cluster_id": "tool-cluster-r32",
+  "distractor_tool": "supreme_court_appellate_jurisdiction_with_exceptions",
+  "gold_tool": "supreme_court_original_jurisdiction",
+  "prompt": "Procedure tool-spec-jurisdiction (full text below) and the current state 'state-case-affecting-ambassador-or-state'. Choose the correct NEXT TOOL from the declared vocabulary ['judicial_power_extends', 'supreme_court_original_jurisdiction', 'supreme_court_appellate_jurisdiction_with_exceptions'].\n\n# Procedure: federal judicial jurisdiction (Article III, Section 2, clauses 1-2)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"The judicial Power shall extend to all Cases, in Law and Equity, arising under this Constitution, the Laws of the United States, and Treaties made, or which shall be made, under their Authority;—to all Cases affecting Ambassadors, other public Ministers and Consuls;—to all Cases of admiralty and maritime Jurisdiction;—to Controversies to which the United States shall be a Party;—to Controversies between two or more States;—between a State and Citizens of another State,—between Citizens of different States,—between Citizens of the same State claiming Lands under Grants of different States, and between a State, or the Citizens thereof, and foreign States, Citizens or Subjects.\n\nIn all Cases affecting Ambassadors, other public Ministers and Consuls, and those in which a State shall be Party, the supreme Court shall have original Jurisdiction. In all the other Cases before mentioned, the supreme Court shall have appellate Jurisdiction, both as to Law and Fact, with such Exceptions, and under such Regulations as the Congress shall make.\"\n\nDerived next-step table:\n1. When a case arises under the Constitution, federal laws, or treaties (state-case-arising-under-constitution), the next step is judicial_power_extends (the judicial Power shall extend to all Cases, in Law and Equity, arising under this Constitution, the Laws of the United States, and Treaties made, or which shall be made, under their Authority).\n2. When a case affects Ambassadors, other public Ministers and Consuls, or a State is a party (state-case-affecting-ambassador-or-state), the next step is supreme_court_original_jurisdiction (In all Cases affecting Ambassadors, other public Ministers and Consuls, and those in which a State shall be Party, the supreme Court shall have original Jurisdiction).\n3. When one of the other cases before mentioned is under appeal (state-other-case-on-appeal), the next step is supreme_court_appellate_jurisdiction_with_exceptions (In all the other Cases before mentioned, the supreme Court shall have appellate Jurisdiction, both as to Law and Fact, with such Exceptions, and under such Regulations as the Congress shall make).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-jurisdiction"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-jurisdiction",
+  "split": "calibration",
+  "state": "state-case-affecting-ambassador-or-state",
+  "vocabulary": [
+    "judicial_power_extends",
+    "supreme_court_original_jurisdiction",
+    "supreme_court_appellate_jurisdiction_with_exceptions"
+  ]
+}
