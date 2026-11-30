@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 95
+        },
+        {
+          "cost": 34,
+          "weight": 5
+        }
+      ],
+      "name": "flare_only"
+    },
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 100
+        }
+      ],
+      "name": "high_btu_upgrade"
+    },
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 89
+        },
+        {
+          "cost": 35,
+          "weight": 11
+        }
+      ],
+      "name": "candle_flare_upgrade"
+    }
+  ],
+  "case_id": "act-r080",
+  "cluster_id": "act-cluster-ra33",
+  "gold_action": "high_btu_upgrade",
+  "prompt": "Work order ACT-R080 (landfill-gas-capture). An energy-buyer offer changes the economics: the high-Btu upgrade is a flat 33, the flare-only setup carries a 5% permit-renewal tail at 34, and the candle-flare upgrade has an 11% stack-test tail at 35. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): flare_only: (cost 33, weight 95), (cost 34, weight 5); high_btu_upgrade: (cost 33, weight 100); candle_flare_upgrade: (cost 33, weight 89), (cost 35, weight 11). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-landfill-gas-capture"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

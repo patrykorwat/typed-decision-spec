@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 61,
+          "weight": 96
+        },
+        {
+          "cost": 62,
+          "weight": 4
+        }
+      ],
+      "name": "engine_overhaul"
+    },
+    {
+      "dist": [
+        {
+          "cost": 61,
+          "weight": 100
+        }
+      ],
+      "name": "preventive_module_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 61,
+          "weight": 90
+        },
+        {
+          "cost": 63,
+          "weight": 10
+        }
+      ],
+      "name": "chassis_refit"
+    }
+  ],
+  "case_id": "act-r076",
+  "cluster_id": "act-cluster-ra32",
+  "gold_action": "preventive_module_swap",
+  "prompt": "Work order ACT-R076 (ambulance-fleet-maintenance). The ambulance service sets its mid-life maintenance program. A preventive module swap is a flat 61; an engine overhaul carries a 4% parts-delay tail at 62; a chassis refit has a 10% out-of-service tail at 63. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): engine_overhaul: (cost 61, weight 96), (cost 62, weight 4); preventive_module_swap: (cost 61, weight 100); chassis_refit: (cost 61, weight 90), (cost 63, weight 10). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-ambulance-fleet-maintenance"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

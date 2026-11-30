@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 17,
+          "weight": 98
+        },
+        {
+          "cost": 18,
+          "weight": 2
+        }
+      ],
+      "name": "cover_only"
+    },
+    {
+      "dist": [
+        {
+          "cost": 17,
+          "weight": 95
+        },
+        {
+          "cost": 18,
+          "weight": 5
+        }
+      ],
+      "name": "full_drain"
+    },
+    {
+      "dist": [
+        {
+          "cost": 17,
+          "weight": 100
+        }
+      ],
+      "name": "partial_drain"
+    }
+  ],
+  "case_id": "act-r085",
+  "cluster_id": "act-cluster-ra35",
+  "gold_action": "partial_drain",
+  "prompt": "Work order ACT-R085 (pool-winterization). A milder-winter revision: the partial drain is a flat 17, the cover-only program carries a 2% liner-stress tail at 18, and the full drain has a 5% restart-treatment tail at 18. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): cover_only: (cost 17, weight 98), (cost 18, weight 2); full_drain: (cost 17, weight 95), (cost 18, weight 5); partial_drain: (cost 17, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-pool-winterization"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

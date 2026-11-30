@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 52,
+          "weight": 95
+        },
+        {
+          "cost": 53,
+          "weight": 5
+        }
+      ],
+      "name": "on_call_rotation"
+    },
+    {
+      "dist": [
+        {
+          "cost": 52,
+          "weight": 100
+        }
+      ],
+      "name": "station_watch"
+    },
+    {
+      "dist": [
+        {
+          "cost": 52,
+          "weight": 90
+        },
+        {
+          "cost": 54,
+          "weight": 10
+        }
+      ],
+      "name": "double_crewing"
+    }
+  ],
+  "case_id": "act-r089",
+  "cluster_id": "act-cluster-ra37",
+  "gold_action": "station_watch",
+  "prompt": "Work order ACT-R089 (harbor-pilot-scheduling). The port sets its pilot coverage policy. A station watch is a flat 52; an on-call rotation carries a 5% response-time penalty tail at 53; double crewing has a 10% standby-roster tail at 54. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): on_call_rotation: (cost 52, weight 95), (cost 53, weight 5); station_watch: (cost 52, weight 100); double_crewing: (cost 52, weight 90), (cost 54, weight 10). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-harbor-pilot-scheduling"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

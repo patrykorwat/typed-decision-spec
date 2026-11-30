@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 41,
+          "weight": 98
+        },
+        {
+          "cost": 42,
+          "weight": 2
+        }
+      ],
+      "name": "hybrid_batch"
+    },
+    {
+      "dist": [
+        {
+          "cost": 41,
+          "weight": 94
+        },
+        {
+          "cost": 42,
+          "weight": 6
+        }
+      ],
+      "name": "vendor_contract"
+    },
+    {
+      "dist": [
+        {
+          "cost": 41,
+          "weight": 100
+        }
+      ],
+      "name": "in_house_scan"
+    }
+  ],
+  "case_id": "act-r088",
+  "cluster_id": "act-cluster-ra36",
+  "gold_action": "in_house_scan",
+  "prompt": "Work order ACT-R088 (archive-digitization). A fragile-collection revision: the in-house scan station is a flat 41, the hybrid batch program carries a 2% handoff-audit tail at 42, and the vendor contract has a 6% shipment-insurance tail at 42. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): hybrid_batch: (cost 41, weight 98), (cost 42, weight 2); vendor_contract: (cost 41, weight 94), (cost 42, weight 6); in_house_scan: (cost 41, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-archive-digitization"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

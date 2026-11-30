@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 49,
+          "weight": 100
+        }
+      ],
+      "name": "fixed_wall"
+    },
+    {
+      "dist": [
+        {
+          "cost": 49,
+          "weight": 100
+        }
+      ],
+      "name": "demountable_barrier"
+    },
+    {
+      "dist": [
+        {
+          "cost": 53,
+          "weight": 100
+        }
+      ],
+      "name": "elevated_berm"
+    }
+  ],
+  "case_id": "act-r074",
+  "cluster_id": "act-cluster-ra31",
+  "gold_action": "fixed_wall",
+  "prompt": "Work order ACT-R074 (flood-barrier-deployment). A second deployment site reprices the options: the fixed wall and the demountable barrier both settle at a flat 49, while the elevated berm runs 53 with haulage overhead. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): fixed_wall: (cost 49, weight 100); demountable_barrier: (cost 49, weight 100); elevated_berm: (cost 53, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-flood-barrier-deployment"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

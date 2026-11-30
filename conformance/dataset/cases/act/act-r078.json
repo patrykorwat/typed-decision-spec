@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 67,
+          "weight": 100
+        }
+      ],
+      "name": "chassis_refit"
+    },
+    {
+      "dist": [
+        {
+          "cost": 65,
+          "weight": 100
+        }
+      ],
+      "name": "preventive_module_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 65,
+          "weight": 100
+        }
+      ],
+      "name": "engine_overhaul"
+    }
+  ],
+  "case_id": "act-r078",
+  "cluster_id": "act-cluster-ra32",
+  "gold_action": "preventive_module_swap",
+  "prompt": "Work order ACT-R078 (ambulance-fleet-maintenance). A budget cap reprices the fleet plan: the preventive module swap and the engine overhaul both settle at a flat 65, while the chassis refit runs 67 with lifting-gear certification. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): chassis_refit: (cost 67, weight 100); preventive_module_swap: (cost 65, weight 100); engine_overhaul: (cost 65, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-ambulance-fleet-maintenance"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

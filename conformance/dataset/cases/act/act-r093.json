@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 58,
+          "weight": 100
+        }
+      ],
+      "name": "retrofit_existing"
+    },
+    {
+      "dist": [
+        {
+          "cost": 58,
+          "weight": 95
+        },
+        {
+          "cost": 59,
+          "weight": 5
+        }
+      ],
+      "name": "full_replacement"
+    },
+    {
+      "dist": [
+        {
+          "cost": 58,
+          "weight": 90
+        },
+        {
+          "cost": 60,
+          "weight": 10
+        }
+      ],
+      "name": "hybrid_gate_mix"
+    }
+  ],
+  "case_id": "act-r093",
+  "cluster_id": "act-cluster-ra39",
+  "gold_action": "retrofit_existing",
+  "prompt": "Work order ACT-R093 (fare-gate-retrofit). The transit agency modernizes its fare gates. A retrofit of the existing gates is a flat 58; a full replacement carries a 5% installation-window tail at 59; a hybrid gate mix has a 10% integration tail at 60. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): retrofit_existing: (cost 58, weight 100); full_replacement: (cost 58, weight 95), (cost 59, weight 5); hybrid_gate_mix: (cost 58, weight 90), (cost 60, weight 10). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-fare-gate-retrofit"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

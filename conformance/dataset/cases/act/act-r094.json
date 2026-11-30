@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 60,
+          "weight": 98
+        },
+        {
+          "cost": 61,
+          "weight": 2
+        }
+      ],
+      "name": "full_replacement"
+    },
+    {
+      "dist": [
+        {
+          "cost": 60,
+          "weight": 100
+        }
+      ],
+      "name": "retrofit_existing"
+    },
+    {
+      "dist": [
+        {
+          "cost": 60,
+          "weight": 92
+        },
+        {
+          "cost": 62,
+          "weight": 8
+        }
+      ],
+      "name": "hybrid_gate_mix"
+    }
+  ],
+  "case_id": "act-r094",
+  "cluster_id": "act-cluster-ra39",
+  "gold_action": "retrofit_existing",
+  "prompt": "Work order ACT-R094 (fare-gate-retrofit). A platform-closure constraint reprices the options: the retrofit of the existing gates is a flat 60, the full replacement carries a 2% installation-window tail at 61, and the hybrid gate mix has an 8% integration tail at 62. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): full_replacement: (cost 60, weight 98), (cost 61, weight 2); retrofit_existing: (cost 60, weight 100); hybrid_gate_mix: (cost 60, weight 92), (cost 62, weight 8). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-fare-gate-retrofit"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

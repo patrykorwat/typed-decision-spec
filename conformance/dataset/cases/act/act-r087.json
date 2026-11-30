@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 100
+        }
+      ],
+      "name": "vendor_contract"
+    },
+    {
+      "dist": [
+        {
+          "cost": 43,
+          "weight": 100
+        }
+      ],
+      "name": "in_house_scan"
+    },
+    {
+      "dist": [
+        {
+          "cost": 43,
+          "weight": 100
+        }
+      ],
+      "name": "hybrid_batch"
+    }
+  ],
+  "case_id": "act-r087",
+  "cluster_id": "act-cluster-ra36",
+  "gold_action": "in_house_scan",
+  "prompt": "Work order ACT-R087 (archive-digitization). A grant-cycle repricing: the in-house scan station and the hybrid batch program both settle at a flat 43, while the vendor contract runs 45 with insured-courier fees. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): vendor_contract: (cost 45, weight 100); in_house_scan: (cost 43, weight 100); hybrid_batch: (cost 43, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-archive-digitization"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

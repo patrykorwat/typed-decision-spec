@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 30,
+          "weight": 94
+        },
+        {
+          "cost": 31,
+          "weight": 6
+        }
+      ],
+      "name": "overnight_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 30,
+          "weight": 100
+        }
+      ],
+      "name": "phased_conversion"
+    },
+    {
+      "dist": [
+        {
+          "cost": 30,
+          "weight": 88
+        },
+        {
+          "cost": 32,
+          "weight": 12
+        }
+      ],
+      "name": "district_retrofit"
+    }
+  ],
+  "case_id": "act-r083",
+  "cluster_id": "act-cluster-ra34",
+  "gold_action": "phased_conversion",
+  "prompt": "Work order ACT-R083 (streetlight-led-conversion). A utility rebate revision: the phased conversion is a flat 30, the overnight swap carries a 6% traffic-control tail at 31, and the district-wide retrofit has a 12% crew-overtime tail at 32. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): overnight_swap: (cost 30, weight 94), (cost 31, weight 6); phased_conversion: (cost 30, weight 100); district_retrofit: (cost 30, weight 88), (cost 32, weight 12). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-streetlight-led-conversion"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

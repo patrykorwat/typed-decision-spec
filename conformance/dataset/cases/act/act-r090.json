@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 100
+        }
+      ],
+      "name": "station_watch"
+    },
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 97
+        },
+        {
+          "cost": 56,
+          "weight": 3
+        }
+      ],
+      "name": "on_call_rotation"
+    },
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 91
+        },
+        {
+          "cost": 57,
+          "weight": 9
+        }
+      ],
+      "name": "double_crewing"
+    }
+  ],
+  "case_id": "act-r090",
+  "cluster_id": "act-cluster-ra37",
+  "gold_action": "station_watch",
+  "prompt": "Work order ACT-R090 (harbor-pilot-scheduling). A traffic-growth revision: the station watch is a flat 55, the on-call rotation carries a 3% response-time penalty tail at 56, and double crewing has a 9% standby-roster tail at 57. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): station_watch: (cost 55, weight 100); on_call_rotation: (cost 55, weight 97), (cost 56, weight 3); double_crewing: (cost 55, weight 91), (cost 57, weight 9). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-harbor-pilot-scheduling"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

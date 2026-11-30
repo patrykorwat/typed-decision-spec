@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 14,
+          "weight": 97
+        },
+        {
+          "cost": 15,
+          "weight": 3
+        }
+      ],
+      "name": "full_drain"
+    },
+    {
+      "dist": [
+        {
+          "cost": 14,
+          "weight": 100
+        }
+      ],
+      "name": "partial_drain"
+    },
+    {
+      "dist": [
+        {
+          "cost": 14,
+          "weight": 93
+        },
+        {
+          "cost": 16,
+          "weight": 7
+        }
+      ],
+      "name": "cover_only"
+    }
+  ],
+  "case_id": "act-r084",
+  "cluster_id": "act-cluster-ra35",
+  "gold_action": "partial_drain",
+  "prompt": "Work order ACT-R084 (pool-winterization). The recreation department winterizes its outdoor pool. A partial drain is a flat 14; a full drain carries a 3% restart-treatment tail at 15; a cover-only program has a 7% liner-stress tail at 16. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): full_drain: (cost 14, weight 97), (cost 15, weight 3); partial_drain: (cost 14, weight 100); cover_only: (cost 14, weight 93), (cost 16, weight 7). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-pool-winterization"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

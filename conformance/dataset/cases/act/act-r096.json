@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 96
+        },
+        {
+          "cost": 41,
+          "weight": 4
+        }
+      ],
+      "name": "prescribed_herbicide"
+    },
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 100
+        }
+      ],
+      "name": "targeted_goat_grazing"
+    },
+    {
+      "dist": [
+        {
+          "cost": 40,
+          "weight": 91
+        },
+        {
+          "cost": 42,
+          "weight": 9
+        }
+      ],
+      "name": "mechanical_mulching"
+    }
+  ],
+  "case_id": "act-r096",
+  "cluster_id": "act-cluster-ra40",
+  "gold_action": "targeted_goat_grazing",
+  "prompt": "Work order ACT-R096 (fuel-break-grazing). A second contract year: the goat grazing is a flat 40, the prescribed herbicide application carries a 4% buffer-notification tail at 41, and mechanical mulching has a 9% access-road tail at 42. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): prescribed_herbicide: (cost 40, weight 96), (cost 41, weight 4); targeted_goat_grazing: (cost 40, weight 100); mechanical_mulching: (cost 40, weight 91), (cost 42, weight 9). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-fuel-break-grazing"
+  },
+  "qtype": "act",
+  "split": "test"
+}

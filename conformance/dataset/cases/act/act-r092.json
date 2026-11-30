@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 24,
+          "weight": 100
+        }
+      ],
+      "name": "timer_reprogramming"
+    },
+    {
+      "dist": [
+        {
+          "cost": 24,
+          "weight": 100
+        }
+      ],
+      "name": "central_controller"
+    },
+    {
+      "dist": [
+        {
+          "cost": 28,
+          "weight": 100
+        }
+      ],
+      "name": "soil_probe_upgrade"
+    }
+  ],
+  "case_id": "act-r092",
+  "cluster_id": "act-cluster-ra38",
+  "gold_action": "timer_reprogramming",
+  "prompt": "Work order ACT-R092 (park-irrigation-control). The parks budget caps the program: the timer reprogramming and the central controller both settle at a flat 24, while the soil-probe sensor upgrade runs 28 with per-unit licensing. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): timer_reprogramming: (cost 24, weight 100); central_controller: (cost 24, weight 100); soil_probe_upgrade: (cost 28, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-park-irrigation-control"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

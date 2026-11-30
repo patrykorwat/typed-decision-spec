@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 64,
+          "weight": 100
+        }
+      ],
+      "name": "preventive_module_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 64,
+          "weight": 98
+        },
+        {
+          "cost": 65,
+          "weight": 2
+        }
+      ],
+      "name": "engine_overhaul"
+    },
+    {
+      "dist": [
+        {
+          "cost": 64,
+          "weight": 92
+        },
+        {
+          "cost": 66,
+          "weight": 8
+        }
+      ],
+      "name": "chassis_refit"
+    }
+  ],
+  "case_id": "act-r077",
+  "cluster_id": "act-cluster-ra32",
+  "gold_action": "preventive_module_swap",
+  "prompt": "Work order ACT-R077 (ambulance-fleet-maintenance). The following season's contract: the preventive module swap is a flat 64, the engine overhaul carries a 2% parts-delay tail at 65, and the chassis refit has an 8% out-of-service tail at 66. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): preventive_module_swap: (cost 64, weight 100); engine_overhaul: (cost 64, weight 98), (cost 65, weight 2); chassis_refit: (cost 64, weight 92), (cost 66, weight 8). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-ambulance-fleet-maintenance"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

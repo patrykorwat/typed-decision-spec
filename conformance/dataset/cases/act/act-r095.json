@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 37,
+          "weight": 97
+        },
+        {
+          "cost": 38,
+          "weight": 3
+        }
+      ],
+      "name": "targeted_goat_grazing"
+    },
+    {
+      "dist": [
+        {
+          "cost": 37,
+          "weight": 93
+        },
+        {
+          "cost": 38,
+          "weight": 7
+        }
+      ],
+      "name": "mechanical_mulching"
+    },
+    {
+      "dist": [
+        {
+          "cost": 37,
+          "weight": 100
+        }
+      ],
+      "name": "prescribed_herbicide"
+    }
+  ],
+  "case_id": "act-r095",
+  "cluster_id": "act-cluster-ra40",
+  "gold_action": "prescribed_herbicide",
+  "prompt": "Work order ACT-R095 (fuel-break-grazing). The fire district maintains its fuel break. A prescribed herbicide application is a flat 37; targeted goat grazing carries a 3% herding-contract tail at 38; mechanical mulching has a 7% access-road tail at 38. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): targeted_goat_grazing: (cost 37, weight 97), (cost 38, weight 3); mechanical_mulching: (cost 37, weight 93), (cost 38, weight 7); prescribed_herbicide: (cost 37, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-fuel-break-grazing"
+  },
+  "qtype": "act",
+  "split": "test"
+}
