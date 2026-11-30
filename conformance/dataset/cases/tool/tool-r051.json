@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r051",
+  "cluster_id": "tool-cluster-r29",
+  "distractor_tool": "submit_treaty_two_thirds_concurrence",
+  "gold_tool": "appoint_officer_with_consent",
+  "prompt": "Procedure tool-spec-treaties-appointments (full text below) and the current state 'state-senate-consent-granted'. Choose the correct NEXT TOOL from the declared vocabulary ['submit_treaty_two_thirds_concurrence', 'senate_advice_and_consent_nomination', 'appoint_officer_with_consent'].\n\n# Procedure: treaties and appointments with Senate consent (Article II, Section 2, clause 2)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"He shall have Power, by and with the Advice and Consent of the Senate, to make Treaties, provided two thirds of the Senators present concur; and he shall nominate, and by and with the Advice and Consent of the Senate, shall appoint Ambassadors, other public Ministers and Consuls, Judges of the supreme Court, and all other Officers of the United States, whose Appointments are not herein otherwise provided for, and which shall be established by Law\"\n\nDerived next-step table:\n1. When a treaty has been negotiated (state-treaty-negotiated), the next step is submit_treaty_two_thirds_concurrence (by and with the Advice and Consent of the Senate, to make Treaties, provided two thirds of the Senators present concur).\n2. When a nomination has been made (state-nomination-made), the next step is senate_advice_and_consent_nomination (he shall nominate, and by and with the Advice and Consent of the Senate, shall appoint).\n3. Once the Senate's consent has been granted (state-senate-consent-granted), the next step is appoint_officer_with_consent (shall appoint Ambassadors, other public Ministers and Consuls, Judges of the supreme Court, and all other Officers of the United States).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-treaties-appointments"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-treaties-appointments",
+  "split": "calibration",
+  "state": "state-senate-consent-granted",
+  "vocabulary": [
+    "submit_treaty_two_thirds_concurrence",
+    "senate_advice_and_consent_nomination",
+    "appoint_officer_with_consent"
+  ]
+}

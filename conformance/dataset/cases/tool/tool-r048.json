@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r048",
+  "cluster_id": "tool-cluster-r28",
+  "distractor_tool": "give_state_of_union_information",
+  "gold_tool": "adjourn_to_proper_time",
+  "prompt": "Procedure tool-spec-executive-duties (full text below) and the current state 'state-disagreement-on-adjournment'. Choose the correct NEXT TOOL from the declared vocabulary ['give_state_of_union_information', 'convene_both_or_either_house', 'adjourn_to_proper_time'].\n\n# Procedure: executive duties toward Congress (Article II, Section 3)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"He shall from time to time give to the Congress Information of the State of the Union, and recommend to their Consideration such Measures as he shall judge necessary and expedient; he may, on extraordinary Occasions, convene both Houses, or either of them, and in Case of Disagreement between them, with Respect to the Time of Adjournment, he may adjourn them to such Time as he shall think proper; he shall receive Ambassadors and other public Ministers; he shall take Care that the Laws be faithfully executed, and shall Commission all the Officers of the United States.\"\n\nDerived next-step table:\n1. When the periodic reporting time arrives (state-periodic-reporting-time), the next step is give_state_of_union_information (from time to time give to the Congress Information of the State of the Union).\n2. On an extraordinary Occasion (state-extraordinary-occasion), the next step is convene_both_or_either_house (he may, on extraordinary Occasions, convene both Houses, or either of them).\n3. In Case of Disagreement between the Houses with Respect to the Time of Adjournment (state-disagreement-on-adjournment), the next step is adjourn_to_proper_time (he may adjourn them to such Time as he shall think proper).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-executive-duties"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-executive-duties",
+  "split": "calibration",
+  "state": "state-disagreement-on-adjournment",
+  "vocabulary": [
+    "give_state_of_union_information",
+    "convene_both_or_either_house",
+    "adjourn_to_proper_time"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r037",
+  "cluster_id": "tool-cluster-r25",
+  "distractor_tool": "chuse_other_officers",
+  "gold_tool": "chuse_speaker",
+  "prompt": "Procedure tool-spec-house-officers (full text below) and the current state 'state-house-convening-organizing'. Choose the correct NEXT TOOL from the declared vocabulary ['chuse_speaker', 'chuse_other_officers', 'prefer_impeachments'].\n\n# Procedure: House officers and impeachment (Article I, Section 2, clause 5)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"The House of Representatives shall chuse their Speaker and other Officers; and shall have the sole Power of Impeachment.\"\n\nDerived next-step table:\n1. When the House is convening and organizing (state-house-convening-organizing), the next step is chuse_speaker (the House shall chuse their Speaker).\n2. Once a Speaker has been chosen (state-speaker-chosen), the next step is chuse_other_officers (the House shall chuse their other Officers).\n3. Once the officers are chosen (state-officers-chosen), the next step is prefer_impeachments (the House shall have the sole Power of Impeachment).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-house-officers"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-house-officers",
+  "split": "dev",
+  "state": "state-house-convening-organizing",
+  "vocabulary": [
+    "chuse_speaker",
+    "chuse_other_officers",
+    "prefer_impeachments"
+  ]
+}

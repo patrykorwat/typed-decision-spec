@@ -201,6 +201,44 @@ TOOL_RULE_TABLE = {
         "president_approves_or_disapproves",
     ("tool-spec-orders-resolutions", "state-order-resolution-disapproved"):
         "repass_two_thirds_senate_house",
+    # Real sourced procedure specs (R2 M2 batch 10): derived from verbatim
+    # public-domain excerpts embedded in the spec files under specs/.
+    ("tool-spec-house-officers", "state-house-convening-organizing"):
+        "chuse_speaker",
+    ("tool-spec-house-officers", "state-speaker-chosen"):
+        "chuse_other_officers",
+    ("tool-spec-house-officers", "state-officers-chosen"):
+        "prefer_impeachments",
+    ("tool-spec-impeachment-trial", "state-impeachment-trial-scheduled"):
+        "sit_on_oath_or_affirmation",
+    ("tool-spec-impeachment-trial", "state-president-of-us-on-trial"):
+        "chief_justice_preside",
+    ("tool-spec-impeachment-trial", "state-verdict-question-before-senate"):
+        "convict_two_thirds_concurrence",
+    ("tool-spec-senate-classes", "state-senate-first-assembled"):
+        "divide_into_three_classes",
+    ("tool-spec-senate-classes", "state-classes-divided"):
+        "vacate_seats_per_class_schedule",
+    ("tool-spec-senate-classes", "state-rotation-schedule-in-place"):
+        "choose_one_third_every_second_year",
+    ("tool-spec-executive-duties", "state-periodic-reporting-time"):
+        "give_state_of_union_information",
+    ("tool-spec-executive-duties", "state-extraordinary-occasion"):
+        "convene_both_or_either_house",
+    ("tool-spec-executive-duties", "state-disagreement-on-adjournment"):
+        "adjourn_to_proper_time",
+    ("tool-spec-treaties-appointments", "state-treaty-negotiated"):
+        "submit_treaty_two_thirds_concurrence",
+    ("tool-spec-treaties-appointments", "state-nomination-made"):
+        "senate_advice_and_consent_nomination",
+    ("tool-spec-treaties-appointments", "state-senate-consent-granted"):
+        "appoint_officer_with_consent",
+    ("tool-spec-quorum", "state-house-judging-member-questions"):
+        "judge_elections_returns_qualifications",
+    ("tool-spec-quorum", "state-quorum-lacking"):
+        "adjourn_day_to_day",
+    ("tool-spec-quorum", "state-absent-members-persistent"):
+        "compel_attendance_of_absent_members",
 }
 
 

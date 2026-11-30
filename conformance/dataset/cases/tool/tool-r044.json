@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r044",
+  "cluster_id": "tool-cluster-r27",
+  "distractor_tool": "choose_one_third_every_second_year",
+  "gold_tool": "vacate_seats_per_class_schedule",
+  "prompt": "Procedure tool-spec-senate-classes (full text below) and the current state 'state-classes-divided'. Choose the correct NEXT TOOL from the declared vocabulary ['divide_into_three_classes', 'vacate_seats_per_class_schedule', 'choose_one_third_every_second_year'].\n\n# Procedure: division of the Senate into classes (Article I, Section 3, clause 2, first sentence)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"Immediately after they shall be assembled in Consequence of the first Election, they shall be divided as equally as may be into three Classes. The Seats of the Senators of the first Class shall be vacated at the Expiration of the second Year, of the second Class at the Expiration of the fourth Year, and of the third Class at the Expiration of the sixth Year, so that one third may be chosen every second Year\"\n\nDerived next-step table:\n1. When the Senate is first assembled in consequence of the first Election (state-senate-first-assembled), the next step is divide_into_three_classes (they shall be divided as equally as may be into three Classes).\n2. Once the classes are divided (state-classes-divided), the next step is vacate_seats_per_class_schedule (the Seats of the first Class shall be vacated at the Expiration of the second Year, of the second Class at the fourth Year, and of the third Class at the sixth Year).\n3. Once the rotation schedule is in place (state-rotation-schedule-in-place), the next step is choose_one_third_every_second_year (so that one third may be chosen every second Year).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-senate-classes"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-senate-classes",
+  "split": "test",
+  "state": "state-classes-divided",
+  "vocabulary": [
+    "divide_into_three_classes",
+    "vacate_seats_per_class_schedule",
+    "choose_one_third_every_second_year"
+  ]
+}
