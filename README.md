@@ -824,6 +824,32 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.31** (2026-11-30, #54 — R2 M3-c step 4 tooling: Labeler-2 kappa
+  / run report, Python only under the #51 Lean freeze; the RUN itself
+  stays blocked on the glm53 serving window, so the report step lands
+  pre-run): `conformance/dataset/labeler2/kappa_report.py` — consumes
+  one run dir (`raw_outputs.jsonl` + `run_summary.json` from the
+  gold-blind runner) plus the committed sample and case files, and
+  writes `kappa_report.json` with per-type n, per-split counts, raw
+  agreement/disagreement counts, disagreement pair counts (gold vs
+  labeler-2 label, visible for adjudication), Cohen's kappa, and the
+  integer per-mille form.  Design decisions recorded before the first
+  real run: `kappa_per_mille = floor(1000 * kappa)` in EXACT integer
+  arithmetic (the conservative reading — rounding can never lift a run
+  past the 800 gate); INVALID is kept as its own label class (never
+  corrected); the gate flag is per run — per D-M3-4 the freeze gate is
+  evaluated on the FINAL run only.  Loud failures (exit 1, no report):
+  dry-run dirs refused, artifact-hash drift on the committed inputs,
+  raw outputs not covering exactly the committed sample (missing /
+  extra / duplicated / split-mismatch), a record served by a different
+  model/revision than the checkpoint pins, a sampled case with no gold
+  field.  Kappa stays OUTSIDE the runner (the runner is gold-blind) —
+  this is that separate report step.  5 new suite tests (positive
+  stub-run report against an independently computed expectation incl.
+  marginals and pair keys, dry-run refusal tooth, sample-mismatch
+  tooth, revision-mismatch tooth, fresh-interpreter CLI); dataset
+  tests 55 → 60.
+
 * **v2.30** (2026-11-30, #54 — R2 M3-c step 3 tooling: Labeler-2 run
   tool + serve script, Python only under the #51 Lean freeze): the
   download completed on the serving host and the pre-registered
@@ -1875,3 +1901,10 @@ longer holds fails the build loudly instead of silently drifting.
   `--dry-run` = gates + rendering only) and the serving script for the
   pinned gpt-oss-20b snapshot via the checkpointed vLLM image (#54,
   v2.30)
+* `conformance/dataset/labeler2/kappa_report.py` — the Labeler-2 kappa
+  / run report over a run dir (per-type n, per-split counts, raw
+  agreement/disagreement + pair counts, marginals both sides, Cohen's
+  kappa + conservative integer per-mille, 800 gate flag; loud failures
+  on dry-run dirs, artifact-hash drift, sample mismatch, foreign
+  model/revision, missing gold; INVALID kept as a class) — kappa stays
+  outside the gold-blind runner (#54, v2.31)

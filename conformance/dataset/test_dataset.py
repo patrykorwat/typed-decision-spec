@@ -1067,6 +1067,204 @@ def test_runner_dry_run_cli_fresh_interpreter() -> None:
         assert summary["mode"] == "dry-run" and summary["units"] == 76
 
 
+def _stub_run_dir(tmp: Path, canned: dict) -> Path:
+    """Build a completed Labeler-2 run dir via the stub endpoint."""
+    import labeler2.run_labeler2 as run
+    seen: list = []
+    srv, port = _stub_server(canned, seen)
+    try:
+        snap = tmp / "snap"
+        snap.mkdir()
+        exp = {"a.safetensors": 10, "b.safetensors": 20}
+        for name, size in exp.items():
+            (snap / name).write_bytes(b"x" * size)
+        expf = tmp / "expected.json"
+        expf.write_text(json.dumps(exp))
+        out = tmp / "run"
+        sys_argv = sys.argv
+        sys.argv = ["run_labeler2.py", "--snapshot-dir", str(snap),
+                    "--out-dir", str(out),
+                    "--base-url", f"http://127.0.0.1:{port}/v1",
+                    "--expected-bytes-file", str(expf)]
+        try:
+            run.main()
+        finally:
+            sys.argv = sys_argv
+        return out
+    finally:
+        srv.shutdown()
+
+
+def _ref_kappa(gold: list, other: list) -> float:
+    """Independent reference kappa (test-local formula, not labeler's)."""
+    n = len(gold)
+    classes = set(gold) | set(other)
+    po = sum(1 for a, b in zip(gold, other) if a == b) / n
+    pe = sum((gold.count(c) / n) * (other.count(c) / n)
+             for c in classes)
+    return 1.0 if pe == 1.0 else (po - pe) / (1 - pe)
+
+
+def _ref_per_mille(gold: list, other: list) -> int:
+    """Independent integer per-mille: floor(1000 * kappa) over rationals."""
+    n = len(gold)
+    classes = set(gold) | set(other)
+    a = sum(1 for x, y in zip(gold, other) if x == y)
+    s = sum(gold.count(c) * other.count(c) for c in classes)
+    num, den = n * a - s, n * n - s
+    return 1000 if den == 0 else (1000 * num) // den
+
+
+def test_kappa_report_stub_run_positive() -> None:
+    """Kappa report over a stub run: n/split counts, raw agreement and
+    disagreement counts, marginals, kappa and integer per-mille all match
+    an independently computed expectation; INVALID enters as a class."""
+    import labeler2.kappa_report as kr
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        out = _stub_run_dir(tmp, {"Excerpt:": "YES",
+                                  "Procedure spec excerpt:": "NONE",
+                                  "Scenario:": "direct_reefer"})
+        sys_argv = sys.argv
+        sys.argv = ["kappa_report.py", "--run-dir", str(out)]
+        try:
+            kr.main()
+        finally:
+            sys.argv = sys_argv
+        report = json.loads((out / "kappa_report.json")
+                            .read_text(encoding="utf-8"))
+        assert report["schema"] == "labeler2-kappa-report"
+        raws = [json.loads(l) for l in
+                (out / "raw_outputs.jsonl").read_text().splitlines()]
+        assert raws and all(r["parsed_answer"] for r in raws)
+        sizes = {"act": 23, "tool": 23, "noul": 30}
+        gold_field = {"act": "gold_action", "tool": "gold_tool",
+                      "noul": "gold"}
+        for qtype, size in sizes.items():
+            recs = [r for r in raws if r["qtype"] == qtype]
+            assert len(recs) == size
+            gold = []
+            for r in recs:
+                case = json.loads((HERE / "cases" / qtype
+                                   / f"{r['case_id']}.json")
+                                  .read_text(encoding="utf-8"))
+                gold.append(str(case[gold_field[qtype]]))
+            other = [str(r["parsed_answer"]) for r in recs]
+            rep = report["per_type"][qtype]
+            # per-split counts from the committed sample quotas
+            sample = json.loads((HERE / "labeler2" / "sample_r2_m3_c.json")
+                                .read_text(encoding="utf-8"))["sample"]
+            assert rep["per_split"] == {s: len(ids)
+                                        for s, ids in sample[qtype].items()}
+            assert rep["n"] == size
+            agree = sum(1 for a, b in zip(gold, other) if a == b)
+            assert rep["agreements"] == agree
+            assert rep["disagreements"] == size - agree
+            assert rep["kappa"] == _ref_kappa(gold, other)
+            assert rep["kappa_per_mille"] == _ref_per_mille(gold, other)
+            assert rep["gate_per_mille_800"] == \
+                (rep["kappa_per_mille"] >= 800)
+            # marginals cover both sides
+            assert rep["marginals"]["gold"] == \
+                {c: gold.count(c) for c in sorted(set(gold))}
+            assert rep["marginals"]["labeler2"] == \
+                {c: other.count(c) for c in sorted(set(other))}
+            # INVALID pairs are visible for adjudication, never merged away
+            pairs = {(a, b) for a, b in zip(gold, other) if a != b}
+            assert set(rep["disagreement_pairs"]) == \
+                {f"{a}|{b}" for a, b in pairs}
+        # the stub answers are not gold: at least one type must disagree
+        assert any(report["per_type"][t]["disagreements"] > 0
+                   for t in sizes)
+
+
+def test_kappa_report_dry_run_refused() -> None:
+    """A dry-run dir has no labeling output: kappa is refused loudly."""
+    import labeler2.kappa_report as kr
+    import labeler2.run_labeler2 as run
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        snap = tmp / "snap"
+        snap.mkdir()
+        (snap / "a.safetensors").write_bytes(b"abcd")
+        expf = tmp / "expected.json"
+        expf.write_text(json.dumps({"a.safetensors": 4}))
+        out = tmp / "run"
+        sys_argv = sys.argv
+        sys.argv = ["run_labeler2.py", "--snapshot-dir", str(snap),
+                    "--out-dir", str(out),
+                    "--expected-bytes-file", str(expf), "--dry-run"]
+        try:
+            run.main()
+        finally:
+            sys.argv = sys_argv
+        sys.argv = ["kappa_report.py", "--run-dir", str(out)]
+        try:
+            try:
+                kr.main()
+                raise AssertionError("dry-run dir accepted")
+            except SystemExit:
+                pass
+        finally:
+            sys.argv = sys_argv
+
+
+def test_kappa_report_sample_mismatch_tooth() -> None:
+    """A run dir missing one raw record is a loud failure, not a report."""
+    import labeler2.kappa_report as kr
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        out = _stub_run_dir(tmp, {"Excerpt:": "YES",
+                                  "Procedure spec excerpt:": "NONE",
+                                  "Scenario:": "direct_reefer"})
+        lines = (out / "raw_outputs.jsonl").read_text().splitlines()
+        (out / "raw_outputs.jsonl").write_text(
+            "\n".join(lines[:-1]) + "\n", encoding="utf-8")
+        try:
+            kr.build_report(out)
+            raise AssertionError("short raw_outputs accepted")
+        except SystemExit:
+            pass
+
+
+def test_kappa_report_revision_mismatch_tooth() -> None:
+    """A record served by a different model/revision is a loud failure."""
+    import labeler2.kappa_report as kr
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        out = _stub_run_dir(tmp, {"Excerpt:": "YES",
+                                  "Procedure spec excerpt:": "NONE",
+                                  "Scenario:": "direct_reefer"})
+        recs = [json.loads(l) for l in
+                (out / "raw_outputs.jsonl").read_text().splitlines()]
+        recs[0]["revision"] = "f" * 40
+        (out / "raw_outputs.jsonl").write_text(
+            "\n".join(json.dumps(r, sort_keys=True) for r in recs) + "\n",
+            encoding="utf-8")
+        try:
+            kr.build_report(out)
+            raise AssertionError("foreign revision accepted")
+        except SystemExit:
+            pass
+
+
+def test_kappa_report_cli_fresh_interpreter() -> None:
+    """kappa_report.py via CLI in a fresh interpreter over a real run dir."""
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        out = _stub_run_dir(tmp, {"Excerpt:": "YES",
+                                  "Procedure spec excerpt:": "NONE",
+                                  "Scenario:": "direct_reefer"})
+        r = subprocess.run(
+            [sys.executable, str(HERE / "labeler2" / "kappa_report.py"),
+             "--run-dir", str(out)],
+            capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0, r.stderr
+        rep = json.loads((out / "kappa_report.json")
+                         .read_text(encoding="utf-8"))
+        assert set(rep["per_type"]) == {"act", "tool", "noul"}
+
+
 _ALL_TESTS = [
     test_dataset_checks_pass_on_seed,
     test_manifest_schema_valid_and_draft,
@@ -1123,6 +1321,11 @@ _ALL_TESTS = [
     test_runner_stub_endpoint_full_run,
     test_runner_integrity_gate_tooth,
     test_runner_dry_run_cli_fresh_interpreter,
+    test_kappa_report_stub_run_positive,
+    test_kappa_report_dry_run_refused,
+    test_kappa_report_sample_mismatch_tooth,
+    test_kappa_report_revision_mismatch_tooth,
+    test_kappa_report_cli_fresh_interpreter,
 ]
 
 if __name__ == "__main__":
