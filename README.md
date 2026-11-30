@@ -824,6 +824,29 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.29** (2026-11-30, #54 — R2 M3-c step 2: Labeler-2 environment
+  checkpoint, Python/data only under the #51 Lean freeze): the D-M3-3
+  checkpoint committed BEFORE any labeling output —
+  `conformance/dataset/labeler2/environment_checkpoint.json` (selection
+  branch **primary** fired: `openai/gpt-oss-20b`, downloadable and
+  licence-verified at checkpoint time — HF revision
+  `6cee5e81ee83917806bbde320786a8fb61efebee`, Apache-2.0, not gated,
+  weight-shard HEAD probe HTTP 200 from the serving host, 112 GiB free
+  NVMe; fallback `Qwen/Qwen3-32B-AWQ` NOT fired) plus the serving record
+  (spark-27b7 DGX Spark GB10, vLLM image `eugr/spark-vllm-b12x:latest`
+  digest `sha256:8e7e0621…`, vLLM `0.1.dev20759+gb40673cd0.d20260913`)
+  and the decoding config (temperature 0 / greedy, top_p 1, max_tokens
+  512, identical for all three types). `conformance/dataset/labeler2/
+  prompt_templates.json` — the per-type prompt templates (act/tool/noul)
+  with fixed output vocabularies, committed as data before the run.
+  `conformance/dataset/labeler2/labeler2_checkpoint.py` — the checkpoint
+  validator (allowed pre-registered model ids only, branch/model
+  consistency, 40-hex revision, greedy decoding, template placeholders
+  present; CLI `--check` loud on any tamper); the Labeler-2 runner must
+  load the environment through it. 6 new suite tests (positive validator
+  + fresh-interpreter CLI twice + 4 tamper teeth); dataset tests 44 →
+  50.
+
 * **v2.28** (2026-11-30, #54 — R2 M3-c step 1: Labeler-2 sample, Python/
   data only under the #51 Lean freeze): `conformance/dataset/
   select_labeler2_sample.py` — the seeded, deterministic Labeler-2 sample
@@ -1802,3 +1825,10 @@ longer holds fails the build loudly instead of silently drifting.
   Labeler-2 sample (76 unit ids; #54, v2.28) and its deterministic
   seeded selection script; check 10 re-derives the draw and asserts
   both readings of the Amendment-4 10% floor
+* `conformance/dataset/labeler2/environment_checkpoint.json` +
+  `conformance/dataset/labeler2/prompt_templates.json` +
+  `conformance/dataset/labeler2/labeler2_checkpoint.py` — the Labeler-2
+  environment checkpoint (D-M3-3: selected model per the pre-registered
+  rule with branch + rationale, HF revision, licence, vLLM version,
+  greedy decoding) and the per-type prompt templates, committed before
+  any labeling output; validator CLI `--check` (#54, v2.29)

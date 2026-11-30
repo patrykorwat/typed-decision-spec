@@ -776,6 +776,84 @@ def test_labeler_module_independence() -> None:
         assert banned not in src, f"labeler depends on {banned}"
 
 
+# --- Labeler-2 environment checkpoint (#54 M3-c, D-M3-3) ---------------------
+
+def test_checkpoint_valid() -> None:
+    """The committed environment checkpoint and prompt templates validate:
+    pre-registered candidates only, branch/model consistency, recorded
+    revision/licence/vLLM version, greedy decoding, per-type templates
+    with their variables present as placeholders."""
+    import labeler2.labeler2_checkpoint as ck
+    assert ck.validate_all() == []
+
+
+def test_checkpoint_cli_fresh_interpreter() -> None:
+    """The checkpoint validator CLI reaches the same PASS twice in fresh
+    interpreters (no hidden state)."""
+    outs = []
+    for _ in range(2):
+        proc = subprocess.run(
+            [sys.executable,
+             str(HERE / "labeler2" / "labeler2_checkpoint.py"), "--check"],
+            capture_output=True, text=True)
+        assert proc.returncode == 0, proc.stderr
+        outs.append(proc.stdout)
+    assert outs[0] == outs[1]
+
+
+def _forged_checkpoint(mutate) -> dict:
+    import copy
+    import labeler2.labeler2_checkpoint as ck
+    doc = copy.deepcopy(ck._load(ck.HERE / "environment_checkpoint.json"))
+    mutate(doc)
+    return doc
+
+
+def test_tooth_checkpoint_unknown_model() -> None:
+    """A model outside the two pre-registered candidates is rejected."""
+    import labeler2.labeler2_checkpoint as ck
+
+    def swap(doc):
+        doc["selection"]["model_id"] = "meta-llama/Llama-3-70B-Instruct"
+
+    fails = ck.validate_checkpoint(_forged_checkpoint(swap))
+    assert any("pre-registered candidates" in f for f in fails), fails
+
+
+def test_tooth_checkpoint_branch_model_mismatch() -> None:
+    """The primary branch must carry gpt-oss-20b; a Qwen model on the
+    primary branch is a forged identity record."""
+    import labeler2.labeler2_checkpoint as ck
+
+    def swap(doc):
+        doc["selection"]["model_id"] = "Qwen/Qwen3-32B-AWQ"
+
+    fails = ck.validate_checkpoint(_forged_checkpoint(swap))
+    assert any("must carry model_id" in f for f in fails), fails
+
+
+def test_tooth_checkpoint_hot_decoding() -> None:
+    """Non-greedy decoding (temperature > 0) violates D-M3-3."""
+    import labeler2.labeler2_checkpoint as ck
+
+    def hot(doc):
+        doc["decoding"]["temperature"] = 1
+
+    fails = ck.validate_checkpoint(_forged_checkpoint(hot))
+    assert any("temperature must be 0" in f for f in fails), fails
+
+
+def test_tooth_templates_missing_placeholder() -> None:
+    """A template that lost its variable placeholder is rejected."""
+    import copy
+    import labeler2.labeler2_checkpoint as ck
+    doc = copy.deepcopy(ck._load(ck.HERE / "prompt_templates.json"))
+    doc["noul"]["input_template"] = doc["noul"]["input_template"].replace(
+        "{question}", "question")
+    fails = ck.validate_templates(doc)
+    assert any("lacks the {question} placeholder" in f for f in fails), fails
+
+
 _ALL_TESTS = [
     test_dataset_checks_pass_on_seed,
     test_manifest_schema_valid_and_draft,
@@ -821,6 +899,12 @@ _ALL_TESTS = [
     test_labeler_tool_table_semantics,
     test_cohens_kappa_values,
     test_labeler_module_independence,
+    test_checkpoint_valid,
+    test_checkpoint_cli_fresh_interpreter,
+    test_tooth_checkpoint_unknown_model,
+    test_tooth_checkpoint_branch_model_mismatch,
+    test_tooth_checkpoint_hot_decoding,
+    test_tooth_templates_missing_placeholder,
 ]
 
 if __name__ == "__main__":

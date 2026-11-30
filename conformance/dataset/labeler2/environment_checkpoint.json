@@ -1,0 +1,57 @@
+{
+  "schema": "labeler2-environment-checkpoint",
+  "version": 1,
+  "checkpoint_utc": "2026-11-30T18:55:14Z",
+  "rule": "D-M3-3 pre-registered selection rule: openai/gpt-oss-20b IF downloadable and licence-verified at the M3-c start checkpoint; OTHERWISE Qwen/Qwen3-32B-AWQ. No other candidate; the runner records which branch fired and why.",
+  "selection": {
+    "branch": "primary",
+    "model_id": "openai/gpt-oss-20b",
+    "branch_rationale": [
+      "Downloadability verified at checkpoint time: HF API 200 for openai/gpt-oss-20b, repo not gated, weight shard HEAD probe from the serving host returned HTTP 200 with x-linked-size 4798702184 (model-00001-of-00002.safetensors), 112 GiB free on the serving host NVMe (3.7T volume, 97% used), full quantized checkpoint ~13 GiB (original/ excluded).",
+      "Licence verified: model card cardData.license = apache-2.0 and HF tag license:apache-2.0 (Apache License 2.0).",
+      "Fallback branch (Qwen/Qwen3-32B-AWQ) therefore NOT fired."
+    ]
+  },
+  "model": {
+    "hf_repo": "openai/gpt-oss-20b",
+    "hf_revision_sha": "6cee5e81ee83917806bbde320786a8fb61efebee",
+    "revision_probed_utc": "2026-11-30T18:51:00Z",
+    "licence": "apache-2.0",
+    "gated": false,
+    "weight_probe": {
+      "file": "model-00001-of-00002.safetensors",
+      "http_status": 200,
+      "x_linked_size_bytes": 4798702184,
+      "probed_from": "spark-27b7 (192.168.0.12)"
+    },
+    "download": {
+      "initiated_utc": "2026-11-30T18:54:00Z",
+      "host": "spark-27b7",
+      "cli": "hf download openai/gpt-oss-20b --exclude original/*",
+      "log": "/home/porwat/labeler2/logs/hf_download_gptoss20b.log",
+      "integrity_rule": "completion at run time = byte-sum of the snapshot compared against the expected weight size before any labeling output"
+    }
+  },
+  "serving": {
+    "host": "spark-27b7 (DGX Spark GB10, arm64, 128 GiB unified LPDDR5x)",
+    "vllm_image": "eugr/spark-vllm-b12x:latest",
+    "vllm_image_digest": "sha256:8e7e062186f841453ef0ec6f713043c5b65447decc3835206685128c18e42262",
+    "vllm_version": "0.1.dev20759+gb40673cd0.d20260913"
+  },
+  "decoding": {
+    "temperature": 0,
+    "top_p": 1,
+    "greedy": true,
+    "max_tokens": 512,
+    "note": "temperature 0 / greedy per D-M3-3; identical config for all three types"
+  },
+  "independence": {
+    "access_rule": "Labeler 2 never sees labeler.py or stored gold; served subset, prompt templates, raw outputs and calculator log are committed under conformance/dataset/labeler2/",
+    "labeler_1_family": "glm (excluded; gpt-oss is a different family)"
+  },
+  "references": {
+    "design": "docs/r2-m3-freeze-design.md (D-M3-3, D-M3-4)",
+    "sample": "conformance/dataset/labeler2/sample_r2_m3_c.json",
+    "prompt_templates": "conformance/dataset/labeler2/prompt_templates.json"
+  }
+}

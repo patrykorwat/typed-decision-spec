@@ -1,0 +1,26 @@
+{
+  "schema": "labeler2-prompt-templates",
+  "version": 1,
+  "checkpoint_utc": "2026-11-30T18:55:14Z",
+  "note": "Per-type prompt templates for the Labeler-2 run (D-M3-4). Placeholders in {curly} are filled by the runner from the committed case files only; the templates are fixed before the run and committed as data. Output format is exact-match vocabulary per type.",
+  "act": {
+    "instruction": "You are given a decision scenario with {k} candidate actions and a cost distribution for each action. Every cost distribution is a list of entries {{\"value\": <integer 0-100>, \"weight\": <integer>}} whose weights sum to 100. The expected cost of an action is sum(value * weight) / 100. Select the action with the MINIMUM expected cost. If two or more actions have exactly equal expected cost, select the FIRST one declared. Compute precisely; arithmetic helpers may be used and their use is logged. Answer with ONLY the label of the selected action.",
+    "input_template": "Scenario:\n{scenario}\n\nCandidate actions:\n{actions}",
+    "actions_format": "newline-separated entries: '<label>: costs = [{\"value\": v, \"weight\": w}, ...]' in declaration order",
+    "output_vocabulary": "the k action labels",
+    "variables": ["scenario", "actions"]
+  },
+  "tool": {
+    "instruction": "You are given an excerpt of a written procedure (a specification) and the current state of someone executing it. Select the NEXT step the executor must take. You may choose ONLY from the allowed next-step vocabulary listed below; if the excerpt and state do not determine a step from that vocabulary, answer NONE. Answer with ONLY the step identifier (or NONE).",
+    "input_template": "Procedure spec excerpt:\n{spec_excerpt}\n\nCurrent state:\n{current_state}\n\nAllowed next steps:\n{steps}",
+    "steps_format": "newline-separated step identifiers in the case's declared order",
+    "output_vocabulary": "the case step identifiers plus NONE",
+    "variables": ["spec_excerpt", "current_state", "steps"]
+  },
+  "noul": {
+    "instruction": "You are given a verbatim excerpt from a source document and a question. Decide whether the excerpt supports the statement the question asks about. Answer with ONLY one of the two tokens: YES if the excerpt supports it, NO if it does not.",
+    "input_template": "Excerpt:\n{excerpt}\n\nQuestion:\n{question}",
+    "output_vocabulary": ["YES", "NO"],
+    "variables": ["excerpt", "question"]
+  }
+}
