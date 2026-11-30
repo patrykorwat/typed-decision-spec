@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r112",
+  "cluster_id": "tool-cluster-r50",
+  "distractor_tool": "remove_on_impeachment_conviction_bribery",
+  "gold_tool": "remove_on_impeachment_conviction_treason",
+  "prompt": "Procedure tool-spec-impeachment-removal (full text below) and the current state 'state-conviction-treason'. Choose the correct NEXT TOOL from the declared vocabulary ['remove_on_impeachment_conviction_treason', 'remove_on_impeachment_conviction_bribery', 'remove_on_impeachment_conviction_high_crimes_misdemeanors'].\n\n# Procedure: removal on impeachment conviction (Article II, Section 4)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"The President, Vice President and all civil Officers of the United States, shall be removed from Office on Impeachment for, and Conviction of, Treason, Bribery, or other high Crimes and Misdemeanors.\"\n\nDerived next-step table:\n1. When a conviction of Treason is the live situation (state-conviction-treason), the next step is remove_on_impeachment_conviction_treason (shall be removed from Office on Impeachment for, and Conviction of, Treason).\n2. When a conviction of Bribery is the live situation (state-conviction-bribery), the next step is remove_on_impeachment_conviction_bribery (shall be removed from Office on Impeachment for, and Conviction of ... Bribery).\n3. When a conviction of other high Crimes and Misdemeanors is the live situation (state-conviction-other-high-crimes), the next step is remove_on_impeachment_conviction_high_crimes_misdemeanors (shall be removed from Office on Impeachment for, and Conviction of ... other high Crimes and Misdemeanors).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-impeachment-removal"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-impeachment-removal",
+  "split": "dev",
+  "state": "state-conviction-treason",
+  "vocabulary": [
+    "remove_on_impeachment_conviction_treason",
+    "remove_on_impeachment_conviction_bribery",
+    "remove_on_impeachment_conviction_high_crimes_misdemeanors"
+  ]
+}

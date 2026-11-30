@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-quorum",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-absent-members-persistent",
   "vocabulary": [
     "judge_elections_returns_qualifications",

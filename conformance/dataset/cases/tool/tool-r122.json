@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r122",
+  "cluster_id": "tool-cluster-r53",
+  "distractor_tool": "dispose_and_make_needful_rules_for_territory",
+  "gold_tool": "no_new_state_within_jurisdiction_without_consent",
+  "prompt": "Procedure tool-spec-new-states-territory (full text below) and the current state 'state-intra-jurisdiction-formation'. Choose the correct NEXT TOOL from the declared vocabulary ['admit_new_states_by_congress', 'no_new_state_within_jurisdiction_without_consent', 'dispose_and_make_needful_rules_for_territory'].\n\n# Procedure: new states and territory (Article IV, Section 3)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"New States may be admitted by the Congress into this Union; but no new State shall be formed or erected within the Jurisdiction of any other State; nor any State be formed by the Junction of two or more States, or Parts of States, without the Consent of the Legislatures of the States concerned as well as of the Congress.\nThe Congress shall have Power to dispose of and make all needful Rules and Regulations respecting the Territory or other Property belonging to the United States; and nothing in this Constitution shall be so construed as to Prejudice any Claims of the United States, or of any particular State.\"\n\nDerived next-step table:\n1. When the admission of a new state is proposed (state-new-state-admission-proposed), the next step is admit_new_states_by_congress (New States may be admitted by the Congress into this Union).\n2. When a state would be formed or erected within the jurisdiction of another state (state-intra-jurisdiction-formation), the next step is no_new_state_within_jurisdiction_without_consent (no new State shall be formed or erected within the Jurisdiction of any other State ... without the Consent of the Legislatures of the States concerned as well as of the Congress).\n3. When rules for the Territory are the open question (state-territory-rules-question), the next step is dispose_and_make_needful_rules_for_territory (The Congress shall have Power to dispose of and make all needful Rules and Regulations respecting the Territory or other Property belonging to the United States).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-new-states-territory"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-new-states-territory",
+  "split": "test",
+  "state": "state-intra-jurisdiction-formation",
+  "vocabulary": [
+    "admit_new_states_by_congress",
+    "no_new_state_within_jurisdiction_without_consent",
+    "dispose_and_make_needful_rules_for_territory"
+  ]
+}

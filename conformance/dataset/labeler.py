@@ -353,6 +353,44 @@ TOOL_RULE_TABLE = {
         "no_duty_of_tonnage_without_congress_consent",
     ("tool-spec-state-tonnage-compacts", "state-interstate-compact-proposed"):
         "no_agreement_or_compact_without_congress_consent",
+    # Real sourced procedure specs (R2 M2 batch 19): derived from verbatim
+    # public-domain excerpts embedded in the spec files under specs/.
+    ("tool-spec-elections-time-manner", "state-election-regulations-question"):
+        "prescribe_election_regulations_in_each_state",
+    ("tool-spec-elections-time-manner", "state-congress-alteration-question"):
+        "congress_may_make_or_alter_regulations",
+    ("tool-spec-elections-time-manner", "state-congressional-meeting-scheduling"):
+        "assemble_at_least_once_every_year",
+    ("tool-spec-impeachment-removal", "state-conviction-treason"):
+        "remove_on_impeachment_conviction_treason",
+    ("tool-spec-impeachment-removal", "state-conviction-bribery"):
+        "remove_on_impeachment_conviction_bribery",
+    ("tool-spec-impeachment-removal", "state-conviction-other-high-crimes"):
+        "remove_on_impeachment_conviction_high_crimes_misdemeanors",
+    ("tool-spec-judicial-power-tenure", "state-court-establishment-question"):
+        "vest_judicial_power_one_supreme_and_inferior_courts",
+    ("tool-spec-judicial-power-tenure", "state-judge-tenure-question"):
+        "hold_office_during_good_behaviour",
+    ("tool-spec-judicial-power-tenure", "state-judge-compensation-cut-proposed"):
+        "not_diminish_compensation_during_tenure",
+    ("tool-spec-treason", "state-treason-definition-question"):
+        "treason_only_levying_war_or_aiding_enemies",
+    ("tool-spec-treason", "state-treason-conviction-pending"):
+        "convict_only_two_witnesses_same_overt_act",
+    ("tool-spec-treason", "state-treason-punishment-bill"):
+        "no_corruption_of_blood_forfeiture_except_life",
+    ("tool-spec-new-states-territory", "state-new-state-admission-proposed"):
+        "admit_new_states_by_congress",
+    ("tool-spec-new-states-territory", "state-intra-jurisdiction-formation"):
+        "no_new_state_within_jurisdiction_without_consent",
+    ("tool-spec-new-states-territory", "state-territory-rules-question"):
+        "dispose_and_make_needful_rules_for_territory",
+    ("tool-spec-guarantee-protection", "state-republican-form-question"):
+        "guarantee_republican_form_of_government",
+    ("tool-spec-guarantee-protection", "state-invasion-threat"):
+        "protect_state_against_invasion",
+    ("tool-spec-guarantee-protection", "state-domestic-violence-application"):
+        "suppress_domestic_violence_on_application",
 }
 
 
