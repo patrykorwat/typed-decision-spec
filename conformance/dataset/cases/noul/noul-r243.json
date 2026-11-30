@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r243",
+  "cluster_id": "noul-cluster-r81",
+  "excerpt_path": "sources/noul-r81.txt",
+  "excerpt_sha256": "90134daddcafef9b50f6258c9ecc2dab15e19af459c4c493d2adce367c65b542",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc792.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, may destination unreachable codes 2 and 3 be received from a gateway?",
+  "split": "dev"
+}

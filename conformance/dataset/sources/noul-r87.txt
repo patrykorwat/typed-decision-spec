@@ -1,0 +1,7 @@
+Source: https://www.gov.uk/vat-rates
+Retrieved: 2026-11-30
+License: Open Government Licence v3.0 (attribution required)
+---
+VAT rates (GOV.UK), excerpt:
+
+The standard VAT rate is 20%. VAT rates for goods and services % of VAT What the rate applies to Standard rate 20% Most goods and services Reduced rate 5% Some goods and services, for example, children’s car seats and home energy Zero rate 0% Zero-rated goods and services, for example, most food and children’s clothes The standard rate of VAT increased to 20% on 4 January 2011 (from 17.5%).

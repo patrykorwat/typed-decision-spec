@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r263",
+  "cluster_id": "noul-cluster-r88",
+  "excerpt_path": "sources/noul-r88.txt",
+  "excerpt_sha256": "30c7aecaf7463aac8be075629cd487da144220aa52906465393bb5d3fff403f7",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/apply-blue-badge"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is a Blue Badge free in Scotland?",
+  "split": "dev"
+}

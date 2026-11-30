@@ -1,0 +1,7 @@
+Source: https://www.gov.uk/apply-blue-badge
+Retrieved: 2026-11-30
+License: Open Government Licence v3.0 (attribution required)
+---
+Apply for or renew a Blue Badge (GOV.UK), excerpt:
+
+You can apply for yourself, someone else or an organisation. There’s a different way to apply if you’re in Northern Ireland. A Blue Badge costs up to £10 in England and £20 in Scotland. It’s free in Wales. They usually last up to 3 years. You must reapply for a Blue Badge before your current one expires.

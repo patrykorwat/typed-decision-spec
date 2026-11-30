@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r250",
+  "cluster_id": "noul-cluster-r84",
+  "excerpt_path": "sources/noul-r84.txt",
+  "excerpt_sha256": "898f73494df51d505098da669f836b6e190512af6183a9c3220f73715cc1f3f8",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc9110.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does the 404 (Not Found) status code indicate that the origin server did not find a current representation for the target resource?",
+  "split": "test"
+}

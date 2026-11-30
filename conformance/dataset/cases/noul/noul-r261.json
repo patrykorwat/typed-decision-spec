@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r261",
+  "cluster_id": "noul-cluster-r87",
+  "excerpt_path": "sources/noul-r87.txt",
+  "excerpt_sha256": "f0654d2626c04b9ada6a1ad83125cf2c197149c10e27d319103f42f09d253cfe",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/vat-rates"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, did the standard rate of VAT increase to 20% on 4 January 2011?",
+  "split": "dev"
+}

@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r247",
+  "cluster_id": "noul-cluster-r83",
+  "excerpt_path": "sources/noul-r83.txt",
+  "excerpt_sha256": "ed4e7b49584f68881c010953a0c60b236e2b3e3d280e15f90766e76d57025b49",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc5321.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is the SMTP port specified by IANA as port 25?",
+  "split": "test"
+}

@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r258",
+  "cluster_id": "noul-cluster-r86",
+  "excerpt_path": "sources/noul-r86.txt",
+  "excerpt_sha256": "a36dc8e49e54fb6cb76485f7c12dcac53390464591b00d8643968b46b7330cb8",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.weather.gov/safety/airquality"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, has air quality worsened significantly since the passage of the Clean Air Act in 1970?",
+  "split": "calibration"
+}
