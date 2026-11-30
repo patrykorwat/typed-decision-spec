@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r197",
+  "cluster_id": "noul-cluster-r66",
+  "excerpt_path": "sources/noul-r66.txt",
+  "excerpt_sha256": "dcc343b1b7a4c3490a926a6f4392945b5be17541945fcc7fe34767485d1efc98",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc1034.txt"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, may brother nodes have the same label?",
+  "split": "test"
+}

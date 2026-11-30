@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r204",
+  "cluster_id": "noul-cluster-r68",
+  "excerpt_path": "sources/noul-r68.txt",
+  "excerpt_sha256": "f5f9b5cda7ff4794a6651aebeae6fdf66cb3ae41e2007c191c58d6bdb0f5295d",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/marriage-allowance"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, can you get Marriage Allowance and Married Couple's Allowance at the same time?",
+  "split": "dev"
+}

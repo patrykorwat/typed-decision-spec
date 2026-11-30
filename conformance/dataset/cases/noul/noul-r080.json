@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, have tornadoes been reported in all 50 states?",
-  "split": "calibration"
+  "split": "dev"
 }

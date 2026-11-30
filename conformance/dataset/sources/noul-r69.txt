@@ -1,0 +1,5 @@
+Source: https://www.gov.uk/driving-licence-categories
+Retrieved: 2026-11-30
+License: Open Government Licence v3.0 (attribution required)
+---
+Driving licence categories: Motorcycles Category A2 You can drive motorbikes with a: power output up to 35kW power to weight ratio not more than 0.2kW/ kg. Category A You can drive: motorbikes with a power output more than 35kW or a power to weight ratio more than 0.2kW/ kg motor tricycles with a power output more than 15kW You can also drive motorbikes in categories A1 and A2. Cars Category B - if you passed your test before 1 January 1997 You’re usually allowed to drive a vehicle and trailer combination up to 8,250kg maximum authorised mass ( MAM ).

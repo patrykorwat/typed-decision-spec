@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r209",
+  "cluster_id": "noul-cluster-r70",
+  "excerpt_path": "sources/noul-r70.txt",
+  "excerpt_sha256": "db9de1d318bf98464a743613d71f9a6897fd03d9660a0668276be7a37746ff28",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.ready.gov/evacuation"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, do many states have designated evacuation zones and predetermined evacuation routes?",
+  "split": "test"
+}

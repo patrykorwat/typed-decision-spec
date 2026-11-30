@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, are tornadoes most common in the Pacific Northwest?",
-  "split": "calibration"
+  "split": "dev"
 }

@@ -1,0 +1,20 @@
+Source: https://www.rfc-editor.org/rfc/rfc4271.txt
+Retrieved: 2026-11-30
+License: IETF Trust Legal Provisions (unlimited distribution)
+---
+RFC 4271 - A Border Gateway Protocol 4 (BGP-4) (January 2006), excerpt:
+
+   BGP uses TCP [RFC793] as its transport protocol.  This eliminates the
+   need to implement explicit update fragmentation, retransmission,
+   acknowledgement, and sequencing.  BGP listens on TCP port 179.
+
+   All the BGP messages contain an 8-bit message type, for which IANA
+   has created and is maintaining a registry entitled "BGP Message
+   Types".  This document defines the following message types:
+
+         Name             Value       Definition
+         ----             -----       ----------
+         OPEN             1           See Section 4.2
+         UPDATE           2           See Section 4.3
+         NOTIFICATION     3           See Section 4.5
+         KEEPALIVE        4           See Section 4.4

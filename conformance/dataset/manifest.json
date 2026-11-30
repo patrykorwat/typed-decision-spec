@@ -3334,7 +3334,7 @@
     {
       "case_id": "noul-r079",
       "cluster_id": "noul-cluster-r27",
-      "file_sha256": "ed7bd01b0665ad11c3b995c72930aeeb4cd5e31046a576f9132054c6e7580a41",
+      "file_sha256": "1343db0f32b0f91ca244db027c622cc05b7822f864c2755c27eeb2d9a580a1d1",
       "labeler_date": "2026-11-30",
       "labeler_identity": "agent:glm",
       "labeler_procedure": "construction:excerpt-entailment",
@@ -3342,12 +3342,12 @@
       "source_kind": "archived-excerpt",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "https://www.weather.gov/safety/tornado",
-      "split": "calibration"
+      "split": "dev"
     },
     {
       "case_id": "noul-r080",
       "cluster_id": "noul-cluster-r27",
-      "file_sha256": "0577ace1573c0876beb4658ec7f1f303bfe216b5ff8b02cbdfa44c245924760c",
+      "file_sha256": "d5578bdace1b03e45d7f947862228b034261b317783604ae1f679d4c3649af07",
       "labeler_date": "2026-11-30",
       "labeler_identity": "agent:glm",
       "labeler_procedure": "construction:excerpt-entailment",
@@ -3355,12 +3355,12 @@
       "source_kind": "archived-excerpt",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "https://www.weather.gov/safety/tornado",
-      "split": "calibration"
+      "split": "dev"
     },
     {
       "case_id": "noul-r081",
       "cluster_id": "noul-cluster-r27",
-      "file_sha256": "755d1de41e858d3f7ba50ed4b39e24a0f38e446dad21525da3d6f5d46b3f703e",
+      "file_sha256": "2449bcbf313852f41cd7c45cd471d6ed82ecfd9e36e97a49e8f99b25f4e7c156",
       "labeler_date": "2026-11-30",
       "labeler_identity": "agent:glm",
       "labeler_procedure": "construction:excerpt-entailment",
@@ -3368,7 +3368,7 @@
       "source_kind": "archived-excerpt",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "https://www.weather.gov/safety/tornado",
-      "split": "calibration"
+      "split": "dev"
     },
     {
       "case_id": "noul-r082",
@@ -4811,6 +4811,318 @@
       "source_kind": "archived-excerpt",
       "source_license": "Open Government Licence v3.0 (attribution required)",
       "source_ref": "https://www.gov.uk/pip",
+      "split": "dev"
+    },
+    {
+      "case_id": "noul-r193",
+      "cluster_id": "noul-cluster-r65",
+      "file_sha256": "4bf52c39b8f2b260aab5616e5cdd2b5855b11281e0ca20381ebfcd850dabae3f",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+      "source_ref": "https://www.rfc-editor.org/rfc/rfc868.txt",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r194",
+      "cluster_id": "noul-cluster-r65",
+      "file_sha256": "131335c71804ecb303e57ce060bc48e75983f281c1db9a47b0524bba9f5e2d0f",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+      "source_ref": "https://www.rfc-editor.org/rfc/rfc868.txt",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r195",
+      "cluster_id": "noul-cluster-r65",
+      "file_sha256": "639603191d2305ecb9cd02d9d1a1a72c818a1e822c253a19cfe4b72ed1813165",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+      "source_ref": "https://www.rfc-editor.org/rfc/rfc868.txt",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r196",
+      "cluster_id": "noul-cluster-r66",
+      "file_sha256": "efc1a409939077fbe86711634f55e000ea58d1dbca278bc5800b1a932a2126dd",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+      "source_ref": "https://www.rfc-editor.org/rfc/rfc1034.txt",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r197",
+      "cluster_id": "noul-cluster-r66",
+      "file_sha256": "8bcd35ed7f01f70d9b862d3a1f7e7b41b8cc3d76608abedd57d55ea7604109bf",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+      "source_ref": "https://www.rfc-editor.org/rfc/rfc1034.txt",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r198",
+      "cluster_id": "noul-cluster-r66",
+      "file_sha256": "6446802cc170b29e7f1c43ad3a6756d60938fd149a565e701f1a080b369f489c",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+      "source_ref": "https://www.rfc-editor.org/rfc/rfc1034.txt",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r199",
+      "cluster_id": "noul-cluster-r67",
+      "file_sha256": "ab0955543f4655d53e400e78880bab53beb9faf2173b81316a75149a5a0f74ea",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+      "source_ref": "https://www.rfc-editor.org/rfc/rfc4271.txt",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r200",
+      "cluster_id": "noul-cluster-r67",
+      "file_sha256": "b95a70ed8d16c19a3d1b3717e3217ee752ac45dc819856a75306db387e776e7a",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+      "source_ref": "https://www.rfc-editor.org/rfc/rfc4271.txt",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r201",
+      "cluster_id": "noul-cluster-r67",
+      "file_sha256": "906a6ebd57b11c182938aea7ac20af5d07cc34ff870d45dbacdec5273dcca7aa",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+      "source_ref": "https://www.rfc-editor.org/rfc/rfc4271.txt",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r202",
+      "cluster_id": "noul-cluster-r68",
+      "file_sha256": "52fcad788054fd3fb115da63dfc328114494948d06f0675cf0e169c1b52288fa",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Open Government Licence v3.0 (attribution required)",
+      "source_ref": "https://www.gov.uk/marriage-allowance",
+      "split": "dev"
+    },
+    {
+      "case_id": "noul-r203",
+      "cluster_id": "noul-cluster-r68",
+      "file_sha256": "0c30d9f953dba7c52e33e271a8639e800069f42f18fc544bd4623d72b4ab0700",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Open Government Licence v3.0 (attribution required)",
+      "source_ref": "https://www.gov.uk/marriage-allowance",
+      "split": "dev"
+    },
+    {
+      "case_id": "noul-r204",
+      "cluster_id": "noul-cluster-r68",
+      "file_sha256": "9d813a5b395782d95e03402159ab704925f1b3e2df802dec2b545b3fed1bf528",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Open Government Licence v3.0 (attribution required)",
+      "source_ref": "https://www.gov.uk/marriage-allowance",
+      "split": "dev"
+    },
+    {
+      "case_id": "noul-r205",
+      "cluster_id": "noul-cluster-r69",
+      "file_sha256": "547770d19df4216de7d24f7dc696c9940ae1d22cd16aaf06a887774feeb6e7c9",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Open Government Licence v3.0 (attribution required)",
+      "source_ref": "https://www.gov.uk/driving-licence-categories",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r206",
+      "cluster_id": "noul-cluster-r69",
+      "file_sha256": "29ba92fb188fa601a5de7aab2114274cab0262a3bf6732fa57ed18f34a97b038",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Open Government Licence v3.0 (attribution required)",
+      "source_ref": "https://www.gov.uk/driving-licence-categories",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r207",
+      "cluster_id": "noul-cluster-r69",
+      "file_sha256": "0fb461be369f04971e26529a0df2f80b97717129f1d9c39ad3da646d83056696",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Open Government Licence v3.0 (attribution required)",
+      "source_ref": "https://www.gov.uk/driving-licence-categories",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r208",
+      "cluster_id": "noul-cluster-r70",
+      "file_sha256": "75def5b047f2ba30bec33b745addf656d330cb59fd026760e3b3621e7d63313f",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.ready.gov/evacuation",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r209",
+      "cluster_id": "noul-cluster-r70",
+      "file_sha256": "747985bca5a32be6891886c8155f2a20c08b0a03d7291d22510d249c5e96871c",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.ready.gov/evacuation",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r210",
+      "cluster_id": "noul-cluster-r70",
+      "file_sha256": "591b56eabd2562666db29c797d99cd847dfb2277a30dc189e179b3d4b8fe6d1d",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.ready.gov/evacuation",
+      "split": "test"
+    },
+    {
+      "case_id": "noul-r211",
+      "cluster_id": "noul-cluster-r71",
+      "file_sha256": "374225c8bd798c28d63683af76ec321f34f2d28cfa62e3fc7da9c82ea1425517",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.ready.gov/shelter",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r212",
+      "cluster_id": "noul-cluster-r71",
+      "file_sha256": "5a4fc3d714317a18094904f306ce8401dbf7469332283af4ed4cad8d9ece930a",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.ready.gov/shelter",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r213",
+      "cluster_id": "noul-cluster-r71",
+      "file_sha256": "ab7cfe2f96e32d7488e24d5b2d935933e495c4f0ec4543b089d6f8c35b2c6c48",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.ready.gov/shelter",
+      "split": "calibration"
+    },
+    {
+      "case_id": "noul-r214",
+      "cluster_id": "noul-cluster-r72",
+      "file_sha256": "a932a9aaf86aa2e2e403a1b32d4a225a95d07ee9c3315838429981a004810eff",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.weather.gov/safety/beachhazards",
+      "split": "dev"
+    },
+    {
+      "case_id": "noul-r215",
+      "cluster_id": "noul-cluster-r72",
+      "file_sha256": "2fa50d0348d6da5a8c2bb95ae58ab01c3e019d3ecb63ab0780e61bf80a17ead9",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.weather.gov/safety/beachhazards",
+      "split": "dev"
+    },
+    {
+      "case_id": "noul-r216",
+      "cluster_id": "noul-cluster-r72",
+      "file_sha256": "ae404df0612bcbae3e9fac0bc38af6497068f65279b94fe26c395aec67f51ce7",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "agent:glm",
+      "labeler_procedure": "construction:excerpt-entailment",
+      "qtype": "noul",
+      "source_kind": "archived-excerpt",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "https://www.weather.gov/safety/beachhazards",
       "split": "dev"
     },
     {
@@ -7247,7 +7559,7 @@
   ],
   "created": "2026-11-30",
   "dataset_inputs": {
-    "mapping_table_hash": "90413a8fcbac8119dc0029d6c24b61b8a9ed813a5b69dc7a772b2fddefa9cb4f",
+    "mapping_table_hash": "915bd57e60219f67216ea6c59e83c97b87dc5fd72e60a946ee99a81736920365",
     "procedure_spec_hashes": {
       "tool-spec-alpha": "bc6ac4fa11428113f8ad6338cd7be4692583e79958584f792317e0d018eb436f",
       "tool-spec-amendment": "cd1b516069f30a038224ee8b1bc851763954bff8b06e26cb7bcd8b5739315601",
@@ -7374,6 +7686,14 @@
       "noul-r62": "8c1d38ca7fa6dc399ecc93669e6d9afeb26bbbbee014e733e8c2c4977655d743",
       "noul-r63": "e0863cef17e19fb99c02c727ecaf63d19057f4b5b6ac640569b35054ed47b0ee",
       "noul-r64": "3042cde77fd72c44ac4f95e71a66c007ed2da31801c2cc795b94053c97f681cc",
+      "noul-r65": "d54a12e24624a9e8a0128d26b327609b340848a490b6510c9b34efc22d6ff620",
+      "noul-r66": "dcc343b1b7a4c3490a926a6f4392945b5be17541945fcc7fe34767485d1efc98",
+      "noul-r67": "a776c48b4eeb70a036e4053e98f98dff36a862ed8da43cd2d30b46565a35a319",
+      "noul-r68": "f5f9b5cda7ff4794a6651aebeae6fdf66cb3ae41e2007c191c58d6bdb0f5295d",
+      "noul-r69": "2ea23dd5d6ed76619f0166eff6b964da310b34a7e4d4ffdcf6a4ca9963c3a3d0",
+      "noul-r70": "db9de1d318bf98464a743613d71f9a6897fd03d9660a0668276be7a37746ff28",
+      "noul-r71": "f2f9d2bbeea0a88f23cb1917a35cd5182fab907c2fb5f377413cc16cc5f12ef9",
+      "noul-r72": "374829d867ec2ab79ae9a6ee5a2e640f41ce9163327919c1173c0fa5c435c1f4",
       "noul-s001": "893fe4d014300b09c466860672e142d2f65f42dd5c5cdd8169e6a42cfc259323",
       "noul-s002": "56d55160141331f5b41671b4aed6a0fa283f9715509ac83fb7f2496a0a93d574",
       "noul-s003": "19d79a939a0c3eb46030ece4a817dfeaf2b1cf395cf7d7b92bb60aa9abce9abc",
@@ -7388,12 +7708,12 @@
       "noul-s012": "d61757c746b255cfa3b2ccf8603e4a35286dc108cf9fef60a978832bc5c8a9dd"
     },
     "split_hashes": {
-      "calibration": "b6c4ee20330b8c4e289cdd230542761c345b8ae5e08cd588459467cdb4e3d440",
-      "dev": "0cdfd070c4539f0a1953241c02ff950477a3425f89db7d02d1f4ce65cd6881f7",
-      "test": "734eb83c07a87cf73f9ca89ec5b645cff359d9d228f35e0b41855e1fb393f860"
+      "calibration": "5125833a7e29b3047530763a308c42b3121c489d528235b86b258c9507910aa6",
+      "dev": "d889ef78817f79a35a9975b93f76efd11c71f3ed2ff486c352a7b18c14d0862a",
+      "test": "5648eef140df61dd8408d2907453ca5ac7267dc7a3972a6d4905d0b34d51b08c"
     }
   },
-  "dataset_sha256": "f119b5811d762ee96603a5fed46b186e2bd7218fba7faf8f206f77134780e9e3",
+  "dataset_sha256": "fba92b68c1a10d93a4685afe85fe312c9d3e6d5f04ca38e2de417a056ddaac62",
   "freeze_state": "draft",
   "per_type": {
     "act": {
@@ -7422,7 +7742,7 @@
         "test_min_clusters": 50
       },
       "ideal_zero_abstention_floor": {
-        "n_test": 72,
+        "n_test": 78,
         "rule": "3/n_test"
       },
       "second_labeler": {
@@ -7465,16 +7785,16 @@
   ],
   "splits": {
     "calibration": {
-      "case_count": 172,
-      "sha256": "b6c4ee20330b8c4e289cdd230542761c345b8ae5e08cd588459467cdb4e3d440"
+      "case_count": 181,
+      "sha256": "5125833a7e29b3047530763a308c42b3121c489d528235b86b258c9507910aa6"
     },
     "dev": {
-      "case_count": 184,
-      "sha256": "0cdfd070c4539f0a1953241c02ff950477a3425f89db7d02d1f4ce65cd6881f7"
+      "case_count": 193,
+      "sha256": "d889ef78817f79a35a9975b93f76efd11c71f3ed2ff486c352a7b18c14d0862a"
     },
     "test": {
-      "case_count": 198,
-      "sha256": "734eb83c07a87cf73f9ca89ec5b645cff359d9d228f35e0b41855e1fb393f860"
+      "case_count": 204,
+      "sha256": "5648eef140df61dd8408d2907453ca5ac7267dc7a3972a6d4905d0b34d51b08c"
     }
   }
 }

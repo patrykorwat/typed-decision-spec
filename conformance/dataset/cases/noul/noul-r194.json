@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r194",
+  "cluster_id": "noul-cluster-r65",
+  "excerpt_path": "sources/noul-r65.txt",
+  "excerpt_sha256": "d54a12e24624a9e8a0128d26b327609b340848a490b6510c9b34efc22d6ff620",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc868.txt"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is the time value the number of seconds since 00:00 (midnight) 1 January 1970 GMT?",
+  "split": "calibration"
+}

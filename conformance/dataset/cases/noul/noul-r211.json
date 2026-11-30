@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r211",
+  "cluster_id": "noul-cluster-r71",
+  "excerpt_path": "sources/noul-r71.txt",
+  "excerpt_sha256": "f2f9d2bbeea0a88f23cb1917a35cd5182fab907c2fb5f377413cc16cc5f12ef9",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.ready.gov/shelter"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, should you turn off fans, air conditioning and forced air heating systems?",
+  "split": "calibration"
+}

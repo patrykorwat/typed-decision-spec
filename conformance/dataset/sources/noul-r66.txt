@@ -1,0 +1,17 @@
+Source: https://www.rfc-editor.org/rfc/rfc1034.txt
+Retrieved: 2026-11-30
+License: IETF Trust Legal Provisions (unlimited distribution)
+---
+RFC 1034 - Domain Names - Concepts and Facilities (November 1987), excerpt:
+
+Each node has a label, which is zero to 63 octets in length.  Brother
+nodes may not have the same label, although the same label can be used
+for nodes which are not brothers.  One label is reserved, and that is
+the null (i.e., zero length) label used for the root.
+
+The two general approaches to dealing with this problem are "recursive",
+in which the first server pursues the query for the client at another
+server, and "iterative", in which the server refers the client to another
+server and lets the client pursue the query.  Both approaches have
+advantages and disadvantages, but the iterative approach is preferred for
+the datagram style of access.
