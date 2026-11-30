@@ -306,8 +306,9 @@ def test_check3_kappa_gate_and_cluster_floors() -> None:
 # --- review log (#53, M3-b) ------------------------------------------------
 
 def test_check9_sample_selection_is_deterministic() -> None:
-    """Re-running the selection script reproduces the committed sample
-    byte-identically (same units, same order), and the CLI verifies it."""
+    """The committed log's noul section IS the fresh deterministic draw
+    (same units, per split) — the positive direction, plus the CLI
+    --check verdict from a fresh interpreter, twice, identical output."""
     import select_noul_review_sample as sel
     cases = checks.load_cases()
     want = sel.select_noul_sample(sel.noul_ids_by_split(cases))
@@ -389,6 +390,82 @@ def test_tooth_check9_forge_fixed_without_adjudication() -> None:
         rec["date"] = "2026-12-01"
         _write_review_log(tmp, log)
     _tampered_fails(mutate, "adjudication-log entry")
+
+
+def test_tooth_check9_unrelated_adjudication_log() -> None:
+    """Judge P1 (#53): a non-empty but unrelated adjudication log must
+    NOT adjudicate a fixed verdict — per-unit linkage is enforced."""
+    def mutate(tmp: Path) -> None:
+        log = _review_log_copy(tmp)
+        rec = log[0]
+        rec["verdict"] = "fixed"
+        rec["reviewed_by"] = "P. Orwat"
+        rec["date"] = "2026-12-01"
+        _write_review_log(tmp, log)
+        (tmp / "adjudication_log.md").write_text(
+            "# M3 adjudication log\n\n- noul-r999: resolved YES\n",
+            encoding="utf-8")
+        p = tmp / "manifest.json"
+        m = json.loads(p.read_text(encoding="utf-8"))
+        m["adjudication"]["adjudication_log"] = "adjudication_log.md"
+        p.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
+    _tampered_fails(mutate, "does not reference")
+
+
+def test_check9_adjudicated_fix_links_unit() -> None:
+    """Symmetric positive: a fixed verdict whose unit IS referenced by a
+    committed adjudication log passes the linkage assertion."""
+    tmp = _dataset_copy()
+    try:
+        log = _review_log_copy(tmp)
+        rec = log[0]
+        rec["verdict"] = "fixed"
+        rec["reviewed_by"] = "P. Orwat"
+        rec["date"] = "2026-12-01"
+        rec["notes"] = f"excerpt typo corrected; adjudicated {rec['unit_id']}"
+        _write_review_log(tmp, log)
+        (tmp / "adjudication_log.md").write_text(
+            f"# M3 adjudication log\n\n- {rec['unit_id']}: fixed, "
+            "excerpt corrected\n", encoding="utf-8")
+        p = tmp / "manifest.json"
+        m = json.loads(p.read_text(encoding="utf-8"))
+        m["adjudication"]["adjudication_log"] = "adjudication_log.md"
+        p.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
+        fails = _run_checks_on(tmp)
+        assert not any(f.startswith("check9") for f in fails), fails
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_tooth_check9_duplicate_record() -> None:
+    def mutate(tmp: Path) -> None:
+        log = _review_log_copy(tmp)
+        log.append(dict(log[0]))
+        _write_review_log(tmp, log)
+    _tampered_fails(mutate, "duplicate review record")
+
+
+def test_tooth_check9_unknown_field() -> None:
+    def mutate(tmp: Path) -> None:
+        log = _review_log_copy(tmp)
+        log[0]["gold"] = "YES"  # a gold label in a CONTENT-review record
+        _write_review_log(tmp, log)
+    _tampered_fails(mutate, "unknown fields")
+
+
+def test_tooth_check9_bad_verdict_enum() -> None:
+    def mutate(tmp: Path) -> None:
+        log = _review_log_copy(tmp)
+        log[0]["verdict"] = "approved"  # not in pass/fixed/dropped/pending
+        _write_review_log(tmp, log)
+    _tampered_fails(mutate, "verdict 'approved'")
+
+
+def test_tooth_check9_malformed_json() -> None:
+    def mutate(tmp: Path) -> None:
+        (tmp / "review_log_m3.json").write_text(
+            "[{" + '"unit_id": "tool-spec-x"', encoding="utf-8")
+    _tampered_fails(mutate, "not valid JSON")
 
 
 def test_tooth_check9_pending_record_is_not_decided() -> None:
@@ -618,6 +695,12 @@ _ALL_TESTS = [
     test_tooth_check9_unknown_unit,
     test_tooth_check9_wrong_track,
     test_tooth_check9_forge_fixed_without_adjudication,
+    test_tooth_check9_unrelated_adjudication_log,
+    test_check9_adjudicated_fix_links_unit,
+    test_tooth_check9_duplicate_record,
+    test_tooth_check9_unknown_field,
+    test_tooth_check9_bad_verdict_enum,
+    test_tooth_check9_malformed_json,
     test_tooth_check9_pending_record_is_not_decided,
     test_tooth_check9_forged_reviewer_identity,
     test_tooth_check9_sample_drift,

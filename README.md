@@ -834,17 +834,27 @@ question, not a contract property.
   noul cases). `conformance/dataset/select_noul_review_sample.py` — the
   seeded, deterministic selection script (rank by sha256 of
   `seed|case_id` within each split, seed `r2-m3-review-sample-1`);
-  re-running it reproduces the committed sample byte-identically (asserted
-  in the suite). New **check 9** in the dataset checks (D-M3-2): the
+  the suite re-derives the sample and asserts the committed noul
+  section matches it exactly (same units, per split). New **check 9**
+  in the dataset checks (D-M3-2): the
   record must cover EXACTLY the D-M3-1 units (no extras, no missing),
   pending records must carry no reviewer identity/date, a decided verdict
   must come from the disclosed content-only reviewer (P. Orwat) with a
-  date, every `fixed`/`dropped` verdict must point at the adjudication
-  log (D-M3-5), and the freeze gate stays CLOSED (hard failure under
+  date, every `fixed`/`dropped` verdict must point at an adjudication-log
+  entry that references THAT unit (per-unit linkage — a non-empty but
+  unrelated log does not adjudicate; D-M3-5), and the freeze gate stays
+  CLOSED (hard failure under
   `freeze_state: "frozen"`) while any unit is pending — the M3-e
-  precondition expressed mechanically. 12 new suite tests (determinism,
-  stratification floors, 8 teeth + the gate-opens positive and the
-  missing-log loud failure). Zero Lean/frozen/mapping changes.
+  precondition expressed mechanically. 18 new suite tests (determinism,
+  stratification floors, tamper teeth incl. the unrelated-log and
+  per-unit-linkage pair, duplicate/unknown-field/enum/malformed-JSON
+  teeth, the gate-opens positive and the missing-log loud failure).
+  Independent judge audit (Mistral Vibe, mistral-large-latest) on the
+  first commit: FIX-FIRST 1×P1/5×P2/5×P3 — P1 (adjudication-pointer
+  linkage was global non-emptiness) and P2s fixed in the follow-up
+  commit; P3s: floor constants single-sourced, seed recorded here
+  (`r2-m3-review-sample-1`), date format validation deferred. Zero
+  Lean/frozen/mapping changes.
 * **v2.26** (2026-11-30, #44 — R2 M3 design note, docs-only under the #51
   Lean freeze): `docs/r2-m3-freeze-design.md` — the dataset-freeze plan:
   human content-review SLA (100% of the 59 tool specs and 79 act family

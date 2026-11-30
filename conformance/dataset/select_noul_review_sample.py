@@ -13,8 +13,9 @@ mapping table itself uses for clusters, seed r2-m1-seed-4).
 The committed review log (review_log_m3.json) is the datum; this module
 is the REPRODUCER: the suite check (check_9 in checks.py) recomputes the
 sample from the committed corpus and fails on any drift, and the CLI
-re-derives the sample and verifies it byte-matches the committed noul
-entries. Reviewer identity and role are the ones disclosed in D-M3-1
+re-derives the sample and verifies the committed noul entries match it
+exactly (same units, per split). Reviewer identity and role are the
+ones disclosed in D-M3-1
 (single human, content-only, distinct from the adjudicator and from
 Labeler 2); this script never touches verdicts.
 
@@ -72,7 +73,7 @@ def noul_ids_by_split(cases: dict) -> dict:
 
 def committed_noul_units() -> list:
     """The noul entries of the committed review log (verdict-bearing
-    fields included; identity check uses unit_id + order)."""
+    fields included; identity check uses unit_id + split placement)."""
     path = HERE / "review_log_m3.json"
     log = json.loads(path.read_text(encoding="utf-8"))
     return [r for r in log if r["track"] == "noul"]
@@ -81,36 +82,49 @@ def committed_noul_units() -> list:
 def verify_committed() -> list:
     """Re-derive the sample and diff it against the committed log.
 
-    Returns a list of drift descriptions (empty = byte-identical match,
-    same units in the same order as the log's noul section).
+    Returns a list of drift descriptions (empty = the committed noul
+    records are EXACTLY the deterministic draw: same units, per split).
     """
     sys.path.insert(0, str(HERE))
     import checks  # local import: reuse the corpus loader only
     cases = checks.load_cases()
     want = select_noul_sample(noul_ids_by_split(cases))
-    expected = [{"unit_id": cid, "track": "noul"}
-                for split in ("dev", "calibration", "test")
-                for cid in want[split]]
-    got = committed_noul_units()
+    got_ids = {r["unit_id"] for r in committed_noul_units()}
     drifts = []
-    if sorted(r["unit_id"] for r in got) != \
-            sorted(r["unit_id"] for r in expected):
-        want_ids = {r["unit_id"] for r in expected}
-        got_ids = {r["unit_id"] for r in got}
-        drifts.append(
-            f"noul review sample drift: committed-only "
-            f"{sorted(got_ids - want_ids)}, expected-only "
-            f"{sorted(want_ids - got_ids)}")
+    for split in ("dev", "calibration", "test"):
+        missing = sorted(set(want[split]) - got_ids)
+        if missing:
+            drifts.append(
+                f"noul review sample drift ({split}): committed log is "
+                f"missing {missing}")
+    want_ids = {cid for ids in want.values() for cid in ids}
+    extra = sorted(got_ids - want_ids)
+    if extra:
+        drifts.append(f"noul review sample drift: committed log carries "
+                      f"non-sampled units {extra}")
     return drifts
+
+
+def print_draw() -> None:
+    sys.path.insert(0, str(HERE))
+    import checks
+    cases = checks.load_cases()
+    want = select_noul_sample(noul_ids_by_split(cases))
+    for split in ("dev", "calibration", "test"):
+        print(f"{split}: {' '.join(want[split])}")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="Verify the committed noul review sample is exactly "
-                    "the deterministic seeded draw")
+        description="Deterministic noul review-sample tool: --check "
+                    "verifies the committed log against a fresh draw; "
+                    "without --check prints the draw")
     ap.add_argument("--check", action="store_true",
                     help="re-derive the sample and verify the committed log")
     args = ap.parse_args()
+    if not args.check:
+        print_draw()
+        return 0
     drifts = verify_committed()
     if drifts:
         for d in drifts:

@@ -453,8 +453,9 @@ def review_sample_floors(sample_sizes: dict, noul_counts: dict) -> list:
     test >= 50. `sample_sizes` maps split -> committed sample count.
     Separate from coverage: a sample could be exactly the committed units
     yet under-floor if the corpus shrank after a drop."""
+    import select_noul_review_sample as sel
     fails = []
-    mins = {"dev": 5, "calibration": 20, "test": 50}
+    mins = sel.REVIEW_QUOTAS  # single source of the D-M3-1 floors (P3-1)
     for split in ("dev", "calibration", "test"):
         n = sample_sizes.get(split, 0)
         if n < mins[split]:
@@ -541,10 +542,23 @@ def check_9_review_log(manifest: dict, cases: dict, table: dict) -> list:
             if not rec.get("date"):
                 fails.append(f"check9: unit {uid} decided without a date")
         if verdict in ("fixed", "dropped"):
-            adj = manifest["adjudication"].get("adjudication_log")
+            adj = (manifest.get("adjudication") or {}).get(
+                "adjudication_log")
             if not adj:
                 fails.append(f"check9: unit {uid} verdict {verdict!r} "
                              "without an adjudication-log entry (D-M3-5)")
+            else:
+                # per-unit linkage (judge P1, #53): the log must exist and
+                # reference THIS unit — a non-empty but unrelated log does
+                # not adjudicate the verdict.
+                adj_path = HERE / str(adj)
+                if not adj_path.exists():
+                    fails.append(f"check9: unit {uid} verdict {verdict!r}: "
+                                 f"adjudication log {adj!r} missing on disk")
+                elif uid not in adj_path.read_text(encoding="utf-8"):
+                    fails.append(f"check9: unit {uid} verdict {verdict!r}: "
+                                 "adjudication log does not reference "
+                                 "this unit")
 
     missing = sorted(set(expected) - seen)
     if missing:
