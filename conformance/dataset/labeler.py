@@ -391,6 +391,44 @@ TOOL_RULE_TABLE = {
         "protect_state_against_invasion",
     ("tool-spec-guarantee-protection", "state-domestic-violence-application"):
         "suppress_domestic_violence_on_application",
+    # Real sourced procedure specs (R2 M2 batch 20): derived from verbatim
+    # public-domain excerpts embedded in the spec files under specs/.
+    ("tool-spec-senator-qualifications", "state-senate-age-question"):
+        "require_age_thirty_years",
+    ("tool-spec-senator-qualifications", "state-citizenship-duration-question"):
+        "require_nine_years_a_citizen",
+    ("tool-spec-senator-qualifications", "state-residency-at-election-question"):
+        "require_inhabitant_of_state",
+    ("tool-spec-full-faith-credit", "state-records-recognition-question"):
+        "give_full_faith_and_credit",
+    ("tool-spec-full-faith-credit", "state-proof-manner-question"):
+        "prescribe_manner_of_proof_by_general_laws",
+    ("tool-spec-full-faith-credit", "state-effect-thereof-question"):
+        "prescribe_effect_thereof_by_general_laws",
+    ("tool-spec-representation-enumeration", "state-representation-ratio-question"):
+        "limit_one_for_every_thirty_thousand",
+    ("tool-spec-representation-enumeration", "state-first-census-scheduling"):
+        "enumerate_within_three_years_of_first_meeting",
+    ("tool-spec-representation-enumeration", "state-decennial-census-question"):
+        "enumerate_every_ten_years_by_law",
+    ("tool-spec-executive-qualifications", "state-executive-eligibility-question"):
+        "require_natural_born_thirty_five_fourteen",
+    ("tool-spec-executive-qualifications", "state-inauguration-pending"):
+        "take_oath_or_affirmation_before_execution",
+    ("tool-spec-executive-qualifications", "state-executive-compensation-adjustment"):
+        "compensation_fixed_during_elected_period",
+    ("tool-spec-interstate-fugitives", "state-fugitive-found-elsewhere"):
+        "deliver_up_on_demand_of_fled_state",
+    ("tool-spec-interstate-fugitives", "state-delivery-in-progress"):
+        "remove_to_state_having_jurisdiction",
+    ("tool-spec-interstate-fugitives", "state-service-claim-crossing-states"):
+        "deliver_up_on_claim_of_party",
+    ("tool-spec-office-incompatibility", "state-created-office-appointment"):
+        "ineligible_new_created_office",
+    ("tool-spec-office-incompatibility", "state-emoluments-enlarged-during-term"):
+        "ineligible_emoluments_encreased",
+    ("tool-spec-office-incompatibility", "state-officeholder-seeking-seat"):
+        "not_member_during_continuance_in_office",
 }
 
 

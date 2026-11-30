@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r136",
+  "cluster_id": "tool-cluster-r58",
+  "distractor_tool": "take_oath_or_affirmation_before_execution",
+  "gold_tool": "require_natural_born_thirty_five_fourteen",
+  "prompt": "Procedure tool-spec-executive-qualifications (full text below) and the current state 'state-executive-eligibility-question'. Choose the correct NEXT TOOL from the declared vocabulary ['require_natural_born_thirty_five_fourteen', 'take_oath_or_affirmation_before_execution', 'compensation_fixed_during_elected_period'].\n\n# Procedure: executive qualifications, oath and compensation (Article II, Section 1, clauses 5-7)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"No Person except a natural born Citizen, or a Citizen of the United States, at the time of the Adoption of this Constitution, shall be eligible to the Office of President; neither shall any Person be eligible to that Office who shall not have attained to the Age of thirty five Years, and been fourteen Years a Resident within the United States.\"\n\"Before he enter on the Execution of his Office, he shall take the following Oath or Affirmation:—\"I do solemnly swear (or affirm) that I will faithfully execute the Office of President of the United States, and will to the best of my Ability, preserve, protect and defend the Constitution of the United States.\"\"\n\"The President shall, at stated Times, receive for his Services, a Compensation, which shall neither be encreased nor diminished during the Period for which he shall have been elected, and he shall not receive within that Period any other Emolument from the United States, or any of them.\"\n\nDerived next-step table:\n1. When the eligibility of a candidate for the presidency is the open question (state-executive-eligibility-question), the next step is require_natural_born_thirty_five_fourteen (natural born Citizen ... thirty five Years ... fourteen Years a Resident within the United States).\n2. When the inauguration is pending (state-inauguration-pending), the next step is take_oath_or_affirmation_before_execution (Before he enter on the Execution of his Office, he shall take the following Oath or Affirmation).\n3. When a compensation adjustment for the president is proposed (state-executive-compensation-adjustment), the next step is compensation_fixed_during_elected_period (a Compensation, which shall neither be encreased nor diminished during the Period for which he shall have been elected).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-executive-qualifications"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-executive-qualifications",
+  "split": "dev",
+  "state": "state-executive-eligibility-question",
+  "vocabulary": [
+    "require_natural_born_thirty_five_fourteen",
+    "take_oath_or_affirmation_before_execution",
+    "compensation_fixed_during_elected_period"
+  ]
+}

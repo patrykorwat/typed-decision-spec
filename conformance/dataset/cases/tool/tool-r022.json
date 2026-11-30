@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-senate-vacancy",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-senate-vacancy-happens",
   "vocabulary": [
     "issue_writs_of_election",

@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r142",
+  "cluster_id": "tool-cluster-r60",
+  "distractor_tool": "ineligible_emoluments_encreased",
+  "gold_tool": "ineligible_new_created_office",
+  "prompt": "Procedure tool-spec-office-incompatibility (full text below) and the current state 'state-created-office-appointment'. Choose the correct NEXT TOOL from the declared vocabulary ['ineligible_new_created_office', 'ineligible_emoluments_encreased', 'not_member_during_continuance_in_office'].\n\n# Procedure: office incompatibility (Article I, Section 6, clause 2)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"No Senator or Representative shall, during the Time for which he was elected, be appointed to any civil Office under the Authority of the United States, which shall have been created, or the Emoluments whereof shall have been encreased during such time; and no Person holding any Office under the United States, shall be a Member of either House during his Continuance in Office.\"\n\nDerived next-step table:\n1. When a sitting member is proposed for a newly created office (state-created-office-appointment), the next step is ineligible_new_created_office (shall ... be appointed to any civil Office ... which shall have been created).\n2. When the proposed office's emoluments were raised during the member's term (state-emoluments-enlarged-during-term), the next step is ineligible_emoluments_encreased (or the Emoluments whereof shall have been encreased during such time).\n3. When an officeholder seeks a seat in either House (state-officeholder-seeking-seat), the next step is not_member_during_continuance_in_office (no Person holding any Office under the United States, shall be a Member of either House during his Continuance in Office).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-office-incompatibility"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-office-incompatibility",
+  "split": "dev",
+  "state": "state-created-office-appointment",
+  "vocabulary": [
+    "ineligible_new_created_office",
+    "ineligible_emoluments_encreased",
+    "not_member_during_continuance_in_office"
+  ]
+}

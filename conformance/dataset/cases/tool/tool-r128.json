@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r128",
+  "cluster_id": "tool-cluster-r55",
+  "distractor_tool": "require_inhabitant_of_state",
+  "gold_tool": "require_nine_years_a_citizen",
+  "prompt": "Procedure tool-spec-senator-qualifications (full text below) and the current state 'state-citizenship-duration-question'. Choose the correct NEXT TOOL from the declared vocabulary ['require_age_thirty_years', 'require_nine_years_a_citizen', 'require_inhabitant_of_state'].\n\n# Procedure: senator qualifications (Article I, Section 3, clause 3)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"No Person shall be a Senator who shall not have attained to the Age of thirty Years, and been nine Years a Citizen of the United States, and who shall not, when elected, be an Inhabitant of that State for which he shall be chosen.\"\n\nDerived next-step table:\n1. When the age threshold for a senator is the open question (state-senate-age-question), the next step is require_age_thirty_years (shall not have attained to the Age of thirty Years).\n2. When the citizenship duration for a senator is the open question (state-citizenship-duration-question), the next step is require_nine_years_a_citizen (been nine Years a Citizen of the United States).\n3. When the residency requirement at election time is the live situation (state-residency-at-election-question), the next step is require_inhabitant_of_state (who shall not, when elected, be an Inhabitant of that State for which he shall be chosen).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-senator-qualifications"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-senator-qualifications",
+  "split": "dev",
+  "state": "state-citizenship-duration-question",
+  "vocabulary": [
+    "require_age_thirty_years",
+    "require_nine_years_a_citizen",
+    "require_inhabitant_of_state"
+  ]
+}

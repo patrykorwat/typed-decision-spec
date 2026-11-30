@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r132",
+  "cluster_id": "tool-cluster-r56",
+  "distractor_tool": "give_full_faith_and_credit",
+  "gold_tool": "prescribe_effect_thereof_by_general_laws",
+  "prompt": "Procedure tool-spec-full-faith-credit (full text below) and the current state 'state-effect-thereof-question'. Choose the correct NEXT TOOL from the declared vocabulary ['give_full_faith_and_credit', 'prescribe_manner_of_proof_by_general_laws', 'prescribe_effect_thereof_by_general_laws'].\n\n# Procedure: full faith and credit (Article IV, Section 1)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"Full Faith and Credit shall be given in each State to the public Acts, Records, and judicial Proceedings of every other State. And the Congress may by general Laws prescribe the Manner in which such Acts, Records and Proceedings shall be proved, and the Effect thereof.\"\n\nDerived next-step table:\n1. When recognition of another state's public acts, records or proceedings is the open question (state-records-recognition-question), the next step is give_full_faith_and_credit (Full Faith and Credit shall be given in each State to the public Acts, Records, and judicial Proceedings of every other State).\n2. When the manner in which such acts, records and proceedings are proved is raised (state-proof-manner-question), the next step is prescribe_manner_of_proof_by_general_laws (the Congress may by general Laws prescribe the Manner in which such Acts, Records and Proceedings shall be proved).\n3. When the effect of such acts, records and proceedings is the live situation (state-effect-thereof-question), the next step is prescribe_effect_thereof_by_general_laws (the Congress may by general Laws prescribe ... the Effect thereof).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-full-faith-credit"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-full-faith-credit",
+  "split": "calibration",
+  "state": "state-effect-thereof-question",
+  "vocabulary": [
+    "give_full_faith_and_credit",
+    "prescribe_manner_of_proof_by_general_laws",
+    "prescribe_effect_thereof_by_general_laws"
+  ]
+}
