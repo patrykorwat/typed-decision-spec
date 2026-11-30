@@ -1,0 +1,5 @@
+Source: https://www.ready.gov/earthquakes
+Retrieved: 2026-11-30
+License: Public domain (U.S. Government work)
+---
+Earthquakes: Expect aftershocks to follow the main shock of an earthquake. Be ready to Drop, Cover and Hold On if you feel an aftershock. If you are in a damaged building, go outside and quickly move away from the building. Do not enter damaged buildings. If you are trapped, send a text or bang on a pipe or wall. If you are in bed, turn face down and cover your head and neck with a pillow.

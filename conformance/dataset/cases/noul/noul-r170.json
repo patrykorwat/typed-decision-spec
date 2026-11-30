@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r170",
+  "cluster_id": "noul-cluster-r57",
+  "excerpt_path": "sources/noul-r57.txt",
+  "excerpt_sha256": "d0c40227ca6d3f2ab09efc5339dcf5f669ee126d6fdd689e097c8daa37fed834",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc1918.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is the first block (10/8 prefix) referred to as the \"20-bit block\"?",
+  "split": "test"
+}

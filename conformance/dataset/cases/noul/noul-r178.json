@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r178",
+  "cluster_id": "noul-cluster-r60",
+  "excerpt_path": "sources/noul-r60.txt",
+  "excerpt_sha256": "add1adaa431e1af6e54eef3ee36049c200802a51af4fe05558dc7cf36783d99e",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.weather.gov/safety/heat"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, can kids get into a car and die in 10 minutes?",
+  "split": "test"
+}

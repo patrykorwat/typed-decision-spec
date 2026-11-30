@@ -1,0 +1,5 @@
+Source: https://www.weather.gov/safety/lightning
+Retrieved: 2026-11-30
+License: Public domain (U.S. Government work)
+---
+Lightning Safety Tips and Resources: Lightning strikes the United States about 25 million times a year. Although most lightning occurs in the summer, people can be struck at any time of year. Lightning kills about 20 people in the United States each year, and hundreds more are severely injured.

@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r182",
+  "cluster_id": "noul-cluster-r61",
+  "excerpt_path": "sources/noul-r61.txt",
+  "excerpt_sha256": "3acc02628c6002f3a6d47111d58ccc7bb2be339f4a3c3b52651070578d8a6189",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.ready.gov/earthquakes"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, should you enter damaged buildings to check on people after an earthquake?",
+  "split": "dev"
+}

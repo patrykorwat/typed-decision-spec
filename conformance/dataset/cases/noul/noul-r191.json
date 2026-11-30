@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r191",
+  "cluster_id": "noul-cluster-r64",
+  "excerpt_path": "sources/noul-r64.txt",
+  "excerpt_sha256": "3042cde77fd72c44ac4f95e71a66c007ed2da31801c2cc795b94053c97f681cc",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/pip"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, can you get PIP only if you're not working?",
+  "split": "dev"
+}

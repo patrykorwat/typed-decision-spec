@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r177",
+  "cluster_id": "noul-cluster-r59",
+  "excerpt_path": "sources/noul-r59.txt",
+  "excerpt_sha256": "a1fbf3a15cc174a49bba4676a2e6f606a7af0306afea0201646dcff873d5adc4",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.weather.gov/safety/lightning"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, can people be struck by lightning only in the summer?",
+  "split": "test"
+}

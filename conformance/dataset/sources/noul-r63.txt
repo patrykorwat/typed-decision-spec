@@ -1,0 +1,5 @@
+Source: https://www.gov.uk/child-benefit
+Retrieved: 2026-11-30
+License: Open Government Licence v3.0 (attribution required)
+---
+Child Benefit: You get Child Benefit if you're responsible for bringing up a child who is: under 16; under 20 if they stay in approved education or training. Only one person can get Child Benefit for a child. There's no limit to how many children you can claim for. Child Benefit and protecting your State Pension: You'll get National Insurance credits automatically if you claim Child Benefit and your child is under 12. These credits count towards your State Pension, so you do not have gaps in your National Insurance record if either: you're not working; you do not earn enough to pay National Insurance contributions.

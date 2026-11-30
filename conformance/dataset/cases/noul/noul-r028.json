@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, if the air temperature is 96°F and the relative humidity is 65%, is the heat index 121°F?",
-  "split": "test"
+  "split": "calibration"
 }
