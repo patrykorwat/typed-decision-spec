@@ -824,6 +824,40 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.30** (2026-11-30, #54 — R2 M3-c step 3 tooling: Labeler-2 run
+  tool + serve script, Python only under the #51 Lean freeze): the
+  download completed on the serving host and the pre-registered
+  byte-sum integrity gate PASSED (snapshot weights 13,761,316,904
+  bytes over 3 shards, per-shard sizes exactly matching the HF API
+  metadata for the pinned revision
+  `6cee5e81ee83917806bbde320786a8fb61efebee`; shard-00001 =
+  4,798,702,184 bytes as probed at checkpoint time). Serving itself is
+  blocked on the glm53 window (the pair on the Spark must be stopped —
+  128 GiB unified memory; user-coordinated switch), so this step lands
+  the RUN TOOLING: `conformance/dataset/labeler2/run_labeler2.py` — the
+  gold-blind runner (loads the environment through
+  `labeler2_checkpoint.validate_all`, renders the committed per-type
+  templates from the committed case files only — act `{k}` filled and
+  the doubled-brace JSON example resolved on static template text, tool
+  `{spec_excerpt}` from `specs/`, noul `{excerpt}` from `sources/` —
+  runs the byte-sum integrity gate against the HF API metadata for the
+  pinned revision BEFORE any labeling output, calls the
+  OpenAI-compatible endpoint under the checkpointed greedy decoding,
+  records off-vocabulary answers as INVALID without correcting them,
+  and writes rendered_prompts/raw_outputs/calculator_log/run_summary
+  artifacts; `--dry-run` does gates + rendering with no endpoint calls;
+  the act calculator log records `calculator_used=false` plus an
+  AUDIT-ONLY post-hoc recomputation of exact costs ×100 that matches
+  `labeler.exact_cost_num` — never fed to the model).  Kappa against
+  gold stays OUTSIDE the runner (separate report step).
+  `conformance/dataset/labeler2/serve_gptoss.sh` — the serving script
+  for the pinned snapshot via the checkpointed vLLM image, with the
+  glm53-window note. 5 new suite tests (rendering over all 76 units,
+  gold-blindness tooth on tampered gold fields, full stub-endpoint run
+  asserting greedy decoding + artifacts + audit recomputation,
+  integrity-gate tooth on a short shard, fresh-interpreter dry-run
+  CLI); dataset tests 50 → 55.
+
 * **v2.29** (2026-11-30, #54 — R2 M3-c step 2: Labeler-2 environment
   checkpoint, Python/data only under the #51 Lean freeze): the D-M3-3
   checkpoint committed BEFORE any labeling output —
@@ -1832,3 +1866,12 @@ longer holds fails the build loudly instead of silently drifting.
   rule with branch + rationale, HF revision, licence, vLLM version,
   greedy decoding) and the per-type prompt templates, committed before
   any labeling output; validator CLI `--check` (#54, v2.29)
+* `conformance/dataset/labeler2/run_labeler2.py` +
+  `conformance/dataset/labeler2/serve_gptoss.sh` — the Labeler-2 run
+  tool (gold-blind: environment through the checkpoint validator,
+  byte-sum integrity gate before any labeling output, committed
+  templates rendered from committed case files, INVALID recorded never
+  corrected, replayable artifacts incl. the act calculator audit log;
+  `--dry-run` = gates + rendering only) and the serving script for the
+  pinned gpt-oss-20b snapshot via the checkpointed vLLM image (#54,
+  v2.30)

@@ -854,6 +854,219 @@ def test_tooth_templates_missing_placeholder() -> None:
     assert any("lacks the {question} placeholder" in f for f in fails), fails
 
 
+# --- Labeler-2 run tool (#54 M3-c step 3, D-M3-4) -----------------------------
+
+def _stub_server(canned: dict, seen: list):
+    """One-shot OpenAI-compatible stub; records every request body."""
+    import http.server
+    import threading
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            n = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(n))
+            seen.append(body)
+            prompt = body["messages"][0]["content"]
+            answer = "HMMM"
+            for marker, resp in canned.items():
+                if marker in prompt:
+                    answer = resp
+                    break
+            out = {"choices": [{"message": {"content": answer}}],
+                   "usage": {"total_tokens": 5}}
+            data = json.dumps(out).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, format, *args):  # noqa: A002 - stdlib signature
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, srv.server_address[1]
+
+
+def test_runner_renders_all_sample_prompts() -> None:
+    """Every sampled unit renders: no leftover placeholders, no doubled
+    braces, {k} filled, and no 'gold' text in any prompt (gold-blind)."""
+    import labeler2.run_labeler2 as run
+    ckpt = json.loads((run.HERE / "environment_checkpoint.json")
+                      .read_text(encoding="utf-8"))
+    templates = json.loads((run.HERE / "prompt_templates.json")
+                           .read_text(encoding="utf-8"))
+    units = run.load_units(run.load_sample())
+    assert len(units) == 76
+    for unit in units:
+        prompt = run.render_prompt(unit, templates)
+        for var in ("{k}", "{scenario}", "{actions}", "{spec_excerpt}",
+                    "{current_state}", "{steps}", "{excerpt}",
+                    "{question}", "{{"):
+            assert var not in prompt, f"{unit['case_id']}: {var} left"
+        assert "gold" not in prompt.lower(), unit["case_id"]
+    act = next(u for u in units if u["qtype"] == "act")
+    prompt = run.render_prompt(act, templates)
+    assert f"with {len(act['actions'])} candidate actions" in prompt
+
+
+def test_runner_gold_blind() -> None:
+    """Tampering gold values in the case files changes NO prompt."""
+    import labeler2.run_labeler2 as run
+    templates = json.loads((run.HERE / "prompt_templates.json")
+                           .read_text(encoding="utf-8"))
+    units = run.load_units(run.load_sample())
+    baseline = {u["case_id"]: run.render_prompt(u, templates)
+                for u in units}
+    with tempfile.TemporaryDirectory() as td:
+        tampered = 0
+        for u in units:
+            path = run.DATASET / "cases" / u["qtype"] / f"{u['case_id']}.json"
+            case = json.loads(path.read_text(encoding="utf-8"))
+            forged = copy.deepcopy(case)
+            if u["qtype"] == "act":
+                forged["gold_action"] = "TAMPERED_GOLD"
+            elif u["qtype"] == "tool":
+                forged["gold_tool"] = "TAMPERED_GOLD"
+            else:
+                forged["gold"] = "NO"
+            out = Path(td) / u["qtype"] / f"{u['case_id']}.json"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(forged), encoding="utf-8")
+            tampered += 1
+        # render from tampered copies (gold fields rewritten, nothing else)
+        for u in units:
+            path = Path(td) / u["qtype"] / f"{u['case_id']}.json"
+            case = json.loads(path.read_text(encoding="utf-8"))
+            # rebuild the gold-blind unit from the forged file
+            forged_unit = {"case_id": u["case_id"], "qtype": u["qtype"],
+                           "split": u["split"]}
+            if u["qtype"] == "act":
+                forged_unit["prompt"] = case["prompt"]
+                forged_unit["actions"] = [a["name"] for a in case["actions"]]
+                forged_unit["dists"] = case["actions"]
+            elif u["qtype"] == "tool":
+                forged_unit["spec_id"] = case["spec_id"]
+                forged_unit["state"] = case["state"]
+                forged_unit["vocabulary"] = case["vocabulary"]
+            else:
+                forged_unit["excerpt_path"] = case["excerpt_path"]
+                forged_unit["question"] = case["question"]
+            assert run.render_prompt(forged_unit, templates) \
+                == baseline[u["case_id"]], u["case_id"]
+    assert tampered == 76
+
+
+def test_runner_stub_endpoint_full_run() -> None:
+    """Full run against a stub endpoint: greedy config asserted by the
+    stub, all four artifacts written, INVALID recorded not corrected,
+    act calculator log carries the audit recomputation."""
+    sys.path.insert(0, str(HERE))
+    import labeler2.run_labeler2 as run
+    seen = []
+    canned = {"Excerpt:": "YES", "Procedure spec excerpt:": "NONE",
+              "Scenario:": "direct_reefer"}
+    srv, port = _stub_server(canned, seen)
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            snap = tmp / "snap"
+            snap.mkdir()
+            exp = {"a.safetensors": 10, "b.safetensors": 20}
+            for name, size in exp.items():
+                (snap / name).write_bytes(b"x" * size)
+            expf = tmp / "expected.json"
+            expf.write_text(json.dumps(exp))
+            out = tmp / "run"
+            args = ["--snapshot-dir", str(snap), "--out-dir", str(out),
+                    "--base-url", f"http://127.0.0.1:{port}/v1",
+                    "--expected-bytes-file", str(expf)]
+            sys_argv = sys.argv
+            sys.argv = ["run_labeler2.py"] + args
+            try:
+                run.main()
+            finally:
+                sys.argv = sys_argv
+            raws = [json.loads(l) for l in
+                    (out / "raw_outputs.jsonl").read_text().splitlines()]
+            assert len(raws) == 76
+            by_type = {}
+            for r in raws:
+                by_type.setdefault(r["qtype"], []).append(r["parsed_answer"])
+            assert set(by_type["noul"]) == {"YES"}
+            assert set(by_type["tool"]) == {"NONE"}   # in-vocabulary
+            # 'direct_reefer' is in-vocabulary only for act-r004; the rest
+            # are recorded INVALID, never corrected
+            assert set(by_type["act"]) == {"INVALID", "direct_reefer"}
+            assert by_type["act"].count("INVALID") == 22
+            # greedy decoding actually sent
+            assert seen and all(b["temperature"] == 0 and b["top_p"] == 1
+                                for b in seen)
+            # calculator log: act only, audit recomputation matches labeler
+            calc = [json.loads(l) for l in
+                    (out / "calculator_log.jsonl").read_text().splitlines()]
+            assert len(calc) == 23
+            assert all(c["calculator_used"] is False for c in calc)
+            for c in calc:
+                case = json.loads((HERE / "cases" / "act"
+                                   / f"{c['case_id']}.json")
+                                  .read_text(encoding="utf-8"))
+                ref = [labeler.exact_cost_num(a["dist"])
+                       for a in case["actions"]]
+                assert c["exact_cost_x100_per_action"] == ref, c["case_id"]
+            summary = json.loads((out / "run_summary.json")
+                                 .read_text(encoding="utf-8"))
+            assert summary["mode"] == "run" and summary["units"] == 76
+            assert summary["invalid_parsed"] == 22
+            assert summary["integrity"]["gate"] == "byte-sum-vs-hf-revision"
+    finally:
+        srv.shutdown()
+
+
+def test_runner_integrity_gate_tooth() -> None:
+    """A short shard is a loud failure, not a warning."""
+    import labeler2.run_labeler2 as run
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        snap = tmp / "snap"
+        snap.mkdir()
+        (snap / "a.safetensors").write_bytes(b"x" * 9)  # expected 10
+        expf = tmp / "expected.json"
+        expf.write_text(json.dumps({"a.safetensors": 10}))
+        try:
+            run.integrity_gate(snap, "openai/gpt-oss-20b",
+                               "0" * 40, expf)
+            raise AssertionError("short shard accepted")
+        except SystemExit:
+            pass
+
+
+def test_runner_dry_run_cli_fresh_interpreter() -> None:
+    """--dry-run via CLI in a fresh interpreter: prompts + summary only,
+    no endpoint contact (no raw_outputs.jsonl)."""
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        snap = tmp / "snap"
+        snap.mkdir()
+        exp = {"a.safetensors": 4}
+        (snap / "a.safetensors").write_bytes(b"abcd")
+        expf = tmp / "expected.json"
+        expf.write_text(json.dumps(exp))
+        out = tmp / "run"
+        r = subprocess.run(
+            [sys.executable, str(HERE / "labeler2" / "run_labeler2.py"),
+             "--snapshot-dir", str(snap), "--out-dir", str(out),
+             "--expected-bytes-file", str(expf), "--dry-run"],
+            capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0, r.stderr
+        assert (out / "rendered_prompts.jsonl").exists()
+        assert not (out / "raw_outputs.jsonl").exists()
+        summary = json.loads((out / "run_summary.json")
+                             .read_text(encoding="utf-8"))
+        assert summary["mode"] == "dry-run" and summary["units"] == 76
+
+
 _ALL_TESTS = [
     test_dataset_checks_pass_on_seed,
     test_manifest_schema_valid_and_draft,
@@ -905,6 +1118,11 @@ _ALL_TESTS = [
     test_tooth_checkpoint_branch_model_mismatch,
     test_tooth_checkpoint_hot_decoding,
     test_tooth_templates_missing_placeholder,
+    test_runner_renders_all_sample_prompts,
+    test_runner_gold_blind,
+    test_runner_stub_endpoint_full_run,
+    test_runner_integrity_gate_tooth,
+    test_runner_dry_run_cli_fresh_interpreter,
 ]
 
 if __name__ == "__main__":
