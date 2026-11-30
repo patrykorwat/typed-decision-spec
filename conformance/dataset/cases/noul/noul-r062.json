@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r062",
+  "cluster_id": "noul-cluster-r21",
+  "excerpt_path": "sources/noul-r21.txt",
+  "excerpt_sha256": "ed651bc384aa24e8526dc89438ab46612ef516603a16f7210ed6395438faa7fc",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc4648.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does the encoding process represent 24-bit groups of input bits as output strings of 6 encoded characters?",
+  "split": "calibration"
+}

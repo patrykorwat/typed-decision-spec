@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r065",
+  "cluster_id": "noul-cluster-r22",
+  "excerpt_path": "sources/noul-r22.txt",
+  "excerpt_sha256": "a6cf3f1572589d5eb1e961646945d60344b6d2dc36f48e72bf30f80b3912a20c",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/speed-limits"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is the motorway speed limit for cars towing caravans or trailers 70 mph?",
+  "split": "dev"
+}

@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the leap-year rule in the excerpt, is the year 1900 a leap year?",
-  "split": "dev"
+  "split": "calibration"
 }

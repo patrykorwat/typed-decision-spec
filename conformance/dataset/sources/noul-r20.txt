@@ -1,0 +1,5 @@
+Source: https://www.weather.gov/safety/lightning-science
+Retrieved: 2026-11-30
+License: Public domain (U.S. Government work)
+---
+Lightning is a giant spark of electricity in the atmosphere or between the atmosphere and the ground. In the initial stages of development, air acts as an insulator between the positive and negative charges in the cloud and between the cloud and the ground; however, when the differences in charges becomes too great, this insulating capacity of the air breaks down and there is a rapid discharge of electricity that we know as lightning.

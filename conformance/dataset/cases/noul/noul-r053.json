@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r053",
+  "cluster_id": "noul-cluster-r18",
+  "excerpt_path": "sources/noul-r18.txt",
+  "excerpt_sha256": "3b37ea4c966422157abb891435dfb54a8659d8929122ac858a3a517d9f835219",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is the surface gravity of Venus listed as greater than that of Earth?",
+  "split": "dev"
+}

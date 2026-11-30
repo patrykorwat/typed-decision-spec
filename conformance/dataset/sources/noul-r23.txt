@@ -1,0 +1,5 @@
+Source: https://www.gov.uk/check-mot-status
+Retrieved: 2026-11-30
+License: Open Government Licence v3.0 (attribution required)
+---
+Check the MOT status of a vehicle. Find out if a vehicle has an MOT certificate and when it runs out. You'll need the vehicle's registration number (number plate). If your vehicle is new, you must get an MOT test by the third anniversary of its registration. This service is also available in Welsh (Cymraeg).

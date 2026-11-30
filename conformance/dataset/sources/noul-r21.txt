@@ -1,0 +1,7 @@
+Source: https://www.rfc-editor.org/rfc/rfc4648.html
+Retrieved: 2026-11-30
+License: IETF Trust Legal Provisions (unlimited distribution)
+---
+RFC 4648 - The Base16, Base32, and Base64 Data Encodings (October 2006), Section 4 excerpt:
+
+The Base 64 encoding is designed to represent arbitrary sequences of octets in a form that allows the use of both upper- and lowercase letters but that need not be human readable. A 65-character subset of US-ASCII is used, enabling 6 bits to be represented per printable character. (The extra 65th character, "=", is used to signify a special processing function.) The encoding process represents 24-bit groups of input bits as output strings of 4 encoded characters. Padding at the end of the data is performed using the "=" character.

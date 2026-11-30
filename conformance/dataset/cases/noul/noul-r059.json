@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r059",
+  "cluster_id": "noul-cluster-r20",
+  "excerpt_path": "sources/noul-r20.txt",
+  "excerpt_sha256": "637c67cfe48b67bba0af1836f13db60ffc4f9221cde18d0bf1ae2356173dbeac",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.weather.gov/safety/lightning-science"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, in the initial stages of development does air act as a conductor between the positive and negative charges?",
+  "split": "calibration"
+}

@@ -1,0 +1,15 @@
+Source: https://www.gov.uk/speed-limits
+Retrieved: 2026-11-30
+License: Open Government Licence v3.0 (attribution required)
+---
+Speed limits (miles per hour (km/h)):
+
+Speed limits in built-up areas:
+|                                                            | in England, Scotland and Northern Ireland | in Wales |
+| Cars, motorcycles, car-derived vans and dual-purpose vehicles | 30 (48) | 20 (32) |
+| Cars, motorcycles, car-derived vans and dual-purpose vehicles when towing caravans or trailers | 30 (48) | 20 (32) |
+
+Speed limits on single and dual carriageways and motorways:
+|                                                            | Single carriageways | Dual carriageways | Motorways |
+| Cars, motorcycles, car-derived vans and dual-purpose vehicles | 60 (96) | 70 (112) | 70 (112) |
+| Cars, motorcycles, car-derived vans and dual-purpose vehicles when towing caravans or trailers | 50 (80) | 60 (96) | 60 (96) |

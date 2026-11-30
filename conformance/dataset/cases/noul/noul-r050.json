@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r050",
+  "cluster_id": "noul-cluster-r17",
+  "excerpt_path": "sources/noul-r17.txt",
+  "excerpt_sha256": "b150d61f0d6472cae475084faa4b3ad6823a13216f765e1e2254aad8dd267c12",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does Earth have a planetary ring system?",
+  "split": "test"
+}

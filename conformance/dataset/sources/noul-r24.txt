@@ -1,0 +1,11 @@
+Source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html
+Retrieved: 2026-11-30
+License: Public domain (U.S. Government work)
+---
+Sun Fact Sheet - Sun/Earth Comparison, Bulk parameters (excerpt of table rows):
+
+|                              | Sun       | Earth  | Ratio (Sun/Earth) |
+| Mass (10 24 kg)              | 1,988,400.| 5.9722 | 332,900.          |
+| Volumetric mean radius (km)  | 695,700.  | 6371.  | 109.2             |
+| Surface gravity (eq.) (m/s 2)| 274.0     | 9.78   | 28.0              |
+| Escape velocity (km/s)       | 617.6     | 11.19  | 55.2              |
