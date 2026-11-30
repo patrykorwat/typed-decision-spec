@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r158",
+  "cluster_id": "tool-cluster-r65",
+  "distractor_tool": "establishment_between_ratifying_states",
+  "gold_tool": "nine_states_sufficient",
+  "prompt": "Procedure tool-spec-ratification (full text below) and the current state 'state-establishment-threshold-question'. Choose the correct NEXT TOOL from the declared vocabulary ['ratification_by_conventions_of_states', 'nine_states_sufficient', 'establishment_between_ratifying_states'].\n\n# Procedure: ratification of the Constitution (Article VII)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"The Ratification of the Conventions of nine States, shall be sufficient for the Establishment of this Constitution between the States so ratifying the Same.\"\n\nDerived next-step table:\n1. When ratification of the proposed frame of government is underway (state-ratification-underway), the next step is ratification_by_conventions_of_states (The Ratification of the Conventions ... of the States).\n2. When the threshold for establishment is the open question (state-establishment-threshold-question), the next step is nine_states_sufficient (nine States, shall be sufficient).\n3. When the scope of the established Constitution is the open question (state-establishment-scope-question), the next step is establishment_between_ratifying_states (the Establishment of this Constitution between the States so ratifying the Same).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-ratification"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-ratification",
+  "split": "calibration",
+  "state": "state-establishment-threshold-question",
+  "vocabulary": [
+    "ratification_by_conventions_of_states",
+    "nine_states_sufficient",
+    "establishment_between_ratifying_states"
+  ]
+}

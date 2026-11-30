@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r149",
+  "cluster_id": "tool-cluster-r62",
+  "distractor_tool": "trial_at_place_congress_directed",
+  "gold_tool": "hold_trial_in_state_where_committed",
+  "prompt": "Procedure tool-spec-jury-trial-venue (full text below) and the current state 'state-trial-venue-question'. Choose the correct NEXT TOOL from the declared vocabulary ['trial_by_jury_except_impeachment', 'hold_trial_in_state_where_committed', 'trial_at_place_congress_directed'].\n\n# Procedure: criminal trial mode and venue (Article III, Section 2, clause 3)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"The Trial of all Crimes, except in Cases of Impeachment, shall be by Jury; and such Trial shall be held in the State where the said Crimes shall have been committed; but when not committed within any State, the Trial shall be at such Place or Places as the Congress may by Law have directed.\"\n\nDerived next-step table:\n1. When the mode of trial for a criminal prosecution is the open question (state-criminal-trial-mode-question), the next step is trial_by_jury_except_impeachment (The Trial of all Crimes, except in Cases of Impeachment, shall be by Jury).\n2. When the venue of the trial is the open question (state-trial-venue-question), the next step is hold_trial_in_state_where_committed (such Trial shall be held in the State where the said Crimes shall have been committed).\n3. When the crime was not committed within any State (state-crime-outside-any-state), the next step is trial_at_place_congress_directed (the Trial shall be at such Place or Places as the Congress may by Law have directed).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-jury-trial-venue"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-jury-trial-venue",
+  "split": "test",
+  "state": "state-trial-venue-question",
+  "vocabulary": [
+    "trial_by_jury_except_impeachment",
+    "hold_trial_in_state_where_committed",
+    "trial_at_place_congress_directed"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r152",
+  "cluster_id": "tool-cluster-r63",
+  "distractor_tool": "forfeiture_only_during_life_of_person_attainted",
+  "gold_tool": "attainder_no_corruption_of_blood",
+  "prompt": "Procedure tool-spec-treason-punishment (full text below) and the current state 'state-attainder-consequences'. Choose the correct NEXT TOOL from the declared vocabulary ['congress_declares_punishment_of_treason', 'attainder_no_corruption_of_blood', 'forfeiture_only_during_life_of_person_attainted'].\n\n# Procedure: treason punishment and attainder (Article III, Section 3, clause 2)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"The Congress shall have Power to declare the Punishment of Treason, but no Attainder of Treason shall work Corruption of Blood, or Forfeiture except during the Life of the Person attainted.\"\n\nDerived next-step table:\n1. When a treason conviction calls for a penalty (state-treason-convicted-punishment), the next step is congress_declares_punishment_of_treason (The Congress shall have Power to declare the Punishment of Treason).\n2. When the consequences of an attainder are the open question (state-attainder-consequences), the next step is attainder_no_corruption_of_blood (no Attainder of Treason shall work Corruption of Blood).\n3. When the reach of forfeiture is the open question (state-forfeiture-scope-question), the next step is forfeiture_only_during_life_of_person_attainted (Forfeiture except during the Life of the Person attainted).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-treason-punishment"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-treason-punishment",
+  "split": "test",
+  "state": "state-attainder-consequences",
+  "vocabulary": [
+    "congress_declares_punishment_of_treason",
+    "attainder_no_corruption_of_blood",
+    "forfeiture_only_during_life_of_person_attainted"
+  ]
+}

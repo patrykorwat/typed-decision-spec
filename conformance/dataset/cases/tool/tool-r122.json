@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-new-states-territory",
-  "split": "test",
+  "split": "calibration",
   "state": "state-intra-jurisdiction-formation",
   "vocabulary": [
     "admit_new_states_by_congress",

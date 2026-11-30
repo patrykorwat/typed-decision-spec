@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-inability",
-  "split": "calibration",
+  "split": "dev",
   "state": "state-conflict-before-congress",
   "vocabulary": [
     "vice_president_discharges",

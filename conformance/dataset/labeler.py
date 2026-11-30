@@ -429,6 +429,44 @@ TOOL_RULE_TABLE = {
         "ineligible_emoluments_encreased",
     ("tool-spec-office-incompatibility", "state-officeholder-seeking-seat"):
         "not_member_during_continuance_in_office",
+    # Real sourced procedure specs (R2 M2 batch 21): derived from verbatim
+    # public-domain excerpts embedded in the spec files under specs/.
+    ("tool-spec-recess-appointments", "state-recess-vacancy-open"):
+        "fill_up_vacancies_during_recess",
+    ("tool-spec-recess-appointments", "state-recess-commission-to-issue"):
+        "grant_commissions",
+    ("tool-spec-recess-appointments", "state-commission-term-question"):
+        "expire_at_end_of_next_session",
+    ("tool-spec-jury-trial-venue", "state-criminal-trial-mode-question"):
+        "trial_by_jury_except_impeachment",
+    ("tool-spec-jury-trial-venue", "state-trial-venue-question"):
+        "hold_trial_in_state_where_committed",
+    ("tool-spec-jury-trial-venue", "state-crime-outside-any-state"):
+        "trial_at_place_congress_directed",
+    ("tool-spec-treason-punishment", "state-treason-convicted-punishment"):
+        "congress_declares_punishment_of_treason",
+    ("tool-spec-treason-punishment", "state-attainder-consequences"):
+        "attainder_no_corruption_of_blood",
+    ("tool-spec-treason-punishment", "state-forfeiture-scope-question"):
+        "forfeiture_only_during_life_of_person_attainted",
+    ("tool-spec-privileges-immunities", "state-citizen-entering-another-state"):
+        "entitled_to_all_privileges_and_immunities",
+    ("tool-spec-privileges-immunities", "state-entitlement-holder-question"):
+        "citizens_of_each_state_entitled",
+    ("tool-spec-privileges-immunities", "state-several-states-treatment-question"):
+        "privileges_of_citizens_in_several_states",
+    ("tool-spec-ratification", "state-ratification-underway"):
+        "ratification_by_conventions_of_states",
+    ("tool-spec-ratification", "state-establishment-threshold-question"):
+        "nine_states_sufficient",
+    ("tool-spec-ratification", "state-establishment-scope-question"):
+        "establishment_between_ratifying_states",
+    ("tool-spec-fifth-amendment-process", "state-capital-crime-charged"):
+        "answer_only_on_grand_jury_indictment",
+    ("tool-spec-fifth-amendment-process", "state-second-prosecution-same-offence"):
+        "no_twice_in_jeopardy",
+    ("tool-spec-fifth-amendment-process", "state-property-taken-for-public-use"):
+        "just_compensation_required",
 }
 
 

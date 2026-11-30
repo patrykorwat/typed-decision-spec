@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r145",
+  "cluster_id": "tool-cluster-r61",
+  "distractor_tool": "grant_commissions",
+  "gold_tool": "fill_up_vacancies_during_recess",
+  "prompt": "Procedure tool-spec-recess-appointments (full text below) and the current state 'state-recess-vacancy-open'. Choose the correct NEXT TOOL from the declared vocabulary ['fill_up_vacancies_during_recess', 'grant_commissions', 'expire_at_end_of_next_session'].\n\n# Procedure: recess appointments (Article II, Section 2, clause 3)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"The President shall have Power to fill up all Vacancies that may happen during the Recess of the Senate, by granting Commissions which shall expire at the End of their next Session.\"\n\nDerived next-step table:\n1. When a vacancy opens while the Senate is in recess (state-recess-vacancy-open), the next step is fill_up_vacancies_during_recess (The President shall have Power to fill up all Vacancies that may happen during the Recess of the Senate).\n2. When the instrument of appointment is being prepared (state-recess-commission-to-issue), the next step is grant_commissions (by granting Commissions).\n3. When the term of a recess commission is the open question (state-commission-term-question), the next step is expire_at_end_of_next_session (which shall expire at the End of their next Session).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-recess-appointments"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-recess-appointments",
+  "split": "test",
+  "state": "state-recess-vacancy-open",
+  "vocabulary": [
+    "fill_up_vacancies_during_recess",
+    "grant_commissions",
+    "expire_at_end_of_next_session"
+  ]
+}

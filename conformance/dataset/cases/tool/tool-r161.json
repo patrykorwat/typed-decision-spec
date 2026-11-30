@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r161",
+  "cluster_id": "tool-cluster-r66",
+  "distractor_tool": "just_compensation_required",
+  "gold_tool": "no_twice_in_jeopardy",
+  "prompt": "Procedure tool-spec-fifth-amendment-process (full text below) and the current state 'state-second-prosecution-same-offence'. Choose the correct NEXT TOOL from the declared vocabulary ['answer_only_on_grand_jury_indictment', 'no_twice_in_jeopardy', 'just_compensation_required'].\n\n# Procedure: Amendment V criminal-process and takings (Bill of Rights transcript, \"Article the seventh\")\n\nSource: https://www.archives.gov/founding-docs/bill-of-rights-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt (engrossed-copy numbering \"Article the seventh\" = the Fifth Amendment):\n\"No person shall be held to answer for a capital, or otherwise infamous crime, unless on a presentment or indictment of a Grand Jury, except in cases arising in the land or naval forces, or in the Militia, when in actual service in time of War or public danger; nor shall any person be subject for the same offence to be twice put in jeopardy of life or limb; nor shall be compelled in any criminal case to be a witness against himself, nor be deprived of life, liberty, or property, without due process of law; nor shall private property be taken for public use, without just compensation.\"\n\nDerived next-step table:\n1. When a capital or otherwise infamous crime is charged (state-capital-crime-charged), the next step is answer_only_on_grand_jury_indictment (No person shall be held to answer for a capital, or otherwise infamous crime, unless on a presentment or indictment of a Grand Jury).\n2. When a second prosecution for the same offence is proposed (state-second-prosecution-same-offence), the next step is no_twice_in_jeopardy (nor shall any person be subject for the same offence to be twice put in jeopardy of life or limb).\n3. When private property is taken for public use (state-property-taken-for-public-use), the next step is just_compensation_required (nor shall private property be taken for public use, without just compensation).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-fifth-amendment-process"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-fifth-amendment-process",
+  "split": "test",
+  "state": "state-second-prosecution-same-offence",
+  "vocabulary": [
+    "answer_only_on_grand_jury_indictment",
+    "no_twice_in_jeopardy",
+    "just_compensation_required"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r154",
+  "cluster_id": "tool-cluster-r64",
+  "distractor_tool": "citizens_of_each_state_entitled",
+  "gold_tool": "entitled_to_all_privileges_and_immunities",
+  "prompt": "Procedure tool-spec-privileges-immunities (full text below) and the current state 'state-citizen-entering-another-state'. Choose the correct NEXT TOOL from the declared vocabulary ['entitled_to_all_privileges_and_immunities', 'citizens_of_each_state_entitled', 'privileges_of_citizens_in_several_states'].\n\n# Procedure: inter-state privileges and immunities (Article IV, Section 2, clause 1)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"The Citizens of each State shall be entitled to all Privileges and Immunities of Citizens in the several States.\"\n\nDerived next-step table:\n1. When the treatment of a citizen entering another state is the open question (state-citizen-entering-another-state), the next step is entitled_to_all_privileges_and_immunities (shall be entitled to all Privileges and Immunities).\n2. When the class of persons holding the entitlement is the open question (state-entitlement-holder-question), the next step is citizens_of_each_state_entitled (The Citizens of each State shall be entitled).\n3. When the reference class of rights is the open question (state-several-states-treatment-question), the next step is privileges_of_citizens_in_several_states (Privileges and Immunities of Citizens in the several States).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-privileges-immunities"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-privileges-immunities",
+  "split": "calibration",
+  "state": "state-citizen-entering-another-state",
+  "vocabulary": [
+    "entitled_to_all_privileges_and_immunities",
+    "citizens_of_each_state_entitled",
+    "privileges_of_citizens_in_several_states"
+  ]
+}
