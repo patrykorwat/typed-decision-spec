@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the surface gravity of the Sun listed as 274.0 m/s2?",
-  "split": "dev"
+  "split": "calibration"
 }

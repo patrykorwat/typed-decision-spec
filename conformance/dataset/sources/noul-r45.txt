@@ -1,0 +1,19 @@
+Source: https://www.rfc-editor.org/rfc/rfc791.html
+Retrieved: 2026-11-30
+License: IETF Trust Legal Provisions (unlimited distribution)
+---
+RFC 791 - Internet Protocol (September 1981) excerpt:
+
+The Type of Service is used to indicate the quality of the service
+desired. The type of service is an abstract or generalized set of
+parameters which characterize the service choices provided in the
+networks that make up the internet. This type of service indication
+is to be used by gateways to select the actual transmission parameters
+for a particular network, the network to be used for the next hop, or
+the next gateway when routing an internet datagram.
+
+The Time to Live is an indication of an upper bound on the lifetime of
+an internet datagram. It is set by the sender of the datagram and
+reduced at the points along the route where it is processed. If the
+time to live reaches zero before the internet datagram reaches its
+destination, the internet datagram is destroyed.

@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r122",
+  "cluster_id": "noul-cluster-r41",
+  "excerpt_path": "sources/noul-r41.txt",
+  "excerpt_sha256": "61170a8de8e69a81ad7dbdf1d29c7a3d23b1d5d1cfd9b8d3a621db5ffe842933",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is the mass of Uranus listed as 68.811 x 10^24 kg?",
+  "split": "test"
+}

@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "According to the excerpt, is the escape velocity of the Sun listed as 55.2 km/s?",
-  "split": "dev"
+  "split": "calibration"
 }

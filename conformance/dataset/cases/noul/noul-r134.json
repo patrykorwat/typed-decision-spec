@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r134",
+  "cluster_id": "noul-cluster-r45",
+  "excerpt_path": "sources/noul-r45.txt",
+  "excerpt_sha256": "9e3770357a6673c14d53b4bc8a0671df0b2260cc9e1056d1b3cbe426b7517634",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc791.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is the Time to Live increased at the points along the route where the datagram is processed?",
+  "split": "dev"
+}

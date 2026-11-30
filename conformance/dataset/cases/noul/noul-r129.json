@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r129",
+  "cluster_id": "noul-cluster-r43",
+  "excerpt_path": "sources/noul-r43.txt",
+  "excerpt_sha256": "1d63f676bfcb2a6119a0c08b73e174d6718cb1d2d2780ce78bd0f90fbe31e617",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.weather.gov/safety/ripcurrent"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does the NWS endorse the non-federal sites listed on the page?",
+  "split": "dev"
+}

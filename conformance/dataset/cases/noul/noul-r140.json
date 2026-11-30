@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r140",
+  "cluster_id": "noul-cluster-r47",
+  "excerpt_path": "sources/noul-r47.txt",
+  "excerpt_sha256": "b6f5cc92f68ceae6aa7f082be26428cf1233bfd1a3476259efa349f5c977c930",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/state-pension"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does a man born before 1945 usually need 11 qualifying years?",
+  "split": "calibration"
+}

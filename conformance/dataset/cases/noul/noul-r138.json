@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r138",
+  "cluster_id": "noul-cluster-r46",
+  "excerpt_path": "sources/noul-r46.txt",
+  "excerpt_sha256": "c2b3b251e68628826dfa1a7c96f951f5ecf96d7d18770df941b66710462b1400",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc2328.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is the AllDRouters multicast address assigned the value 224.0.0.5?",
+  "split": "dev"
+}

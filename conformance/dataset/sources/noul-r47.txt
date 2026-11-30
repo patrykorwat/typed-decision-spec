@@ -1,0 +1,9 @@
+Source: https://www.gov.uk/state-pension
+Retrieved: 2026-11-30
+License: Open Government Licence v3.0 (attribution required)
+---
+The basic State Pension: Who gets the basic State Pension - Everyone eligible for the basic State Pension has now reached State Pension age. To get it you need to have enough National Insurance qualifying years. You also need to be either a: man born before 6 April 1951, woman born before 6 April 1953. If you were born on or after these dates, you'll claim the new State Pension instead.
+
+Number of qualifying years you need: If you're a man you usually need: 1 qualifying year if you were born between 1945 and 1951, 11 qualifying years if you were born before 1945. If you're a woman you usually need: 1 qualifying year if you were born between 1950 and 1953, 10 qualifying years if were born before 1950.
+
+You might be able to inherit State Pension from your spouse or civil partner if either: you're not eligible for the basic State Pension, your basic State Pension is less than £184.90 per week.

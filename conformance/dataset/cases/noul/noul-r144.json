@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r144",
+  "cluster_id": "noul-cluster-r48",
+  "excerpt_path": "sources/noul-r48.txt",
+  "excerpt_sha256": "02a749621b9b7fc5e0dc3e9b682af546e8300e80bc90ca1059a0da42804a96d3",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/vehicle-tax"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, in Northern Ireland do you need to take only the payment for your vehicle tax to a Post Office?",
+  "split": "dev"
+}

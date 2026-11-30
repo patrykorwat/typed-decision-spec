@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r130",
+  "cluster_id": "noul-cluster-r44",
+  "excerpt_path": "sources/noul-r44.txt",
+  "excerpt_sha256": "7a1d8da2f8bd9dfb795597ef8c1f51f92267a34108c633ea2f2bdd298bf8bc74",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.ready.gov/winter"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, are Winter Storm Warnings usually issued 12 to 24 hours before the event is expected to begin?",
+  "split": "dev"
+}

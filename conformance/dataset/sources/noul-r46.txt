@@ -1,0 +1,19 @@
+Source: https://www.rfc-editor.org/rfc/rfc2328.html
+Retrieved: 2026-11-30
+License: IETF Trust Legal Provisions (unlimited distribution)
+---
+RFC 2328 - OSPF Version 2 (April 1998) excerpt:
+
+Router ID
+   A 32-bit number assigned to each router running the OSPF
+   protocol. This number uniquely identifies the router within
+   an Autonomous System.
+
+AllDRouters
+   This multicast address has been assigned the value
+   224.0.0.6. Both the Designated Router and Backup Designated
+   Router must be prepared to receive packets destined to this
+   address.
+
+o OSPF is IP protocol number 89. This number has been registered
+  with the Network Information Center.
