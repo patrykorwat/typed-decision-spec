@@ -61,6 +61,7 @@ SOURCES_DIR = HERE / "sources"
 TABLE_PATH = HERE / "mapping_table.json"
 MANIFEST_PATH = HERE / "manifest.json"
 REVIEW_LOG_PATH = HERE / "review_log_m3.json"
+L2_SAMPLE_PATH = HERE / "labeler2" / "sample_r2_m3_c.json"
 SPLITS = ("dev", "calibration", "test")
 TYPES = ("act", "tool", "noul")
 
@@ -597,6 +598,33 @@ def check_9_review_log(manifest: dict, cases: dict, table: dict) -> list:
     return fails
 
 
+def check_10_labeler2_sample(manifest: dict, cases: dict,
+                             table: dict) -> list:
+    """M3-c sample check (#54, D-M3-3): the committed Labeler-2 sample
+    file exists, is EXACTLY the deterministic seeded draw over the pinned
+    corpus (same units, per (type, split)), and meets both readings of
+    the Amendment-4 floor (per-type >= 10% of the type's corpus, corpus-
+    wide >= 10% and >= 65 overall, every type >= 15 with its TEST split
+    alone >= 15). Sample drift is a loud failure regardless of
+    freeze_state: the run artifacts reference these unit ids."""
+    del manifest, table  # corpus-only check; signature mirrors run_all
+    import select_labeler2_sample as sel
+    if not L2_SAMPLE_PATH.exists():
+        return ["check10: Labeler-2 sample file missing "
+                f"({L2_SAMPLE_PATH.name})"]
+    drifts = sel.verify_committed(L2_SAMPLE_PATH)
+    fails = [f"check10: {d}" for d in drifts]
+    # floors toothed directly against the corpus, independent of the
+    # committed file (a corpus change can put a valid draw under-floor)
+    cells = sel.ids_by_cell(cases)
+    corpus_counts = {(q, s): len(cells[(q, s)])
+                     for q in sel.QTYPES for s in sel.SPLITS}
+    want = sel.select_l2_sample(cases)
+    floor_fails = sel.sample_floors(want, corpus_counts)
+    fails += [f"check10: {f}" for f in floor_fails]
+    return fails
+
+
 def run_all(manifest: dict | None = None, cases: dict | None = None,
             table: dict | None = None) -> list:
     """Aggregate failures from every applicable check."""
@@ -613,6 +641,7 @@ def run_all(manifest: dict | None = None, cases: dict | None = None,
     fails += check_7_balance(manifest, cases)
     fails += check_8_family_exclusion(manifest)
     fails += check_9_review_log(manifest, cases, table)
+    fails += check_10_labeler2_sample(manifest, cases, table)
     return fails
 
 

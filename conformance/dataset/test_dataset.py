@@ -41,6 +41,7 @@ def _dataset_copy() -> Path:
     tmp = Path(tempfile.mkdtemp(prefix="tds-dataset-"))
     for name in ("cases", "sources", "specs"):
         shutil.copytree(HERE / name, tmp / name)
+    shutil.copytree(HERE / "labeler2", tmp / "labeler2")
     for name in ("manifest.json", "mapping_table.json", "schema.json",
                  "review_log_m3.json"):
         shutil.copy(HERE / name, tmp / name)
@@ -58,7 +59,7 @@ def _run_checks_on(tmp: Path) -> list:
             cases[case["case_id"]] = case
     old = (checks.HERE, checks.CASES_DIR, checks.SPECS_DIR,
            checks.SOURCES_DIR, checks.TABLE_PATH, checks.MANIFEST_PATH,
-           checks.REVIEW_LOG_PATH)
+           checks.REVIEW_LOG_PATH, checks.L2_SAMPLE_PATH)
     checks.HERE = tmp
     checks.CASES_DIR = tmp / "cases"
     checks.SPECS_DIR = tmp / "specs"
@@ -66,12 +67,13 @@ def _run_checks_on(tmp: Path) -> list:
     checks.TABLE_PATH = tmp / "mapping_table.json"
     checks.MANIFEST_PATH = tmp / "manifest.json"
     checks.REVIEW_LOG_PATH = tmp / "review_log_m3.json"
+    checks.L2_SAMPLE_PATH = tmp / "labeler2" / "sample_r2_m3_c.json"
     try:
         return checks.run_all(manifest, cases, table)
     finally:
         (checks.HERE, checks.CASES_DIR, checks.SPECS_DIR,
          checks.SOURCES_DIR, checks.TABLE_PATH, checks.MANIFEST_PATH,
-         checks.REVIEW_LOG_PATH) = old
+         checks.REVIEW_LOG_PATH, checks.L2_SAMPLE_PATH) = old
 
 
 def _review_log_copy(tmp: Path) -> list:
@@ -562,6 +564,109 @@ def test_check9_review_log_missing_is_loud() -> None:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# --- Labeler-2 sample (check 10, #54, M3-c) ---------------------------------
+
+def test_check10_sample_deterministic() -> None:
+    """The committed Labeler-2 sample IS the fresh deterministic draw
+    (same units, per (type, split)), meets both floor readings, and the
+    CLI (fresh interpreter) reaches the same verdict twice, identical."""
+    import select_labeler2_sample as sel
+    cases = checks.load_cases()
+    want = sel.select_l2_sample(cases)
+    committed = sel.committed_sample()
+    assert committed["seed"] == sel.SAMPLE_SEED
+    assert committed["sample"] == want, "committed L2 sample drifted"
+    assert sel.verify_committed() == []
+    # corpus-shape sanity the quotas are sized against (R2-D5 targets)
+    counts = {}
+    for (qtype, split), ids in sel.ids_by_cell(cases).items():
+        counts[(qtype, split)] = len(ids)
+    assert counts == {
+        ("act", "dev"): 15, ("act", "calibration"): 60, ("act", "test"): 100,
+        ("tool", "dev"): 15, ("tool", "calibration"): 60, ("tool", "test"): 100,
+        ("noul", "dev"): 20, ("noul", "calibration"): 80, ("noul", "test"): 200,
+    }, counts
+    outs = []
+    for _ in range(2):
+        proc = subprocess.run(
+            [sys.executable, str(HERE / "select_labeler2_sample.py"),
+             "--check"], capture_output=True, text=True)
+        assert proc.returncode == 0, proc.stderr
+        outs.append(proc.stdout)
+    assert outs[0] == outs[1], "selection script output not deterministic"
+
+
+def test_check10_floors_both_readings() -> None:
+    """The floor helper rejects each reading independently (toothed on
+    synthetic samples): per-type total, test-split floor, per-type 10%,
+    corpus-wide 10%, overall >= 65."""
+    import select_labeler2_sample as sel
+    corpus = {(q, s): {"act": {"dev": 15, "calibration": 60, "test": 100},
+                       "tool": {"dev": 15, "calibration": 60, "test": 100},
+                       "noul": {"dev": 20, "calibration": 80, "test": 200}}
+              [q][s] for q in sel.QTYPES for s in sel.SPLITS}
+
+    def sample_for(per_cell):
+        return {q: {s: [f"{q}-x{i}" for i in range(per_cell[q][s])]
+                    for s in sel.SPLITS} for q in sel.QTYPES}
+
+    # the real quotas pass both readings
+    ok = sample_for(sel.L2_QUOTAS)
+    assert sel.sample_floors(ok, corpus) == []
+    # noul quota at test 14: per-type total 29 >= 15, but test floor trips
+    # AND the noul 10% per-type reading (29 < 30) trips
+    thin = sample_for(sel.L2_QUOTAS)
+    thin["noul"]["test"] = thin["noul"]["test"][:14]
+    fails = sel.sample_floors(thin, corpus)
+    assert any("noul: test-split sample 14 < floor 15" in f for f in fails)
+    assert any("noul: sample 29/300 under the 10% per-type floor" in f
+               for f in fails)
+    # act cut to one per cell: total 3 < 15 AND act 3/175 under 10%
+    thin2 = sample_for(sel.L2_QUOTAS)
+    thin2["act"] = {s: v[:1] for s, v in thin2["act"].items()}
+    fails2 = sel.sample_floors(thin2, corpus)
+    assert any("act: sample 3 < per-type floor 15" in f for f in fails2)
+    assert any("act: sample 3/175 under the 10% per-type floor" in f
+               for f in fails2)
+    # overall corpus-wide reading: shrink every cell but keep the shape
+    thin3 = {q: {s: v[:1] for s, v in thin3_.items()}
+             for q, thin3_ in sample_for(sel.L2_QUOTAS).items()}
+    fails3 = sel.sample_floors(thin3, corpus)
+    assert any("overall sample 9 < floor 65" in f for f in fails3)
+    assert any("overall sample 9/650 under the 10% corpus-wide floor" in f
+               for f in fails3)
+
+
+def test_tooth_check10_sample_drift() -> None:
+    """Swapping one sampled case for an unsampled one (same cell) breaks
+    check 10 loudly."""
+    import select_labeler2_sample as sel
+
+    def mutate(tmp: Path) -> None:
+        p = tmp / "labeler2" / "sample_r2_m3_c.json"
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        cases = checks.load_cases()
+        cells = sel.ids_by_cell(cases)
+        sampled = {cid for q in doc["sample"].values()
+                   for ids in q.values() for cid in ids}
+        swap_in = next(cid for (qtype, split), ids in cells.items()
+                       if qtype == "act" and split == "test"
+                       for cid in ids if cid not in sampled)
+        doc["sample"]["act"]["test"][0] = swap_in
+        p.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    _tampered_fails(mutate, "check10")
+
+
+def test_tooth_check10_sample_file_missing() -> None:
+    tmp = _dataset_copy()
+    try:
+        (tmp / "labeler2" / "sample_r2_m3_c.json").unlink()
+        fails = _run_checks_on(tmp)
+        assert any("sample file missing" in f for f in fails), fails
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 # --- labeler unit behavior --------------------------------------------------
 
 def _act_case(exacts, gold_pos=0):
@@ -707,6 +812,10 @@ _ALL_TESTS = [
     test_tooth_check9_freeze_gate_blocked_by_pending,
     test_check9_freeze_gate_opens_when_review_complete,
     test_check9_review_log_missing_is_loud,
+    test_check10_sample_deterministic,
+    test_check10_floors_both_readings,
+    test_tooth_check10_sample_drift,
+    test_tooth_check10_sample_file_missing,
     test_labeler_exact_arithmetic_and_tie_break,
     test_labeler_rejects_float_bool_and_scale,
     test_labeler_tool_table_semantics,

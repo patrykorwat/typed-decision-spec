@@ -824,6 +824,26 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.28** (2026-11-30, #54 — R2 M3-c step 1: Labeler-2 sample, Python/
+  data only under the #51 Lean freeze): `conformance/dataset/
+  select_labeler2_sample.py` — the seeded, deterministic Labeler-2 sample
+  selection script (rank by sha256 of `seed|case_id` within each
+  (type, split) cell, seed `r2-m3-l2-sample-1`, quotas act 15/5/3,
+  tool 15/5/3, noul 15/10/5 per test/calibration/dev — 76 total), with
+  the committed sample as data (`conformance/dataset/labeler2/
+  sample_r2_m3_c.json`, unit ids only). The floor helper asserts BOTH
+  readings of the Amendment-4 10% floor in integer arithmetic (per type
+  ≥ 10% of the type's corpus — noul exactly 30/300 — and corpus-wide
+  ≥ 10% and ≥ 65 overall) plus every type ≥ 15 with its TEST split alone
+  ≥ 15. New **check 10** in the dataset checks (D-M3-3): the committed
+  sample must be EXACTLY the deterministic draw over the pinned corpus
+  (loud failure on drift regardless of freeze_state — run artifacts
+  reference these unit ids) and the floors are re-asserted against the
+  corpus. 4 new suite tests (determinism incl. fresh-interpreter CLI
+  twice, both floor readings toothed directly, sample-drift tooth,
+  missing-file loud failure); dataset tests 40 → 44. The Labeler-2
+  environment checkpoint and run are subsequent steps of #54.
+
 * **v2.27** (2026-11-30, #53 — R2 M3-b part 1: review-log tooling +
   mechanical coverage check, Python/data only under the #51 Lean freeze):
   `conformance/dataset/review_log_m3.json` — the M3 human content-review
@@ -1777,3 +1797,8 @@ longer holds fails the build loudly instead of silently drifting.
   deterministic noul review-sample selection script (#53, v2.27); the
   suite re-derives the sample and fails on any drift from the
   committed log
+* `conformance/dataset/labeler2/sample_r2_m3_c.json` +
+  `conformance/dataset/select_labeler2_sample.py` — the committed
+  Labeler-2 sample (76 unit ids; #54, v2.28) and its deterministic
+  seeded selection script; check 10 re-derives the draw and asserts
+  both readings of the Amendment-4 10% floor

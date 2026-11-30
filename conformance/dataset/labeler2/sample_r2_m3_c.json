@@ -1,0 +1,124 @@
+{
+  "seed": "r2-m3-l2-sample-1",
+  "algorithm_version": "l2-rank-by-hash-v1",
+  "purpose": "D-M3-3 Labeler-2 sample (issue #54); unit ids only — no labels, no run outputs",
+  "quotas": {
+    "act": {
+      "test": 15,
+      "calibration": 5,
+      "dev": 3
+    },
+    "tool": {
+      "test": 15,
+      "calibration": 5,
+      "dev": 3
+    },
+    "noul": {
+      "test": 15,
+      "calibration": 10,
+      "dev": 5
+    }
+  },
+  "sample": {
+    "act": {
+      "dev": [
+        "act-r011",
+        "act-r118",
+        "act-r126"
+      ],
+      "calibration": [
+        "act-r073",
+        "act-r076",
+        "act-r080",
+        "act-r083",
+        "act-s008"
+      ],
+      "test": [
+        "act-r004",
+        "act-r015",
+        "act-r019",
+        "act-r021",
+        "act-r038",
+        "act-r066",
+        "act-r085",
+        "act-r110",
+        "act-r112",
+        "act-r115",
+        "act-r142",
+        "act-r144",
+        "act-r150",
+        "act-r153",
+        "act-s002"
+      ]
+    },
+    "noul": {
+      "dev": [
+        "noul-r022",
+        "noul-r024",
+        "noul-r145",
+        "noul-r183",
+        "noul-r261"
+      ],
+      "calibration": [
+        "noul-r034",
+        "noul-r047",
+        "noul-r065",
+        "noul-r080",
+        "noul-r130",
+        "noul-r136",
+        "noul-r142",
+        "noul-r143",
+        "noul-r172",
+        "noul-r216"
+      ],
+      "test": [
+        "noul-r009",
+        "noul-r073",
+        "noul-r088",
+        "noul-r139",
+        "noul-r140",
+        "noul-r171",
+        "noul-r175",
+        "noul-r180",
+        "noul-r228",
+        "noul-r231",
+        "noul-r256",
+        "noul-r269",
+        "noul-s005",
+        "noul-s008",
+        "noul-s012"
+      ]
+    },
+    "tool": {
+      "dev": [
+        "tool-r099",
+        "tool-r101",
+        "tool-r124"
+      ],
+      "calibration": [
+        "tool-r002",
+        "tool-r030",
+        "tool-r096",
+        "tool-r111",
+        "tool-r130"
+      ],
+      "test": [
+        "tool-r015",
+        "tool-r040",
+        "tool-r049",
+        "tool-r059",
+        "tool-r069",
+        "tool-r073",
+        "tool-r079",
+        "tool-r089",
+        "tool-r107",
+        "tool-r133",
+        "tool-r139",
+        "tool-r152",
+        "tool-r153",
+        "tool-r165",
+        "tool-s003"
+      ]
+    }
+  }
+}
