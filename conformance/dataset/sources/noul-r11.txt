@@ -1,0 +1,11 @@
+Source: https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html
+Retrieved: 2026-11-29
+License: Public domain (U.S. Government work)
+---
+Moon Fact Sheet - Moon/Earth Comparison (bulk parameters, excerpt of table rows):
+
+|                              | Moon    | Earth   | Ratio (Moon/Earth) |
+| Mass (10 24 kg)              | 0.07346 | 5.9724  | 0.0123             |
+| Surface gravity (m/s 2)      | 1.62    | 9.80    | 0.165              |
+| Escape velocity (km/s)       | 2.38    | 11.2    | 0.213              |
+| Solar irradiance (W/m 2)     | 1361.0  | 1361.0  | 1.000              |

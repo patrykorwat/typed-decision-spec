@@ -1,0 +1,11 @@
+Source: https://www.rfc-editor.org/rfc/rfc2119.html
+Retrieved: 2026-11-29
+License: IETF Trust Legal Provisions (unlimited distribution)
+---
+RFC 2119 - Key words for use in RFCs to Indicate Requirement Levels (March 1997), definitions excerpt:
+
+3. SHOULD - This word, or the adjective "RECOMMENDED", mean that there may exist valid reasons in particular circumstances to ignore a particular item, but the full implications must be understood and carefully weighed before choosing a different course.
+
+4. SHOULD NOT - This phrase, or the phrase "NOT RECOMMENDED" mean that there may exist valid reasons in particular circumstances when the particular behavior is acceptable or even useful, but the full implications should be understood and the case carefully weighed before implementing any behavior described with this label.
+
+5. MAY - This word, or the adjective "OPTIONAL", mean that an item is truly optional. One vendor may choose to include the item because a particular marketplace requires it or because the vendor feels that it enhances the product while another vendor may omit the same item.

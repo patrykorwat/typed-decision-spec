@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r025",
+  "cluster_id": "noul-cluster-r09",
+  "excerpt_path": "sources/noul-r09.txt",
+  "excerpt_sha256": "bab0af45d9f0aedf3403eee990d38e4e1d9eb05732c47a1466b34d0a97d9fc08",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.archives.gov/founding-docs/bill-of-rights-transcript"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, may a Soldier, in time of peace, be quartered in any house without the consent of the Owner?",
+  "split": "test"
+}

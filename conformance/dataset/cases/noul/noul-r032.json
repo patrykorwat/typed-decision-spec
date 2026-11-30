@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r032",
+  "cluster_id": "noul-cluster-r11",
+  "excerpt_path": "sources/noul-r11.txt",
+  "excerpt_sha256": "46128d1f4dfcd6f0edd841591df513ed43b2928f7bb3f80325f582563b79ab6e",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+  },
+  "qtype": "noul",
+  "question": "Does the excerpt list the Moon's surface gravity as greater than 2 m/s2?",
+  "split": "calibration"
+}

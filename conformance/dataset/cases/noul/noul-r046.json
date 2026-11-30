@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r046",
+  "cluster_id": "noul-cluster-r16",
+  "excerpt_path": "sources/noul-r16.txt",
+  "excerpt_sha256": "dbd8e08130ad9c456bf0c40db9a6703a279be75d0ab93eeab1ffbba4d877ce8c",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://science.nasa.gov/moon/facts/"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is the Moon an average of 384,400 kilometers away from Earth?",
+  "split": "dev"
+}

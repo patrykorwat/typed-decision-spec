@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r039",
+  "cluster_id": "noul-cluster-r13",
+  "excerpt_path": "sources/noul-r13.txt",
+  "excerpt_sha256": "18f64f4ccec29019805016a62f0c3489406ee2a8146f045d0635c5f5706161a5",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "IETF Trust Legal Provisions (unlimited distribution)",
+    "source_ref": "https://www.rfc-editor.org/rfc/rfc2119.html"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, does 'MAY' mean that an item is mandatory?",
+  "split": "test"
+}

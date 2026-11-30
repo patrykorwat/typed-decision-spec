@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r028",
+  "cluster_id": "noul-cluster-r10",
+  "excerpt_path": "sources/noul-r10.txt",
+  "excerpt_sha256": "0ae7035a6d843409333b598fc798a9f4a25fb5d2cbe37b7173e444b34caa4286",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "https://www.weather.gov/safety/heat-index"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, if the air temperature is 96°F and the relative humidity is 65%, is the heat index 121°F?",
+  "split": "calibration"
+}

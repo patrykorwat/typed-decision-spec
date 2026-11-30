@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r035",
+  "cluster_id": "noul-cluster-r12",
+  "excerpt_path": "sources/noul-r12.txt",
+  "excerpt_sha256": "f720b4b14cd6f98de58614da87ba9441e3d4221fd3c0f117ce0eaf6c0ecb6fc1",
+  "gold": "YES",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/national-minimum-wage-rates"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is an apprentice aged 22 in the first year of their apprenticeship entitled to the apprentice rate?",
+  "split": "dev"
+}

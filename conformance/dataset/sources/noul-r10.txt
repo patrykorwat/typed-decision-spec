@@ -1,0 +1,9 @@
+Source: https://www.weather.gov/safety/heat-index
+Retrieved: 2026-11-29
+License: Public domain (U.S. Government work)
+---
+Heat Index
+
+The Heat Index is a measure of how hot it really feels when relative humidity is factored in with the actual air temperature. To find the Heat Index temperature, look at the Heat Index Chart above or check our Heat Index Calculator. As an example, if the air temperature is 96°F and the relative humidity is 65%, the heat index--how hot it feels--is 121°F. The red area without numbers indicates extreme danger.
+
+Since heat index values were devised for shady, light wind conditions, exposure to full sunshine can increase heat index values by up to 15°F. Also, strong winds, particularly with very hot, dry air, can be extremely hazardous.

@@ -16,5 +16,5 @@
   },
   "qtype": "noul",
   "question": "Does the excerpt's leap-year subroutine require a 4 digit year?",
-  "split": "calibration"
+  "split": "dev"
 }

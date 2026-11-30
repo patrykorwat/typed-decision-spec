@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r042",
+  "cluster_id": "noul-cluster-r14",
+  "excerpt_path": "sources/noul-r14.txt",
+  "excerpt_sha256": "c33084739df753c68ba872ab918494eb8081a04ad6c098e027f6a1fb70d7c715",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/voting-in-the-uk"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is photo ID required when voting in person in every election in England, Scotland and Wales?",
+  "split": "test"
+}

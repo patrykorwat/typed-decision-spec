@@ -1,0 +1,20 @@
+{
+  "case_id": "noul-r036",
+  "cluster_id": "noul-cluster-r12",
+  "excerpt_path": "sources/noul-r12.txt",
+  "excerpt_sha256": "f720b4b14cd6f98de58614da87ba9441e3d4221fd3c0f117ce0eaf6c0ecb6fc1",
+  "gold": "NO",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-29",
+      "identity": "agent:glm",
+      "procedure": "construction:excerpt-entailment"
+    },
+    "source_kind": "archived-excerpt",
+    "source_license": "Open Government Licence v3.0 (attribution required)",
+    "source_ref": "https://www.gov.uk/national-minimum-wage-rates"
+  },
+  "qtype": "noul",
+  "question": "According to the excerpt, is the April 2027 minimum wage rate for workers aged 18 to 20 £10.85 per hour?",
+  "split": "dev"
+}
