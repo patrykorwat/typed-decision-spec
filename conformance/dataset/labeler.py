@@ -315,6 +315,44 @@ TOOL_RULE_TABLE = {
         "pass_no_bill_of_attainder",
     ("tool-spec-habeas-attainder", "state-retroactive-law-proposed"):
         "pass_no_ex_post_facto_law",
+    # Real sourced procedure specs (R2 M2 batch 18): derived from verbatim
+    # public-domain excerpts embedded in the spec files under specs/.
+    ("tool-spec-militia-organization", "state-insurrection-or-invasion"):
+        "provide_for_calling_forth_militia",
+    ("tool-spec-militia-organization", "state-militia-organization-needed"):
+        "provide_for_organizing_arming_disciplining_militia",
+    ("tool-spec-militia-organization", "state-officer-appointment-reserved"):
+        "reserve_officer_appointments_to_states",
+    ("tool-spec-district-necessary-proper", "state-seat-of-government-question"):
+        "exercise_exclusive_legislation_over_district",
+    ("tool-spec-district-necessary-proper", "state-purchased-place-erection"):
+        "exercise_like_authority_over_purchased_places",
+    ("tool-spec-district-necessary-proper", "state-implied-powers-question"):
+        "make_all_laws_necessary_and_proper",
+    ("tool-spec-capitation-exports-preference", "state-capitation-tax-proposed"):
+        "lay_capitation_only_in_proportion_to_census",
+    ("tool-spec-capitation-exports-preference", "state-export-duty-proposed"):
+        "lay_no_tax_or_duty_on_exports",
+    ("tool-spec-capitation-exports-preference", "state-port-preference-question"):
+        "give_no_port_preference_in_commerce_regulation",
+    ("tool-spec-appropriations-titles", "state-treasury-drawal-pending"):
+        "draw_money_only_by_appropriation",
+    ("tool-spec-appropriations-titles", "state-expenditure-account-question"):
+        "publish_statement_of_receipts_and_expenditures",
+    ("tool-spec-appropriations-titles", "state-foreign-gift-offered"):
+        "accept_no_foreign_present_without_consent",
+    ("tool-spec-state-treaties-coinage", "state-state-treaty-proposed"):
+        "no_state_treaty_alliance_or_confederation",
+    ("tool-spec-state-treaties-coinage", "state-state-coinage-proposal"):
+        "no_state_coin_money_or_bills_of_credit",
+    ("tool-spec-state-treaties-coinage", "state-contract-impairment-proposed"):
+        "no_law_impairing_obligation_of_contracts",
+    ("tool-spec-state-tonnage-compacts", "state-import-duty-without-consent"):
+        "lay_no_imposts_or_duties_without_congress_consent",
+    ("tool-spec-state-tonnage-compacts", "state-tonnage-duty-question"):
+        "no_duty_of_tonnage_without_congress_consent",
+    ("tool-spec-state-tonnage-compacts", "state-interstate-compact-proposed"):
+        "no_agreement_or_compact_without_congress_consent",
 }
 
 

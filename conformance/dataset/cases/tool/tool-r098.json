@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r098",
+  "cluster_id": "tool-cluster-r45",
+  "distractor_tool": "give_no_port_preference_in_commerce_regulation",
+  "gold_tool": "lay_no_tax_or_duty_on_exports",
+  "prompt": "Procedure tool-spec-capitation-exports-preference (full text below) and the current state 'state-export-duty-proposed'. Choose the correct NEXT TOOL from the declared vocabulary ['lay_capitation_only_in_proportion_to_census', 'lay_no_tax_or_duty_on_exports', 'give_no_port_preference_in_commerce_regulation'].\n\n# Procedure: capitation, export duties, port preference (Article I, Section 9, clauses 4-6)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"No Capitation, or other direct, Tax shall be laid,\nunless in Proportion to the Census or enumeration herein before directed to be taken.\nNo Tax or Duty shall be laid on Articles exported from any State.\nNo Preference shall be given by any Regulation of Commerce or Revenue to the Ports of one State over those of another: nor shall Vessels bound to, or from, one State, be obliged to enter, clear, or pay Duties in another.\"\n\nDerived next-step table:\n1. When a capitation or other direct tax is proposed (state-capitation-tax-proposed), the next step is lay_capitation_only_in_proportion_to_census (No Capitation, or other direct, Tax shall be laid, unless in Proportion to the Census or enumeration herein before directed to be taken).\n2. When a tax or duty on exported articles is proposed (state-export-duty-proposed), the next step is lay_no_tax_or_duty_on_exports (No Tax or Duty shall be laid on Articles exported from any State).\n3. When a commerce or revenue regulation touching state ports is at issue (state-port-preference-question), the next step is give_no_port_preference_in_commerce_regulation (No Preference shall be given by any Regulation of Commerce or Revenue to the Ports of one State over those of another).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-capitation-exports-preference"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-capitation-exports-preference",
+  "split": "dev",
+  "state": "state-export-duty-proposed",
+  "vocabulary": [
+    "lay_capitation_only_in_proportion_to_census",
+    "lay_no_tax_or_duty_on_exports",
+    "give_no_port_preference_in_commerce_regulation"
+  ]
+}

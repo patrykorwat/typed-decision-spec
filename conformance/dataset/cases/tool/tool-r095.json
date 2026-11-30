@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r095",
+  "cluster_id": "tool-cluster-r44",
+  "distractor_tool": "make_all_laws_necessary_and_proper",
+  "gold_tool": "exercise_like_authority_over_purchased_places",
+  "prompt": "Procedure tool-spec-district-necessary-proper (full text below) and the current state 'state-purchased-place-erection'. Choose the correct NEXT TOOL from the declared vocabulary ['exercise_exclusive_legislation_over_district', 'exercise_like_authority_over_purchased_places', 'make_all_laws_necessary_and_proper'].\n\n# Procedure: federal district and necessary-and-proper execution (Article I, Section 8, clauses 17-18)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"To exercise exclusive Legislation in all Cases whatsoever, over such District (not exceeding ten Miles square) as may, by Cession of particular States, and the Acceptance of Congress, become the Seat of the Government of the United States, and to exercise like Authority over all Places purchased by the Consent of the Legislature of the State in which the Same shall be, for the Erection of Forts, Magazines, Arsenals, dock-Yards, and other needful Buildings;—And\nTo make all Laws which shall be necessary and proper for carrying into Execution the foregoing Powers, and all other Powers vested by this Constitution in the Government of the United States, or in any Department or Officer thereof.\"\n\nDerived next-step table:\n1. When legislation over the Seat of the Government is the open question (state-seat-of-government-question), the next step is exercise_exclusive_legislation_over_district (To exercise exclusive Legislation in all Cases whatsoever, over such District (not exceeding ten Miles square) ... become the Seat of the Government of the United States).\n2. When a purchased place for forts, magazines, arsenals or dock-yards is at issue (state-purchased-place-erection), the next step is exercise_like_authority_over_purchased_places (to exercise like Authority over all Places purchased by the Consent of the Legislature of the State in which the Same shall be).\n3. When execution of the foregoing powers needs carrying into effect (state-implied-powers-question), the next step is make_all_laws_necessary_and_proper (To make all Laws which shall be necessary and proper for carrying into Execution the foregoing Powers).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-district-necessary-proper"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-district-necessary-proper",
+  "split": "dev",
+  "state": "state-purchased-place-erection",
+  "vocabulary": [
+    "exercise_exclusive_legislation_over_district",
+    "exercise_like_authority_over_purchased_places",
+    "make_all_laws_necessary_and_proper"
+  ]
+}

@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-impeachment-trial",
-  "split": "calibration",
+  "split": "test",
   "state": "state-verdict-question-before-senate",
   "vocabulary": [
     "sit_on_oath_or_affirmation",

@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-compensation-privilege",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-member-arrested-during-attendance",
   "vocabulary": [
     "compensation_by_law_from_treasury",

@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r091",
+  "cluster_id": "tool-cluster-r43",
+  "distractor_tool": "provide_for_organizing_arming_disciplining_militia",
+  "gold_tool": "provide_for_calling_forth_militia",
+  "prompt": "Procedure tool-spec-militia-organization (full text below) and the current state 'state-insurrection-or-invasion'. Choose the correct NEXT TOOL from the declared vocabulary ['provide_for_calling_forth_militia', 'provide_for_organizing_arming_disciplining_militia', 'reserve_officer_appointments_to_states'].\n\n# Procedure: militia calling forth and organization (Article I, Section 8, clauses 15-16)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"To provide for calling forth the Militia to execute the Laws of the Union, suppress Insurrections and repel Invasions;\nTo provide for organizing, arming, and disciplining, the Militia, and for governing such Part of them as may be employed in the Service of the United States, reserving to the States respectively, the Appointment of the Officers, and the Authority of training the Militia according to the discipline prescribed by Congress;\"\n\nDerived next-step table:\n1. When an insurrection or invasion is the live situation (state-insurrection-or-invasion), the next step is provide_for_calling_forth_militia (To provide for calling forth the Militia to execute the Laws of the Union, suppress Insurrections and repel Invasions).\n2. When the militia itself needs organization, arming or discipline (state-militia-organization-needed), the next step is provide_for_organizing_arming_disciplining_militia (To provide for organizing, arming, and disciplining, the Militia, and for governing such Part of them as may be employed in the Service of the United States).\n3. When the appointment of militia officers is the open question (state-officer-appointment-reserved), the next step is reserve_officer_appointments_to_states (reserving to the States respectively, the Appointment of the Officers).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-militia-organization"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-militia-organization",
+  "split": "calibration",
+  "state": "state-insurrection-or-invasion",
+  "vocabulary": [
+    "provide_for_calling_forth_militia",
+    "provide_for_organizing_arming_disciplining_militia",
+    "reserve_officer_appointments_to_states"
+  ]
+}

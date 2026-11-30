@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-expulsion",
-  "split": "dev",
+  "split": "calibration",
   "state": "state-expulsion-being-considered",
   "vocabulary": [
     "determine_rules_of_proceedings",

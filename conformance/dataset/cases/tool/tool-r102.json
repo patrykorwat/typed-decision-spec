@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r102",
+  "cluster_id": "tool-cluster-r46",
+  "distractor_tool": "draw_money_only_by_appropriation",
+  "gold_tool": "accept_no_foreign_present_without_consent",
+  "prompt": "Procedure tool-spec-appropriations-titles (full text below) and the current state 'state-foreign-gift-offered'. Choose the correct NEXT TOOL from the declared vocabulary ['draw_money_only_by_appropriation', 'publish_statement_of_receipts_and_expenditures', 'accept_no_foreign_present_without_consent'].\n\n# Procedure: treasury appropriations and foreign emoluments (Article I, Section 9, clauses 7-8)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"No Money shall be drawn from the Treasury, but in Consequence of Appropriations made by Law; and a regular Statement and Account of the Receipts and Expenditures of all public Money shall be published from time to time.\nNo Title of Nobility shall be granted by the United States: And no Person holding any Office of Profit or Trust under them, shall, without the Consent of the Congress, accept of any present, Emolument, Office, or Title, of any kind whatever, from any King, Prince, or foreign State.\"\n\nDerived next-step table:\n1. When a drawal from the Treasury is pending (state-treasury-drawal-pending), the next step is draw_money_only_by_appropriation (No Money shall be drawn from the Treasury, but in Consequence of Appropriations made by Law).\n2. When the public accounts are the open question (state-expenditure-account-question), the next step is publish_statement_of_receipts_and_expenditures (a regular Statement and Account of the Receipts and Expenditures of all public Money shall be published from time to time).\n3. When a present from a King, Prince or foreign State is offered to an office holder (state-foreign-gift-offered), the next step is accept_no_foreign_present_without_consent (no Person holding any Office of Profit or Trust under them, shall, without the Consent of the Congress, accept of any present, Emolument, Office, or Title).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-appropriations-titles"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-appropriations-titles",
+  "split": "dev",
+  "state": "state-foreign-gift-offered",
+  "vocabulary": [
+    "draw_money_only_by_appropriation",
+    "publish_statement_of_receipts_and_expenditures",
+    "accept_no_foreign_present_without_consent"
+  ]
+}

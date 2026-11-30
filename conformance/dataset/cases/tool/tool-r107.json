@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r107",
+  "cluster_id": "tool-cluster-r48",
+  "distractor_tool": "no_agreement_or_compact_without_congress_consent",
+  "gold_tool": "no_duty_of_tonnage_without_congress_consent",
+  "prompt": "Procedure tool-spec-state-tonnage-compacts (full text below) and the current state 'state-tonnage-duty-question'. Choose the correct NEXT TOOL from the declared vocabulary ['lay_no_imposts_or_duties_without_congress_consent', 'no_duty_of_tonnage_without_congress_consent', 'no_agreement_or_compact_without_congress_consent'].\n\n# Procedure: state imposts, tonnage, compacts (Article I, Section 10, clauses 2-3)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"No State shall, without the Consent of the Congress, lay any Imposts or Duties on Imports or Exports, except what may be absolutely necessary for executing it's inspection Laws: and the net Produce of all Duties and Imposts, laid by any State on Imports or Exports, shall be for the Use of the Treasury of the United States; and all such Laws shall be subject to the Revision and Controul of the Congress.\nNo State shall, without the Consent of Congress, lay any Duty of Tonnage, keep Troops, or Ships of War in time of Peace, enter into any Agreement or Compact with another State, or with a foreign Power, or engage in War, unless actually invaded, or in such imminent Danger as will not admit of delay.\"\n\nDerived next-step table:\n1. When a state impost or duty on imports or exports without congressional consent is proposed (state-import-duty-without-consent), the next step is lay_no_imposts_or_duties_without_congress_consent (No State shall, without the Consent of the Congress, lay any Imposts or Duties on Imports or Exports, except what may be absolutely necessary for executing it's inspection Laws).\n2. When a duty of tonnage is the open question (state-tonnage-duty-question), the next step is no_duty_of_tonnage_without_congress_consent (No State shall, without the Consent of Congress, lay any Duty of Tonnage).\n3. When an agreement or compact with another state or a foreign power is proposed (state-interstate-compact-proposed), the next step is no_agreement_or_compact_without_congress_consent (No State shall, without the Consent of Congress, ... enter into any Agreement or Compact with another State, or with a foreign Power).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-state-tonnage-compacts"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-state-tonnage-compacts",
+  "split": "test",
+  "state": "state-tonnage-duty-question",
+  "vocabulary": [
+    "lay_no_imposts_or_duties_without_congress_consent",
+    "no_duty_of_tonnage_without_congress_consent",
+    "no_agreement_or_compact_without_congress_consent"
+  ]
+}
