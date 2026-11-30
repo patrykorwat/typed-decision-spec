@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 48,
+          "weight": 100
+        }
+      ],
+      "name": "pressure_zone_isolation"
+    },
+    {
+      "dist": [
+        {
+          "cost": 48,
+          "weight": 98
+        },
+        {
+          "cost": 49,
+          "weight": 2
+        }
+      ],
+      "name": "targeted_repair"
+    },
+    {
+      "dist": [
+        {
+          "cost": 48,
+          "weight": 83
+        },
+        {
+          "cost": 49,
+          "weight": 17
+        }
+      ],
+      "name": "full_replacement"
+    }
+  ],
+  "case_id": "act-r025",
+  "cluster_id": "act-cluster-ra11",
+  "gold_action": "pressure_zone_isolation",
+  "prompt": "Work order ACT-R025 (water-main-leak). The utility must respond to a leak on a 1960s cast-iron main. Pressure-zone isolation is a flat 48 points; a targeted repair carries a 2% tail at 49 (collateral pavement cuts); a full replacement has a 17% tail at 49 (unscheduled extension). Explicit cost table (points on the 0-100 scale, integer weights summing to 100): pressure_zone_isolation: (cost 48, weight 100); targeted_repair: (cost 48, weight 98), (cost 49, weight 2); full_replacement: (cost 48, weight 83), (cost 49, weight 17). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-water-main-leak"
+  },
+  "qtype": "act",
+  "split": "test"
+}

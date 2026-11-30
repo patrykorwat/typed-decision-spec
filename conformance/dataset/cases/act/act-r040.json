@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 96
+        },
+        {
+          "cost": 46,
+          "weight": 4
+        }
+      ],
+      "name": "condition_based"
+    },
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 92
+        },
+        {
+          "cost": 47,
+          "weight": 8
+        }
+      ],
+      "name": "reactive_only"
+    },
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 100
+        }
+      ],
+      "name": "preventive_swap"
+    }
+  ],
+  "case_id": "act-r040",
+  "cluster_id": "act-cluster-ra17",
+  "gold_action": "preventive_swap",
+  "prompt": "Work order ACT-R040 (tower-battery). The tower operator sets a battery policy for 400 sites. A condition-based swap carries a 4% emergency-dispatch tail at 46; reactive-only replacement has an 8% tail at 47; a preventive fixed-interval swap is a flat 45. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): condition_based: (cost 45, weight 96), (cost 46, weight 4); reactive_only: (cost 45, weight 92), (cost 47, weight 8); preventive_swap: (cost 45, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-tower-battery"
+  },
+  "qtype": "act",
+  "split": "test"
+}

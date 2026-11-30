@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 25,
+          "weight": 95
+        },
+        {
+          "cost": 26,
+          "weight": 5
+        }
+      ],
+      "name": "type_iv_fluid"
+    },
+    {
+      "dist": [
+        {
+          "cost": 25,
+          "weight": 100
+        }
+      ],
+      "name": "type_i_fluid"
+    },
+    {
+      "dist": [
+        {
+          "cost": 25,
+          "weight": 97
+        },
+        {
+          "cost": 27,
+          "weight": 3
+        }
+      ],
+      "name": "hybrid_protocol"
+    }
+  ],
+  "case_id": "act-r035",
+  "cluster_id": "act-cluster-ra15",
+  "gold_action": "type_i_fluid",
+  "prompt": "Work order ACT-R035 (airport-deicing). The airport operator sets a deicing protocol for the season. Type-IV fluid carries a 5% reapplication tail at 26; plain Type-I fluid is a flat 25; the hybrid protocol has a 3% tail at 27. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): type_iv_fluid: (cost 25, weight 95), (cost 26, weight 5); type_i_fluid: (cost 25, weight 100); hybrid_protocol: (cost 25, weight 97), (cost 27, weight 3). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-airport-deicing"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

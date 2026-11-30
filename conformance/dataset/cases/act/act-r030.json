@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 60,
+          "weight": 98
+        },
+        {
+          "cost": 61,
+          "weight": 2
+        }
+      ],
+      "name": "weekend_possession"
+    },
+    {
+      "dist": [
+        {
+          "cost": 60,
+          "weight": 94
+        },
+        {
+          "cost": 61,
+          "weight": 6
+        }
+      ],
+      "name": "night_possession"
+    },
+    {
+      "dist": [
+        {
+          "cost": 60,
+          "weight": 100
+        }
+      ],
+      "name": "full_blockade"
+    }
+  ],
+  "case_id": "act-r030",
+  "cluster_id": "act-cluster-ra13",
+  "gold_action": "full_blockade",
+  "prompt": "Work order ACT-R030 (rail-possession). The operator must schedule track renewal under one possession type. A weekend possession carries a 2% overrun tail at 61; a night possession has a 6% tail at 61; a full blockade is a flat 60 with bus substitution included. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): weekend_possession: (cost 60, weight 98), (cost 61, weight 2); night_possession: (cost 60, weight 94), (cost 61, weight 6); full_blockade: (cost 60, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-rail-possession"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

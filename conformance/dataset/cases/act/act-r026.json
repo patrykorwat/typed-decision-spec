@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 58,
+          "weight": 100
+        }
+      ],
+      "name": "zone_isolation"
+    },
+    {
+      "dist": [
+        {
+          "cost": 52,
+          "weight": 100
+        }
+      ],
+      "name": "full_replacement"
+    },
+    {
+      "dist": [
+        {
+          "cost": 52,
+          "weight": 100
+        }
+      ],
+      "name": "targeted_repair"
+    }
+  ],
+  "case_id": "act-r026",
+  "cluster_id": "act-cluster-ra11",
+  "gold_action": "full_replacement",
+  "prompt": "Work order ACT-R026 (water-main-leak). A second segment survey reprices the options: full replacement and the targeted repair both settle at a flat 52, while pressure-zone isolation alone runs 58 (residual leak risk billed back). Explicit cost table (points on the 0-100 scale, integer weights summing to 100): zone_isolation: (cost 58, weight 100); full_replacement: (cost 52, weight 100); targeted_repair: (cost 52, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-water-main-leak"
+  },
+  "qtype": "act",
+  "split": "test"
+}

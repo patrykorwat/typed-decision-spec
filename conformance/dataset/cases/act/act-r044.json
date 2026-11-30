@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 70,
+          "weight": 100
+        }
+      ],
+      "name": "standby_repair_ship"
+    },
+    {
+      "dist": [
+        {
+          "cost": 70,
+          "weight": 97
+        },
+        {
+          "cost": 71,
+          "weight": 3
+        }
+      ],
+      "name": "scheduled_repair_ship"
+    },
+    {
+      "dist": [
+        {
+          "cost": 70,
+          "weight": 88
+        },
+        {
+          "cost": 72,
+          "weight": 12
+        }
+      ],
+      "name": "shared_capacity"
+    }
+  ],
+  "case_id": "act-r044",
+  "cluster_id": "act-cluster-ra19",
+  "gold_action": "standby_repair_ship",
+  "prompt": "Work order ACT-R044 (submarine-cable). The cable consortium sets a repair posture for one sea segment. A standby repair ship is a flat 70 per quarter; a scheduled repair ship carries a 3% weather-window tail at 71; shared-capacity chartering has a 12% contention tail at 72. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): standby_repair_ship: (cost 70, weight 100); scheduled_repair_ship: (cost 70, weight 97), (cost 71, weight 3); shared_capacity: (cost 70, weight 88), (cost 72, weight 12). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-submarine-cable"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

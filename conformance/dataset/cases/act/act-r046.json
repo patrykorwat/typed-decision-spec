@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 71,
+          "weight": 97
+        },
+        {
+          "cost": 72,
+          "weight": 3
+        }
+      ],
+      "name": "shared_capacity"
+    },
+    {
+      "dist": [
+        {
+          "cost": 71,
+          "weight": 91
+        },
+        {
+          "cost": 72,
+          "weight": 9
+        }
+      ],
+      "name": "standby_repair_ship"
+    },
+    {
+      "dist": [
+        {
+          "cost": 71,
+          "weight": 100
+        }
+      ],
+      "name": "scheduled_repair_ship"
+    }
+  ],
+  "case_id": "act-r046",
+  "cluster_id": "act-cluster-ra19",
+  "gold_action": "scheduled_repair_ship",
+  "prompt": "Work order ACT-R046 (submarine-cable). Consortium renegotiation for a quieter segment: shared-capacity chartering carries a 3% contention tail at 72; the standby repair ship has a 9% retention-fee tail at 72; the scheduled repair ship is a flat 71. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): shared_capacity: (cost 71, weight 97), (cost 72, weight 3); standby_repair_ship: (cost 71, weight 91), (cost 72, weight 9); scheduled_repair_ship: (cost 71, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-submarine-cable"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

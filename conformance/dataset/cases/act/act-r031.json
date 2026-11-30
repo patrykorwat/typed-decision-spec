@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 63,
+          "weight": 100
+        }
+      ],
+      "name": "night_possession"
+    },
+    {
+      "dist": [
+        {
+          "cost": 63,
+          "weight": 96
+        },
+        {
+          "cost": 64,
+          "weight": 4
+        }
+      ],
+      "name": "weekend_possession"
+    },
+    {
+      "dist": [
+        {
+          "cost": 63,
+          "weight": 92
+        },
+        {
+          "cost": 65,
+          "weight": 8
+        }
+      ],
+      "name": "full_blockade"
+    }
+  ],
+  "case_id": "act-r031",
+  "cluster_id": "act-cluster-ra13",
+  "gold_action": "night_possession",
+  "prompt": "Work order ACT-R031 (rail-possession). A shorter renewal job: the night possession is a flat 63; the weekend possession carries a 4% tail at 64 (crew premium); the full blockade has an 8% tail at 65 (extra mobilisation). Explicit cost table (points on the 0-100 scale, integer weights summing to 100): night_possession: (cost 63, weight 100); weekend_possession: (cost 63, weight 96), (cost 64, weight 4); full_blockade: (cost 63, weight 92), (cost 65, weight 8). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-rail-possession"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

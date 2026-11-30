@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 86,
+          "weight": 100
+        }
+      ],
+      "name": "targeted_refurb"
+    },
+    {
+      "dist": [
+        {
+          "cost": 83,
+          "weight": 100
+        }
+      ],
+      "name": "full_modernization"
+    },
+    {
+      "dist": [
+        {
+          "cost": 83,
+          "weight": 100
+        }
+      ],
+      "name": "controller_upgrade"
+    }
+  ],
+  "case_id": "act-r048",
+  "cluster_id": "act-cluster-ra20",
+  "gold_action": "full_modernization",
+  "prompt": "Work order ACT-R048 (elevator-modernization). A second car in the same shaft: full modernization and the controller upgrade both settle at a flat 83, while targeted refurbishment runs 86 with duplicate mobilisation. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): targeted_refurb: (cost 86, weight 100); full_modernization: (cost 83, weight 100); controller_upgrade: (cost 83, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-elevator-modernization"
+  },
+  "qtype": "act",
+  "split": "test"
+}

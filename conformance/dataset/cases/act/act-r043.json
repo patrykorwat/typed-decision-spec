@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 58,
+          "weight": 94
+        },
+        {
+          "cost": 59,
+          "weight": 6
+        }
+      ],
+      "name": "wind_machine"
+    },
+    {
+      "dist": [
+        {
+          "cost": 58,
+          "weight": 98
+        },
+        {
+          "cost": 59,
+          "weight": 2
+        }
+      ],
+      "name": "overhead_sprinklers"
+    },
+    {
+      "dist": [
+        {
+          "cost": 58,
+          "weight": 100
+        }
+      ],
+      "name": "smudge_heaters"
+    }
+  ],
+  "case_id": "act-r043",
+  "cluster_id": "act-cluster-ra18",
+  "gold_action": "smudge_heaters",
+  "prompt": "Work order ACT-R043 (orchard-frost). A colder valley block: smudge heaters are a flat 58 with fuel handling; overhead sprinklers carry a 2% re-freeze tail at 59; wind machines have a 6% fuel-price tail at 59. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): wind_machine: (cost 58, weight 94), (cost 59, weight 6); overhead_sprinklers: (cost 58, weight 98), (cost 59, weight 2); smudge_heaters: (cost 58, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-orchard-frost"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

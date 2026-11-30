@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 98
+        },
+        {
+          "cost": 34,
+          "weight": 2
+        }
+      ],
+      "name": "dual_sourcing"
+    },
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 94
+        },
+        {
+          "cost": 34,
+          "weight": 6
+        }
+      ],
+      "name": "bulk_contract"
+    },
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 100
+        }
+      ],
+      "name": "on_demand"
+    }
+  ],
+  "case_id": "act-r034",
+  "cluster_id": "act-cluster-ra14",
+  "gold_action": "on_demand",
+  "prompt": "Work order ACT-R034 (hospital-oxygen). A peak-season rider reprices the contract: on-demand supply is a flat 33; dual sourcing carries a 2% tail at 34; the bulk contract has a 6% tail at 34. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): dual_sourcing: (cost 33, weight 98), (cost 34, weight 2); bulk_contract: (cost 33, weight 94), (cost 34, weight 6); on_demand: (cost 33, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-hospital-oxygen"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

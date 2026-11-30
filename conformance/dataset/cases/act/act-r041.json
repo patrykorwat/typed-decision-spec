@@ -1,0 +1,51 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 49,
+          "weight": 100
+        }
+      ],
+      "name": "reactive_only"
+    },
+    {
+      "dist": [
+        {
+          "cost": 47,
+          "weight": 100
+        }
+      ],
+      "name": "condition_based"
+    },
+    {
+      "dist": [
+        {
+          "cost": 47,
+          "weight": 97
+        },
+        {
+          "cost": 48,
+          "weight": 3
+        }
+      ],
+      "name": "preventive_swap"
+    }
+  ],
+  "case_id": "act-r041",
+  "cluster_id": "act-cluster-ra17",
+  "gold_action": "condition_based",
+  "prompt": "Work order ACT-R041 (tower-battery). Remote monitoring changes the picture: reactive-only replacement is a flat 49; condition-based swapping is a flat 47; preventive swapping carries a 3% truck-roll tail at 48. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): reactive_only: (cost 49, weight 100); condition_based: (cost 47, weight 100); preventive_swap: (cost 47, weight 97), (cost 48, weight 3). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-tower-battery"
+  },
+  "qtype": "act",
+  "split": "test"
+}

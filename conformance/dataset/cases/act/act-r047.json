@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 80,
+          "weight": 100
+        }
+      ],
+      "name": "controller_upgrade"
+    },
+    {
+      "dist": [
+        {
+          "cost": 80,
+          "weight": 98
+        },
+        {
+          "cost": 81,
+          "weight": 2
+        }
+      ],
+      "name": "full_modernization"
+    },
+    {
+      "dist": [
+        {
+          "cost": 80,
+          "weight": 85
+        },
+        {
+          "cost": 82,
+          "weight": 15
+        }
+      ],
+      "name": "targeted_refurb"
+    }
+  ],
+  "case_id": "act-r047",
+  "cluster_id": "act-cluster-ra20",
+  "gold_action": "controller_upgrade",
+  "prompt": "Work order ACT-R047 (elevator-modernization). The building board must modernize a 1994 elevator. A controller upgrade is a flat 80; a full modernization carries a 2% scope tail at 81; a targeted refurbishment has a 15% callback tail at 82. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): controller_upgrade: (cost 80, weight 100); full_modernization: (cost 80, weight 98), (cost 81, weight 2); targeted_refurb: (cost 80, weight 85), (cost 82, weight 15). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-elevator-modernization"
+  },
+  "qtype": "act",
+  "split": "test"
+}

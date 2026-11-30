@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 36,
+          "weight": 100
+        }
+      ],
+      "name": "weekly_collection"
+    },
+    {
+      "dist": [
+        {
+          "cost": 36,
+          "weight": 100
+        }
+      ],
+      "name": "biweekly_collection"
+    },
+    {
+      "dist": [
+        {
+          "cost": 39,
+          "weight": 100
+        }
+      ],
+      "name": "pay_as_you_throw"
+    }
+  ],
+  "case_id": "act-r039",
+  "cluster_id": "act-cluster-ra16",
+  "gold_action": "weekly_collection",
+  "prompt": "Work order ACT-R039 (municipal-waste). The regional benchmark bid: weekly and biweekly collection both settle at a flat 36, while pay-as-you-throw runs 39 with bin-tagging overhead. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): weekly_collection: (cost 36, weight 100); biweekly_collection: (cost 36, weight 100); pay_as_you_throw: (cost 39, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-municipal-waste"
+  },
+  "qtype": "act",
+  "split": "test"
+}

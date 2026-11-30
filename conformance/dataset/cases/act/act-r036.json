@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 28,
+          "weight": 100
+        }
+      ],
+      "name": "type_iv_fluid"
+    },
+    {
+      "dist": [
+        {
+          "cost": 28,
+          "weight": 100
+        }
+      ],
+      "name": "type_i_fluid"
+    },
+    {
+      "dist": [
+        {
+          "cost": 31,
+          "weight": 100
+        }
+      ],
+      "name": "hybrid_protocol"
+    }
+  ],
+  "case_id": "act-r036",
+  "cluster_id": "act-cluster-ra15",
+  "gold_action": "type_iv_fluid",
+  "prompt": "Work order ACT-R036 (airport-deicing). A milder-season quote: Type-IV and Type-I fluids both settle at a flat 28 per operation, while the hybrid protocol runs 31. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): type_iv_fluid: (cost 28, weight 100); type_i_fluid: (cost 28, weight 100); hybrid_protocol: (cost 31, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-airport-deicing"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

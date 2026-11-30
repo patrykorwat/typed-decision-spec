@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 38,
+          "weight": 98
+        },
+        {
+          "cost": 39,
+          "weight": 2
+        }
+      ],
+      "name": "pay_as_you_throw"
+    },
+    {
+      "dist": [
+        {
+          "cost": 38,
+          "weight": 91
+        },
+        {
+          "cost": 39,
+          "weight": 9
+        }
+      ],
+      "name": "weekly_collection"
+    },
+    {
+      "dist": [
+        {
+          "cost": 38,
+          "weight": 100
+        }
+      ],
+      "name": "biweekly_collection"
+    }
+  ],
+  "case_id": "act-r038",
+  "cluster_id": "act-cluster-ra16",
+  "gold_action": "biweekly_collection",
+  "prompt": "Work order ACT-R038 (municipal-waste). A denser district reprices the models: pay-as-you-throw carries a 2% audit tail at 39; weekly collection has a 9% holiday overtime tail at 39; biweekly collection is a flat 38. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): pay_as_you_throw: (cost 38, weight 98), (cost 39, weight 2); weekly_collection: (cost 38, weight 91), (cost 39, weight 9); biweekly_collection: (cost 38, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-municipal-waste"
+  },
+  "qtype": "act",
+  "split": "test"
+}

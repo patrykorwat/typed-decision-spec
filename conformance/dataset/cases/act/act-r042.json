@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 94
+        },
+        {
+          "cost": 56,
+          "weight": 6
+        }
+      ],
+      "name": "wind_machine"
+    },
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 100
+        }
+      ],
+      "name": "overhead_sprinklers"
+    },
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 90
+        },
+        {
+          "cost": 57,
+          "weight": 10
+        }
+      ],
+      "name": "smudge_heaters"
+    }
+  ],
+  "case_id": "act-r042",
+  "cluster_id": "act-cluster-ra18",
+  "gold_action": "overhead_sprinklers",
+  "prompt": "Work order ACT-R042 (orchard-frost). The cooperative protects one apple block against spring frost. Wind machines carry a 6% fuel-price tail at 56; overhead sprinklers are a flat 55; smudge heaters have a 10% permit tail at 57. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): wind_machine: (cost 55, weight 94), (cost 56, weight 6); overhead_sprinklers: (cost 55, weight 100); smudge_heaters: (cost 55, weight 90), (cost 57, weight 10). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-orchard-frost"
+  },
+  "qtype": "act",
+  "split": "dev"
+}
