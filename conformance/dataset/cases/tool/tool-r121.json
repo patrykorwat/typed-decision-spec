@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-new-states-territory",
-  "split": "calibration",
+  "split": "test",
   "state": "state-new-state-admission-proposed",
   "vocabulary": [
     "admit_new_states_by_congress",

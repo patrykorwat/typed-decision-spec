@@ -467,6 +467,20 @@ TOOL_RULE_TABLE = {
         "no_twice_in_jeopardy",
     ("tool-spec-fifth-amendment-process", "state-property-taken-for-public-use"):
         "just_compensation_required",
+    # Real sourced procedure specs (R2 M2 batch 22, closing): derived from
+    # verbatim public-domain excerpts embedded in the spec files.
+    ("tool-spec-electors-voting-day", "state-electors-choosing-time-question"):
+        "congress_may_determine_time_of_choosing_electors",
+    ("tool-spec-electors-voting-day", "state-electors-votes-day-question"):
+        "congress_may_determine_day_of_giving_votes",
+    ("tool-spec-electors-voting-day", "state-votes-day-uniformity-question"):
+        "same_day_throughout_the_united_states",
+    ("tool-spec-sixth-amendment-trial", "state-criminal-prosecution-commenced"):
+        "speedy_and_public_trial_right",
+    ("tool-spec-sixth-amendment-trial", "state-jury-district-selection-question"):
+        "impartial_jury_of_state_and_district",
+    ("tool-spec-sixth-amendment-trial", "state-accused-defence-preparation"):
+        "assistance_of_counsel_for_defence",
 }
 
 

@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-representation-enumeration",
-  "split": "calibration",
+  "split": "test",
   "state": "state-representation-ratio-question",
   "vocabulary": [
     "limit_one_for_every_thirty_thousand",

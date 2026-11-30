@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r166",
+  "cluster_id": "tool-cluster-r68",
+  "distractor_tool": "speedy_and_public_trial_right",
+  "gold_tool": "assistance_of_counsel_for_defence",
+  "prompt": "Procedure tool-spec-sixth-amendment-trial (full text below) and the current state 'state-accused-defence-preparation'. Choose the correct NEXT TOOL from the declared vocabulary ['speedy_and_public_trial_right', 'impartial_jury_of_state_and_district', 'assistance_of_counsel_for_defence'].\n\n# Procedure: Sixth Amendment criminal-trial rights (Bill of Rights transcript, \"Article the eighth\")\n\nSource: https://www.archives.gov/founding-docs/bill-of-rights-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt (engrossed-copy numbering \"Article the eighth\" = the Sixth Amendment):\n\"In all criminal prosecutions, the accused shall enjoy the right to a speedy and public trial, by an impartial jury of the State and district wherein the crime shall have been committed, which district shall have been previously ascertained by law, and to be informed of the nature and cause of the accusation; to be confronted with the witnesses against him; to have compulsory process for obtaining witnesses in his favor, and to have the Assistance of Counsel for his defence.\"\n\nDerived next-step table:\n1. When a criminal prosecution has commenced (state-criminal-prosecution-commenced), the next step is speedy_and_public_trial_right (the accused shall enjoy the right to a speedy and public trial).\n2. When the jury for the prosecution is being formed (state-jury-district-selection-question), the next step is impartial_jury_of_state_and_district (by an impartial jury of the State and district wherein the crime shall have been committed, which district shall have been previously ascertained by law).\n3. When the accused is preparing the defence (state-accused-defence-preparation), the next step is assistance_of_counsel_for_defence (to have the Assistance of Counsel for his defence).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-sixth-amendment-trial"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-sixth-amendment-trial",
+  "split": "calibration",
+  "state": "state-accused-defence-preparation",
+  "vocabulary": [
+    "speedy_and_public_trial_right",
+    "impartial_jury_of_state_and_district",
+    "assistance_of_counsel_for_defence"
+  ]
+}

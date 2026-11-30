@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r163",
+  "cluster_id": "tool-cluster-r67",
+  "distractor_tool": "congress_may_determine_day_of_giving_votes",
+  "gold_tool": "congress_may_determine_time_of_choosing_electors",
+  "prompt": "Procedure tool-spec-electors-voting-day (full text below) and the current state 'state-electors-choosing-time-question'. Choose the correct NEXT TOOL from the declared vocabulary ['congress_may_determine_time_of_choosing_electors', 'congress_may_determine_day_of_giving_votes', 'same_day_throughout_the_united_states'].\n\n# Procedure: Presidential electors — time and day of voting (Constitution Art. II Sec. 1 cl. 4)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt (Article II, Section 1, clause 4):\n\"The Congress may determine the Time of chusing the Electors, and the Day on which they shall give their Votes; which Day shall be the same throughout the United States.\"\n\nDerived next-step table:\n1. When the question is who fixes the time of choosing the Electors (state-electors-choosing-time-question), the next step is congress_may_determine_time_of_choosing_electors (The Congress may determine the Time of chusing the Electors).\n2. When the question is who fixes the day on which the Electors give their Votes (state-electors-votes-day-question), the next step is congress_may_determine_day_of_giving_votes (and the Day on which they shall give their Votes).\n3. When the question is whether the Electors' voting day may differ between states (state-votes-day-uniformity-question), the next step is same_day_throughout_the_united_states (which Day shall be the same throughout the United States).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-electors-voting-day"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-electors-voting-day",
+  "split": "dev",
+  "state": "state-electors-choosing-time-question",
+  "vocabulary": [
+    "congress_may_determine_time_of_choosing_electors",
+    "congress_may_determine_day_of_giving_votes",
+    "same_day_throughout_the_united_states"
+  ]
+}
