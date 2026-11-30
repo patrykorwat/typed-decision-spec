@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 49,
+          "weight": 94
+        },
+        {
+          "cost": 50,
+          "weight": 6
+        }
+      ],
+      "name": "hand_crew_thinning"
+    },
+    {
+      "dist": [
+        {
+          "cost": 49,
+          "weight": 100
+        }
+      ],
+      "name": "mechanical_mastication"
+    },
+    {
+      "dist": [
+        {
+          "cost": 49,
+          "weight": 89
+        },
+        {
+          "cost": 51,
+          "weight": 11
+        }
+      ],
+      "name": "prescribed_burn"
+    }
+  ],
+  "case_id": "act-r071",
+  "cluster_id": "act-cluster-ra30",
+  "gold_action": "mechanical_mastication",
+  "prompt": "Work order ACT-R071 (forest-thinning). The district must thin a 120 ha stand. Hand-crew thinning carries a 6% accommodation tail at 50; mechanical mastication is a flat 49; a prescribed burn has an 11% smoke-management tail at 51. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): hand_crew_thinning: (cost 49, weight 94), (cost 50, weight 6); mechanical_mastication: (cost 49, weight 100); prescribed_burn: (cost 49, weight 89), (cost 51, weight 11). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-forest-thinning"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

@@ -51,5 +51,5 @@
     "source_ref": "act-scenario-port-dredging"
   },
   "qtype": "act",
-  "split": "test"
+  "split": "calibration"
 }

@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 28,
+          "weight": 93
+        },
+        {
+          "cost": 29,
+          "weight": 7
+        }
+      ],
+      "name": "full_salt_route"
+    },
+    {
+      "dist": [
+        {
+          "cost": 28,
+          "weight": 100
+        }
+      ],
+      "name": "pre_wet_application"
+    },
+    {
+      "dist": [
+        {
+          "cost": 28,
+          "weight": 88
+        },
+        {
+          "cost": 30,
+          "weight": 12
+        }
+      ],
+      "name": "brine_only"
+    }
+  ],
+  "case_id": "act-r059",
+  "cluster_id": "act-cluster-ra25",
+  "gold_action": "pre_wet_application",
+  "prompt": "Work order ACT-R059 (snow-route-salting). The borough sets its salting policy for the priority network. A full salt route carries a 7% refreeze callback tail at 29; a pre-wet application is a flat 28; a brine-only program has a 12% restriping tail at 30. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): full_salt_route: (cost 28, weight 93), (cost 29, weight 7); pre_wet_application: (cost 28, weight 100); brine_only: (cost 28, weight 88), (cost 30, weight 12). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-snow-route-salting"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

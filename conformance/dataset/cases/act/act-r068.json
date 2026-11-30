@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 37,
+          "weight": 95
+        },
+        {
+          "cost": 38,
+          "weight": 5
+        }
+      ],
+      "name": "curbside_level2"
+    },
+    {
+      "dist": [
+        {
+          "cost": 37,
+          "weight": 100
+        }
+      ],
+      "name": "park_ride_hub"
+    },
+    {
+      "dist": [
+        {
+          "cost": 37,
+          "weight": 90
+        },
+        {
+          "cost": 39,
+          "weight": 10
+        }
+      ],
+      "name": "dc_fast_corridor"
+    }
+  ],
+  "case_id": "act-r068",
+  "cluster_id": "act-cluster-ra29",
+  "gold_action": "park_ride_hub",
+  "prompt": "Work order ACT-R068 (ev-charger-rollout). The city must place 60 public chargers. Curbside Level-2 siting carries a 5% trenching tail at 38; a park-and-ride hub build is a flat 37; a DC fast corridor has a 10% feeder-upgrade tail at 39. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): curbside_level2: (cost 37, weight 95), (cost 38, weight 5); park_ride_hub: (cost 37, weight 100); dc_fast_corridor: (cost 37, weight 90), (cost 39, weight 10). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-ev-charger-rollout"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

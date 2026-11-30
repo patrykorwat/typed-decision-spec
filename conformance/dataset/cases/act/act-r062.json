@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 27,
+          "weight": 100
+        }
+      ],
+      "name": "two_wave_order"
+    },
+    {
+      "dist": [
+        {
+          "cost": 27,
+          "weight": 97
+        },
+        {
+          "cost": 28,
+          "weight": 3
+        }
+      ],
+      "name": "single_bulk_order"
+    },
+    {
+      "dist": [
+        {
+          "cost": 27,
+          "weight": 92
+        },
+        {
+          "cost": 28,
+          "weight": 8
+        }
+      ],
+      "name": "quarterly_top_up"
+    }
+  ],
+  "case_id": "act-r062",
+  "cluster_id": "act-cluster-ra26",
+  "gold_action": "two_wave_order",
+  "prompt": "Work order ACT-R062 (clinic-vaccine-ordering). A higher-demand season: the two-wave order is a flat 27, the single bulk order carries a 3% storage-rental tail at 28, and quarterly top-ups have an 8% expediting tail at 28. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): two_wave_order: (cost 27, weight 100); single_bulk_order: (cost 27, weight 97), (cost 28, weight 3); quarterly_top_up: (cost 27, weight 92), (cost 28, weight 8). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-clinic-vaccine-ordering"
+  },
+  "qtype": "act",
+  "split": "test"
+}

@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 44,
+          "weight": 96
+        },
+        {
+          "cost": 45,
+          "weight": 4
+        }
+      ],
+      "name": "beach_nourishment"
+    },
+    {
+      "dist": [
+        {
+          "cost": 44,
+          "weight": 91
+        },
+        {
+          "cost": 45,
+          "weight": 9
+        }
+      ],
+      "name": "offshore_dumping"
+    },
+    {
+      "dist": [
+        {
+          "cost": 44,
+          "weight": 100
+        }
+      ],
+      "name": "confined_aquatic_disposal"
+    }
+  ],
+  "case_id": "act-r058",
+  "cluster_id": "act-cluster-ra24",
+  "gold_action": "confined_aquatic_disposal",
+  "prompt": "Work order ACT-R058 (dredge-disposal). A contaminated-sediment survey reprices the options: beach nourishment carries a 4% screening tail at 45, offshore dumping has a 9% permit tail at 45, and confined aquatic disposal stays a flat 44. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): beach_nourishment: (cost 44, weight 96), (cost 45, weight 4); offshore_dumping: (cost 44, weight 91), (cost 45, weight 9); confined_aquatic_disposal: (cost 44, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-dredge-disposal"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

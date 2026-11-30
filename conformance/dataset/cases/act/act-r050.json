@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 100
+        }
+      ],
+      "name": "joint_resealing"
+    },
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 100
+        }
+      ],
+      "name": "deck_patch"
+    },
+    {
+      "dist": [
+        {
+          "cost": 58,
+          "weight": 100
+        }
+      ],
+      "name": "bearing_replacement"
+    }
+  ],
+  "case_id": "act-r050",
+  "cluster_id": "act-cluster-ra21",
+  "gold_action": "joint_resealing",
+  "prompt": "Work order ACT-R050 (bridge-joint-inspection). The follow-up work order prices the repairs: deck patching and joint resealing both settle at a flat 55, while bearing replacement runs 58 with extra mobilisation. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): joint_resealing: (cost 55, weight 100); deck_patch: (cost 55, weight 100); bearing_replacement: (cost 58, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-bridge-joint-inspection"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

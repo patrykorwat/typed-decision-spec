@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 58,
+          "weight": 94
+        },
+        {
+          "cost": 59,
+          "weight": 6
+        }
+      ],
+      "name": "interior_recoat"
+    },
+    {
+      "dist": [
+        {
+          "cost": 58,
+          "weight": 100
+        }
+      ],
+      "name": "exterior_spot_repair"
+    },
+    {
+      "dist": [
+        {
+          "cost": 58,
+          "weight": 87
+        },
+        {
+          "cost": 60,
+          "weight": 13
+        }
+      ],
+      "name": "full_replacement"
+    }
+  ],
+  "case_id": "act-r066",
+  "cluster_id": "act-cluster-ra28",
+  "gold_action": "exterior_spot_repair",
+  "prompt": "Work order ACT-R066 (water-tower-recoat). The utility must maintain a 1968 steel water tower. An interior recoat carries a 6% containment tenting tail at 59; an exterior spot repair is a flat 58; a full replacement has a 13% foundation tail at 60. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): interior_recoat: (cost 58, weight 94), (cost 59, weight 6); exterior_spot_repair: (cost 58, weight 100); full_replacement: (cost 58, weight 87), (cost 60, weight 13). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-water-tower-recoat"
+  },
+  "qtype": "act",
+  "split": "test"
+}

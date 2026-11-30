@@ -1,0 +1,51 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 45,
+          "weight": 100
+        }
+      ],
+      "name": "dc_fast_corridor"
+    },
+    {
+      "dist": [
+        {
+          "cost": 43,
+          "weight": 100
+        }
+      ],
+      "name": "park_ride_hub"
+    },
+    {
+      "dist": [
+        {
+          "cost": 43,
+          "weight": 98
+        },
+        {
+          "cost": 44,
+          "weight": 2
+        }
+      ],
+      "name": "curbside_level2"
+    }
+  ],
+  "case_id": "act-r070",
+  "cluster_id": "act-cluster-ra29",
+  "gold_action": "park_ride_hub",
+  "prompt": "Work order ACT-R070 (ev-charger-rollout). The utility tariff changes the picture: the DC fast corridor is a flat 45, the park-and-ride hub build stays a flat 43, and curbside Level-2 siting carries a 2% trenching tail at 44. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): dc_fast_corridor: (cost 45, weight 100); park_ride_hub: (cost 43, weight 100); curbside_level2: (cost 43, weight 98), (cost 44, weight 2). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-ev-charger-rollout"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 30,
+          "weight": 100
+        }
+      ],
+      "name": "pre_wet_application"
+    },
+    {
+      "dist": [
+        {
+          "cost": 30,
+          "weight": 100
+        }
+      ],
+      "name": "brine_only"
+    },
+    {
+      "dist": [
+        {
+          "cost": 33,
+          "weight": 100
+        }
+      ],
+      "name": "full_salt_route"
+    }
+  ],
+  "case_id": "act-r060",
+  "cluster_id": "act-cluster-ra25",
+  "gold_action": "pre_wet_application",
+  "prompt": "Work order ACT-R060 (snow-route-salting). The contractor's second-year quote: pre-wet application and the brine-only program both settle at a flat 30, while the full salt route runs 33 with equipment surcharges. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): pre_wet_application: (cost 30, weight 100); brine_only: (cost 30, weight 100); full_salt_route: (cost 33, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-snow-route-salting"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}

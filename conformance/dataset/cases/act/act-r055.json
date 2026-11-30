@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 74,
+          "weight": 100
+        }
+      ],
+      "name": "phased_purchase"
+    },
+    {
+      "dist": [
+        {
+          "cost": 74,
+          "weight": 98
+        },
+        {
+          "cost": 75,
+          "weight": 2
+        }
+      ],
+      "name": "depot_charging"
+    },
+    {
+      "dist": [
+        {
+          "cost": 74,
+          "weight": 93
+        },
+        {
+          "cost": 75,
+          "weight": 7
+        }
+      ],
+      "name": "immediate_fleet_swap"
+    }
+  ],
+  "case_id": "act-r055",
+  "cluster_id": "act-cluster-ra23",
+  "gold_action": "phased_purchase",
+  "prompt": "Work order ACT-R055 (bus-fleet-electrification). A revised grant window: the phased purchase is a flat 74, depot charging carries a 2% interconnection tail at 75, and the immediate fleet swap has a 7% route-gap tail at 75. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): phased_purchase: (cost 74, weight 100); depot_charging: (cost 74, weight 98), (cost 75, weight 2); immediate_fleet_swap: (cost 74, weight 93), (cost 75, weight 7). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-bus-fleet-electrification"
+  },
+  "qtype": "act",
+  "split": "test"
+}

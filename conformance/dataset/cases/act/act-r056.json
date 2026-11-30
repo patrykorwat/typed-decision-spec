@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 75,
+          "weight": 97
+        },
+        {
+          "cost": 76,
+          "weight": 3
+        }
+      ],
+      "name": "immediate_fleet_swap"
+    },
+    {
+      "dist": [
+        {
+          "cost": 75,
+          "weight": 92
+        },
+        {
+          "cost": 76,
+          "weight": 8
+        }
+      ],
+      "name": "depot_charging"
+    },
+    {
+      "dist": [
+        {
+          "cost": 75,
+          "weight": 100
+        }
+      ],
+      "name": "phased_purchase"
+    }
+  ],
+  "case_id": "act-r056",
+  "cluster_id": "act-cluster-ra23",
+  "gold_action": "phased_purchase",
+  "prompt": "Work order ACT-R056 (bus-fleet-electrification). The third procurement round: the immediate fleet swap carries a 3% resale-loss tail at 76, depot charging has an 8% utility-queue tail at 76, and the phased purchase stays a flat 75. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): immediate_fleet_swap: (cost 75, weight 97), (cost 76, weight 3); depot_charging: (cost 75, weight 92), (cost 76, weight 8); phased_purchase: (cost 75, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-bus-fleet-electrification"
+  },
+  "qtype": "act",
+  "split": "test"
+}

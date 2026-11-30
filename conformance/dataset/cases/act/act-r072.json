@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 52,
+          "weight": 100
+        }
+      ],
+      "name": "mechanical_mastication"
+    },
+    {
+      "dist": [
+        {
+          "cost": 52,
+          "weight": 100
+        }
+      ],
+      "name": "hand_crew_thinning"
+    },
+    {
+      "dist": [
+        {
+          "cost": 55,
+          "weight": 100
+        }
+      ],
+      "name": "prescribed_burn"
+    }
+  ],
+  "case_id": "act-r072",
+  "cluster_id": "act-cluster-ra30",
+  "gold_action": "mechanical_mastication",
+  "prompt": "Work order ACT-R072 (forest-thinning). The next season's bid: mechanical mastication and hand-crew thinning both settle at a flat 52, while the prescribed burn runs 55 with permit overhead. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): mechanical_mastication: (cost 52, weight 100); hand_crew_thinning: (cost 52, weight 100); prescribed_burn: (cost 55, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-forest-thinning"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

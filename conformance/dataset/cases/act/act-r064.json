@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 18,
+          "weight": 96
+        },
+        {
+          "cost": 19,
+          "weight": 4
+        }
+      ],
+      "name": "cleaning_contract"
+    },
+    {
+      "dist": [
+        {
+          "cost": 18,
+          "weight": 100
+        }
+      ],
+      "name": "reactive_cleaning"
+    },
+    {
+      "dist": [
+        {
+          "cost": 18,
+          "weight": 91
+        },
+        {
+          "cost": 20,
+          "weight": 9
+        }
+      ],
+      "name": "inverter_inspection_addon"
+    }
+  ],
+  "case_id": "act-r064",
+  "cluster_id": "act-cluster-ra27",
+  "gold_action": "reactive_cleaning",
+  "prompt": "Work order ACT-R064 (rooftop-solar-om). The asset owner sets O&M for a 2 MW rooftop array. A cleaning contract carries a 4% access-equipment tail at 19; reactive cleaning is a flat 18; an inverter inspection add-on has a 9% crane-mobilisation tail at 20. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): cleaning_contract: (cost 18, weight 96), (cost 19, weight 4); reactive_cleaning: (cost 18, weight 100); inverter_inspection_addon: (cost 18, weight 91), (cost 20, weight 9). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-rooftop-solar-om"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

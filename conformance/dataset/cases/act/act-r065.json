@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 20,
+          "weight": 100
+        }
+      ],
+      "name": "reactive_cleaning"
+    },
+    {
+      "dist": [
+        {
+          "cost": 20,
+          "weight": 100
+        }
+      ],
+      "name": "cleaning_contract"
+    },
+    {
+      "dist": [
+        {
+          "cost": 23,
+          "weight": 100
+        }
+      ],
+      "name": "inverter_inspection_addon"
+    }
+  ],
+  "case_id": "act-r065",
+  "cluster_id": "act-cluster-ra27",
+  "gold_action": "reactive_cleaning",
+  "prompt": "Work order ACT-R065 (rooftop-solar-om). The second year's quote: reactive cleaning and the cleaning contract both settle at a flat 20, while the inverter inspection add-on runs 23. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): reactive_cleaning: (cost 20, weight 100); cleaning_contract: (cost 20, weight 100); inverter_inspection_addon: (cost 23, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-rooftop-solar-om"
+  },
+  "qtype": "act",
+  "split": "dev"
+}

@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 71,
+          "weight": 95
+        },
+        {
+          "cost": 72,
+          "weight": 5
+        }
+      ],
+      "name": "depot_charging"
+    },
+    {
+      "dist": [
+        {
+          "cost": 71,
+          "weight": 100
+        }
+      ],
+      "name": "phased_purchase"
+    },
+    {
+      "dist": [
+        {
+          "cost": 71,
+          "weight": 89
+        },
+        {
+          "cost": 73,
+          "weight": 11
+        }
+      ],
+      "name": "immediate_fleet_swap"
+    }
+  ],
+  "case_id": "act-r054",
+  "cluster_id": "act-cluster-ra23",
+  "gold_action": "phased_purchase",
+  "prompt": "Work order ACT-R054 (bus-fleet-electrification). The district must phase its diesel fleet out. Depot charging build-out carries a 5% grid-upgrade tail at 72; a phased purchase is a flat 71; an immediate fleet swap has an 11% route-gap tail at 73. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): depot_charging: (cost 71, weight 95), (cost 72, weight 5); phased_purchase: (cost 71, weight 100); immediate_fleet_swap: (cost 71, weight 89), (cost 73, weight 11). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-bus-fleet-electrification"
+  },
+  "qtype": "act",
+  "split": "test"
+}

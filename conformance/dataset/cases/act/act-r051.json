@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "dist": [
+        {
+          "cost": 50,
+          "weight": 96
+        },
+        {
+          "cost": 51,
+          "weight": 4
+        }
+      ],
+      "name": "intrusive_testing"
+    },
+    {
+      "dist": [
+        {
+          "cost": 50,
+          "weight": 91
+        },
+        {
+          "cost": 51,
+          "weight": 9
+        }
+      ],
+      "name": "visual_inspection"
+    },
+    {
+      "dist": [
+        {
+          "cost": 50,
+          "weight": 100
+        }
+      ],
+      "name": "drone_survey"
+    }
+  ],
+  "case_id": "act-r051",
+  "cluster_id": "act-cluster-ra21",
+  "gold_action": "drone_survey",
+  "prompt": "Work order ACT-R051 (bridge-joint-inspection). A winter-season revision: intrusive testing carries a 4% traffic-control tail at 51, visual inspection has a 9% tail at 51, and drone survey stays a flat 50. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): intrusive_testing: (cost 50, weight 96), (cost 51, weight 4); visual_inspection: (cost 50, weight 91), (cost 51, weight 9); drone_survey: (cost 50, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:exact-cost-argmin-first-declared"
+    },
+    "source_kind": "by-construction",
+    "source_license": "CC0-1.0",
+    "source_ref": "act-scenario-bridge-joint-inspection"
+  },
+  "qtype": "act",
+  "split": "calibration"
+}
