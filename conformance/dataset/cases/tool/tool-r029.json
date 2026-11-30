@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r029",
+  "cluster_id": "tool-cluster-r10",
+  "distractor_tool": "expel_member_two_thirds_concurrence",
+  "gold_tool": "punish_member_for_disorderly_behaviour",
+  "prompt": "Procedure tool-spec-expulsion (full text below) and the current state 'state-member-disorderly-behaviour'. Choose the correct NEXT TOOL from the declared vocabulary ['determine_rules_of_proceedings', 'punish_member_for_disorderly_behaviour', 'expel_member_two_thirds_concurrence'].\n\n# Procedure: discipline and expulsion of Members (Article I, Section 5, clause 2)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"Each House may determine the Rules of its Proceedings, punish its Members for disorderly Behaviour, and, with the Concurrence of two thirds, expel a Member.\"\n\nDerived next-step table:\n1. While a House is organizing its proceedings (state-house-organizing-proceedings), the next step is determine_rules_of_proceedings (each House may determine the Rules of its Proceedings).\n2. When a Member shows disorderly Behaviour (state-member-disorderly-behaviour), the next step is punish_member_for_disorderly_behaviour.\n3. When expulsion of a Member is being considered (state-expulsion-being-considered), the next step is expel_member_two_thirds_concurrence (with the Concurrence of two thirds, expel a Member).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-expulsion"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-expulsion",
+  "split": "calibration",
+  "state": "state-member-disorderly-behaviour",
+  "vocabulary": [
+    "determine_rules_of_proceedings",
+    "punish_member_for_disorderly_behaviour",
+    "expel_member_two_thirds_concurrence"
+  ]
+}

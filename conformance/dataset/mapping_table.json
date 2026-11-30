@@ -288,7 +288,7 @@
     {
       "cluster_id": "tool-cluster-alpha",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "test"
     },
     {
       "cluster_id": "tool-cluster-beta",
@@ -327,6 +327,36 @@
     },
     {
       "cluster_id": "tool-cluster-r06",
+      "qtype": "tool",
+      "split": "dev"
+    },
+    {
+      "cluster_id": "tool-cluster-r07",
+      "qtype": "tool",
+      "split": "dev"
+    },
+    {
+      "cluster_id": "tool-cluster-r08",
+      "qtype": "tool",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "tool-cluster-r09",
+      "qtype": "tool",
+      "split": "test"
+    },
+    {
+      "cluster_id": "tool-cluster-r10",
+      "qtype": "tool",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "tool-cluster-r11",
+      "qtype": "tool",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "tool-cluster-r12",
       "qtype": "tool",
       "split": "dev"
     }

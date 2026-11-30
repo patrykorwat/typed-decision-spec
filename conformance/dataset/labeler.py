@@ -162,6 +162,45 @@ TOOL_RULE_TABLE = {
         "record_law_as_if_signed",
     ("tool-spec-bill-ten-days", "state-return-prevented-by-adjournment"):
         "record_not_a_law",
+    # Real sourced procedure specs (R2 M2 batch 6): verbatim public-domain
+    # excerpts (National Archives transcript + Amendments 11-27 page),
+    # same derivation protocol as batch 3.
+    ("tool-spec-vp-vacancy", "state-vp-office-vacant"):
+        "president_nominate_vice_president",
+    ("tool-spec-vp-vacancy", "state-vp-nominee-nominated"):
+        "confirm_majority_both_houses",
+    ("tool-spec-vp-vacancy", "state-confirmation-vote-passed"):
+        "vice_president_takes_office",
+    ("tool-spec-senate-vacancy", "state-senate-vacancy-happens"):
+        "issue_writs_of_election",
+    ("tool-spec-senate-vacancy", "state-legislature-empowers-executive"):
+        "make_temporary_appointments",
+    ("tool-spec-senate-vacancy", "state-temporary-appointment-sitting"):
+        "fill_vacancies_by_election",
+    ("tool-spec-senate-officers", "state-senate-convening-organizing"):
+        "chuse_other_officers",
+    ("tool-spec-senate-officers", "state-vice-president-absent-or-acting"):
+        "chuse_president_pro_tempore",
+    ("tool-spec-senate-officers", "state-senate-equally-divided"):
+        "vice_president_exercise_vote",
+    ("tool-spec-expulsion", "state-house-organizing-proceedings"):
+        "determine_rules_of_proceedings",
+    ("tool-spec-expulsion", "state-member-disorderly-behaviour"):
+        "punish_member_for_disorderly_behaviour",
+    ("tool-spec-expulsion", "state-expulsion-being-considered"):
+        "expel_member_two_thirds_concurrence",
+    ("tool-spec-journal-yeas-nays", "state-proceedings-underway"):
+        "keep_journal_of_proceedings",
+    ("tool-spec-journal-yeas-nays", "state-journal-kept"):
+        "publish_journal_from_time_to_time",
+    ("tool-spec-journal-yeas-nays", "state-one-fifth-desire-on-a-question"):
+        "enter_yeas_and_nays_on_journal",
+    ("tool-spec-orders-resolutions", "state-order-resolution-vote-adopted"):
+        "present_order_resolution_to_president",
+    ("tool-spec-orders-resolutions", "state-order-resolution-presented"):
+        "president_approves_or_disapproves",
+    ("tool-spec-orders-resolutions", "state-order-resolution-disapproved"):
+        "repass_two_thirds_senate_house",
 }
 
 

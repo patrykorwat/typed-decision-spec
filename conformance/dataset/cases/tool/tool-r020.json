@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r020",
+  "cluster_id": "tool-cluster-r07",
+  "distractor_tool": "vice_president_takes_office",
+  "gold_tool": "confirm_majority_both_houses",
+  "prompt": "Procedure tool-spec-vp-vacancy (full text below) and the current state 'state-vp-nominee-nominated'. Choose the correct NEXT TOOL from the declared vocabulary ['president_nominate_vice_president', 'confirm_majority_both_houses', 'vice_president_takes_office'].\n\n# Procedure: filling a vacancy in the office of Vice President (Amendment XXV, Section 2)\n\nSource: https://www.archives.gov/founding-docs/amendments-11-27\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"Whenever there is a vacancy in the office of the Vice President, the President shall nominate a Vice President who shall take office upon confirmation by a majority vote of both Houses of Congress.\"\n\nDerived next-step table:\n1. While the office of the Vice President is vacant (state-vp-office-vacant), the next step is president_nominate_vice_president (the President shall nominate a Vice President).\n2. Once a Vice President has been nominated (state-vp-nominee-nominated), the next step is confirm_majority_both_houses (confirmation by a majority vote of both Houses of Congress).\n3. Once the confirmation vote has passed (state-confirmation-vote-passed), the next step is vice_president_takes_office (the nominee shall take office upon that confirmation).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-vp-vacancy"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-vp-vacancy",
+  "split": "dev",
+  "state": "state-vp-nominee-nominated",
+  "vocabulary": [
+    "president_nominate_vice_president",
+    "confirm_majority_both_houses",
+    "vice_president_takes_office"
+  ]
+}

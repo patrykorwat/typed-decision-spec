@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r032",
+  "cluster_id": "tool-cluster-r11",
+  "distractor_tool": "enter_yeas_and_nays_on_journal",
+  "gold_tool": "publish_journal_from_time_to_time",
+  "prompt": "Procedure tool-spec-journal-yeas-nays (full text below) and the current state 'state-journal-kept'. Choose the correct NEXT TOOL from the declared vocabulary ['keep_journal_of_proceedings', 'publish_journal_from_time_to_time', 'enter_yeas_and_nays_on_journal'].\n\n# Procedure: journal of proceedings and the yeas and nays (Article I, Section 5, clause 3)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"Each House shall keep a Journal of its Proceedings, and from time to time publish the same, excepting such Parts as may in their Judgment require Secrecy; and the Yeas and Nays of the Members of either House on any question shall, at the Desire of one fifth of those Present, be entered on the Journal.\"\n\nDerived next-step table:\n1. While the proceedings of a House are underway (state-proceedings-underway), the next step is keep_journal_of_proceedings (each House shall keep a Journal of its Proceedings).\n2. Once the Journal is kept (state-journal-kept), the next step is publish_journal_from_time_to_time (from time to time publish the same, excepting such Parts as may in their Judgment require Secrecy).\n3. When one fifth of those Present desire it on any question (state-one-fifth-desire-on-a-question), the next step is enter_yeas_and_nays_on_journal.\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-journal-yeas-nays"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-journal-yeas-nays",
+  "split": "calibration",
+  "state": "state-journal-kept",
+  "vocabulary": [
+    "keep_journal_of_proceedings",
+    "publish_journal_from_time_to_time",
+    "enter_yeas_and_nays_on_journal"
+  ]
+}

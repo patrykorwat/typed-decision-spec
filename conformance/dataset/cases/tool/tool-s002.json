@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-alpha",
-  "split": "calibration",
+  "split": "test",
   "state": "state-scanned",
   "vocabulary": [
     "scan_inventory",

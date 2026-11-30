@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r023",
+  "cluster_id": "tool-cluster-r08",
+  "distractor_tool": "fill_vacancies_by_election",
+  "gold_tool": "make_temporary_appointments",
+  "prompt": "Procedure tool-spec-senate-vacancy (full text below) and the current state 'state-legislature-empowers-executive'. Choose the correct NEXT TOOL from the declared vocabulary ['issue_writs_of_election', 'make_temporary_appointments', 'fill_vacancies_by_election'].\n\n# Procedure: filling a Senate vacancy (Amendment XVII, clause 2)\n\nSource: https://www.archives.gov/founding-docs/amendments-11-27\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"When vacancies happen in the representation of any State in the Senate, the executive authority of such State shall issue writs of election to fill such vacancies: Provided, That the legislature of any State may empower the executive thereof to make temporary appointments until the people fill the vacancies by election as the legislature may direct.\"\n\nDerived next-step table:\n1. When vacancies happen in the representation of any State in the Senate (state-senate-vacancy-happens), the next step is issue_writs_of_election (the executive authority of such State shall issue writs of election to fill such vacancies).\n2. When the legislature of the State has empowered the executive (state-legislature-empowers-executive), the next step is make_temporary_appointments (the executive thereof may make temporary appointments).\n3. While a temporary appointment is in place (state-temporary-appointment-sitting), the next step is fill_vacancies_by_election (the appointments run until the people fill the vacancies by election as the legislature may direct).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-senate-vacancy"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-senate-vacancy",
+  "split": "calibration",
+  "state": "state-legislature-empowers-executive",
+  "vocabulary": [
+    "issue_writs_of_election",
+    "make_temporary_appointments",
+    "fill_vacancies_by_election"
+  ]
+}

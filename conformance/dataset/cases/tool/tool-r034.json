@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r034",
+  "cluster_id": "tool-cluster-r12",
+  "distractor_tool": "president_approves_or_disapproves",
+  "gold_tool": "present_order_resolution_to_president",
+  "prompt": "Procedure tool-spec-orders-resolutions (full text below) and the current state 'state-order-resolution-vote-adopted'. Choose the correct NEXT TOOL from the declared vocabulary ['present_order_resolution_to_president', 'president_approves_or_disapproves', 'repass_two_thirds_senate_house'].\n\n# Procedure: presentment of orders, resolutions and votes (Article I, Section 7, clause 3)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"Every Order, Resolution, or Vote to which the Concurrence of the Senate and House of Representatives may be necessary (except on a question of Adjournment) shall be presented to the President of the United States; and before the Same shall take Effect, shall be approved by him, or being disapproved by him, shall be repassed by two thirds of the Senate and House of Representatives, according to the Rules and Limitations prescribed in the Case of a Bill.\"\n\nDerived next-step table:\n1. When an Order, Resolution, or Vote requiring the Concurrence of the Senate and House of Representatives has been adopted (state-order-resolution-vote-adopted), the next step is present_order_resolution_to_president (shall be presented to the President of the United States).\n2. While the Order, Resolution, or Vote stands presented but not yet effective (state-order-resolution-presented), the next step is president_approves_or_disapproves (before the Same shall take Effect, it shall be approved by him, or being disapproved by him).\n3. Once the President has disapproved (state-order-resolution-disapproved), the next step is repass_two_thirds_senate_house (shall be repassed by two thirds of the Senate and House of Representatives).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-orders-resolutions"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-orders-resolutions",
+  "split": "dev",
+  "state": "state-order-resolution-vote-adopted",
+  "vocabulary": [
+    "present_order_resolution_to_president",
+    "president_approves_or_disapproves",
+    "repass_two_thirds_senate_house"
+  ]
+}
