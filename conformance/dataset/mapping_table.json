@@ -578,7 +578,7 @@
     {
       "cluster_id": "tool-cluster-r10",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "dev"
     },
     {
       "cluster_id": "tool-cluster-r11",
@@ -598,7 +598,7 @@
     {
       "cluster_id": "tool-cluster-r26",
       "qtype": "tool",
-      "split": "test"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r27",
@@ -623,7 +623,7 @@
     {
       "cluster_id": "tool-cluster-r31",
       "qtype": "tool",
-      "split": "test"
+      "split": "calibration"
     },
     {
       "cluster_id": "tool-cluster-r32",
@@ -633,7 +633,7 @@
     {
       "cluster_id": "tool-cluster-r33",
       "qtype": "tool",
-      "split": "calibration"
+      "split": "dev"
     },
     {
       "cluster_id": "tool-cluster-r34",
@@ -649,6 +649,36 @@
       "cluster_id": "tool-cluster-r36",
       "qtype": "tool",
       "split": "calibration"
+    },
+    {
+      "cluster_id": "tool-cluster-r37",
+      "qtype": "tool",
+      "split": "test"
+    },
+    {
+      "cluster_id": "tool-cluster-r38",
+      "qtype": "tool",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "tool-cluster-r39",
+      "qtype": "tool",
+      "split": "test"
+    },
+    {
+      "cluster_id": "tool-cluster-r40",
+      "qtype": "tool",
+      "split": "calibration"
+    },
+    {
+      "cluster_id": "tool-cluster-r41",
+      "qtype": "tool",
+      "split": "test"
+    },
+    {
+      "cluster_id": "tool-cluster-r42",
+      "qtype": "tool",
+      "split": "test"
     }
   ],
   "generated_by": "conformance/dataset/gen_mapping.py",

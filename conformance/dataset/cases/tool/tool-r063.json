@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-compensation-privilege",
-  "split": "calibration",
+  "split": "dev",
   "state": "state-speech-debate-questioned-elsewhere",
   "vocabulary": [
     "compensation_by_law_from_treasury",

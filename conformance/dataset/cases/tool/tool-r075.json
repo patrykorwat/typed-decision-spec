@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r075",
+  "cluster_id": "tool-cluster-r37",
+  "distractor_tool": "lay_and_collect_taxes_duties_imposts_excises",
+  "gold_tool": "borrow_money_on_credit_of_united_states",
+  "prompt": "Procedure tool-spec-taxation-borrowing (full text below) and the current state 'state-federal-borrowing-needed'. Choose the correct NEXT TOOL from the declared vocabulary ['lay_and_collect_taxes_duties_imposts_excises', 'ensure_duties_imposts_excises_uniform_throughout', 'borrow_money_on_credit_of_united_states'].\n\n# Procedure: taxation, uniformity, borrowing (Article I, Section 8, clauses 1-2)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"The Congress shall have Power To lay and collect Taxes, Duties, Imposts and Excises, to pay the Debts and provide for the common Defence and general Welfare of the United States; but all Duties, Imposts and Excises shall be uniform throughout the United States;\nTo borrow Money on the credit of the United States;\"\n\nDerived next-step table:\n1. When revenue is to be raised (state-revenue-to-be-raised), the next step is lay_and_collect_taxes_duties_imposts_excises (The Congress shall have Power To lay and collect Taxes, Duties, Imposts and Excises, to pay the Debts and provide for the common Defence and general Welfare of the United States).\n2. When the uniformity of duties, imposts or excises is the open question (state-duty-uniformity-question), the next step is ensure_duties_imposts_excises_uniform_throughout (but all Duties, Imposts and Excises shall be uniform throughout the United States).\n3. When the federal government needs credit (state-federal-borrowing-needed), the next step is borrow_money_on_credit_of_united_states (To borrow Money on the credit of the United States).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-taxation-borrowing"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-taxation-borrowing",
+  "split": "test",
+  "state": "state-federal-borrowing-needed",
+  "vocabulary": [
+    "lay_and_collect_taxes_duties_imposts_excises",
+    "ensure_duties_imposts_excises_uniform_throughout",
+    "borrow_money_on_credit_of_united_states"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r088",
+  "cluster_id": "tool-cluster-r42",
+  "distractor_tool": "pass_no_bill_of_attainder",
+  "gold_tool": "suspend_habeas_only_rebellion_or_invasion",
+  "prompt": "Procedure tool-spec-habeas-attainder (full text below) and the current state 'state-suspension-request-pending'. Choose the correct NEXT TOOL from the declared vocabulary ['suspend_habeas_only_rebellion_or_invasion', 'pass_no_bill_of_attainder', 'pass_no_ex_post_facto_law'].\n\n# Procedure: habeas suspension, attainder, ex post facto (Article I, Section 9, clauses 2-3)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"The Privilege of the Writ of Habeas Corpus shall not be suspended, unless when in Cases of Rebellion or Invasion the public Safety may require it.\nNo Bill of Attainder or ex post facto Law shall be passed.\"\n\nDerived next-step table:\n1. When a suspension request is pending (state-suspension-request-pending), the next step is suspend_habeas_only_rebellion_or_invasion (The Privilege of the Writ of Habeas Corpus shall not be suspended, unless when in Cases of Rebellion or Invasion the public Safety may require it).\n2. When a punishment-by-legislation proposal is on the floor (state-punishment-law-proposed), the next step is pass_no_bill_of_attainder (No Bill of Attainder ... shall be passed).\n3. When a retroactive criminal law is proposed (state-retroactive-law-proposed), the next step is pass_no_ex_post_facto_law (or ex post facto Law shall be passed).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-habeas-attainder"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-habeas-attainder",
+  "split": "test",
+  "state": "state-suspension-request-pending",
+  "vocabulary": [
+    "suspend_habeas_only_rebellion_or_invasion",
+    "pass_no_bill_of_attainder",
+    "pass_no_ex_post_facto_law"
+  ]
+}

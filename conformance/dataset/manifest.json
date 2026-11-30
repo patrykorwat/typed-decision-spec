@@ -3490,7 +3490,7 @@
     {
       "case_id": "tool-r028",
       "cluster_id": "tool-cluster-r10",
-      "file_sha256": "c8d45290397467c1346771ad349d8e23a424fc8aa8f7aca4fa6934db0d84d972",
+      "file_sha256": "2321848e58d9c29143049efd4efa69e1aa64aa8c0e7a7a9506ab866fc2cd3f7a",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:tool-table-lookup",
@@ -3498,12 +3498,12 @@
       "source_kind": "procedure-spec",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "tool-spec-expulsion",
-      "split": "calibration"
+      "split": "dev"
     },
     {
       "case_id": "tool-r029",
       "cluster_id": "tool-cluster-r10",
-      "file_sha256": "f80ac54ef1685d0b0b7c06d5d2752222b28e24bd1209e091634c9d9db4487b01",
+      "file_sha256": "e920786716f1be843fc6b302c892c68afcc24bd102046b47994e5cbad0271220",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:tool-table-lookup",
@@ -3511,12 +3511,12 @@
       "source_kind": "procedure-spec",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "tool-spec-expulsion",
-      "split": "calibration"
+      "split": "dev"
     },
     {
       "case_id": "tool-r030",
       "cluster_id": "tool-cluster-r10",
-      "file_sha256": "02fffa9697d9a5a03924b4e1f9d0d75cf737b5957aac3678928f6543f73945e6",
+      "file_sha256": "c5ce896c3939d1046cf64f5a5e52a901c8c2f9d6862f0ebe2b59640b2400fc03",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:tool-table-lookup",
@@ -3524,7 +3524,7 @@
       "source_kind": "procedure-spec",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "tool-spec-expulsion",
-      "split": "calibration"
+      "split": "dev"
     },
     {
       "case_id": "tool-r031",
@@ -3646,7 +3646,7 @@
     {
       "case_id": "tool-r040",
       "cluster_id": "tool-cluster-r26",
-      "file_sha256": "335d1954a32423d221afef014d073b7ff1af50c4b1ce2b28d2e3f760f43fc51e",
+      "file_sha256": "41ffb93a7b0f77e451dc367ba94c57a9ca258cc878f298df08089f7cd399eb95",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:tool-table-lookup",
@@ -3654,12 +3654,12 @@
       "source_kind": "procedure-spec",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "tool-spec-impeachment-trial",
-      "split": "test"
+      "split": "calibration"
     },
     {
       "case_id": "tool-r041",
       "cluster_id": "tool-cluster-r26",
-      "file_sha256": "812488dbf960147bacacd59823d86bf991a6815223faee379a6ae8135c6832ea",
+      "file_sha256": "36025f7f9f619359798d185675e85a4853b0f29439fe2374242702d568f7ba5d",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:tool-table-lookup",
@@ -3667,12 +3667,12 @@
       "source_kind": "procedure-spec",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "tool-spec-impeachment-trial",
-      "split": "test"
+      "split": "calibration"
     },
     {
       "case_id": "tool-r042",
       "cluster_id": "tool-cluster-r26",
-      "file_sha256": "0fafab21bb192d4249ee3e304706f29e6d22009ef3e39171d5ee6dd7f56bd6a8",
+      "file_sha256": "5a3384fda3151162bd9dd9b9c1c7ccba41834698bebeeab4e08e4ac4c8988e0c",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:tool-table-lookup",
@@ -3680,7 +3680,7 @@
       "source_kind": "procedure-spec",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "tool-spec-impeachment-trial",
-      "split": "test"
+      "split": "calibration"
     },
     {
       "case_id": "tool-r043",
@@ -3841,7 +3841,7 @@
     {
       "case_id": "tool-r055",
       "cluster_id": "tool-cluster-r31",
-      "file_sha256": "25cafbe6661fca2e035c11d89fb074bf4350efb62e0d5c78a20524fa1dcfb259",
+      "file_sha256": "20d5c1381a82bba6e2f431cb2077aab977fed81e3471e48d8ba2ebfbb0866a9b",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:tool-table-lookup",
@@ -3849,12 +3849,12 @@
       "source_kind": "procedure-spec",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "tool-spec-commander-pardons",
-      "split": "test"
+      "split": "calibration"
     },
     {
       "case_id": "tool-r056",
       "cluster_id": "tool-cluster-r31",
-      "file_sha256": "85224df1997a9e5fa82b89999ee26cf6f13b499b2f2e97b63774417d641655be",
+      "file_sha256": "8d88f12f28ccb554bf311b3892b65cbdb002d14b65cbfaa67853c24bd82cb4d9",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:tool-table-lookup",
@@ -3862,12 +3862,12 @@
       "source_kind": "procedure-spec",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "tool-spec-commander-pardons",
-      "split": "test"
+      "split": "calibration"
     },
     {
       "case_id": "tool-r057",
       "cluster_id": "tool-cluster-r31",
-      "file_sha256": "c893b67b3a252f9e577a9438b3a07146d449bf0fe0375e2561fda3f80d8d50b5",
+      "file_sha256": "932a53495785c16644104c2f0c4e791c3836895932e4bcd03f62d62f800fa37e",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:tool-table-lookup",
@@ -3875,7 +3875,7 @@
       "source_kind": "procedure-spec",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "tool-spec-commander-pardons",
-      "split": "test"
+      "split": "calibration"
     },
     {
       "case_id": "tool-r058",
@@ -3919,7 +3919,7 @@
     {
       "case_id": "tool-r061",
       "cluster_id": "tool-cluster-r33",
-      "file_sha256": "1c21f0bc5502fa4dbafc4ce5329e064a0f0ad401284c08e4c08a1926074384cb",
+      "file_sha256": "ffee17d0688e8b68cbdd877b0aca6c2dac0a7d428e5b0002d552b199e15825dd",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:tool-table-lookup",
@@ -3927,12 +3927,12 @@
       "source_kind": "procedure-spec",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "tool-spec-compensation-privilege",
-      "split": "calibration"
+      "split": "dev"
     },
     {
       "case_id": "tool-r062",
       "cluster_id": "tool-cluster-r33",
-      "file_sha256": "1e0a93be25b0541f5e047127b50a899d59aaf3561ad74e38797bd10d817d6eb3",
+      "file_sha256": "6aeb916371c85c7187d62b537dbbeb0a8a80be91cf16e3bd003d4170c23ba855",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:tool-table-lookup",
@@ -3940,12 +3940,12 @@
       "source_kind": "procedure-spec",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "tool-spec-compensation-privilege",
-      "split": "calibration"
+      "split": "dev"
     },
     {
       "case_id": "tool-r063",
       "cluster_id": "tool-cluster-r33",
-      "file_sha256": "57d58e3877bbf752c2232a1271be5401c4633d98b11b23f19c719fe6943be2bf",
+      "file_sha256": "d4996b202dd439b1da9b72d7f21aa829307b6694017e0e9bec80f0d64930ad97",
       "labeler_date": "2026-11-30",
       "labeler_identity": "rule:labeler-v1",
       "labeler_procedure": "rule:tool-table-lookup",
@@ -3953,7 +3953,7 @@
       "source_kind": "procedure-spec",
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "tool-spec-compensation-privilege",
-      "split": "calibration"
+      "split": "dev"
     },
     {
       "case_id": "tool-r064",
@@ -4071,6 +4071,240 @@
       "source_license": "Public domain (U.S. Government work)",
       "source_ref": "tool-spec-coinage-counterfeiting",
       "split": "calibration"
+    },
+    {
+      "case_id": "tool-r073",
+      "cluster_id": "tool-cluster-r37",
+      "file_sha256": "b9b0ea0ac5aa479f170c6eac5a12bb4da0ae42ae48109c0c7e522da2646adafe",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-taxation-borrowing",
+      "split": "test"
+    },
+    {
+      "case_id": "tool-r074",
+      "cluster_id": "tool-cluster-r37",
+      "file_sha256": "190d19be573528890b01780c5fd591bb71c2b03814470f1d7a2817c9a0fba0cf",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-taxation-borrowing",
+      "split": "test"
+    },
+    {
+      "case_id": "tool-r075",
+      "cluster_id": "tool-cluster-r37",
+      "file_sha256": "802b942e041a93c742d1edc871267e948c81d998f3cd824d4d8801b2ffc6e530",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-taxation-borrowing",
+      "split": "test"
+    },
+    {
+      "case_id": "tool-r076",
+      "cluster_id": "tool-cluster-r38",
+      "file_sha256": "4c2cce8df16d6378104326143246974e9981940f2ecb978dbde0171051b533b6",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-commerce-naturalization",
+      "split": "calibration"
+    },
+    {
+      "case_id": "tool-r077",
+      "cluster_id": "tool-cluster-r38",
+      "file_sha256": "ee53221c4fdbb4f33c7ef4388ba62ac24c0c9e160e1cad5e931da58a69da460e",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-commerce-naturalization",
+      "split": "calibration"
+    },
+    {
+      "case_id": "tool-r078",
+      "cluster_id": "tool-cluster-r38",
+      "file_sha256": "919380da9cf51f470b568637ccda5361f69f716ced9cde7c744030b6a7295366",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-commerce-naturalization",
+      "split": "calibration"
+    },
+    {
+      "case_id": "tool-r079",
+      "cluster_id": "tool-cluster-r39",
+      "file_sha256": "058a2befa5fc949dc963118f7d238fe64b335b2ce4e0398f904181593a5a614b",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-post-office-science-tribunals",
+      "split": "test"
+    },
+    {
+      "case_id": "tool-r080",
+      "cluster_id": "tool-cluster-r39",
+      "file_sha256": "04319c6f51f2da6af27b5a4fe62bca252cb427a0be546a25c92f38c72edd3f36",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-post-office-science-tribunals",
+      "split": "test"
+    },
+    {
+      "case_id": "tool-r081",
+      "cluster_id": "tool-cluster-r39",
+      "file_sha256": "938d083111d569d8c9fada9c7e736e66f1998d7fd481b97cccd196bbb2fd921d",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-post-office-science-tribunals",
+      "split": "test"
+    },
+    {
+      "case_id": "tool-r082",
+      "cluster_id": "tool-cluster-r40",
+      "file_sha256": "b9967f865e9b1a40d8287120deb7fdad0530587d2033b3bb50b5c9eb4639f7c2",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-piracies-war",
+      "split": "calibration"
+    },
+    {
+      "case_id": "tool-r083",
+      "cluster_id": "tool-cluster-r40",
+      "file_sha256": "9833658e8a8d5dd04b4f98f400ed6d58fef9c4bcc3575fb2c4b91892e34ecdec",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-piracies-war",
+      "split": "calibration"
+    },
+    {
+      "case_id": "tool-r084",
+      "cluster_id": "tool-cluster-r40",
+      "file_sha256": "2d67f0986937c31f630a6294424d0fb9b56af93de0ae4587d4604dbc6e432a2c",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-piracies-war",
+      "split": "calibration"
+    },
+    {
+      "case_id": "tool-r085",
+      "cluster_id": "tool-cluster-r41",
+      "file_sha256": "f92f4057947f7283ffd4841a11bf07edb4687a5cb9a73a5a6779a27e0c78edb9",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-armies-navy",
+      "split": "test"
+    },
+    {
+      "case_id": "tool-r086",
+      "cluster_id": "tool-cluster-r41",
+      "file_sha256": "43ef45dcbfbce3d9122fb41a171a8f680eb44a726b15d51e03afe9b3783b10da",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-armies-navy",
+      "split": "test"
+    },
+    {
+      "case_id": "tool-r087",
+      "cluster_id": "tool-cluster-r41",
+      "file_sha256": "6ea3a30d52970a94ec755e8807e3670efcd293df757a38213b45b0c4e549c39e",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-armies-navy",
+      "split": "test"
+    },
+    {
+      "case_id": "tool-r088",
+      "cluster_id": "tool-cluster-r42",
+      "file_sha256": "328ef74ca0731b85347174102ad911de839bd639788471a1720541bb0fb2106d",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-habeas-attainder",
+      "split": "test"
+    },
+    {
+      "case_id": "tool-r089",
+      "cluster_id": "tool-cluster-r42",
+      "file_sha256": "680fb5f579636b3db2037849709965bb8d750623902e22dca7d625e7aa995a4b",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-habeas-attainder",
+      "split": "test"
+    },
+    {
+      "case_id": "tool-r090",
+      "cluster_id": "tool-cluster-r42",
+      "file_sha256": "f291cd4807f2b52fbbd1e6cbcca6f985df654400689be2806a75b66a9cf6382f",
+      "labeler_date": "2026-11-30",
+      "labeler_identity": "rule:labeler-v1",
+      "labeler_procedure": "rule:tool-table-lookup",
+      "qtype": "tool",
+      "source_kind": "procedure-spec",
+      "source_license": "Public domain (U.S. Government work)",
+      "source_ref": "tool-spec-habeas-attainder",
+      "split": "test"
     },
     {
       "case_id": "tool-s001",
@@ -4192,21 +4426,24 @@
   ],
   "created": "2026-11-30",
   "dataset_inputs": {
-    "mapping_table_hash": "c015d1ef7dbdafdc9234ae0ad0400fe39ad93659997cd09d9d3b81931cd5e615",
+    "mapping_table_hash": "08e4e18f3652a906b5f38509bf243c67b6a0a29e3c1630da3ae72b0a885269a7",
     "procedure_spec_hashes": {
       "tool-spec-alpha": "bc6ac4fa11428113f8ad6338cd7be4692583e79958584f792317e0d018eb436f",
       "tool-spec-amendment": "cd1b516069f30a038224ee8b1bc851763954bff8b06e26cb7bcd8b5739315601",
+      "tool-spec-armies-navy": "55b23318d741746a3b94b82a59f8fb130cc41d521600d1d12b3115d3e274c2b9",
       "tool-spec-beta": "fd6b924ff4ee685a12875e4f49a36bc3e2567e354f18d75bc87a1603b01fd816",
       "tool-spec-bill-reconsideration": "178dff515212067dcca6fb77bcf1afc85530d6e722efd544d24204e5a1428ba4",
       "tool-spec-bill-ten-days": "ee1da180881cd98cbd97a9f2c3cc47c131a5a37e632486006ee7762e0b43f8c6",
       "tool-spec-coinage-counterfeiting": "0fa201cdf1ec1e8d792efe091d94e23897754b238a7b93611d4b3ed562b4f6fd",
       "tool-spec-commander-pardons": "bbb1f14afe1d2a3a447b5dc67aaa24ca17f5ec0e69384628204af8215475e042",
+      "tool-spec-commerce-naturalization": "4f99489ba9802c6490832787110ff8268b585e37875591f66b1a8581c8b6b051",
       "tool-spec-compensation-privilege": "63d8f6ec0396eae16cf1628a8367462a9507b7f7fe3f920bb030c2ee96536a0a",
       "tool-spec-contingent-election": "86314b90b65515bfd3b98a7f81c8178534661cafbbfcd006c9cb50b0ddaa58ac",
       "tool-spec-electors": "3000e046cf1abb40069121be7431502f5c91b123542f08d860f6707741f3f774",
       "tool-spec-executive-duties": "ad8904f7642c8964d594a7ae565596ca704077a3209a859efbb75b8c79085275",
       "tool-spec-expulsion": "f1c39be49bf609dce461a0a6703ab8f4e69391beabaa88122acaa26d495e4f97",
       "tool-spec-gamma": "1bede090921d16bb21eb107210cd21356e76b7f4d59251edb12347cf50e59cd6",
+      "tool-spec-habeas-attainder": "9f7d1e16cefd32f2f21fa637852a90d0706a16ab9afd28b4223eceee1c32ff30",
       "tool-spec-house-officers": "2722c97ea427851c4be6fcdd2508ad57da660780f42c3099ca856c5f89e55c42",
       "tool-spec-impeachment": "da1e702c70ce36590d895918c1d90fff3e9d7d09086659018cacc4464c1a57f4",
       "tool-spec-impeachment-trial": "437f59d7d3ca5dceab1d767f74470432e20de3265673577a681215b38e59f96a",
@@ -4215,10 +4452,13 @@
       "tool-spec-jurisdiction": "403e56b79eb052fccc2c1d566a1571f77bf3a321baecc37f9e0cca16f2a9d97e",
       "tool-spec-oath-supremacy": "ed5bd90db682308fb8f7ded669579144b73089b1ed7ddd013f8f0564f3886dad",
       "tool-spec-orders-resolutions": "16cdf1c02da740cc4aa9789e31c195a9517244a940a9590e63fabbc202b141e7",
+      "tool-spec-piracies-war": "2c1cb0456e712842f286f326252c4eb7e31757ea38e6ed449a13385ed61a1d09",
+      "tool-spec-post-office-science-tribunals": "61d37b1c12502494e94ddb947f3bd300270fc1db18def855f91a04bc5576f580",
       "tool-spec-quorum": "155280ba885b61600cb52601e09ddebfe0cb90dad459f09b9c02f28511b60cb1",
       "tool-spec-senate-classes": "310d3287d89b7158db9275af3405f9a444cd033c6f3385a5267aa7671f14f2ba",
       "tool-spec-senate-officers": "49e120834f6256b3a2039a7d68996d51e32aaf2d10c7d4c1107c44bd11f691a1",
       "tool-spec-senate-vacancy": "f8fe6c7f14fb65f9688d7f20ad6d8b251a51011e30142d753c1c769944fdb433",
+      "tool-spec-taxation-borrowing": "8b1951637971dbfc163139314b40ee40d6c8cb9d337acb0552f0d8bcd627742e",
       "tool-spec-treaties-appointments": "06afc4661966f16e6dba2b949b52b26eb30637097967c9de89f757abbc627782",
       "tool-spec-vp-vacancy": "309f13c35300b3abd57643fc517434efad734f1310a63642a5c477c0c74f598d"
     },
@@ -4269,12 +4509,12 @@
       "noul-s012": "d61757c746b255cfa3b2ccf8603e4a35286dc108cf9fef60a978832bc5c8a9dd"
     },
     "split_hashes": {
-      "calibration": "e677bae3f516dfd58cdb2cb8ac6d071b20c01028647b698e288336de2da15dc1",
-      "dev": "fdcc53452b4fcff188cd2eb968754eefbe09cadd9e0ab5642d41d50fac7131c4",
-      "test": "ade29fd8d4bdbd034c966e54ba5c42975870fac01974d7b202a23dcda8ba0c9e"
+      "calibration": "a82192295cd04ad4a3c36e42bbf5afa7239163f97b6fdeaf441b55001be36486",
+      "dev": "f1e33e02d781c9c5ba92edf3371d2e8217849da4945569b9cfb2812c92f77b95",
+      "test": "4ee1fe6fb2057c07b64ec22fcd620536fff46b08f915f02100b821ff55237975"
     }
   },
-  "dataset_sha256": "c8e313b3f15911ae8ca657431f05f716aff263034570b9dde99a0d006a5ec681",
+  "dataset_sha256": "f1a862e01bfe98479fc13f055c2cef88d5579e08e0b977e2b4d08374b2f6c484",
   "freeze_state": "draft",
   "per_type": {
     "act": {
@@ -4323,7 +4563,7 @@
         "test_min_clusters": 30
       },
       "ideal_zero_abstention_floor": {
-        "n_test": 27,
+        "n_test": 33,
         "rule": "3/n_test"
       },
       "second_labeler": {
@@ -4346,16 +4586,16 @@
   ],
   "splits": {
     "calibration": {
-      "case_count": 97,
-      "sha256": "e677bae3f516dfd58cdb2cb8ac6d071b20c01028647b698e288336de2da15dc1"
+      "case_count": 103,
+      "sha256": "a82192295cd04ad4a3c36e42bbf5afa7239163f97b6fdeaf441b55001be36486"
     },
     "dev": {
-      "case_count": 106,
-      "sha256": "fdcc53452b4fcff188cd2eb968754eefbe09cadd9e0ab5642d41d50fac7131c4"
+      "case_count": 112,
+      "sha256": "f1e33e02d781c9c5ba92edf3371d2e8217849da4945569b9cfb2812c92f77b95"
     },
     "test": {
-      "case_count": 116,
-      "sha256": "ade29fd8d4bdbd034c966e54ba5c42975870fac01974d7b202a23dcda8ba0c9e"
+      "case_count": 122,
+      "sha256": "4ee1fe6fb2057c07b64ec22fcd620536fff46b08f915f02100b821ff55237975"
     }
   }
 }

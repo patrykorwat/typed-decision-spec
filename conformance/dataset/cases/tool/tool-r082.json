@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r082",
+  "cluster_id": "tool-cluster-r40",
+  "distractor_tool": "declare_war_grant_letters_of_marque",
+  "gold_tool": "define_and_punish_piracies_and_felonies",
+  "prompt": "Procedure tool-spec-piracies-war (full text below) and the current state 'state-high-seas-offence'. Choose the correct NEXT TOOL from the declared vocabulary ['define_and_punish_piracies_and_felonies', 'declare_war_grant_letters_of_marque', 'make_rules_concerning_captures'].\n\n# Procedure: piracies, war declaration, captures (Article I, Section 8, clauses 10-11)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"To define and punish Piracies and Felonies committed on the high Seas, and Offences against the Law of Nations;\nTo declare War, grant Letters of Marque and Reprisal, and make Rules concerning Captures on Land and Water;\"\n\nDerived next-step table:\n1. When an offence on the high seas is in scope (state-high-seas-offence), the next step is define_and_punish_piracies_and_felonies (To define and punish Piracies and Felonies committed on the high Seas, and Offences against the Law of Nations).\n2. When a state of war is to be entered (state-war-declaration-needed), the next step is declare_war_grant_letters_of_marque (To declare War, grant Letters of Marque and Reprisal).\n3. When captures are the open question (state-capture-rules-question), the next step is make_rules_concerning_captures (and make Rules concerning Captures on Land and Water).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-piracies-war"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-piracies-war",
+  "split": "calibration",
+  "state": "state-high-seas-offence",
+  "vocabulary": [
+    "define_and_punish_piracies_and_felonies",
+    "declare_war_grant_letters_of_marque",
+    "make_rules_concerning_captures"
+  ]
+}

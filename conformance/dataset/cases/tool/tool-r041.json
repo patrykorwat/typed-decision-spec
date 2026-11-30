@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-impeachment-trial",
-  "split": "test",
+  "split": "calibration",
   "state": "state-president-of-us-on-trial",
   "vocabulary": [
     "sit_on_oath_or_affirmation",

@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-commander-pardons",
-  "split": "test",
+  "split": "calibration",
   "state": "state-departmental-opinion-needed",
   "vocabulary": [
     "act_as_commander_in_chief",

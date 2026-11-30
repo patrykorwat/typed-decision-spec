@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r076",
+  "cluster_id": "tool-cluster-r38",
+  "distractor_tool": "establish_uniform_rule_of_naturalization",
+  "gold_tool": "regulate_commerce_with_foreign_nations_and_states",
+  "prompt": "Procedure tool-spec-commerce-naturalization (full text below) and the current state 'state-commerce-regulation-needed'. Choose the correct NEXT TOOL from the declared vocabulary ['regulate_commerce_with_foreign_nations_and_states', 'establish_uniform_rule_of_naturalization', 'establish_uniform_bankruptcy_laws'].\n\n# Procedure: commerce, naturalization, bankruptcy (Article I, Section 8, clauses 3-4)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"To regulate Commerce with foreign Nations, and among the several States, and with the Indian Tribes;\nTo establish an uniform Rule of Naturalization, and uniform Laws on the subject of Bankruptcies throughout the United States;\"\n\nDerived next-step table:\n1. When cross-border or interstate trade requires regulation (state-commerce-regulation-needed), the next step is regulate_commerce_with_foreign_nations_and_states (To regulate Commerce with foreign Nations, and among the several States, and with the Indian Tribes).\n2. When a naturalization question is pending (state-naturalization-rule-question), the next step is establish_uniform_rule_of_naturalization (To establish an uniform Rule of Naturalization).\n3. When bankruptcy law is the open subject (state-bankruptcy-law-question), the next step is establish_uniform_bankruptcy_laws (and uniform Laws on the subject of Bankruptcies throughout the United States).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-commerce-naturalization"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-commerce-naturalization",
+  "split": "calibration",
+  "state": "state-commerce-regulation-needed",
+  "vocabulary": [
+    "regulate_commerce_with_foreign_nations_and_states",
+    "establish_uniform_rule_of_naturalization",
+    "establish_uniform_bankruptcy_laws"
+  ]
+}

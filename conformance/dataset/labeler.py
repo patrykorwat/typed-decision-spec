@@ -277,6 +277,44 @@ TOOL_RULE_TABLE = {
         "regulate_value_of_foreign_coin",
     ("tool-spec-coinage-counterfeiting", "state-counterfeiting-detected"):
         "provide_punishment_of_counterfeiting",
+    # Real sourced procedure specs (R2 M2 batch 14): derived from verbatim
+    # public-domain excerpts embedded in the spec files under specs/.
+    ("tool-spec-taxation-borrowing", "state-revenue-to-be-raised"):
+        "lay_and_collect_taxes_duties_imposts_excises",
+    ("tool-spec-taxation-borrowing", "state-duty-uniformity-question"):
+        "ensure_duties_imposts_excises_uniform_throughout",
+    ("tool-spec-taxation-borrowing", "state-federal-borrowing-needed"):
+        "borrow_money_on_credit_of_united_states",
+    ("tool-spec-commerce-naturalization", "state-commerce-regulation-needed"):
+        "regulate_commerce_with_foreign_nations_and_states",
+    ("tool-spec-commerce-naturalization", "state-naturalization-rule-question"):
+        "establish_uniform_rule_of_naturalization",
+    ("tool-spec-commerce-naturalization", "state-bankruptcy-law-question"):
+        "establish_uniform_bankruptcy_laws",
+    ("tool-spec-post-office-science-tribunals", "state-mail-routes-question"):
+        "establish_post_offices_and_post_roads",
+    ("tool-spec-post-office-science-tribunals", "state-author-invention-rights"):
+        "secure_exclusive_rights_for_writings_and_discoveries",
+    ("tool-spec-post-office-science-tribunals", "state-lower-court-creation"):
+        "constitute_tribunals_inferior_to_supreme_court",
+    ("tool-spec-piracies-war", "state-high-seas-offence"):
+        "define_and_punish_piracies_and_felonies",
+    ("tool-spec-piracies-war", "state-war-declaration-needed"):
+        "declare_war_grant_letters_of_marque",
+    ("tool-spec-piracies-war", "state-capture-rules-question"):
+        "make_rules_concerning_captures",
+    ("tool-spec-armies-navy", "state-army-being-raised"):
+        "raise_and_support_armies_within_two_year_terms",
+    ("tool-spec-armies-navy", "state-naval-force-needed"):
+        "provide_and_maintain_a_navy",
+    ("tool-spec-armies-navy", "state-forces-discipline-rules"):
+        "make_rules_for_government_of_forces",
+    ("tool-spec-habeas-attainder", "state-suspension-request-pending"):
+        "suspend_habeas_only_rebellion_or_invasion",
+    ("tool-spec-habeas-attainder", "state-punishment-law-proposed"):
+        "pass_no_bill_of_attainder",
+    ("tool-spec-habeas-attainder", "state-retroactive-law-proposed"):
+        "pass_no_ex_post_facto_law",
 }
 
 

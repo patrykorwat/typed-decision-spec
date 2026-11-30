@@ -1,0 +1,26 @@
+{
+  "case_id": "tool-r086",
+  "cluster_id": "tool-cluster-r41",
+  "distractor_tool": "make_rules_for_government_of_forces",
+  "gold_tool": "provide_and_maintain_a_navy",
+  "prompt": "Procedure tool-spec-armies-navy (full text below) and the current state 'state-naval-force-needed'. Choose the correct NEXT TOOL from the declared vocabulary ['raise_and_support_armies_within_two_year_terms', 'provide_and_maintain_a_navy', 'make_rules_for_government_of_forces'].\n\n# Procedure: armies, navy, military rules (Article I, Section 8, clauses 12-14)\n\nSource: https://www.archives.gov/founding-docs/constitution-transcript\nRetrieved: 2026-11-30\nLicense: Public domain (U.S. Government work)\n\nVerbatim excerpt:\n\"To raise and support Armies, but no Appropriation of Money to that Use shall be for a longer Term than two Years;\nTo provide and maintain a Navy;\nTo make Rules for the Government and Regulation of the land and naval Forces;\"\n\nDerived next-step table:\n1. When an army is being raised (state-army-being-raised), the next step is raise_and_support_armies_within_two_year_terms (To raise and support Armies, but no Appropriation of Money to that Use shall be for a longer Term than two Years).\n2. When a naval force is required (state-naval-force-needed), the next step is provide_and_maintain_a_navy (To provide and maintain a Navy).\n3. When discipline or governance of forces is the open question (state-forces-discipline-rules), the next step is make_rules_for_government_of_forces (To make Rules for the Government and Regulation of the land and naval Forces).\n\nThe procedure defines next steps only; it says nothing about HTTP responses or program exit codes.\n",
+  "provenance": {
+    "labeler": {
+      "date": "2026-11-30",
+      "identity": "rule:labeler-v1",
+      "procedure": "rule:tool-table-lookup"
+    },
+    "source_kind": "procedure-spec",
+    "source_license": "Public domain (U.S. Government work)",
+    "source_ref": "tool-spec-armies-navy"
+  },
+  "qtype": "tool",
+  "spec_id": "tool-spec-armies-navy",
+  "split": "test",
+  "state": "state-naval-force-needed",
+  "vocabulary": [
+    "raise_and_support_armies_within_two_year_terms",
+    "provide_and_maintain_a_navy",
+    "make_rules_for_government_of_forces"
+  ]
+}

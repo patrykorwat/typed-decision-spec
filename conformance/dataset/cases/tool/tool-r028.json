@@ -16,7 +16,7 @@
   },
   "qtype": "tool",
   "spec_id": "tool-spec-expulsion",
-  "split": "calibration",
+  "split": "dev",
   "state": "state-house-organizing-proceedings",
   "vocabulary": [
     "determine_rules_of_proceedings",
