@@ -35,14 +35,27 @@ Design decisions (recorded BEFORE the run):
 - PARSING IS RECORDING, NOT CORRECTION: an off-vocabulary answer is
   recorded as INVALID (with the raw text) and counts as a disagreement
   downstream; the runner never "fixes" it.
+- TRANSPORTS (D-M3-3 v3 delta): the checkpoint's selection picks the
+  transport.  local-vllm candidates (openai/gpt-oss-20b, Qwen3-32B-AWQ)
+  go through the OpenAI-compatible endpoint under the checkpointed
+  greedy decoding with the snapshot byte-sum integrity gate.  The
+  harness candidate (gemini-4-hydrogen) goes through the Antigravity CLI
+  (`agy -p` print mode, single-shot, effort high): a live auth probe
+  (exact LABELER2_OK round-trip) gates the run, per-unit calls are
+  subprocess invocations of --agy-bin, and the recorded identity is the
+  checkpoint's run_revision (agy-<version>), never a greedy claim.
 
 Usage:
   python3 run_labeler2.py --snapshot-dir <path> --out-dir <dir> \
       [--base-url http://127.0.0.1:8000/v1] [--dry-run] \
       [--expected-bytes-file <json>]
+  python3 run_labeler2.py --out-dir <dir> [--agy-bin /path/to/agy] \
+      [--dry-run]
 
---dry-run runs the full environment + integrity gates, renders all
-prompts and writes rendered_prompts.jsonl without calling the endpoint.
+--snapshot-dir is required for local-vLLM checkpoints and must be
+omitted for the harness checkpoint.  --dry-run runs the full
+environment gates, renders all prompts and writes
+rendered_prompts.jsonl without calling the model.
 """
 
 from __future__ import annotations
@@ -50,6 +63,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 import time
 import urllib.request
@@ -61,6 +75,10 @@ if str(DATASET) not in sys.path:
     sys.path.insert(0, str(DATASET))
 
 SCHEMA_RUN = "labeler2-run-artifacts"
+
+# Harness auth probe (single-shot, exact round-trip required).
+PROBE_PROMPT = "Reply with exactly: LABELER2_OK"
+PROBE_EXPECTED = "LABELER2_OK"
 
 
 def _fail(msg: str) -> None:
@@ -253,6 +271,58 @@ def completion_text(response: dict) -> str:
         return json.dumps(response)[:2000]
 
 
+def agy_call(agy_bin: str, model_id: str, effort: str, prompt: str,
+             timeout_s: int = 300) -> dict:
+    """One single-shot Antigravity CLI print-mode call; JSON envelope.
+
+    Transport-level failures (nonzero exit, unparsable stdout) retry 3x
+    then fail loud; a SUCCESS status is asserted by agy_text at parse
+    time, never retried into a different answer.
+    """
+    cmd = [agy_bin, "-p", prompt, "--model", model_id,
+           "--effort", effort, "--output-format", "json"]
+    last = None
+    for attempt in range(3):
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True,
+                                  timeout=timeout_s)
+            if proc.returncode != 0:
+                raise RuntimeError(f"agy exit {proc.returncode}: "
+                                   f"{proc.stderr.strip()[:300]}")
+            return json.loads(proc.stdout)
+        except Exception as exc:
+            last = exc
+            time.sleep(2 * (attempt + 1))
+    _fail(f"agy call failed after retries: {last}")
+    raise  # unreachable
+
+
+def agy_text(envelope: dict) -> str:
+    if envelope.get("status") != "SUCCESS":
+        _fail(f"agy status {envelope.get('status')!r}: "
+              f"{json.dumps(envelope)[:300]}")
+    return str(envelope.get("response", ""))
+
+
+def agy_usage(envelope: dict):
+    usage = envelope.get("usage")
+    if not isinstance(usage, dict):
+        return None
+    return {"total_tokens": usage.get("total_tokens")}
+
+
+def harness_auth_probe(agy_bin: str, model_id: str, effort: str) -> dict:
+    """Exact-round-trip auth probe BEFORE any labeling output (loud)."""
+    env = agy_call(agy_bin, model_id, effort, PROBE_PROMPT)
+    text = agy_text(env).strip()
+    if text != PROBE_EXPECTED:
+        _fail(f"harness auth probe FAILED: expected {PROBE_EXPECTED!r}, "
+              f"got {text[:120]!r}")
+    return {"gate": "agy-auth-probe", "probe": PROBE_PROMPT,
+            "expected": PROBE_EXPECTED, "status": "PASS",
+            "verified_utc": _utcnow()}
+
+
 def parse_answer(qtype: str, raw: str, unit: dict) -> str:
     """Record, never correct: off-vocabulary answers become INVALID."""
     text = raw.strip()
@@ -293,13 +363,16 @@ def artifact_hash() -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(
         description="Labeler-2 run tool over the committed sample")
-    ap.add_argument("--snapshot-dir", required=True,
-                    help="path to the HF snapshot dir of the pinned revision")
+    ap.add_argument("--snapshot-dir", default=None,
+                    help="path to the HF snapshot dir of the pinned "
+                         "revision (local-vLLM branches only)")
     ap.add_argument("--out-dir", required=True,
                     help="directory for the run artifacts")
     ap.add_argument("--base-url", default="http://127.0.0.1:8000/v1")
+    ap.add_argument("--agy-bin", default="agy",
+                    help="Antigravity CLI binary (harness branch)")
     ap.add_argument("--dry-run", action="store_true",
-                    help="gates + prompt rendering only, no endpoint calls")
+                    help="gates + prompt rendering only, no model calls")
     ap.add_argument("--expected-bytes-file", default=None,
                     help="offline replay: JSON of expected shard sizes "
                          "instead of a live HF API fetch")
@@ -311,14 +384,35 @@ def main() -> int:
     sample = load_sample()
     units = load_units(sample)
     model_id = ckpt["selection"]["model_id"]
-    revision = ckpt["model"]["hf_revision_sha"]
-    repo = ckpt["model"]["hf_repo"]
+    revision = ckpt["model"]["run_revision"]
+    import labeler2.labeler2_checkpoint as ck
+    transport = ck.CANDIDATE_TRANSPORT.get(model_id)
+    effort = ckpt["decoding"].get("effort", "high")
 
-    gate = integrity_gate(
-        Path(args.snapshot_dir), repo, revision,
-        Path(args.expected_bytes_file) if args.expected_bytes_file else None)
-    print(f"integrity gate PASS: {gate['total_bytes']} bytes "
-          f"({len(gate['shards'])} shards, revision {revision[:12]}...)")
+    if transport == "harness":
+        if args.snapshot_dir is not None:
+            _fail("--snapshot-dir applies to the local-vLLM branches "
+                  "only; the harness checkpoint takes none")
+        gate = ({"gate": "agy-auth-probe", "status": "SKIPPED_DRY_RUN"}
+                if args.dry_run
+                else harness_auth_probe(args.agy_bin, model_id, effort))
+        endpoint = (f"agy-cli:{ckpt['serving'].get('harness_version', '?')}"
+                    f":{model_id}:effort-{effort}")
+        print(f"harness auth probe PASS ({model_id} via {args.agy_bin})")
+    else:
+        if args.snapshot_dir is None:
+            _fail("--snapshot-dir is required for local-vLLM checkpoints")
+        repo = ckpt["model"].get("hf_repo")
+        if not repo:
+            _fail("local-vLLM checkpoint lacks model.hf_repo")
+        gate = integrity_gate(
+            Path(args.snapshot_dir or ""), repo,
+            ckpt["model"]["hf_revision_sha"],
+            Path(args.expected_bytes_file) if args.expected_bytes_file
+            else None)
+        endpoint = args.base_url
+        print(f"integrity gate PASS: {gate['total_bytes']} bytes "
+              f"({len(gate['shards'])} shards, revision {revision[:12]}...)")
 
     prompts = []
     for unit in units:
@@ -333,7 +427,8 @@ def main() -> int:
     if args.dry_run:
         summary = {"schema": SCHEMA_RUN, "mode": "dry-run",
                    "units": len(prompts), "model_id": model_id,
-                   "revision": revision, "integrity": gate,
+                   "revision": revision, "transport": transport,
+                   "integrity": gate,
                    "artifact_hashes": artifact_hash(),
                    "completed_utc": _utcnow()}
         (out / "run_summary.json").write_text(
@@ -345,17 +440,25 @@ def main() -> int:
 
     raw_records, calc_records = [], []
     for unit, rec in zip(units, prompts):
-        response = call_endpoint(args.base_url, model_id, rec["prompt"],
-                                 ckpt["decoding"])
-        text = completion_text(response)
+        if transport == "harness":
+            envelope = agy_call(args.agy_bin, model_id, effort,
+                                rec["prompt"])
+            text = agy_text(envelope)
+            usage = agy_usage(envelope)
+        else:
+            response = call_endpoint(args.base_url, model_id, rec["prompt"],
+                                     ckpt["decoding"])
+            text = completion_text(response)
+            usage = response.get("usage")
         answer = parse_answer(unit["qtype"], text, unit)
         raw_records.append({
             "case_id": unit["case_id"], "qtype": unit["qtype"],
             "split": unit["split"], "model_id": model_id,
-            "revision": revision, "endpoint": args.base_url,
+            "revision": revision, "transport": transport,
+            "endpoint": endpoint,
             "decoding": ckpt["decoding"], "prompt": rec["prompt"],
             "raw_response": text, "parsed_answer": answer,
-            "usage": response.get("usage"), "utc": _utcnow(),
+            "usage": usage, "utc": _utcnow(),
         })
         if unit["qtype"] == "act":
             calc_records.append({
@@ -376,7 +479,8 @@ def main() -> int:
     summary = {"schema": SCHEMA_RUN, "mode": "run",
                "units": len(raw_records), "invalid_parsed": invalid,
                "model_id": model_id, "revision": revision,
-               "endpoint": args.base_url, "decoding": ckpt["decoding"],
+               "transport": transport, "endpoint": endpoint,
+               "decoding": ckpt["decoding"],
                "integrity": gate, "artifact_hashes": artifact_hash(),
                "completed_utc": _utcnow()}
     (out / "run_summary.json").write_text(

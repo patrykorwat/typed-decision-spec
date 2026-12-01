@@ -121,7 +121,10 @@ def load_run(run_dir: Path) -> tuple:
     ckpt = json.loads((HERE / "environment_checkpoint.json")
                       .read_text(encoding="utf-8"))
     want_model = ckpt["selection"]["model_id"]
-    want_rev = ckpt["model"]["hf_revision_sha"]
+    # v3 delta: the run identity is run_revision (40-hex HF revision for
+    # the local-vLLM branches, agy-<version> for the harness branch).
+    want_rev = ckpt["model"].get("run_revision") \
+        or ckpt["model"].get("hf_revision_sha")
     for rec in records:
         if rec.get("model_id") != want_model or \
                 rec.get("revision") != want_rev:
@@ -217,7 +220,8 @@ def build_report(run_dir: Path) -> dict:
         "run_dir": str(run_dir),
         "mode": summary.get("mode"),
         "model_id": ckpt["selection"]["model_id"],
-        "revision": ckpt["model"]["hf_revision_sha"],
+        "revision": ckpt["model"].get("run_revision")
+                    or ckpt["model"].get("hf_revision_sha"),
         "units": summary.get("units"),
         "gate_rule": f"per type kappa_per_mille >= {KAPPA_GATE_PER_MILLE} "
                      "(evaluated on the FINAL run only, D-M3-4)",

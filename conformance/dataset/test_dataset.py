@@ -821,26 +821,67 @@ def test_tooth_checkpoint_unknown_model() -> None:
 
 
 def test_tooth_checkpoint_branch_model_mismatch() -> None:
-    """The primary branch must carry gpt-oss-20b; a Qwen model on the
-    primary branch is a forged identity record."""
+    """The primary (local-vLLM) branch must carry gpt-oss-20b; a harness
+    model on that branch is a forged identity record."""
     import labeler2.labeler2_checkpoint as ck
 
     def swap(doc):
-        doc["selection"]["model_id"] = "Qwen/Qwen3-32B-AWQ"
+        doc["selection"]["branch"] = "primary"
+        doc["selection"]["model_id"] = "gemini-4-hydrogen"
 
     fails = ck.validate_checkpoint(_forged_checkpoint(swap))
     assert any("must carry model_id" in f for f in fails), fails
 
 
 def test_tooth_checkpoint_hot_decoding() -> None:
-    """Non-greedy decoding (temperature > 0) violates D-M3-3."""
+    """Non-greedy decoding (temperature > 0) violates D-M3-3 on the
+    local-vLLM path."""
     import labeler2.labeler2_checkpoint as ck
 
     def hot(doc):
-        doc["decoding"]["temperature"] = 1
+        doc["selection"]["branch"] = "primary"
+        doc["selection"]["model_id"] = "openai/gpt-oss-20b"
+        doc["decoding"] = {"temperature": 1, "greedy": False, "top_p": 1,
+                           "max_tokens": 512}
 
     fails = ck.validate_checkpoint(_forged_checkpoint(hot))
     assert any("temperature must be 0" in f for f in fails), fails
+
+
+def test_tooth_checkpoint_harness_single_shot() -> None:
+    """A harness checkpoint claiming batched/multi-turn decoding is a
+    forged procedure record."""
+    import labeler2.labeler2_checkpoint as ck
+
+    def batched(doc):
+        doc["decoding"]["single_shot"] = False
+
+    fails = ck.validate_checkpoint(_forged_checkpoint(batched))
+    assert any("single_shot must be true" in f for f in fails), fails
+
+
+def test_tooth_checkpoint_harness_effort() -> None:
+    """An unregistered reasoning effort is rejected."""
+    import labeler2.labeler2_checkpoint as ck
+
+    def weird_effort(doc):
+        doc["decoding"]["effort"] = "turbo"
+
+    fails = ck.validate_checkpoint(_forged_checkpoint(weird_effort))
+    assert any("decoding.effort must be one of" in f for f in fails), fails
+
+
+def test_tooth_checkpoint_harness_greedy_claim() -> None:
+    """The harness exposes no sampling controls; a checkpoint claiming
+    temperature_controlled=true (a greedy claim) is rejected."""
+    import labeler2.labeler2_checkpoint as ck
+
+    def greedy_claim(doc):
+        doc["decoding"]["temperature_controlled"] = True
+
+    fails = ck.validate_checkpoint(_forged_checkpoint(greedy_claim))
+    assert any("temperature_controlled must be false" in f
+               for f in fails), fails
 
 
 def test_tooth_templates_missing_placeholder() -> None:
@@ -958,12 +999,34 @@ def test_runner_gold_blind() -> None:
     assert tampered == 76
 
 
+def _forge_local_ckpt(run) -> dict:
+    """A valid local-vLLM checkpoint (primary branch, gpt-oss-20b) for
+    exercising the OpenAI-compatible transport; the committed checkpoint
+    currently pins the harness branch, which this transport test must
+    not depend on."""
+    ckpt = json.loads((run.HERE / "environment_checkpoint.json")
+                      .read_text(encoding="utf-8"))
+    ckpt["selection"] = {"branch": "primary",
+                         "model_id": "openai/gpt-oss-20b",
+                         "branch_rationale": ["forged for the stub test"]}
+    ckpt["model"] = {**ckpt["model"],
+                     "hf_repo": "openai/gpt-oss-20b",
+                     "hf_revision_sha": "0" * 40,
+                     "run_revision": "0" * 40}
+    ckpt["serving"] = {"vllm_version": "stub", "vllm_image": "stub:latest"}
+    ckpt["decoding"] = {"temperature": 0, "greedy": True, "top_p": 1,
+                        "max_tokens": 512}
+    return ckpt
+
+
 def test_runner_stub_endpoint_full_run() -> None:
     """Full run against a stub endpoint: greedy config asserted by the
     stub, all four artifacts written, INVALID recorded not corrected,
     act calculator log carries the audit recomputation."""
     sys.path.insert(0, str(HERE))
     import labeler2.run_labeler2 as run
+    real_load = run.load_environment
+    run.load_environment = lambda: _forge_local_ckpt(run)
     seen = []
     canned = {"Excerpt:": "YES", "Procedure spec excerpt:": "NONE",
               "Scenario:": "direct_reefer"}
@@ -1022,6 +1085,102 @@ def test_runner_stub_endpoint_full_run() -> None:
             assert summary["integrity"]["gate"] == "byte-sum-vs-hf-revision"
     finally:
         srv.shutdown()
+        run.load_environment = real_load
+
+
+def test_runner_agy_transport_full_run() -> None:
+    """Full run through the Antigravity CLI transport (fake agy binary):
+    exact auth probe gates the run, all four artifacts written, envelope
+    response/usage mapped, INVALID recorded not corrected, checkpoint
+    identity (model + harness revision) on every record."""
+    sys.path.insert(0, str(HERE))
+    import labeler2.run_labeler2 as run
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        fake = tmp / "fake_agy.py"
+        fake.write_text(
+            "#!/usr/bin/env python3\n"
+            "import json, sys\n"
+            "argv = sys.argv[1:]\n"
+            "prompt = argv[argv.index('-p') + 1]\n"
+            "if prompt == 'Reply with exactly: LABELER2_OK':\n"
+            "    out = {'status': 'SUCCESS', 'response': 'LABELER2_OK\\n',\n"
+            "           'usage': {'total_tokens': 9}}\n"
+            "else:\n"
+            "    answer = 'HMMM'\n"
+            "    for marker, resp in [('Excerpt:', 'YES'),\n"
+            "                         ('Procedure spec excerpt:', 'NONE'),\n"
+            "                         ('Scenario:', 'direct_reefer')]:\n"
+            "        if marker in prompt:\n"
+            "            answer = resp\n"
+            "            break\n"
+            "    out = {'status': 'SUCCESS', 'response': answer,\n"
+            "           'usage': {'total_tokens': 5}}\n"
+            "print(json.dumps(out))\n",
+            encoding="utf-8")
+        out = tmp / "run"
+        # the fake script is invoked via python; wrap it in a shim so
+        # --agy-bin semantics stay a single executable binary
+        shim = tmp / "agy-shim"
+        shim.write_text(
+            f"#!/bin/sh\nexec '{sys.executable}' '{fake}' \"$@\"\n",
+            encoding="utf-8")
+        shim.chmod(0o755)
+        sys_argv = sys.argv
+        sys.argv = ["run_labeler2.py", "--out-dir", str(out),
+                    "--agy-bin", str(shim)]
+        try:
+            run.main()
+        finally:
+            sys.argv = sys_argv
+        summary = json.loads((out / "run_summary.json")
+                             .read_text(encoding="utf-8"))
+        assert summary["mode"] == "run" and summary["units"] == 76
+        assert summary["transport"] == "harness"
+        assert summary["integrity"]["gate"] == "agy-auth-probe"
+        assert summary["integrity"]["status"] == "PASS"
+        ckpt = json.loads((run.HERE / "environment_checkpoint.json")
+                          .read_text(encoding="utf-8"))
+        assert summary["model_id"] == ckpt["selection"]["model_id"]
+        assert summary["revision"] == ckpt["model"]["run_revision"]
+        raws = [json.loads(l) for l in
+                (out / "raw_outputs.jsonl").read_text().splitlines()]
+        assert len(raws) == 76
+        assert all(r["transport"] == "harness" for r in raws)
+        assert all(r["model_id"] == summary["model_id"]
+                   and r["revision"] == summary["revision"]
+                   for r in raws)
+        by_type = {}
+        for r in raws:
+            by_type.setdefault(r["qtype"], []).append(r["parsed_answer"])
+        assert set(by_type["noul"]) == {"YES"}
+        assert set(by_type["tool"]) == {"NONE"}
+        assert set(by_type["act"]) == {"INVALID", "direct_reefer"}
+        assert by_type["act"].count("INVALID") == 22
+        assert all((r["usage"] or {}).get("total_tokens") == 5
+                   for r in raws)
+        calc = [json.loads(l) for l in
+                (out / "calculator_log.jsonl").read_text().splitlines()]
+        assert len(calc) == 23
+
+
+def test_runner_harness_rejects_snapshot_dir() -> None:
+    """A snapshot dir with the harness checkpoint is a loud misuse."""
+    sys.path.insert(0, str(HERE))
+    import labeler2.run_labeler2 as run
+    with tempfile.TemporaryDirectory() as td:
+        out = Path(td) / "run"
+        sys_argv = sys.argv
+        sys.argv = ["run_labeler2.py", "--out-dir", str(out),
+                    "--snapshot-dir", str(Path(td) / "snap"), "--dry-run"]
+        try:
+            try:
+                run.main()
+                raise AssertionError("snapshot dir accepted on harness")
+            except SystemExit:
+                pass
+        finally:
+            sys.argv = sys_argv
 
 
 def test_runner_integrity_gate_tooth() -> None:
@@ -1043,21 +1202,15 @@ def test_runner_integrity_gate_tooth() -> None:
 
 
 def test_runner_dry_run_cli_fresh_interpreter() -> None:
-    """--dry-run via CLI in a fresh interpreter: prompts + summary only,
-    no endpoint contact (no raw_outputs.jsonl)."""
+    """--dry-run via CLI in a fresh interpreter (harness checkpoint):
+    prompts + summary only, no model contact (no raw_outputs.jsonl, auth
+    probe skipped)."""
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        snap = tmp / "snap"
-        snap.mkdir()
-        exp = {"a.safetensors": 4}
-        (snap / "a.safetensors").write_bytes(b"abcd")
-        expf = tmp / "expected.json"
-        expf.write_text(json.dumps(exp))
         out = tmp / "run"
         r = subprocess.run(
             [sys.executable, str(HERE / "labeler2" / "run_labeler2.py"),
-             "--snapshot-dir", str(snap), "--out-dir", str(out),
-             "--expected-bytes-file", str(expf), "--dry-run"],
+             "--out-dir", str(out), "--dry-run"],
             capture_output=True, text=True, timeout=300)
         assert r.returncode == 0, r.stderr
         assert (out / "rendered_prompts.jsonl").exists()
@@ -1065,11 +1218,15 @@ def test_runner_dry_run_cli_fresh_interpreter() -> None:
         summary = json.loads((out / "run_summary.json")
                              .read_text(encoding="utf-8"))
         assert summary["mode"] == "dry-run" and summary["units"] == 76
+        assert summary["transport"] == "harness"
+        assert summary["integrity"]["status"] == "SKIPPED_DRY_RUN"
 
 
 def _stub_run_dir(tmp: Path, canned: dict) -> Path:
     """Build a completed Labeler-2 run dir via the stub endpoint."""
     import labeler2.run_labeler2 as run
+    real_load = run.load_environment
+    run.load_environment = lambda: _forge_local_ckpt(run)
     seen: list = []
     srv, port = _stub_server(canned, seen)
     try:
@@ -1090,6 +1247,21 @@ def _stub_run_dir(tmp: Path, canned: dict) -> Path:
             run.main()
         finally:
             sys.argv = sys_argv
+            run.load_environment = real_load
+        # retag records to the COMMITTED checkpoint identity so the
+        # kappa report's identity tooth (model@run_revision) matches
+        ckpt = json.loads((run.HERE / "environment_checkpoint.json")
+                          .read_text(encoding="utf-8"))
+        want_model = ckpt["selection"]["model_id"]
+        want_rev = ckpt["model"]["run_revision"]
+        recs = [json.loads(l) for l in
+                (out / "raw_outputs.jsonl").read_text().splitlines()]
+        for r in recs:
+            r["model_id"] = want_model
+            r["revision"] = want_rev
+        (out / "raw_outputs.jsonl").write_text(
+            "\n".join(json.dumps(r, sort_keys=True) for r in recs) + "\n",
+            encoding="utf-8")
         return out
     finally:
         srv.shutdown()
@@ -1184,16 +1356,9 @@ def test_kappa_report_dry_run_refused() -> None:
     import labeler2.run_labeler2 as run
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        snap = tmp / "snap"
-        snap.mkdir()
-        (snap / "a.safetensors").write_bytes(b"abcd")
-        expf = tmp / "expected.json"
-        expf.write_text(json.dumps({"a.safetensors": 4}))
         out = tmp / "run"
         sys_argv = sys.argv
-        sys.argv = ["run_labeler2.py", "--snapshot-dir", str(snap),
-                    "--out-dir", str(out),
-                    "--expected-bytes-file", str(expf), "--dry-run"]
+        sys.argv = ["run_labeler2.py", "--out-dir", str(out), "--dry-run"]
         try:
             run.main()
         finally:
@@ -1315,10 +1480,15 @@ _ALL_TESTS = [
     test_tooth_checkpoint_unknown_model,
     test_tooth_checkpoint_branch_model_mismatch,
     test_tooth_checkpoint_hot_decoding,
+    test_tooth_checkpoint_harness_single_shot,
+    test_tooth_checkpoint_harness_effort,
+    test_tooth_checkpoint_harness_greedy_claim,
     test_tooth_templates_missing_placeholder,
     test_runner_renders_all_sample_prompts,
     test_runner_gold_blind,
     test_runner_stub_endpoint_full_run,
+    test_runner_agy_transport_full_run,
+    test_runner_harness_rejects_snapshot_dir,
     test_runner_integrity_gate_tooth,
     test_runner_dry_run_cli_fresh_interpreter,
     test_kappa_report_stub_run_positive,

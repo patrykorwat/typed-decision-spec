@@ -116,6 +116,28 @@ entry (D-M3-5). Kept as data + a mechanical check, not prose.
 
 ### D-M3-3 — Labeler 2 identity (pre-registered selection rule)
 
+**v3 delta (2026-12-01, user ruling):** the exclusion denylist is amended —
+tokens `gemini` and `antigravity` are REMOVED (the Gemini API is callable
+from external harnesses again, so the family no longer implies an
+authoring-workflow conflict); `mistral` stays (independent judge of this
+design). The selection rule is superseded accordingly:
+
+* **harness-primary:** `gemini-4-hydrogen` served via the Google
+  Antigravity CLI (`agy`, verified 1.5.21 on the ATX host) in print mode —
+  single-shot, effort `high`, no tools.  The harness does not expose
+  sampling temperature; the checkpoint records `temperature_controlled =
+  false` with the harness version pinned instead of a greedy claim.
+* **primary (local-vLLM path, unchanged):** `openai/gpt-oss-20b` — the
+  snapshot for revision `6cee5e81…` is already downloaded and
+  integrity-verified on spark-27b7 (byte-sum gate PASS).
+* **fallback:** `Qwen/Qwen3-32B-AWQ` (unchanged).
+
+The checkpoint validator and the gold-blind runner accept all three
+branches; a record's model/harness-revision identity is checked against
+the checkpoint by the kappa report exactly as before.  Everything else in
+this section (sample, independence-by-artifacts, kappa gate on the final
+run, stop-rule) is unchanged.
+
 An **open-weight instruct model served locally on DGX Spark** (vLLM), so no
 API/key dependency lands in the freeze path. Constraints: must NOT be in the
 exclusion denylist nor share the Labeler-1 family (`glm`). **Deterministic

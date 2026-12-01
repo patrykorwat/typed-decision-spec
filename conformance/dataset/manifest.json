@@ -23,8 +23,6 @@
     "exclusion_denylist": [
       "jev",
       "typesafe",
-      "gemini",
-      "antigravity",
       "mistral"
     ],
     "labeler_1": {
@@ -8493,7 +8491,7 @@
       "split": "calibration"
     }
   ],
-  "created": "2026-11-30",
+  "created": "2026-12-01",
   "dataset_inputs": {
     "mapping_table_hash": "04423d6313352a7bd707974bc406e0f850fc3ad95d5a64e66c06c68381b7111a",
     "procedure_spec_hashes": {

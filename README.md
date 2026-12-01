@@ -824,6 +824,32 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.32** (2026-12-01, #54 — R2 M3-c step 2 re-commit under the D-M3-3
+  v3 delta: Gemini admissible as Labeler-2 via the Antigravity CLI
+  harness): user ruling 2026-12-01 — the Gemini API is callable from
+  external harnesses again, so the exclusion-denylist tokens `gemini`
+  and `antigravity` are REMOVED (manifest rebuilt; `mistral` stays as
+  the independent judge of the freeze design; `dataset_sha256`
+  unchanged: 55aaa6d8…).  Environment checkpoint v2 (branch
+  `harness-primary`): model `gemini-4-hydrogen` served through `agy`
+  1.5.21 on the ATX host in print mode — single-shot, effort `high`;
+  the harness exposes no sampling controls, so the checkpoint records
+  `temperature_controlled = false` with the harness version pinned
+  instead of a greedy claim; the local-vLLM path (`openai/gpt-oss-20b`,
+  snapshot integrity-verified on spark-27b7) and the Qwen fallback stay
+  pre-registered.  Checkpoint validator v2 is branch-aware (harness
+  teeth: single-shot, registered effort, no greedy claim; local teeth:
+  temperature 0 / greedy / top_p 1 unchanged).  Runner gains the `agy`
+  transport: an exact-round-trip auth probe (`LABELER2_OK`) gates the
+  run before any labeling output, per-unit calls are subprocess
+  invocations, and every record carries the checkpoint identity
+  (model@run_revision); the kappa report checks `run_revision`.  5 new
+  suite tests (three harness checkpoint teeth, a full run through a
+  fake agy binary, the snapshot-misuse tooth; the stub-endpoint/kappa
+  tests forge a local checkpoint) → dataset tests 60 → 65, full suite
+  **117 → 122** with Lean export exit 0; zero Lean/frozen/mapping
+  changes.
+
 * **v2.31** (2026-11-30, #54 — R2 M3-c step 4 tooling: Labeler-2 kappa
   / run report, Python only under the #51 Lean freeze; the RUN itself
   stays blocked on the glm53 serving window, so the report step lands

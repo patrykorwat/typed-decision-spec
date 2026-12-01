@@ -1,56 +1,55 @@
 {
   "schema": "labeler2-environment-checkpoint",
-  "version": 1,
-  "checkpoint_utc": "2026-11-30T18:55:14Z",
-  "rule": "D-M3-3 pre-registered selection rule: openai/gpt-oss-20b IF downloadable and licence-verified at the M3-c start checkpoint; OTHERWISE Qwen/Qwen3-32B-AWQ. No other candidate; the runner records which branch fired and why.",
+  "version": 2,
+  "checkpoint_utc": "2026-12-01T23:20:00Z",
+  "rule": "D-M3-3 as amended by the v3 delta (2026-12-01, user ruling): harness-primary = gemini-4-hydrogen via the Antigravity CLI harness (agy, print mode, single-shot, effort high); primary = openai/gpt-oss-20b on local vLLM (snapshot downloaded and integrity-verified on spark-27b7); fallback = Qwen/Qwen3-32B-AWQ. The runner records which branch fired and why. Denylist tokens gemini/antigravity removed 2026-12-01; mistral stays.",
   "selection": {
-    "branch": "primary",
-    "model_id": "openai/gpt-oss-20b",
+    "branch": "harness-primary",
+    "model_id": "gemini-4-hydrogen",
     "branch_rationale": [
-      "Downloadability verified at checkpoint time: HF API 200 for openai/gpt-oss-20b, repo not gated, weight shard HEAD probe from the serving host returned HTTP 200 with x-linked-size 4798702184 (model-00001-of-00002.safetensors), 112 GiB free on the serving host NVMe (3.7T volume, 97% used), full quantized checkpoint ~13 GiB (original/ excluded).",
-      "Licence verified: model card cardData.license = apache-2.0 and HF tag license:apache-2.0 (Apache License 2.0).",
-      "Fallback branch (Qwen/Qwen3-32B-AWQ) therefore NOT fired."
+      "v3 delta (2026-12-01, user ruling): the Gemini family is admissible again — the Gemini API is callable from external harnesses, so exclusion tokens gemini/antigravity were removed from the manifest denylist (rebuild verified, dataset_sha256 unchanged: 55aaa6d8...).",
+      "Live availability verified 2026-12-01: agy 1.5.21 authenticated on the ATX host (192.168.0.23), model catalog lists gemini-4-hydrogen, probe 'Reply with exactly: LABELER2_OK' returned exactly LABELER2_OK (SUCCESS, 1.8 s).",
+      "The previously committed primary branch (openai/gpt-oss-20b via local vLLM) remains downloaded and integrity-verified on spark-27b7 (byte-sum gate PASS, 13,761,316,904 B over 3 shards) and is kept as the local path; it cannot run concurrently with the glm53 pair (113/121 GiB unified memory), while the harness path needs no serving window.",
+      "gemini-2.5-pro via the gemini-api CLI returned rate_limit_error (Free Tier, limit 0) and was rejected; gemini-2.5-flash was rejected by the user as insufficient for the act near-miss arithmetic."
     ]
   },
   "model": {
-    "hf_repo": "openai/gpt-oss-20b",
-    "hf_revision_sha": "6cee5e81ee83917806bbde320786a8fb61efebee",
-    "revision_probed_utc": "2026-11-30T18:51:00Z",
-    "licence": "apache-2.0",
+    "family": "gemini",
+    "model_id": "gemini-4-hydrogen",
+    "harness_revision": "agy-1.5.21",
+    "run_revision": "agy-1.5.21",
+    "hf_revision_sha": null,
+    "licence": "Google Generative AI Terms of Service (API harness account)",
     "gated": false,
-    "weight_probe": {
-      "file": "model-00001-of-00002.safetensors",
-      "http_status": 200,
-      "x_linked_size_bytes": 4798702184,
-      "probed_from": "spark-27b7 (192.168.0.12)"
-    },
-    "download": {
-      "initiated_utc": "2026-11-30T18:54:00Z",
-      "host": "spark-27b7",
-      "cli": "hf download openai/gpt-oss-20b --exclude original/*",
-      "log": "/home/porwat/labeler2/logs/hf_download_gptoss20b.log",
-      "integrity_rule": "completion at run time = byte-sum of the snapshot compared against the expected weight size before any labeling output"
+    "local_path": {
+      "hf_repo": "openai/gpt-oss-20b",
+      "hf_revision_sha": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "snapshot_verified_bytes": 13761316904,
+      "note": "previously committed primary branch; kept as the local-vLLM path per the v3 delta"
     }
   },
   "serving": {
-    "host": "spark-27b7 (DGX Spark GB10, arm64, 128 GiB unified LPDDR5x)",
-    "vllm_image": "eugr/spark-vllm-b12x:latest",
-    "vllm_image_digest": "sha256:8e7e062186f841453ef0ec6f713043c5b65447decc3835206685128c18e42262",
-    "vllm_version": "0.1.dev20759+gb40673cd0.d20260913"
+    "mode": "api-harness",
+    "host": "ATX (192.168.0.23)",
+    "harness": "agy",
+    "harness_version": "1.5.21",
+    "endpoint": "agy -p <prompt> --model gemini-4-hydrogen --effort high --output-format json",
+    "vllm_version": null,
+    "vllm_image": null
   },
   "decoding": {
-    "temperature": 0,
-    "top_p": 1,
-    "greedy": true,
-    "max_tokens": 512,
-    "note": "temperature 0 / greedy per D-M3-3; identical config for all three types"
+    "mode": "harness",
+    "single_shot": true,
+    "effort": "high",
+    "temperature_controlled": false,
+    "note": "agy print mode exposes no sampling controls; single completion per unit, harness version pinned instead of a greedy claim (v3 delta). The local-vLLM branches keep temperature 0 / greedy / top_p 1."
   },
   "independence": {
     "access_rule": "Labeler 2 never sees labeler.py or stored gold; served subset, prompt templates, raw outputs and calculator log are committed under conformance/dataset/labeler2/",
-    "labeler_1_family": "glm (excluded; gpt-oss is a different family)"
+    "labeler_1_family": "glm (excluded; gemini-4-hydrogen is a different family)"
   },
   "references": {
-    "design": "docs/r2-m3-freeze-design.md (D-M3-3, D-M3-4)",
+    "design": "docs/r2-m3-freeze-design.md (D-M3-3 incl. v3 delta, D-M3-4)",
     "sample": "conformance/dataset/labeler2/sample_r2_m3_c.json",
     "prompt_templates": "conformance/dataset/labeler2/prompt_templates.json"
   }

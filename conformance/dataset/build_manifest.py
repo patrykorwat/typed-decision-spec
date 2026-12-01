@@ -170,8 +170,11 @@ def build() -> dict:
                 "disclosed_not_independent": False,
             },
             "labeler_2": None,
-            "exclusion_denylist": ["jev", "typesafe", "gemini",
-                                    "antigravity", "mistral"],
+            # 2026-12-01 ruling: gemini/antigravity removed — the Gemini API
+            # is callable from external harnesses again (user directive), so
+            # the family no longer implies an authoring-workflow conflict.
+            # mistral stays (independent judge of the freeze design).
+            "exclusion_denylist": ["jev", "typesafe", "mistral"],
             "authoring_workflow_families": ["glm"],
         },
         "adjudication": {
