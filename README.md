@@ -824,6 +824,23 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.33** (2026-12-01, #54 — R2 M3-c step 3 executed + step 4 report:
+  the Labeler-2 RUN through the Antigravity CLI harness and the per-type
+  kappa — all three gate thresholds PASS): executed on the ATX host via
+  the committed `harness-primary` checkpoint (`gemini-4-hydrogen` via
+  `agy` 1.5.21, print mode, single-shot, effort high) — NO glm53 serving
+  window needed; the exact-round-trip auth probe gated the run.  All 76
+  sampled units labeled, **0 INVALID** (every answer in-vocabulary);
+  ~814k total tokens.  `kappa_report.py` over the committed run dir:
+  act n=23, 23 agreements, kappa_per_mille **1000** (PASS); tool n=23,
+  23 agreements, **1000** (PASS); noul n=30, 29 agreements, **926**
+  (PASS, 1 disagreement pair `NO|YES` visible for adjudication —
+  M3-d).  Gate ≥ 800 per type PASS on all three types; the freeze gate
+  stays evaluated on the FINAL run only (D-M3-4).  Artifacts committed
+  under `conformance/dataset/labeler2/run_r2_m3_c/` (rendered prompts,
+  raw outputs, calculator log, run summary, kappa report) — replayable.
+  Zero Lean/frozen/mapping changes.
+
 * **v2.32** (2026-12-01, #54 — R2 M3-c step 2 re-commit under the D-M3-3
   v3 delta: Gemini admissible as Labeler-2 via the Antigravity CLI
   harness): user ruling 2026-12-01 — the Gemini API is callable from

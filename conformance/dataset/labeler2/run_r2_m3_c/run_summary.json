@@ -1,0 +1,30 @@
+{
+  "artifact_hashes": {
+    "environment_checkpoint.json": "ffaa969323e225f335a3b6f7f63cb3109293d22a03c58431bb20bf02502c6884",
+    "prompt_templates.json": "57ace6bd23cad51060f5dfa1e8740a439c2912fc3f4b64a443dd746150ea57cf",
+    "sample_r2_m3_c.json": "504cbbf7b17e281e4893d46a2d21a4e38f88f8e8fed85076118bdd0e049392e7"
+  },
+  "completed_utc": "2026-12-01T22:37:37Z",
+  "decoding": {
+    "effort": "high",
+    "mode": "harness",
+    "note": "agy print mode exposes no sampling controls; single completion per unit, harness version pinned instead of a greedy claim (v3 delta). The local-vLLM branches keep temperature 0 / greedy / top_p 1.",
+    "single_shot": true,
+    "temperature_controlled": false
+  },
+  "endpoint": "agy-cli:1.5.21:gemini-4-hydrogen:effort-high",
+  "integrity": {
+    "expected": "LABELER2_OK",
+    "gate": "agy-auth-probe",
+    "probe": "Reply with exactly: LABELER2_OK",
+    "status": "PASS",
+    "verified_utc": "2026-12-01T22:32:30Z"
+  },
+  "invalid_parsed": 0,
+  "mode": "run",
+  "model_id": "gemini-4-hydrogen",
+  "revision": "agy-1.5.21",
+  "schema": "labeler2-run-artifacts",
+  "transport": "harness",
+  "units": 76
+}

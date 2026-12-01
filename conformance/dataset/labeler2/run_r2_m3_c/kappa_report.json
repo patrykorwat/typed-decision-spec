@@ -1,0 +1,165 @@
+{
+  "gate_rule": "per type kappa_per_mille >= 800 (evaluated on the FINAL run only, D-M3-4)",
+  "mode": "run",
+  "model_id": "gemini-4-hydrogen",
+  "per_type": {
+    "act": {
+      "agreements": 23,
+      "disagreement_pairs": {},
+      "disagreements": 0,
+      "gate_per_mille_800": true,
+      "kappa": 1.0,
+      "kappa_per_mille": 1000,
+      "marginals": {
+        "gold": {
+          "balanced_erv_retrofit": 1,
+          "biweekly_collection": 1,
+          "condensing_boiler_swap": 1,
+          "direct_reefer": 1,
+          "dual_feed_ups": 1,
+          "exterior_spot_repair": 1,
+          "fixed_wall": 1,
+          "full_replacement": 2,
+          "heat_pump_retrofit": 1,
+          "hermetic_seal": 1,
+          "high_btu_upgrade": 1,
+          "like_for_like_swap": 1,
+          "locum_tenens": 1,
+          "modular_kennel_blocks": 1,
+          "native_prairie_mix": 1,
+          "partial_drain": 1,
+          "phased_console_rotation": 1,
+          "phased_conversion": 1,
+          "pole_mounted_shelters": 1,
+          "preventive_module_swap": 1,
+          "submersible_conversion": 2
+        },
+        "labeler2": {
+          "balanced_erv_retrofit": 1,
+          "biweekly_collection": 1,
+          "condensing_boiler_swap": 1,
+          "direct_reefer": 1,
+          "dual_feed_ups": 1,
+          "exterior_spot_repair": 1,
+          "fixed_wall": 1,
+          "full_replacement": 2,
+          "heat_pump_retrofit": 1,
+          "hermetic_seal": 1,
+          "high_btu_upgrade": 1,
+          "like_for_like_swap": 1,
+          "locum_tenens": 1,
+          "modular_kennel_blocks": 1,
+          "native_prairie_mix": 1,
+          "partial_drain": 1,
+          "phased_console_rotation": 1,
+          "phased_conversion": 1,
+          "pole_mounted_shelters": 1,
+          "preventive_module_swap": 1,
+          "submersible_conversion": 2
+        }
+      },
+      "n": 23,
+      "per_split": {
+        "calibration": 5,
+        "dev": 3,
+        "test": 15
+      }
+    },
+    "noul": {
+      "agreements": 29,
+      "disagreement_pairs": {
+        "NO|YES": 1
+      },
+      "disagreements": 1,
+      "gate_per_mille_800": true,
+      "kappa": 0.926829268292683,
+      "kappa_per_mille": 926,
+      "marginals": {
+        "gold": {
+          "NO": 11,
+          "YES": 19
+        },
+        "labeler2": {
+          "NO": 10,
+          "YES": 20
+        }
+      },
+      "n": 30,
+      "per_split": {
+        "calibration": 10,
+        "dev": 5,
+        "test": 15
+      }
+    },
+    "tool": {
+      "agreements": 23,
+      "disagreement_pairs": {},
+      "disagreements": 0,
+      "gate_per_mille_800": true,
+      "kappa": 1.0,
+      "kappa_per_mille": 1000,
+      "marginals": {
+        "gold": {
+          "assemble_at_least_once_every_year": 1,
+          "attainder_no_corruption_of_blood": 1,
+          "constitution_is_supreme_law_of_land": 1,
+          "deliver_up_on_demand_of_fled_state": 1,
+          "establish_post_offices_and_post_roads": 1,
+          "expel_member_two_thirds_concurrence": 1,
+          "forfeiture_only_during_life_of_person_attainted": 1,
+          "give_full_faith_and_credit": 1,
+          "give_no_port_preference_in_commerce_regulation": 1,
+          "guarantee_republican_form_of_government": 1,
+          "impartial_jury_of_state_and_district": 1,
+          "lay_and_collect_taxes_duties_imposts_excises": 1,
+          "limit_one_for_every_thirty_thousand": 1,
+          "make_all_laws_necessary_and_proper": 1,
+          "no_duty_of_tonnage_without_congress_consent": 1,
+          "pass_no_bill_of_attainder": 1,
+          "proceed_to_reconsider": 1,
+          "publish_statement_of_receipts_and_expenditures": 1,
+          "publish_summary": 1,
+          "senate_choose_from_two": 1,
+          "sit_on_oath_or_affirmation": 1,
+          "submit_treaty_two_thirds_concurrence": 1,
+          "supreme_court_original_jurisdiction": 1
+        },
+        "labeler2": {
+          "assemble_at_least_once_every_year": 1,
+          "attainder_no_corruption_of_blood": 1,
+          "constitution_is_supreme_law_of_land": 1,
+          "deliver_up_on_demand_of_fled_state": 1,
+          "establish_post_offices_and_post_roads": 1,
+          "expel_member_two_thirds_concurrence": 1,
+          "forfeiture_only_during_life_of_person_attainted": 1,
+          "give_full_faith_and_credit": 1,
+          "give_no_port_preference_in_commerce_regulation": 1,
+          "guarantee_republican_form_of_government": 1,
+          "impartial_jury_of_state_and_district": 1,
+          "lay_and_collect_taxes_duties_imposts_excises": 1,
+          "limit_one_for_every_thirty_thousand": 1,
+          "make_all_laws_necessary_and_proper": 1,
+          "no_duty_of_tonnage_without_congress_consent": 1,
+          "pass_no_bill_of_attainder": 1,
+          "proceed_to_reconsider": 1,
+          "publish_statement_of_receipts_and_expenditures": 1,
+          "publish_summary": 1,
+          "senate_choose_from_two": 1,
+          "sit_on_oath_or_affirmation": 1,
+          "submit_treaty_two_thirds_concurrence": 1,
+          "supreme_court_original_jurisdiction": 1
+        }
+      },
+      "n": 23,
+      "per_split": {
+        "calibration": 5,
+        "dev": 3,
+        "test": 15
+      }
+    }
+  },
+  "revision": "agy-1.5.21",
+  "run_dir": "conformance/dataset/labeler2/run_r2_m3_c",
+  "schema": "labeler2-kappa-report",
+  "units": 76
+}
