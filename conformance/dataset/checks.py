@@ -78,13 +78,17 @@ SECOND_LABELER_MIN_PER_TYPE = 15
 # M3-b review-log constants (#53, D-M3-1/D-M3-2 of the freeze design):
 # coverage = EXACTLY the review units (all 59 tool procedure specs, all
 # 79 act family clusters, and the deterministic stratified noul sample);
-# verdicts pending (null) until the human review (M3-b part 2); the
-# disclosed reviewer is a single human in a content-only role, distinct
-# from the adjudicator and from Labeler 2 (governance ruling, D-M3-1).
+# verdicts pending (null) until the review (M3-b part 2); the disclosed
+# reviewer is a user-delegated model agent executed through the Antigravity
+# CLI harness (user capacity ruling 2026-12-02: "ban lifted; the project
+# does not require the human reviewer"), in a content-only role, distinct
+# from the adjudicator (porwat, human, D-M3-5) and disclosed as sharing the
+# Labeler-2 model family (gemini via agy) — see the D-M3-1 v3 delta.
 REVIEW_VERDICTS = (None, "pass", "fixed", "dropped")
 REVIEW_RECORD_FIELDS = ("unit_id", "track", "verdict", "reviewed_by",
                         "date", "notes")
-DISCLOSED_REVIEWER = "P. Orwat"
+DISCLOSED_REVIEWER = ("model:gemini-4-hydrogen@agy-1.5.21 "
+                      "(user-delegated content reviewer, 2026-12-02)")
 REVIEW_UNIT_TRACKS = ("tool", "act", "noul")
 
 

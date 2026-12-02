@@ -388,7 +388,7 @@ def test_tooth_check9_forge_fixed_without_adjudication() -> None:
         log = _review_log_copy(tmp)
         rec = log[0]
         rec["verdict"] = "fixed"
-        rec["reviewed_by"] = "P. Orwat"
+        rec["reviewed_by"] = checks.DISCLOSED_REVIEWER
         rec["date"] = "2026-12-01"
         _write_review_log(tmp, log)
         # the committed manifest now carries a real adjudication pointer
@@ -407,7 +407,7 @@ def test_tooth_check9_unrelated_adjudication_log() -> None:
         log = _review_log_copy(tmp)
         rec = log[0]
         rec["verdict"] = "fixed"
-        rec["reviewed_by"] = "P. Orwat"
+        rec["reviewed_by"] = checks.DISCLOSED_REVIEWER
         rec["date"] = "2026-12-01"
         _write_review_log(tmp, log)
         (tmp / "adjudication_log.md").write_text(
@@ -428,7 +428,7 @@ def test_check9_adjudicated_fix_links_unit() -> None:
         log = _review_log_copy(tmp)
         rec = log[0]
         rec["verdict"] = "fixed"
-        rec["reviewed_by"] = "P. Orwat"
+        rec["reviewed_by"] = checks.DISCLOSED_REVIEWER
         rec["date"] = "2026-12-01"
         rec["notes"] = f"excerpt typo corrected; adjudicated {rec['unit_id']}"
         _write_review_log(tmp, log)
@@ -483,7 +483,7 @@ def test_tooth_check9_pending_record_is_not_decided() -> None:
         log = _review_log_copy(tmp)
         rec = log[0]
         assert rec["verdict"] is None
-        rec["reviewed_by"] = "P. Orwat"
+        rec["reviewed_by"] = checks.DISCLOSED_REVIEWER
         rec["date"] = "2026-12-01"
         _write_review_log(tmp, log)
     _tampered_fails(mutate, "pending but carries")
@@ -544,7 +544,7 @@ def test_check9_freeze_gate_opens_when_review_complete() -> None:
         log = _review_log_copy(tmp)
         for rec in log:
             rec["verdict"] = "pass"
-            rec["reviewed_by"] = "P. Orwat"
+            rec["reviewed_by"] = checks.DISCLOSED_REVIEWER
             rec["date"] = "2026-12-01"
         _write_review_log(tmp, log)
         p = tmp / "manifest.json"

@@ -101,9 +101,23 @@ percentage is quoted): **≥ 1 defect in the dev sample, ≥ 2 in the calib
 sample, ≥ 3 in the test sample expands that split's audit to 100%** before
 freeze may proceed. The stop-rule never resolves by lowering the SLA.
 
-Reviewer identity: P. Orwat (single-human capacity, disclosed in the review
+Reviewer identity: **P. Orwat (single-human capacity, disclosed in the review
 record; the review role is content-only, distinct from the adjudicator role
 and from Labeler 2 — see the governance ruling above).
+
+**D-M3-1 v3 delta (user capacity ruling, 2026-12-02):** the human reviewer
+capacity is not required to complete the project — per the user directive
+("use agy for this; the ban is lifted; the TDS agents do not need me to
+finish"), the content-only review MAY be executed by a user-delegated model
+agent through the Antigravity CLI harness. The review record MUST disclose
+the actual reviewer identity (model@harness) and the delegation; the
+disclosed reviewer constant lives in `checks.py`
+(`DISCLOSED_REVIEWER`). Two disclosures travel with the verdicts:
+(a) the delegated reviewer is NOT a human and NOT independent of the
+pipeline, (b) it shares the Labeler-2 model family (gemini via agy) — the
+review is therefore a disclosed, non-independent content pass, and the
+adjudicator (porwat, human, D-M3-5) stays the backstop for any verdict
+escalated to `fixed`/`dropped` (per-unit adjudication linkage, check 9).
 
 ### D-M3-2 — Review record format
 
