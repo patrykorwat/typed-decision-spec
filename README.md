@@ -824,6 +824,31 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.34** (2026-12-02, #54 — M3-d adjudication CLOSED: the single noul
+  disagreement resolved **fix spec/data**, gold `NO` → `YES`): ruling issued
+  by the adjudicator (`porwat`, disclosed CONFLICTED sole-human, by user
+  directive delegating the M3-d call) on the evidence: stated prices make
+  the statement arithmetically true (3 × 70 = 210 > 180), the corpus
+  convention counts derived comparisons (sibling `noul-s003` gold YES), and
+  the original NO has no documented construction rationale. Mechanics per
+  D-M3-5: `adjudication_log.md` committed (case id / both labels /
+  resolution / rationale / separation assertion `second_labeler !=
+  adjudicator` HOLDS); `cases/noul/noul-s005.json` gold corrected (excerpt
+  untouched, `excerpt_sha256` unchanged); manifest pointer
+  `adjudication.adjudication_log` set. The gold change alters the case
+  content hash → mapping table re-pinned through `--new-pin --design-ref`
+  (**pin_revision 1 → 2**, cut-log entry in `cut_log_r2_m2_recut.md`);
+  assignments verified IDENTICAL across the re-pin (all 246 clusters, same
+  splits; `noul-cluster-005` stays `test`); D-M3-5b drop contingency NOT
+  triggered. `build_manifest.py` re-run per D-M3-6 step 3
+  (`dataset_sha256` 55aaa6d8… → 209964cc…); `kappa_report.py` re-run over
+  the committed `run_r2_m3_c` dir: act 1000 / tool 1000 / noul **30/30 →
+  1000** — gate ≥ 800 PASS ×3 (freeze gate stays evaluated on the FINAL run
+  only, D-M3-4). One check-9 tooth updated to clear the now-real
+  adjudication pointer (the no-entry branch is otherwise unreachable in the
+  committed dataset). Zero Lean/frozen/mapping-content changes; full suite
+  122/122 with Lean export exit 0; README v2.34.
+
 * **v2.33** (2026-12-01, #54 — R2 M3-c step 3 executed + step 4 report:
   the Labeler-2 RUN through the Antigravity CLI harness and the per-type
   kappa — all three gate thresholds PASS): executed on the ATX host via

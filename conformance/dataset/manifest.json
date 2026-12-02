@@ -1,6 +1,6 @@
 {
   "adjudication": {
-    "adjudication_log": null,
+    "adjudication_log": "adjudication_log.md",
     "adjudicator": {
       "barred_from_labeling": true,
       "disclosed_conflicted": true,
@@ -6114,7 +6114,7 @@
     {
       "case_id": "noul-s005",
       "cluster_id": "noul-cluster-005",
-      "file_sha256": "51351c6f1ca17a38cfa51f0d7de1248dc3e2db3841400df6ab75bea4119a8f8c",
+      "file_sha256": "a2a97ca8ce201869248f845c0c8c7d99d0376860572f3aa45746224ae02b9422",
       "labeler_date": "2026-11-29",
       "labeler_identity": "human:porwat",
       "labeler_procedure": "construction:excerpt-entailment",
@@ -8491,9 +8491,9 @@
       "split": "calibration"
     }
   ],
-  "created": "2026-12-01",
+  "created": "2026-12-02",
   "dataset_inputs": {
-    "mapping_table_hash": "04423d6313352a7bd707974bc406e0f850fc3ad95d5a64e66c06c68381b7111a",
+    "mapping_table_hash": "6ed455b527dc39240d711f786d050107c467d009adf9323bc492bb27ad0edaed",
     "procedure_spec_hashes": {
       "tool-spec-alpha": "bc6ac4fa11428113f8ad6338cd7be4692583e79958584f792317e0d018eb436f",
       "tool-spec-amendment": "cd1b516069f30a038224ee8b1bc851763954bff8b06e26cb7bcd8b5739315601",
@@ -8668,10 +8668,10 @@
     "split_hashes": {
       "calibration": "240b4940ff5ca0be18556cb33bcd49c6c24cf07817f53834598eb81d4506eb19",
       "dev": "7b038305cf799248ab322492b10beedaf3da989f5850ae0ba964c823cbada1a3",
-      "test": "e44f47c2889cdf4fecc135f8f838fca3d80066164857348eba6de888335f8f9f"
+      "test": "3968b91a256168447febee671bd3f172751874943305c5c414000478eb870c4b"
     }
   },
-  "dataset_sha256": "55aaa6d85ae44fc9fa22e7fb5c3475e1faa31de405074684544cd36bd593928b",
+  "dataset_sha256": "209964cc5f6d6652567392a55d98f68a48a3a499453b1342b61102caeebebdad",
   "freeze_state": "draft",
   "per_type": {
     "act": {
@@ -8752,7 +8752,7 @@
     },
     "test": {
       "case_count": 400,
-      "sha256": "e44f47c2889cdf4fecc135f8f838fca3d80066164857348eba6de888335f8f9f"
+      "sha256": "3968b91a256168447febee671bd3f172751874943305c5c414000478eb870c4b"
     }
   }
 }

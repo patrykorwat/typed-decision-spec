@@ -71,3 +71,24 @@ machinery-seed retirement (#52); split-field-only case diff
 - `test_dataset.py` 22/22 (incl. the two new check-2 teeth: unpinned
   policy, case-split drift).
 - Full conformance suite with Lean export: run recorded on issue #52.
+
+
+## Re-pin 2 — 2026-12-02, M3-d adjudication gold fix (#54, D-M3-5)
+
+Reason: "M3-d adjudication of the single Labeler-2 disagreement `noul-s005`
+resolved **fix spec/data** (gold `NO` -> `YES`, user directive 2026-12-02
+delegating the ruling; rationale in `adjudication_log.md`). A noul gold
+change alters the case content hash, so the pinned inventory hash changed
+and the table was re-pinned (pin_revision 1 -> 2). Assignments verified
+IDENTICAL (all 246 clusters, same splits; `noul-cluster-005` stays `test`);
+no case added/dropped; D-M3-5b drop contingency NOT triggered."
+
+## Hash chain: pre (pin 55aaa6d8…) → post (pin 2)
+
+| Quantity | Pre (pin_revision 1) | Post (pin_revision 2) |
+|---|---|---|
+| dataset_sha256 | 55aaa6d85ae44fc9fa22e7fb5c3475e1faa31de405074684544cd36bd593928b | 209964cc5f6d6652567392a55d98f68a48a3a499453b1342b61102caeebebdad |
+
+Verification at the pin point: `gen_mapping.py --check` MATCH; assignments
+byte-identical pre/post; `kappa_report.py` re-run over `run_r2_m3_c`
+(noul 30/30 -> 1000); full suite with Lean export recorded on issue #54.

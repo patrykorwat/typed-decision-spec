@@ -391,6 +391,12 @@ def test_tooth_check9_forge_fixed_without_adjudication() -> None:
         rec["reviewed_by"] = "P. Orwat"
         rec["date"] = "2026-12-01"
         _write_review_log(tmp, log)
+        # the committed manifest now carries a real adjudication pointer
+        # (M3-d, #54); the tooth exercises the no-entry branch, so clear it
+        p = tmp / "manifest.json"
+        m = json.loads(p.read_text(encoding="utf-8"))
+        m["adjudication"]["adjudication_log"] = None
+        p.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
     _tampered_fails(mutate, "adjudication-log entry")
 
 

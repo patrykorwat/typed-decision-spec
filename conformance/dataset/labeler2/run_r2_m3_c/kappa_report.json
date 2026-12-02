@@ -66,18 +66,16 @@
       }
     },
     "noul": {
-      "agreements": 29,
-      "disagreement_pairs": {
-        "NO|YES": 1
-      },
-      "disagreements": 1,
+      "agreements": 30,
+      "disagreement_pairs": {},
+      "disagreements": 0,
       "gate_per_mille_800": true,
-      "kappa": 0.926829268292683,
-      "kappa_per_mille": 926,
+      "kappa": 1.0,
+      "kappa_per_mille": 1000,
       "marginals": {
         "gold": {
-          "NO": 11,
-          "YES": 19
+          "NO": 10,
+          "YES": 20
         },
         "labeler2": {
           "NO": 10,
@@ -159,7 +157,7 @@
     }
   },
   "revision": "agy-1.5.21",
-  "run_dir": "conformance/dataset/labeler2/run_r2_m3_c",
+  "run_dir": "labeler2/run_r2_m3_c",
   "schema": "labeler2-kappa-report",
   "units": 76
 }

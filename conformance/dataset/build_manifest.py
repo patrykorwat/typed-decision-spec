@@ -183,7 +183,7 @@ def build() -> dict:
                 "disclosed_conflicted": True,
                 "barred_from_labeling": True,
             },
-            "adjudication_log": None,
+            "adjudication_log": "adjudication_log.md",
             "separation_rule": "second_labeler != adjudicator",
         },
         "dataset_inputs": dataset_inputs,

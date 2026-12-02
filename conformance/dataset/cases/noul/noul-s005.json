@@ -3,7 +3,7 @@
   "cluster_id": "noul-cluster-005",
   "excerpt_path": "sources/noul-s005.txt",
   "excerpt_sha256": "abf085d96bf0325f552998a80864273c1638a28bd463ed055d7fb5482aaa9fa4",
-  "gold": "NO",
+  "gold": "YES",
   "provenance": {
     "labeler": {
       "date": "2026-11-29",
