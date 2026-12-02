@@ -824,6 +824,29 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.35** (2026-12-02, #44 #54 — M3-b (2/2) content review COMPLETE via the
+  delegated reviewer, D-M3-1 v3): the 213-unit review ran on ATX through the
+  Antigravity CLI harness (gemini-4-hydrogen via agy 1.5.21, print mode,
+  single-shot, effort high; run `m3b_review`, started 21:54:09Z, completed
+  22:22:58Z) — **213/213 units, 0 INVALID: 207 `pass`, 6 `fixed`, 0
+  `dropped`**. `review_log_m3.json` filled with all verdicts (`reviewed_by`
+  = `checks.DISCLOSED_REVIEWER` byte-identical, date 2026-12-02, reviewer
+  notes verbatim); the review log is now fully decided, so the check-9
+  freeze gate no longer blocks on pending units. Per-unit adjudication
+  linkage per D-M3-5: six adjudication entries appended to
+  `adjudication_log.md` (2 act prose-vs-table contradictions: act-r004,
+  act-r079; 4 noul transcription defects: stripped superscripts noul-r024,
+  dropped "capable of" qualifier noul-r148, truncated excerpt noul-r247,
+  dropped second disjunct noul-r250) — resolution **fix spec/data** for all
+  six, adjudicator `porwat` (per user directive 2026-12-02 delegating the
+  M3-b follow-up), separation assertion HOLDS. **The six data fixes land in
+  a follow-up builder commit BEFORE any freeze (M3-e)**; golds are
+  re-verified against the repaired text as part of that sub-step. Three
+  check-9 teeth/positives updated to the now-decided committed state
+  (`_dataset_copy` carries the real adjudication log; the pending-teeth
+  manufacture their own pending record; the linkage positive references
+  every fixed unit in the copied log). Zero Lean/frozen/mapping-content
+  changes; full suite 122/122 with Lean export exit 0.
 * **v2.34** (2026-12-02, #54 — M3-d adjudication CLOSED: the single noul
   disagreement resolved **fix spec/data**, gold `NO` → `YES`): ruling issued
   by the adjudicator (`porwat`, disclosed CONFLICTED sole-human, by user

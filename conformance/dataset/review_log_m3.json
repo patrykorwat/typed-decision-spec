@@ -2,1705 +2,1705 @@
   {
     "unit_id": "tool-spec-alpha",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent state progression across all three declared states with total next-step mappings and no smuggled HTTP or exit-code semantics."
   },
   {
     "unit_id": "tool-spec-amendment",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have coherent, non-contradictory next steps, mapping is total for declared states, and scope stays strictly within next steps."
   },
   {
     "unit_id": "tool-spec-appropriations-titles",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map to next steps without contradictions or undeclared references, and the spec stays within scope with no side-channel semantics."
   },
   {
     "unit_id": "tool-spec-armies-navy",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three checklist items pass: declared states map cleanly to distinct next steps without contradictions or smuggled side-channel semantics."
   },
   {
     "unit_id": "tool-spec-beta",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent linear procedure: all declared states (state-open, state-collected, state-weighed) map cleanly to next steps with no contradictions or side-channel semantics."
   },
   {
     "unit_id": "tool-spec-bill-reconsideration",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states are coherent without contradictions, totally mapped to next steps, and within the declared next-step-only scope."
   },
   {
     "unit_id": "tool-spec-bill-ten-days",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three states are declared with total, non-contradictory next-step mappings, and the spec explicitly stays within next-step scope without side-channel semantics."
   },
   {
     "unit_id": "tool-spec-capitation-exports-preference",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have coherent, non-contradictory next-step mappings and the spec stays within scope with no side-channel semantics."
   },
   {
     "unit_id": "tool-spec-coinage-counterfeiting",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map cleanly to next steps with no contradictions; no HTTP, exit-code, or other side-channel semantics appear."
   },
   {
     "unit_id": "tool-spec-commander-pardons",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have unambiguous next steps matching the excerpt, no contradictions, and no out-of-scope side-channel semantics."
   },
   {
     "unit_id": "tool-spec-commerce-naturalization",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent next-step table with total mapping over all three declared states; stays strictly within declared scope with no side-channel semantics."
   },
   {
     "unit_id": "tool-spec-compensation-privilege",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map cleanly to next steps without contradictions, missing cases, or out-of-scope side-channel semantics."
   },
   {
     "unit_id": "tool-spec-contingent-election",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have unambiguous next-step mappings faithful to Amendment XII, no contradictions, and no smuggled side-channel semantics."
   },
   {
     "unit_id": "tool-spec-district-necessary-proper",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map cleanly to next steps with no internal contradictions and no smuggled HTTP or exit-code side-channel semantics."
   },
   {
     "unit_id": "tool-spec-elections-time-manner",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states are coherent, totally mapped to grounded next steps, and free of out-of-scope semantics."
   },
   {
     "unit_id": "tool-spec-electors",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All 3 declared states map deterministically to unique next steps with no undeclared references, contradictions, or smuggled HTTP/exit-code semantics."
   },
   {
     "unit_id": "tool-spec-electors-voting-day",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent next-step mapping for all three declared question states, accurately derived from the excerpt with no contradictions or out-of-scope side-channel semantics."
   },
   {
     "unit_id": "tool-spec-executive-duties",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have coherent next-step mappings, no contradictions, and stay within the declared next-step scope without side-channel semantics."
   },
   {
     "unit_id": "tool-spec-executive-qualifications",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All 3 declared states map cleanly to grounded next steps with no contradictions, undefined references, or smuggled side-channel semantics."
   },
   {
     "unit_id": "tool-spec-expulsion",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent next-step table with all 3 declared states mapped cleanly; stays strictly within declared scope with no smuggled side-channel semantics."
   },
   {
     "unit_id": "tool-spec-fifth-amendment-process",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map cleanly to distinct next steps without contradictions, totality gaps, or out-of-scope side-channel semantics."
   },
   {
     "unit_id": "tool-spec-full-faith-credit",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map cleanly to next steps with no contradictions, full totality across declared states, and no out-of-scope HTTP or exit-code semantics."
   },
   {
     "unit_id": "tool-spec-gamma",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent linear transitions across state-empty, state-fetched, and state-reconciled; total next-step mapping for all declared states; stays within grant reconciliation scope."
   },
   {
     "unit_id": "tool-spec-guarantee-protection",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All 3 declared states map totally to next steps with no internal contradictions and no smuggled side-channel semantics beyond next-step scope."
   },
   {
     "unit_id": "tool-spec-habeas-attainder",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent next-step table: all three declared states map deterministically to unique actions with no contradictions or side-channel semantics."
   },
   {
     "unit_id": "tool-spec-house-officers",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All 3 declared states map cleanly to next steps in sequence with no contradictions or side-channel semantics."
   },
   {
     "unit_id": "tool-spec-impeachment",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have unique next steps, are coherent with the excerpt, and stay within next-step scope without side-channel semantics."
   },
   {
     "unit_id": "tool-spec-impeachment-removal",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent next-step mapping across all three declared conviction states with no contradictions and no smuggled out-of-scope semantics."
   },
   {
     "unit_id": "tool-spec-impeachment-trial",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have total, non-contradictory next-step mappings, and the spec defines only next steps with no smuggled side-channel semantics."
   },
   {
     "unit_id": "tool-spec-inability",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states are coherent with no contradictions, the next-step mapping is total over all declared states, and the spec stays within scope with no side-channel semantics."
   },
   {
     "unit_id": "tool-spec-interstate-fugitives",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have total next-step mappings, no undefined state references or contradictions, and the spec stays within its next-step-only scope."
   },
   {
     "unit_id": "tool-spec-journal-yeas-nays",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map unambiguously to next steps with no contradictions, complete coverage over declared states, and no out-of-scope HTTP or exit-code semantics."
   },
   {
     "unit_id": "tool-spec-judicial-power-tenure",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map uniquely to next steps grounded in the verbatim excerpt, with no contradictions or smuggled side-channel semantics."
   },
   {
     "unit_id": "tool-spec-jurisdiction",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have unique next steps with no undeclared states, contradictions, or out-of-scope side-channel semantics."
   },
   {
     "unit_id": "tool-spec-jury-trial-venue",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All 3 declared states map totally and coherently to next steps derived from the excerpt, with no contradictions or smuggled side-channel semantics."
   },
   {
     "unit_id": "tool-spec-militia-organization",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states are coherent, totally mapped to next steps grounded in the excerpt, and within the declared next-step-only scope."
   },
   {
     "unit_id": "tool-spec-new-states-territory",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have unambiguous next-step mappings, no contradictions, and no out-of-scope HTTP or exit-code semantics."
   },
   {
     "unit_id": "tool-spec-oath-supremacy",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map cleanly to grounded next steps with no contradictions, gaps, or smuggled side-channel semantics."
   },
   {
     "unit_id": "tool-spec-office-incompatibility",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have total, non-contradictory next-step mappings grounded in the excerpt, and no side-channel semantics are smuggled beyond next steps."
   },
   {
     "unit_id": "tool-spec-orders-resolutions",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have explicit next steps, transition coherently from prior actions without contradiction, and stay strictly within next-step scope."
   },
   {
     "unit_id": "tool-spec-piracies-war",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map deterministically to distinct next steps without contradictions, and the spec stays strictly within next-step scope with no side-channel semantics."
   },
   {
     "unit_id": "tool-spec-post-office-science-tribunals",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent next-step table; all three declared states map totally to steps matching the excerpt, with no contradictions or side-channel semantics."
   },
   {
     "unit_id": "tool-spec-privileges-immunities",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map cleanly and totally to distinct next steps grounded in the excerpt, with no contradictions or side-channel semantics."
   },
   {
     "unit_id": "tool-spec-quorum",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states are coherent without contradictions, mapped totally to next steps, and free of out-of-scope side-channel semantics."
   },
   {
     "unit_id": "tool-spec-ratification",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map cleanly to distinct next steps without contradictions or smuggled HTTP/exit-code semantics."
   },
   {
     "unit_id": "tool-spec-recess-appointments",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All 3 declared states have unambiguous next-step mappings with no contradictions or dangling state references, and the spec defines next steps only with no smuggled side-channel semantics."
   },
   {
     "unit_id": "tool-spec-representation-enumeration",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All 3 declared states map cleanly to unique next steps without contradictions, unreferenced states, or side-channel semantics."
   },
   {
     "unit_id": "tool-spec-senate-classes",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent next-step chain over all three declared states; total mapping with no contradictions or smuggled HTTP/exit-code semantics."
   },
   {
     "unit_id": "tool-spec-senate-officers",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map cleanly to next steps without contradictions, missing cases, or smuggled side-channel semantics."
   },
   {
     "unit_id": "tool-spec-senate-vacancy",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have total next-step mappings, no undeclared state references or contradictions, and no smuggled HTTP/exit-code side-channel semantics."
   },
   {
     "unit_id": "tool-spec-senator-qualifications",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared question states map cleanly to corresponding constitutional requirement next steps, with no contradictions or out-of-scope semantics."
   },
   {
     "unit_id": "tool-spec-sixth-amendment-trial",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have unambiguous next-step mappings, no undeclared state references or contradictions, and no out-of-scope side-channel semantics."
   },
   {
     "unit_id": "tool-spec-state-tonnage-compacts",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent next-step table; mapping is total across all three declared states; stays strictly within declared next-step scope with no side-channel semantics."
   },
   {
     "unit_id": "tool-spec-state-treaties-coinage",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map uniquely and coherently to next steps grounded in the excerpt, with total coverage and no smuggled side-channel semantics."
   },
   {
     "unit_id": "tool-spec-taxation-borrowing",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states map to next steps with no contradictions or unreferenced states, and the spec stays within its declared scope without side-channel semantics."
   },
   {
     "unit_id": "tool-spec-treason",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states are coherent, totally mapped to next steps without contradictions, and stay within the declared scope."
   },
   {
     "unit_id": "tool-spec-treason-punishment",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have coherent, non-contradictory next steps grounded in the excerpt, and the spec defines next steps only without side-channel semantics."
   },
   {
     "unit_id": "tool-spec-treaties-appointments",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three declared states have unique, coherent next steps grounded in the excerpt, and the spec defines next steps only with no side-channel semantics."
   },
   {
     "unit_id": "tool-spec-vp-vacancy",
     "track": "tool",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent state progression matching the excerpt, total next-step mapping for all three declared states, and stays strictly within declared scope."
   },
   {
     "unit_id": "act-cluster-001",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent depot cluster; valid non-negative int costs with weights summing to 100; act-s001 exact tie (30.00, first-listed gold) and act-s002 near-miss (30.10 vs 30.00) both match."
   },
   {
     "unit_id": "act-cluster-002",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent depot scenario; valid costs/weights (sum 100); near-miss full_replacement (28.20) vs gold contract_out (28.00) tests exact argmin vs tie-break."
   },
   {
     "unit_id": "act-cluster-003",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent depot scenario; non-negative integer costs with weights summing to 100; 41.00 vs 41.05 near-miss gives routine_repair as exact argmin matching gold_action."
   },
   {
     "unit_id": "act-cluster-004",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent depot scenario; non-negative integer costs with weights summing to 100; exact tie at 35 between full_replacement and contract_out resolves to first-listed full_replacement."
   },
   {
     "unit_id": "act-cluster-005",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent depot scenario; valid non-negative integer costs and weights summing to 100; clear near-miss (22.00 vs 22.15) with gold_action routine_repair matching argmin."
   },
   {
     "unit_id": "act-cluster-006",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent depot case act-s007; non-negative integer costs with weights summing to 100; clear near-miss (39.08 vs 39.00) with unambiguous argmin gold_action contract_out."
   },
   {
     "unit_id": "act-cluster-007",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent depot case; non-negative integer costs and weights summing to 100; clear near-miss (26.00 vs 26.20) matching gold full_replacement."
   },
   {
     "unit_id": "act-cluster-008",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Single-member cluster coherent; non-negative integer costs and weights summing to 100 match prompt; near-miss (33.00 vs 33.12) present and gold_action full_replacement is correct."
   },
   {
     "unit_id": "act-cluster-009",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent single-case cluster; valid non-negative integer costs and weights summing to 100; near-miss (32.00 vs 32.10) matches gold full_replacement and tie-break spec."
   },
   {
     "unit_id": "act-cluster-ra01",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent forklift-maintenance cluster; valid integer cost tables with weights summing to 100; exact tie in r001 and near-misses in r002/r003 match gold_action."
   },
   {
     "unit_id": "act-cluster-ra02",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "fixed",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "act-r004 prose says '31-point handling surcharge on top of a 30-point base' (implies 61), contradicting cost 31 in the table; tables and tie-breaks are otherwise sound."
   },
   {
     "unit_id": "act-cluster-ra03",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent server-cooling cluster; valid integer costs and weights summing to 100; tight near-misses (55.00 vs 55.02 and 55.00 vs 55.08) flip gold action cleanly."
   },
   {
     "unit_id": "act-cluster-ra04",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent clinic-staffing cluster; valid cost tables summing to 100; near-misses (r009, r011) and exact tie at 41 (r010) match first-listed argmin gold actions."
   },
   {
     "unit_id": "act-cluster-ra05",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent bridge-inspection cluster; valid non-negative integer costs and weights summing to 100; near-miss costs (50.0 vs 50.1 and 50.05) with accurate gold_action labels."
   },
   {
     "unit_id": "act-cluster-ra06",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent seed-storage cluster; valid non-negative costs and weights summing to 100; r014 tests exact tie-break (cold_room=25) and r015 tests near-miss tails (hermetic_seal=25.03)."
   },
   {
     "unit_id": "act-cluster-ra07",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three fleet-tires cases are coherent, weights sum to 100 with non-negative integer costs, near-misses and exact tie-break match gold_action."
   },
   {
     "unit_id": "act-cluster-ra08",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent boiler-retrofit cluster; integer weights sum to 100, non-negative costs match prompts; tight near-misses (60.00 vs 60.03/60.06) and gold actions match exact argmin."
   },
   {
     "unit_id": "act-cluster-ra09",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent backup-power cluster; valid integer costs and weights summing to 100; prompt matches dist tables; near-miss margins (65.00 vs 65.04/65.07) and gold_action labels are exact."
   },
   {
     "unit_id": "act-cluster-ra10",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent port-dredging cluster; non-negative integer costs with weights summing to 100; act-r023 tests near-miss (70 vs 70.05) and act-r024 tests exact tie (72 vs 72) with first-listed tie-break."
   },
   {
     "unit_id": "act-cluster-ra11",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent water-main-leak scenario across all 3 cases; integer costs in [48,58] with weights summing to 100 matching prompts; exact tie in r026 and near-misses in r025/r027 match gold_action."
   },
   {
     "unit_id": "act-cluster-ra12",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent wildfire-staging scenario across both cases, valid non-negative integer cost tables summing to 100, and accurate near-miss (r028) and first-listed tie-break (r029) labels."
   },
   {
     "unit_id": "act-cluster-ra13",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent rail-possession cluster; valid non-negative integer costs with weights summing to 100; near-miss margins (0.02-0.04) and gold actions match exact argmin."
   },
   {
     "unit_id": "act-cluster-ra14",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent hospital-oxygen scenario across r033/r034; non-negative integer costs with weights summing to 100; near-miss margins (0.03, 0.02) and valid argmin labels."
   },
   {
     "unit_id": "act-cluster-ra15",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent airport-deicing cluster; non-negative integer costs with weights summing to 100; act-r035 tests near-miss tails (25 vs 25.05/25.06) and act-r036 tests exact first-listed tie-break."
   },
   {
     "unit_id": "act-cluster-ra16",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All 3 municipal-waste cases are coherent, have integer costs with weights summing to 100 matching prompts, valid near-misses (r037/r038) and first-listed exact tie-break (r039)."
   },
   {
     "unit_id": "act-cluster-ra17",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent tower-battery cluster; non-negative costs, weights sum to 100; near-misses (45.00 vs 45.04, 47.00 vs 47.03) match gold actions."
   },
   {
     "unit_id": "act-cluster-ra18",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent orchard-frost scenarios; valid non-negative integer cost tables summing to 100; tight near-misses (55.00 vs 55.06, 58.00 vs 58.02) with correct argmin gold actions."
   },
   {
     "unit_id": "act-cluster-ra19",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent submarine-cable scenario across r044-r046; valid integer cost/weight tables summing to 100; near-miss margins (0.03-0.05) and exact argmin gold_actions verified."
   },
   {
     "unit_id": "act-cluster-ra20",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Both elevator-modernization cases are coherent, weights sum to 100 with valid integer costs, r047 tests a 0.02 near-miss and r048 tests an exact 83 tie resolved first-listed."
   },
   {
     "unit_id": "act-cluster-ra21",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent bridge-joint-inspection cluster; integer costs and weights summing to 100 match prompts; near-miss (r049, r051) and exact-tie first-listed (r050) gold actions verified."
   },
   {
     "unit_id": "act-cluster-ra22",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent UPS cluster; valid costs and weights summing to 100; near-miss in act-r052 (63.00 vs 63.03) and exact tie in act-r053 (66 vs 66) match gold_action."
   },
   {
     "unit_id": "act-cluster-ra23",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent bus-fleet-electrification cluster; valid cost tables (non-neg ints, weights=100); tight near-misses (0.02-0.05) with rotated winner positions properly test exact argmin."
   },
   {
     "unit_id": "act-cluster-ra24",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent dredge-disposal cluster; integer costs and weights summing to 100 match prompts, gold actions match exact argmin, and near-miss tails (0.04-0.20) support tie/near-miss structure."
   },
   {
     "unit_id": "act-cluster-ra25",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent snow-route-salting cluster; valid integer costs/weights summing to 100; act-r059 near-miss (28 vs 28.07) and act-r060 first-listed tie-break (30 vs 30) both match gold_action."
   },
   {
     "unit_id": "act-cluster-ra26",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All three cases share coherent clinic-vaccine-ordering scenarios, valid integer cost tables with weights summing to 100, matching prompts, and clear near-miss margins (0.02-0.05) with varied action or"
   },
   {
     "unit_id": "act-cluster-ra27",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent rooftop-solar-om scenario across both cases; all costs/weights valid (sum=100); near-miss in r064 (18.00 vs 18.04) and exact tie in r065 (20) properly resolved to first-listed."
   },
   {
     "unit_id": "act-cluster-ra28",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent water-tower-recoat cluster; valid cost tables (weights sum to 100); exact argmin gold actions with tight near-miss margins (0.06, 0.03) and non-first winners."
   },
   {
     "unit_id": "act-cluster-ra29",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent ev-charger-rollout cluster. Non-negative integer costs and weights sum to 100; narratives match tables, near-misses (0.02-0.05) are valid, and gold_action matches exact argmin."
   },
   {
     "unit_id": "act-cluster-ra30",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent forest-thinning cluster; valid integer costs and weights summing to 100; exact tie in r072 (52 vs 52) and near-miss in r071 (49 vs 49.06/49.22) match gold actions."
   },
   {
     "unit_id": "act-cluster-ra31",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "All 3 cases share coherent flood-barrier-deployment framing, valid non-negative integer cost tables summing to 100, and accurate near-miss (r073, r075) or first-listed tie (r074) gold actions."
   },
   {
     "unit_id": "act-cluster-ra32",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent ambulance-fleet-maintenance cluster; non-negative integer costs and weights summing to 100 match prompts; near-misses (r076, r077) and exact tie-break (r078) yield valid gold_action."
   },
   {
     "unit_id": "act-cluster-ra33",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "fixed",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "act-r079 prompt prose says candle-flare upgrade has a 2% tail at 32, contradicting the explicit cost table and actions dist weight 9 (9%)."
   },
   {
     "unit_id": "act-cluster-ra34",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent streetlight-led-conversion cluster; valid integer costs and weights summing to 100; near-misses (r081, r083) and exact first-listed tie-break (r082) all match gold_action."
   },
   {
     "unit_id": "act-cluster-ra35",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent pool-winterization cluster; valid integer cost tables (weights sum to 100); genuine near-miss structure (0.03 and 0.02 gaps) with non-first-listed optimal partial_drain."
   },
   {
     "unit_id": "act-cluster-ra36",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent archive-digitization cluster; valid integer cost tables summing to 100; exact tie in act-r087 and near-misses in act-r086/r088 match gold_action and first-listed tie-break."
   },
   {
     "unit_id": "act-cluster-ra37",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent harbor-pilot-scheduling cluster; valid integer costs and weights summing to 100; near-miss expected costs (0.03-0.05 gaps) match gold_action station_watch."
   },
   {
     "unit_id": "act-cluster-ra38",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent park-irrigation-control cluster; valid non-negative integer cost tables summing to 100; act-r091 tests near-miss (21 vs 21.03/21.06) and act-r092 tests exact first-listed tie-break (24 vs 24)"
   },
   {
     "unit_id": "act-cluster-ra39",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent fare-gate-retrofit cluster; valid non-neg int costs and weights summing to 100; near-miss costs (0.05 and 0.02 gaps) with exact argmin gold_action matching prompts."
   },
   {
     "unit_id": "act-cluster-ra40",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent fuel-break-grazing cluster; valid integer costs and weights summing to 100; tight 0.03/0.04 near-misses with gold actions matching exact expected-cost argmin."
   },
   {
     "unit_id": "act-cluster-ra41",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent library-roof-repair cluster; non-negative integer costs with weights summing to 100; near-misses (0.04, 0.05) and exact tie (34.00) match gold labels."
   },
   {
     "unit_id": "act-cluster-ra42",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent traffic-signal-retiming cluster; valid non-negative integer costs and weights summing to 100; accurate near-misses (r100/r101) and exact first-listed tie-break (r102)."
   },
   {
     "unit_id": "act-cluster-ra43",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent ferry-dock cluster; non-negative integer costs with weights summing to 100 matching text; valid near-miss EV structure (0.02-0.05 gaps) and exact argmin labels."
   },
   {
     "unit_id": "act-cluster-ra44",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent community-center-hvac scenario across all 3 cases; integer costs and weights summing to 100 match prompts; near-misses (r106/r107) and exact first-listed tie (r108) verified."
   },
   {
     "unit_id": "act-cluster-ra45",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent golf-turf-conversion cluster; valid non-negative integer cost tables summing to 100; clear near-miss tail gaps (0.02-0.13) with exact argmin gold_action."
   },
   {
     "unit_id": "act-cluster-ra46",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent dispatch-console-refresh cluster; valid integer costs and weights summing to 100; tight near-miss gaps (0.04-0.06) and correct gold_action."
   },
   {
     "unit_id": "act-cluster-ra47",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent cemetery-road-resurfacing scenario, valid cost tables (weights sum to 100), near-miss in r113 (18 vs 18.03/18.08) and exact 20.0 tie-break in r114."
   },
   {
     "unit_id": "act-cluster-ra48",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent shelter-kennel-expansion cluster; non-negative integer costs with weights summing to 100; near-miss expected costs (44.00 vs 44.03, 42.00 vs 42.02) match gold_action."
   },
   {
     "unit_id": "act-cluster-ra49",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent bus-stop-shelter-program cluster; non-negative integer costs with weights summing to 100; tight near-miss expected costs (23.00/23.04/23.09 and 25.00/25.03/25.12) match gold pole_mounted_shel"
   },
   {
     "unit_id": "act-cluster-ra50",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent reservoir-gate-maintenance scenario, valid integer cost tables summing to 100, and genuine near-miss (51 vs 51.05/51.07) plus exact first-listed tie (54 vs 54)."
   },
   {
     "unit_id": "act-cluster-ra51",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent parking-garage-deck-reseal cluster; valid non-negative integer cost tables summing to 100; tight near-miss tails (0.03-0.11) with gold rotated across positions 1, 2, 3."
   },
   {
     "unit_id": "act-cluster-ra52",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent marina-breakwater-repair scenario; valid integer costs and weights summing to 100; near-miss expected costs (41.00-41.12 and 43.00-43.13) match gold_action."
   },
   {
     "unit_id": "act-cluster-ra53",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent courthouse-boiler cluster; valid non-negative integer costs/weights summing to 100; exact ties (r126, r127) and near-misses (r128) match gold_action and tie-break."
   },
   {
     "unit_id": "act-cluster-ra54",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent playground-surfacing cluster; valid integer costs and weights summing to 100; clear near-miss expected costs (0.05-0.10) with bonded_gravel strictly optimal in both cases."
   },
   {
     "unit_id": "act-cluster-ra55",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent hose-tower-restoration cluster; valid integer costs/weights summing to 100; r131 has exact tie (39) resolved first-listed and r132 has near-miss tail costs (37.08/37.03/37.00)."
   },
   {
     "unit_id": "act-cluster-ra56",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent tennis-court-resurfacing scenario; valid integer costs and weights summing to 100 matching prompts; tight near-miss margins (0.03-0.12) with accurate argmin gold labels."
   },
   {
     "unit_id": "act-cluster-ra57",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent gas-flare-replacement cluster; valid 0-100 cost tables with weights summing to 100; tight near-miss expected costs (0.04-0.11 margins) match exact-argmin labels."
   },
   {
     "unit_id": "act-cluster-ra58",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent transit-farebox-retrofit cluster, valid integer cost tables summing to 100, prompt/table match, and exact ties (r137, r138) plus near-miss (r139) align with gold_action."
   },
   {
     "unit_id": "act-cluster-ra59",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent greenhouse glazing cluster; valid integer costs and weights summing to 100; accurate gold_action with clear near-miss deltas (0.04-0.13)."
   },
   {
     "unit_id": "act-cluster-ra60",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent well-pump-rehabilitation cluster; valid integer cost tables summing to 100; clear near-miss expected costs (0.03-0.15 gaps) matching gold_action across varied action orders."
   },
   {
     "unit_id": "act-cluster-ra61",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent aquatic-center cluster; valid integer cost tables summing to 100; near-miss margins (0.05-0.14) with exact argmin gold heat_pump_swap across positions."
   },
   {
     "unit_id": "act-cluster-ra62",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent radio-tower-guying cluster; valid cost tables summing to 100; near-miss tails (0.04-0.11) with correct gold_action retension_swap."
   },
   {
     "unit_id": "act-cluster-ra63",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent cattery/dog-wing HVAC cluster; valid 0-100 cost tables summing to 100; act-r150 tests exact 40.00 tie-break and act-r151 tests 38.00 vs 38.03/38.11 near-miss."
   },
   {
     "unit_id": "act-cluster-ra64",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent hydrant-replacement cluster; valid integer costs and weights summing to 100; near-miss margins (0.04-0.08) across varied action orders match gold labels."
   },
   {
     "unit_id": "act-cluster-ra65",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent street-sweeper cluster; valid int costs, weights sum to 100; near-miss costs (44.00 vs 44.10, 46.00 vs 46.03) match gold actions and tie-break."
   },
   {
     "unit_id": "act-cluster-ra66",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Both cases share coherent spillway-gate scenarios, valid integer costs with weights summing to 100, and clear near-miss margins (0.06 and 0.05) with exact gold_action."
   },
   {
     "unit_id": "act-cluster-ra67",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent courthouse-chiller-retube scenario, valid integer cost/weight tables summing to 100, and proper exact-tie (act-r159: 62 vs 62) and near-miss (act-r160: 57.00 vs 57.03/57.07) structure."
   },
   {
     "unit_id": "act-cluster-ra68",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent shelter-solar-lighting scenario across both cases; integer costs and weights sum to 100; r161 has exact EV=30 tie resolved first-listed, r162 has 28 vs 28.04 near-miss."
   },
   {
     "unit_id": "act-cluster-ra69",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent trail-bridge-decking cluster; valid integer cost tables summing to 100; r163 tests exact tie-break (23.00) and r164 tests near-miss (22.00 vs 22.03/22.11)."
   },
   {
     "unit_id": "act-cluster-ra70",
     "track": "act",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent scenario matching table; non-negative integer costs with weights summing to 100; near-miss costs (40.06, 40.12 vs 40.00) properly test exact argmin vs first-listed tie-break."
   },
   {
     "unit_id": "noul-r004",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear, excerpt is coherent, and Mars mean surface gravity is listed as 3.73 m/s 2 (< 4), making gold NO defensible."
   },
   {
     "unit_id": "noul-r005",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is unambiguous; excerpt is coherent; table row 'Number of natural satellites' shows Mars = 2, supporting gold YES under plain reading."
   },
   {
     "unit_id": "noul-r007",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear and answerable; excerpt is coherent with intentional ellipses; Category 2 covers 96-110 mph so 100 mph clearly supports YES."
   },
   {
     "unit_id": "noul-r015",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question; coherent excerpt; Amendment XXVII explicitly bars compensation-varying laws from taking effect until an election of Representatives intervenes, supporting gold NO."
   },
   {
     "unit_id": "noul-r018",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear, excerpt is intact RFC 3339 Appendix C text, and the subroutine comment explicitly states 'Must use 4 digit year', supporting gold YES."
   },
   {
     "unit_id": "noul-r019",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent excerpt, and gold NO clearly follows from 'defined only for... wind speeds above 3 mph'."
   },
   {
     "unit_id": "noul-r021",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear, excerpt is coherent, and text explicitly states inanimate objects like car radiators will NOT cool below actual air temperature, supporting NO."
   },
   {
     "unit_id": "noul-r023",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Excerpt clearly states 7 base units and 22 derived units with special names (7 < 22); excerpt is coherent, question is unambiguous, and gold NO is defensible."
   },
   {
     "unit_id": "noul-r024",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "fixed",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Superscripts were stripped in both excerpt ('10 30', '10 −30') and question ('10 24'), leaving ambiguous/malformed numbers instead of 10^30, 10^-30, and 10^24."
   },
   {
     "unit_id": "noul-r028",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question directly entailed by the coherent excerpt ('96°F' and '65%' yields '121°F'), making gold 'YES' clearly defensible."
   },
   {
     "unit_id": "noul-r037",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent RFC 2119 excerpt, and gold NO is clearly supported since RECOMMENDED allows ignoring an item for valid reasons."
   },
   {
     "unit_id": "noul-r040",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is unambiguous; excerpt is coherent and explicitly states 'You cannot vote online in any elections.', directly supporting gold=NO."
   },
   {
     "unit_id": "noul-r042",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear; excerpt is coherent and states photo ID is needed in 'some elections' and to 'check which elections', making gold NO plainly defensible."
   },
   {
     "unit_id": "noul-r043",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear and directly answered YES by the coherent excerpt: 'Just six inches of fast-moving water can knock you down.'"
   },
   {
     "unit_id": "noul-r045",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent excerpt, and gold NO directly matches 'Avoid using electronic devices connected to an electrical outlet.' under a thunderstorm warning."
   },
   {
     "unit_id": "noul-r048",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous yes/no question; coherent NASA excerpt states verbatim that the Moon makes a complete orbit around Earth in 27 Earth days, directly supporting gold YES."
   },
   {
     "unit_id": "noul-r059",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent excerpt, and gold NO is directly supported since air acts as an insulator (not conductor) in initial stages."
   },
   {
     "unit_id": "noul-r063",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Excerpt is coherent and explicitly states that padding at the end of the data uses the '=' character, directly supporting gold YES."
   },
   {
     "unit_id": "noul-r065",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent table excerpt; motorway limit for cars towing caravans or trailers is 60 mph, not 70 mph, so NO is correct."
   },
   {
     "unit_id": "noul-r066",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Excerpt coherently lists single carriageway limit for cars as 60 mph (50 only when towing); question is clear and YES is directly supported."
   },
   {
     "unit_id": "noul-r070",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Table unambiguously lists Sun surface gravity (eq.) as 274.0 m/s 2; excerpt is coherent and gold YES is defensible under plain reading."
   },
   {
     "unit_id": "noul-r071",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Excerpt lists Sun escape velocity as 617.6 km/s while 55.2 is the Sun/Earth ratio; question is clear, excerpt coherent, and gold NO defensible."
   },
   {
     "unit_id": "noul-r076",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Excerpt lists Saturn's number of natural satellites as 274, not 247; question is clear, excerpt is coherent, and gold NO is defensible."
   },
   {
     "unit_id": "noul-r082",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question directly answered by coherent excerpt; gold YES is explicitly entailed by the first sentence."
   },
   {
     "unit_id": "noul-r083",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear and answerable; excerpt is coherent and states Hawaii (not Alaska) gets snow in its Big Island, so gold NO is fully defensible."
   },
   {
     "unit_id": "noul-r088",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Excerpt explicitly states a power outage may prevent use of medical devices; question is unambiguous, text is coherent, and gold YES is directly entailed."
   },
   {
     "unit_id": "noul-r099",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Excerpt clearly lists Neptune mean density as 1,638 kg/m 3 vs Earth 5,513 (ratio 0.297); question is unambiguous and gold NO is directly supported."
   },
   {
     "unit_id": "noul-r101",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question; coherent table excerpt clearly lists Mercury's escape velocity (km/s) as 4.3, directly supporting gold answer YES."
   },
   {
     "unit_id": "noul-r106",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent excerpt, and gold NO is clearly supported by 'coast-to-coast threat to some part of the United States and its territories'."
   },
   {
     "unit_id": "noul-r113",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Excerpt explicitly states 'Do not rely on a fan as your primary cooling device'; question is clear, excerpt is coherent, and gold NO is directly supported."
   },
   {
     "unit_id": "noul-r114",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent excerpt explicitly states 'Never leave people or pets in a closed car on a warm day', unambiguously supporting gold YES."
   },
   {
     "unit_id": "noul-r115",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question; coherent RFC 768 excerpt explicitly states delivery is not guaranteed and TCP should be used for ordered reliable delivery, supporting gold NO."
   },
   {
     "unit_id": "noul-r130",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent excerpt, and YES is directly supported by the sentence stating Winter Storm Warnings are usually issued 12 to 24 hours before the event is expected to begin."
   },
   {
     "unit_id": "noul-r135",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent RFC 791 excerpt, and gold answer YES is verbatim supported by the first sentence."
   },
   {
     "unit_id": "noul-r148",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "fixed",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question drops \"capable of\" from the excerpt's official definition (\"storms that are capable of producing\"), altering the definition and making gold YES ambiguous."
   },
   {
     "unit_id": "noul-r155",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent excerpt explicitly states many public shelters and hotels do not allow pets inside; gold NO is directly defensible under plain reading."
   },
   {
     "unit_id": "noul-r156",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent excerpt, and YES is directly supported by 'Things to include in your plan: ... Have your pet microchipped.'"
   },
   {
     "unit_id": "noul-r161",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Excerpt explicitly states total domain name length is restricted to 255 octets or less, not 510; question is clear, text coherent, and gold NO is defensible."
   },
   {
     "unit_id": "noul-r163",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear and directly answered by 'It costs £14 when you apply online.' Excerpt is coherent and gold YES is defensible."
   },
   {
     "unit_id": "noul-r164",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is unambiguous; excerpt is coherent and states a photocard licence must be renewed every 10 years, directly supporting gold NO."
   },
   {
     "unit_id": "noul-r166",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent excerpt directly states that for cars, motorcycles and vans you can only get MOT test results since 2005; question is clear and YES is defensible."
   },
   {
     "unit_id": "noul-r168",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear and directly answered YES by the coherent excerpt stating MOT history includes the mileage recorded when tested."
   },
   {
     "unit_id": "noul-r169",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is unambiguous, excerpt is coherent, and the gold answer YES is directly stated in the RFC 1918 excerpt."
   },
   {
     "unit_id": "noul-r170",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent excerpt, and gold 'NO' matches plain reading (10/8 is called 24-bit block, not 20-bit)."
   },
   {
     "unit_id": "noul-r175",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent excerpt, and gold YES directly supported by the text stating lightning strikes the US about 25 million times a year."
   },
   {
     "unit_id": "noul-r181",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent excerpt, and gold YES is directly stated: 'Be ready to Drop, Cover and Hold On if you feel an aftershock.'"
   },
   {
     "unit_id": "noul-r187",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Excerpt is coherent and clearly states you get Child Benefit if responsible for bringing up a child under 16; question is unambiguous and gold YES is directly supported."
   },
   {
     "unit_id": "noul-r190",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question directly entailed by coherent excerpt ('There are 2 parts to PIP: a daily living part ...; a mobility part ...'); gold YES is solid."
   },
   {
     "unit_id": "noul-r194",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent RFC 868 excerpt, and gold NO is clearly supported because the excerpt specifies 1 January 1900 GMT rather than 1970 GMT."
   },
   {
     "unit_id": "noul-r197",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is unambiguous, excerpt text is intact (two RFC 1034 paragraphs), and gold NO directly matches 'Brother nodes may not have the same label'."
   },
   {
     "unit_id": "noul-r198",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear, excerpt is coherent, and text explicitly states the iterative approach is preferred for datagram access, supporting gold NO."
   },
   {
     "unit_id": "noul-r204",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent excerpt, and gold NO is directly stated by 'You cannot get Marriage Allowance and Married Couple’s Allowance at the same time.'"
   },
   {
     "unit_id": "noul-r210",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent excerpt; question is unambiguous and directly answered as NO by 'Most public shelters allow only service animals.'"
   },
   {
     "unit_id": "noul-r212",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Excerpt is coherent; question is unambiguous and directly contradicted by 'interior room with few windows if possible', making gold NO clearly defensible."
   },
   {
     "unit_id": "noul-r215",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear and answerable; excerpt is coherent, and gold NO is supported since fishing is stated as the leading cause, not second highest."
   },
   {
     "unit_id": "noul-r216",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Excerpt explicitly states general beach activities (sunbathing, playing ball, etc.) are the second highest cause of lightning fatalities; question is clear and YES is supported."
   },
   {
     "unit_id": "noul-r221",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question; coherent RFC 1058 excerpt specifies 180 seconds, not 90 seconds, to mark a route invalid, so gold NO is defensible."
   },
   {
     "unit_id": "noul-r225",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question and coherent excerpt; excerpt states DHCPDISCOVER is broadcast to the 'DHCP server' UDP port rather than 'DHCP client', making NO clearly defensible."
   },
   {
     "unit_id": "noul-r228",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent RFC 1939 excerpt, and gold YES directly entailed by 'Once the client has successfully done this... the session enters the TRANSACTION state.'"
   },
   {
     "unit_id": "noul-r235",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear and directly answered YES by the coherent excerpt: 'Historically, storm surge is the leading cause of hurricane-related deaths in the United States.'"
   },
   {
     "unit_id": "noul-r236",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear and answerable; excerpt is coherent and states June 1-November 30 (not July 1), directly supporting gold NO."
   },
   {
     "unit_id": "noul-r242",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear; excerpt states Type 11 Time Exceeded Code 0 is time to live exceeded in transit and Code 1 is fragment reassembly time exceeded, confirming gold NO."
   },
   {
     "unit_id": "noul-r247",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "fixed",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Checklist 1 & 3 pass. Checklist 2 fails: the excerpt is truncated mid-sentence at the end ('data indicator' without completion or punctuation)."
   },
   {
     "unit_id": "noul-r250",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "fixed",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Excerpt states 404 indicates not finding a representation OR unwillingness to disclose one exists; dropping the second disjunct makes the question ambiguous and YES overstated."
   },
   {
     "unit_id": "noul-r275",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is unambiguous; excerpt is coherent and states passports for people born on or before 2 September 1929 are Free, supporting gold NO."
   },
   {
     "unit_id": "noul-r279",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Excerpt is coherent, question is clear, and gold NO is defensible because the excerpt states the threshold can increase to £500,000, not £450,000."
   },
   {
     "unit_id": "noul-r280",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent excerpt, and gold YES is directly supported by the sentence stating lava and debris can flow up to 100 mph during an eruption."
   },
   {
     "unit_id": "noul-r284",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent excerpt directly states hypothermia occurs when heat is lost faster than produced, making the unambiguous question clearly answerable as NO."
   },
   {
     "unit_id": "noul-r285",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear, excerpt is coherent, and NO is directly supported by the text stating uncovered skin and extremities are most prone to frostbite."
   },
   {
     "unit_id": "noul-r287",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear and answerable; excerpt is coherent; NO is supported because Class 4 stops from 6 April after State Pension age, not immediately."
   },
   {
     "unit_id": "noul-s001",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Coherent excerpt unambiguously states bulky-item pickup is scheduled the first Wednesday of every month, directly supporting YES."
   },
   {
     "unit_id": "noul-s003",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent excerpt, and YES is directly supported (150 vs 60 points; 75 vs 30 half price)."
   },
   {
     "unit_id": "noul-s004",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Clear, coherent excerpt directly stating print items accrue 10 points/day up to a 200-point maximum, making YES unambiguously defensible."
   },
   {
     "unit_id": "noul-s009",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Question is clear and answerable; excerpt is coherent; 14 days equals two weeks, making gold YES defensible under plain reading."
   },
   {
     "unit_id": "noul-s010",
     "track": "noul",
-    "verdict": null,
-    "reviewed_by": null,
-    "date": null,
-    "notes": ""
+    "verdict": "pass",
+    "reviewed_by": "model:gemini-4-hydrogen@agy-1.5.21 (user-delegated content reviewer, 2026-12-02)",
+    "date": "2026-12-02",
+    "notes": "Unambiguous question, coherent excerpt, and explicit statement that the auction fee is NOT refunded when a bidder withdraws directly supports gold NO."
   }
 ]

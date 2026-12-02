@@ -43,7 +43,7 @@ def _dataset_copy() -> Path:
         shutil.copytree(HERE / name, tmp / name)
     shutil.copytree(HERE / "labeler2", tmp / "labeler2")
     for name in ("manifest.json", "mapping_table.json", "schema.json",
-                 "review_log_m3.json"):
+                 "review_log_m3.json", "adjudication_log.md"):
         shutil.copy(HERE / name, tmp / name)
     return tmp
 
@@ -432,9 +432,15 @@ def test_check9_adjudicated_fix_links_unit() -> None:
         rec["date"] = "2026-12-01"
         rec["notes"] = f"excerpt typo corrected; adjudicated {rec['unit_id']}"
         _write_review_log(tmp, log)
+        # reference every fixed verdict the copied log carries (the committed
+        # M3-b 2/2 log includes six real fixed units) plus the tampered one
+        fixed_ids = sorted({r["unit_id"] for r in log
+                            if r["verdict"] == "fixed"})
         (tmp / "adjudication_log.md").write_text(
-            f"# M3 adjudication log\n\n- {rec['unit_id']}: fixed, "
-            "excerpt corrected\n", encoding="utf-8")
+            "# M3 adjudication log\n\n"
+            + "".join(f"- {uid}: fixed, excerpt corrected\n"
+                      for uid in fixed_ids),
+            encoding="utf-8")
         p = tmp / "manifest.json"
         m = json.loads(p.read_text(encoding="utf-8"))
         m["adjudication"]["adjudication_log"] = "adjudication_log.md"
@@ -482,7 +488,9 @@ def test_tooth_check9_pending_record_is_not_decided() -> None:
     def mutate(tmp: Path) -> None:
         log = _review_log_copy(tmp)
         rec = log[0]
-        assert rec["verdict"] is None
+        rec["verdict"] = None  # force a pending record first: the committed
+        # log is fully decided (M3-b 2/2), so the tooth manufactures the
+        # state it guards against
         rec["reviewed_by"] = checks.DISCLOSED_REVIEWER
         rec["date"] = "2026-12-01"
         _write_review_log(tmp, log)
@@ -527,6 +535,13 @@ def test_tooth_check9_freeze_gate_blocked_by_pending() -> None:
     """The M3-e precondition, mechanically: flipping the manifest to
     'frozen' while units are pending fails the check (not freezable)."""
     def mutate(tmp: Path) -> None:
+        log = _review_log_copy(tmp)
+        rec = log[0]
+        rec["verdict"] = None  # a pending unit must exist for the gate to
+        # bite: the committed log is fully decided (M3-b 2/2)
+        rec["reviewed_by"] = None
+        rec["date"] = None
+        _write_review_log(tmp, log)
         p = tmp / "manifest.json"
         m = json.loads(p.read_text(encoding="utf-8"))
         m["freeze_state"] = "frozen"
