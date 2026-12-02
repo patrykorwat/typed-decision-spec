@@ -824,6 +824,34 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.36** (2026-12-02, #44 #54 — M3-b builder-fix sub-step for the six
+  `fixed` units, D-M3-5): the six adjudicated data repairs landed through
+  their owning builders — `act-r004` (prose now states the rail intermodal
+  handling surcharge lifts the run from 30 to 31, matching the cost table),
+  `act-r079` (candle-flare stack-test tail prose corrected 2% → 9%,
+  matching the table weight), `noul-r024` (superscripts restored in excerpt
+  and question: 10^30, 10^-30, 10^24 — verified against the live NIST SI
+  Units page, including the source's original comma), `noul-r148`
+  ("capable of" restored to the question; source file already verbatim),
+  `noul-r247` (excerpt completed with the RFC 5321 §3.3 continuation
+  ", which also confirms the transaction." — verified against the live
+  RFC), `noul-r250` (second 404 disjunct "or is not willing to disclose
+  that one exists" restored to the question; source file already
+  verbatim). Two archived sources changed bytes (`noul-r08.txt`,
+  `noul-r83.txt`) → `source_archive_hashes` re-check and `excerpt_sha256`
+  re-pinned in every case referencing them, including the four siblings
+  (`noul-r022`, `noul-r023`, `noul-r248`, `noul-r249`). All six golds
+  re-verified against the repaired text (act golds re-derived by
+  `labeler.label_act` at manifest build — unchanged; noul golds unchanged:
+  YES/YES/YES/YES on r024/r148/r247/r250 with the restored verbatim
+  reading). The stale pinned inventory hash (member case sha256s) required
+  a mapping re-pin per pinned policy: **pin_revision 2 → 3**, cut-log
+  entry appended, assignments verified IDENTICAL (246 clusters, same
+  splits); `gen_mapping.py --check` MATCH;
+  `dataset_sha256` 209964cc… → a53b0ba9…. `build_manifest.py` re-run per
+  D-M3-6 step 3; full suite **122/122 with Lean export exit 0**; zero
+  Lean/frozen changes.
+
 * **v2.35** (2026-12-02, #44 #54 — M3-b (2/2) content review COMPLETE via the
   delegated reviewer, D-M3-1 v3): the 213-unit review ran on ATX through the
   Antigravity CLI harness (gemini-4-hydrogen via agy 1.5.21, print mode,

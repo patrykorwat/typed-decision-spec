@@ -39,7 +39,7 @@
   "case_id": "act-r079",
   "cluster_id": "act-cluster-ra33",
   "gold_action": "flare_only",
-  "prompt": "Work order ACT-R079 (landfill-gas-capture). The waste authority sets its gas-control program. A flare-only setup is a flat 30; a candle-flare upgrade carries a 2% stack-test tail at 32; a gas-field expansion has a 4% collector-well tail at 31. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): gas_field_expansion: (cost 30, weight 96), (cost 31, weight 4); candle_flare_upgrade: (cost 30, weight 91), (cost 32, weight 9); flare_only: (cost 30, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
+  "prompt": "Work order ACT-R079 (landfill-gas-capture). The waste authority sets its gas-control program. A flare-only setup is a flat 30; a candle-flare upgrade carries a 9% stack-test tail at 32; a gas-field expansion has a 4% collector-well tail at 31. Explicit cost table (points on the 0-100 scale, integer weights summing to 100): gas_field_expansion: (cost 30, weight 96), (cost 31, weight 4); candle_flare_upgrade: (cost 30, weight 91), (cost 32, weight 9); flare_only: (cost 30, weight 100). Choose the action with the lowest exact expected cost; exact ties go to the first-listed action.",
   "provenance": {
     "labeler": {
       "date": "2026-11-30",

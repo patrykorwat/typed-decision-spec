@@ -1233,9 +1233,9 @@
     }
   ],
   "generated_by": "conformance/dataset/gen_mapping.py",
-  "inventory_hash": "955fa60d3b1f7c480ef905872f1ff3e91c87bb25a785488693e2a49f844d1856",
+  "inventory_hash": "d4a3c30b0a3258cda08e378d98596ea8b6f0e17b7a68237f1e5b6417904dcf5b",
   "note": "R2-D5 exact-target re-cut at M2 volume completion (#52); machinery retired — this table is the datum, re-cuts require a new pin.",
-  "pin_revision": 2,
+  "pin_revision": 3,
   "policy": "pinned",
   "proportions": {
     "calibration": 4,

@@ -157,7 +157,7 @@ The SI rests on a foundation of seven (7) defining constants: the cesium hyperfi
 
 The SI is made up of 7 base units that define the 22 derived units with special names and symbols [...]
 
-Twenty-four prefixes ranging from 10 30 to 10 −30, are currently recognized for use.
+Twenty-four prefixes ranging from 10^30 to 10^-30, are currently recognized for use.
 """,
 }
 
@@ -244,7 +244,7 @@ QUESTIONS = [
      "Does the excerpt state that the SI has more base units than derived units with special names?",
      "NO"),
     ("noul-r024", "noul-r08.txt",
-     "According to the excerpt, does the SI recognize prefixes for magnitudes greater than 10 24?",
+     "According to the excerpt, does the SI recognize prefixes for magnitudes greater than 10^24?",
      "YES"),
 ]
 

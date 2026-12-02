@@ -92,7 +92,7 @@ RFC 5321 - Simple Mail Transfer Protocol (October 2008), excerpt:
 
 4.5.4.2. Receiving Strategy The SMTP server SHOULD attempt to keep a pending listen on the SMTP port (specified by IANA as port 25) at all times. This requires the support of multiple incoming TCP connections for SMTP. Some limit MAY be imposed, but servers that cannot handle more than one SMTP transaction at a time are not in conformance with the intent of this specification.
 
-3.3. Mail Transactions There are three steps to SMTP mail transactions. The transaction starts with a MAIL command that gives the sender identification. (In general, the MAIL command may be sent only when no mail transaction is in progress.) A series of one or more RCPT commands follows, giving the receiver information. Then, a DATA command initiates transfer of the mail data and is terminated by the "end of mail" data indicator
+3.3. Mail Transactions There are three steps to SMTP mail transactions. The transaction starts with a MAIL command that gives the sender identification. (In general, the MAIL command may be sent only when no mail transaction is in progress.) A series of one or more RCPT commands follows, giving the receiver information. Then, a DATA command initiates transfer of the mail data and is terminated by the "end of mail" data indicator, which also confirms the transaction.
 """,
     "noul-r84.txt": """Source: https://www.rfc-editor.org/rfc/rfc9110.html
 Retrieved: 2026-11-30
@@ -179,7 +179,7 @@ QUESTIONS = [
      "According to the excerpt, does a series of one or more RCPT commands follow the MAIL command?",
      "YES"),
     ("noul-r250", "noul-r84.txt",
-     "According to the excerpt, does the 404 (Not Found) status code indicate that the origin server did not find a current representation for the target resource?",
+     "According to the excerpt, does the 404 (Not Found) status code indicate that the origin server did not find a current representation for the target resource or is not willing to disclose that one exists?",
      "YES"),
     ("noul-r251", "noul-r84.txt",
      "According to the excerpt, is the 404 (Not Found) status code preferred over 410 (Gone) if the origin server knows the condition is likely to be permanent?",

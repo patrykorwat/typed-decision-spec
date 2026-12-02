@@ -182,7 +182,7 @@ QUESTIONS = [
      "According to the excerpt, is the planetary ring system of Pluto listed as Yes?",
      "NO"),
     ("noul-r148", "noul-r50.txt",
-     "According to the excerpt, is a severe thunderstorm officially defined as a storm producing hail that is an inch or larger or wind gusts over 58 mph?",
+     "According to the excerpt, is a severe thunderstorm officially defined as a storm capable of producing hail that is an inch or larger or wind gusts over 58 mph?",
      "YES"),
     ("noul-r149", "noul-r50.txt",
      "According to the excerpt, is a severe thunderstorm officially defined as a storm with wind gusts over 85 mph?",

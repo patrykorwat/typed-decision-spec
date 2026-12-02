@@ -92,3 +92,28 @@ no case added/dropped; D-M3-5b drop contingency NOT triggered."
 Verification at the pin point: `gen_mapping.py --check` MATCH; assignments
 byte-identical pre/post; `kappa_report.py` re-run over `run_r2_m3_c`
 (noul 30/30 -> 1000); full suite with Lean export recorded on issue #54.
+
+## Re-pin 3 — 2026-12-02, M3-b 2/2 review fixes (#54, D-M3-5 builder sub-step)
+
+Reason: "Six units the Labeler-2 review resolved **fix spec/data**
+(`act-r004`, `act-r079` prose-vs-table; `noul-r024` superscripts,
+`noul-r148` dropped qualifier, `noul-r247` truncated excerpt, `noul-r250`
+dropped second disjunct — rationale in `adjudication_log.md`) were repaired
+through their builders. Two source excerpts changed bytes
+(`noul-r08.txt`, `noul-r83.txt` -> `source_archive_hashes` re-check) and six
+case files changed content hashes; sibling cases sharing those sources
+(`noul-r022`, `noul-r023`, `noul-r248`, `noul-r249`) re-pinned their
+`excerpt_sha256`. The pinned inventory hash (member case sha256s) went
+stale, so the table was re-pinned (pin_revision 2 -> 3). Assignments
+verified IDENTICAL (all 246 clusters, same splits); no case added/dropped;
+D-M3-5b drop contingency NOT triggered."
+
+## Hash chain: pre (pin 2) → post (pin 3)
+
+| Quantity | Pre (pin_revision 2) | Post (pin_revision 3) |
+|---|---|---|
+| dataset_sha256 | 209964cc5f6d6652567392a55d98f68a48a3a499453b1342b61102caeebebdad | a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe |
+
+Verification at the pin point: `gen_mapping.py --check` MATCH; assignments
+byte-identical pre/post (246 clusters); full suite with Lean export recorded
+on issue #54.

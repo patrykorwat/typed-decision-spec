@@ -125,7 +125,7 @@ CASES = [
     # --- act-cluster-ra33: landfill gas capture --------------------------
     ("act-r079", "act-cluster-ra33", "landfill-gas-capture",
      "The waste authority sets its gas-control program. A flare-only "
-     "setup is a flat 30; a candle-flare upgrade carries a 2% stack-test "
+     "setup is a flat 30; a candle-flare upgrade carries a 9% stack-test "
      "tail at 32; a gas-field expansion has a 4% collector-well tail at "
      "31.",
      [("gas_field_expansion", tail(30, 31, 4)),

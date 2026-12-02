@@ -15,6 +15,6 @@
     "source_ref": "https://www.weather.gov/safety/thunderstorm"
   },
   "qtype": "noul",
-  "question": "According to the excerpt, is a severe thunderstorm officially defined as a storm producing hail that is an inch or larger or wind gusts over 58 mph?",
+  "question": "According to the excerpt, is a severe thunderstorm officially defined as a storm capable of producing hail that is an inch or larger or wind gusts over 58 mph?",
   "split": "test"
 }

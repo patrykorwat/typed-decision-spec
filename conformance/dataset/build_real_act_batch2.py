@@ -100,9 +100,10 @@ CASES = [
     # --- act-cluster-ra02: cold-chain routing ----------------------------
     ("act-r004", "act-cluster-ra02", "coldchain-route",
      "A distributor must route 12 tonnes of chilled produce. Rail "
-     "intermodal adds a 4% risk of a 31-point handling surcharge on "
-     "top of a 30-point base; the direct reefer run is a flat 30; sea "
-     "freight runs 33 points in a fifth of scenarios.",
+     "intermodal normally runs 30 points, with a 4% risk of a "
+     "handling surcharge lifting the run to 31; the direct reefer "
+     "run is a flat 30; sea freight runs 33 points in a fifth of "
+     "scenarios.",
      [("rail_intermodal", tail(30, 31, 4)),
       ("direct_reefer", flat(30)),
       ("sea_freight", tail(30, 33, 20))]),

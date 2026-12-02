@@ -15,6 +15,6 @@
     "source_ref": "https://www.rfc-editor.org/rfc/rfc9110.html"
   },
   "qtype": "noul",
-  "question": "According to the excerpt, does the 404 (Not Found) status code indicate that the origin server did not find a current representation for the target resource?",
+  "question": "According to the excerpt, does the 404 (Not Found) status code indicate that the origin server did not find a current representation for the target resource or is not willing to disclose that one exists?",
   "split": "test"
 }
