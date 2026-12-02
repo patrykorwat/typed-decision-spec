@@ -94,19 +94,13 @@ def build() -> dict:
         for p in sorted(checks.SOURCES_DIR.glob("*.txt"))
     }
     mapping_table_hash = gen_mapping.table_hash(table)
-    dataset_inputs = {
-        "split_hashes": split_hashes,
-        "mapping_table_hash": mapping_table_hash,
-        "procedure_spec_hashes": spec_hashes,
-        "source_archive_hashes": source_hashes,
-    }
-    dataset_sha256 = checks.sha256_bytes(
-        checks.canonical({
-            "split_hashes": split_hashes,
-            "mapping_table_hash": mapping_table_hash,
-            "procedure_spec_hashes": spec_hashes,
-            "source_archive_hashes": source_hashes,
-        }))
+    dataset_inputs = {k: v for k, v in (
+        ("split_hashes", split_hashes),
+        ("mapping_table_hash", mapping_table_hash),
+        ("procedure_spec_hashes", spec_hashes),
+        ("source_archive_hashes", source_hashes),
+    )}
+    dataset_sha256 = checks.dataset_sha256(dataset_inputs)
 
     manifest_cases = []
     for cid, case in sorted(cases.items()):

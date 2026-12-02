@@ -133,6 +133,57 @@ def test_dataset_sha256_definition() -> None:
     assert manifest["dataset_sha256"] != manifest["splits"]["test"]["sha256"]
 
 
+# --- hash-input enumeration (P2-7, pre-freeze, D-M3-6 step 4) ---------------
+
+def test_hash_input_enumeration_exactly_four() -> None:
+    """dataset_sha256 is enumerated over EXACTLY the four R2-D8 inputs —
+    the shared definition (checks check 1, build_manifest, this test)
+    recomputes to the committed value."""
+    manifest = checks.load_manifest()
+    assert sorted(manifest["dataset_inputs"].keys()) == \
+        sorted(checks.DATASET_INPUT_KEYS)
+    assert checks.dataset_sha256(manifest["dataset_inputs"]) == \
+        manifest["dataset_sha256"]
+
+
+def test_hash_input_artifact_addition_is_neutral() -> None:
+    """Artifact/authorship fields are NOT hash inputs (D-M3-6 step 4):
+    the freeze flip (freeze_state, labeler_2, per_type.*.second_labeler,
+    adjudication pointer) must never perturb dataset_sha256 — freezing
+    binds WHO labeled through the committed manifest file and the
+    preregistration pointer, not through the data-content hash."""
+    manifest = checks.load_manifest()
+    mutated = copy.deepcopy(manifest)
+    mutated["freeze_state"] = "frozen"
+    mutated["authorship"]["labeler_2"] = {
+        "disclosed_not_independent": True,
+        "identity": {"model_id": "gemini-4-hydrogen@agy-1.5.21"},
+    }
+    for pt in mutated["per_type"].values():
+        pt["second_labeler"]["kappa_per_mille"] = 999
+        pt["second_labeler"]["sample_size"] = 23
+    assert checks.dataset_sha256(mutated["dataset_inputs"]) == \
+        manifest["dataset_sha256"]
+
+
+def test_tooth_hash_input_enumeration_fifth_key() -> None:
+    """Enumeration teeth: WIDENING the enumeration CHANGES the hash —
+    the committed dataset_sha256 matches the narrow 4-key reading, so if
+    a future builder started hashing review/labeler artifacts (a fifth
+    key in DATASET_INPUT_KEYS), the pin trips loudly before the freeze
+    flip instead of silently re-pinning the dataset hash."""
+    manifest = checks.load_manifest()
+    inputs = dict(manifest["dataset_inputs"])
+    inputs["review_log_sha256"] = "0" * 64
+    saved = checks.DATASET_INPUT_KEYS
+    try:
+        checks.DATASET_INPUT_KEYS = saved + ("review_log_sha256",)
+        widened = checks.dataset_sha256(inputs)
+    finally:
+        checks.DATASET_INPUT_KEYS = saved
+    assert widened != manifest["dataset_sha256"]
+
+
 # --- teeth ----------------------------------------------------------------
 
 def test_tooth_check1_case_file_edit() -> None:
@@ -1455,6 +1506,9 @@ _ALL_TESTS = [
     test_dataset_checks_pass_on_seed,
     test_manifest_schema_valid_and_draft,
     test_dataset_sha256_definition,
+    test_hash_input_enumeration_exactly_four,
+    test_hash_input_artifact_addition_is_neutral,
+    test_tooth_hash_input_enumeration_fifth_key,
     test_tooth_check1_case_file_edit,
     test_tooth_check1_manifest_hash_edit,
     test_tooth_check2_cluster_split_move,

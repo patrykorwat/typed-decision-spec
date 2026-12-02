@@ -824,6 +824,23 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.37** (2026-12-02, #44 #54 — M3-e step 4: hash-input enumeration
+  pre-freeze assertion, P2-7 / D-M3-6): `dataset_sha256`'s exactly-4-input
+  definition is now a single shared function `checks.dataset_sha256` +
+  `checks.DATASET_INPUT_KEYS` with three consumers (checks check 1,
+  `build_manifest.py`, the suite) — the builder was rewired to it and
+  re-run against the committed corpus: identical hash (a53b0ba9…, zero
+  drift). Three suite tests pin the enumeration before the freeze flip:
+  the committed `dataset_inputs` holds EXACTLY the four R2-D8 keys;
+  artifact/authorship fields are hash-neutral (a simulated freeze flip —
+  `freeze_state: "frozen"`, `labeler_2`, `per_type.*.second_labeler`
+  filled — leaves the recomputed hash unchanged, so freezing binds WHO
+  labeled through the committed manifest file + preregistration pointer,
+  not through the data hash); and a widening tooth (a fifth key in the
+  enumeration changes the hash — a future builder hashing review/labeler
+  artifacts trips loudly instead of silently re-pinning). Dataset tests
+  65→68; zero Lean/frozen/mapping changes; dataset hash unchanged.
+
 * **v2.36** (2026-12-02, #44 #54 — M3-b builder-fix sub-step for the six
   `fixed` units, D-M3-5): the six adjudicated data repairs landed through
   their owning builders — `act-r004` (prose now states the rail intermodal

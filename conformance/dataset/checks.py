@@ -106,6 +106,20 @@ def sha256_file(path: Path) -> str:
     return sha256_bytes(path.read_bytes())
 
 
+# R2-D8 hash-input enumeration (P2-7, pre-freeze): dataset_sha256 is the
+# canonical hash over EXACTLY these four inputs — review / labeler-2 /
+# adjudication artifacts and the authorship / adjudication manifest fields
+# are NOT hash inputs (one definition, three consumers: checks check 1,
+# build_manifest, test_dataset).
+DATASET_INPUT_KEYS = ("split_hashes", "mapping_table_hash",
+                      "procedure_spec_hashes", "source_archive_hashes")
+
+
+def dataset_sha256(inputs: dict) -> str:
+    """Canonical dataset hash over exactly the four R2-D8 inputs."""
+    return sha256_bytes(canonical({k: inputs[k] for k in DATASET_INPUT_KEYS}))
+
+
 def load_manifest() -> dict:
     return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
@@ -165,14 +179,11 @@ def check_1_hash_integrity(manifest: dict, cases: dict) -> list:
             continue
         if sha256_file(path) != entry["file_sha256"]:
             fails.append(f"check1: file hash mismatch {entry['case_id']}")
-    # dataset_sha256 recomputes from its defined inputs (R2-D8)
+    # dataset_sha256 recomputes from its defined inputs (R2-D8, P2-7:
+    # exactly the four enumerated keys — shared definition with
+    # build_manifest and the suite test)
     inputs = manifest["dataset_inputs"]
-    recomputed = sha256_bytes(canonical({
-        "split_hashes": inputs["split_hashes"],
-        "mapping_table_hash": inputs["mapping_table_hash"],
-        "procedure_spec_hashes": inputs["procedure_spec_hashes"],
-        "source_archive_hashes": inputs["source_archive_hashes"],
-    }))
+    recomputed = dataset_sha256(inputs)
     if recomputed != manifest["dataset_sha256"]:
         fails.append("check1: dataset_sha256 does not recompute from inputs")
     # archived excerpts + specs exist on disk and match recorded hashes
