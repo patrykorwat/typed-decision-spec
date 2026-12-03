@@ -242,7 +242,8 @@ def observe_unit(record: dict, case: dict, tau: int = PINNED_TAU) -> dict:
         "cls": None, "no_declared_distribution": None,
         "gate_payload": None, "conf": None, "correct": None,
     }
-    if record["outcome"] != "ok" or record.get("normalized") is None:
+    if (record["outcome"] != "ok" or record.get("normalized") is None
+            or record.get("rejection") is not None):
         out["cls"] = "invalid"  # transport failure or normalization rejection
         return out
     d = record["normalized"]
@@ -360,7 +361,16 @@ def _act_payload(d: dict, case: dict) -> dict:
 
 def _percent_bin(conf: int, scheme: str) -> int:
     """Half-open [lo, hi) bins with the FINAL edge inclusive (D-R3-3)."""
+    if not (0 <= conf <= 100):
+        raise ValueError(
+            f"confidence {conf} outside [0, 100] — a malformed record "
+            "would corrupt the bin table silently, so refuse")
     if scheme == "noul5":    # 5 bins over [50,100]
+        if conf < 50:
+            raise ValueError(
+                f"noul5 scheme got confidence {conf} < 50 — the noul "
+                "confidence is max(p, 100-p) >= 50 by construction; "
+                "negative bin indices would silently wrap")
         return min((conf - 50) // 10, 4)
     if scheme == "multi10":  # 10 bins over [0,100]
         return min(conf // 10, 9)

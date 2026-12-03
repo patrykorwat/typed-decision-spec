@@ -847,6 +847,25 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.47** (2026-12-03, #55 closure audit fixes — judge APPROVE): the
+  Mistral Vibe closure audit of #55 returned APPROVE with 2×P2 / 4×P3;
+  applied: (P2) the committed example report is now pinned IN-SUITE —
+  `test_committed_report_reproducible_from_run` runs `check_report`
+  over the committed run dir + frozen dataset against
+  `docs/reports/r3-eval-2026-12-03` (a future metrics change that
+  drifts the committed report fails CI, not just a live `--check`);
+  (P2) `test_gate_payload_matches_inline_rule_on_committed_units`
+  asserts the inline `tau<=conf` rule and the REAL adapter gate agree
+  on every classified act/tool/score unit of the live run (the
+  no-distribution adapter branches of `gate_payload` are no longer
+  dead code without an equivalence witness); (P3) `_percent_bin`
+  refuses out-of-range confidences instead of silently wrapping to the
+  last bin; (P3) the taxonomy check also treats a non-null
+  `rejection` as invalid (docstring/code alignment); P3-6 (bin-scheme
+  label cosmetics, per-label ECE docstring for multi) deferred to the
+  next docs round. Suite 149/149 with full Lean export exit 0; zero
+  Lean/frozen/adapter-contract/dataset changes.
+
 * **v2.46** (2026-12-03, #55 — first live R3 run + O3 resolution): the
   first live calib+test run over the frozen dataset executed against the
   pinned Jev engine (`jev-1.14.0`, calibration pin `c156286b`, tier R1,
@@ -2179,8 +2198,10 @@ longer holds fails the build loudly instead of silently drifting.
   * `build_report.py` — the deterministic report builder (tooth 6:
     byte-identical regeneration, `--check`; D-R3-10 split roles,
     D-R3-14 provenance, D-R3-16 completeness + floor)
-  * `test_eval_r3.py` — 16 teeth (runner 7, metrics 5, report 2 +
-    the shared stub machinery)
+  * `test_eval_r3.py` — 16 teeth (runner 7, metrics 6, report 3 +
+    the shared stub machinery; the committed-report reproducibility and
+    the gate-vs-inline-rule agreement teeth added at the #55 closure
+    audit)
   * `run_r3-2026-12-03/` — the FIRST live run artifacts (calib+test,
     600/600 ok, zero rejections, single resolved revision `jev-1.14.0`;
     committed records + run manifest + capture summary)

@@ -858,6 +858,51 @@ def test_report_refusals_and_drift():
         assert any(d.startswith("report.md:") for d in drift), drift
 
 
+_RUN_DIR = _HERE / "run_r3-2026-12-03"
+_COMMITTED_REPORT_DIR = _REPO_ROOT / "docs" / "reports" / "r3-eval-2026-12-03"
+
+
+def test_committed_report_reproducible_from_run():
+    """Judge P2 (closure #55): the committed example report is pinned
+    IN-SUITE, not only by a live --check invocation — a future metrics
+    change that silently drifts the committed report fails CI."""
+    drift = build_report.check_report(
+        _RUN_DIR, "2026-12-03", _COMMITTED_REPORT_DIR,
+        dataset_dir=DATASET_DIR)
+    assert drift == [], drift
+
+
+def test_gate_payload_matches_inline_rule_on_committed_units():
+    """Judge P2 (closure #55): for the no-distribution types
+    (act/tool/score) observe_unit uses the inline tau<=conf rule while
+    gate_payload calls the REAL adapter — assert the two agree on every
+    classified unit of the live run, so the adapter branches of
+    gate_payload are not dead code without an equivalence witness."""
+    manifest, records = build_report.load_run(_RUN_DIR)
+    cases = metrics.load_golds_dataset(DATASET_DIR, manifest)
+    checked = 0
+    for rec in records:
+        q = rec["qtype"]
+        if q not in ("act", "tool", "score"):
+            continue
+        obs = metrics.observe_unit(rec, cases[rec["case_id"]])
+        if obs["cls"] == "invalid":
+            continue
+        payload = metrics.gate_payload(q, rec["normalized"],
+                                       metrics.PINNED_TAU)
+        assert (obs["cls"] == "decided") == (payload is not None), (
+            f"{rec['case_id']}#{rec['sub_index']}: the inline confidence "
+            "rule and the real adapter gate disagree")
+        checked += 1
+    # the live run's composition (manifest): noul 280, act 160, tool 160;
+    # score has no units in calib+test — every non-noul unit was checked
+    assert len(records) == manifest["unit_count"], "run manifest mismatch"
+    noul = sum(1 for rec in records if rec["qtype"] == "noul")
+    assert checked == len(records) - noul, (
+        f"gate-agreement check traversed {checked} of "
+        f"{len(records) - noul} non-noul units")
+
+
 _ALL_TESTS = [v for k, v in sorted(globals().items())
               if k.startswith("test_") and callable(v)]
 
