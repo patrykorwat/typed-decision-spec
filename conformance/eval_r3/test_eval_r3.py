@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""R3 eval-runner teeth (issue #55, parent #45; design D-R3-1/2/10/11/12).
+"""R3 eval-runner teeth (issue #55, parent #45; design D-R3-1..D-R3-12).
 
 Covers the runner slice of the 9-tooth test plan: renderer determinism and
 the normative D-R3-2 mapping (tooth 4), gold-blindness (tooth 3),
@@ -8,6 +8,11 @@ dataset-integrity refusal, split selection (dev not executed by default,
 D-R3-10), and the act weighted-cost-dists flow through the driver + adapter
 (the D-R3-6 exactCostNum basis; a point-cost collapse would FLIP the
 selection on a real frozen case — discriminating, not tautological).
+Plus the METRICS slice (teeth 1, 2, 7, 8, 9): known-answer fixtures over
+hand-computed ECE/Brier/NLL/regret/error/MAE formulas, the
+decided/abstained/invalid taxonomy reconciliation, the never-mixed
+token-vs-byte-proxy cost axis, the 30-decided-unit headline floor, and the
+adapter-call-site assertions (independent recomputation, loud refusals).
 
 Local http.server stubs answer Jev-shaped requests deterministically.
 The adapter is used READ-ONLY (no writes anywhere in this suite).
@@ -36,6 +41,7 @@ for _p in (str(_HERE), str(_CONFORMANCE_DIR), str(_CONFORMANCE_DIR / "capture"))
 import adapter  # noqa: E402
 import capture  # noqa: E402
 import gen_schema  # noqa: E402
+import metrics  # noqa: E402
 from run_eval import (  # noqa: E402
     DATASET_SPLITS, DEFAULT_SPLITS, deterministic_record_view, load_dataset,
     render_fixture_case, run_eval, select_units,
@@ -442,8 +448,255 @@ def test_eval_split_selection():
         assert "unknown splits" in str(e)
 
 
+# --- metrics teeth (tooth plan §7: 1, 2, 7, 8, 9) --------------------------------
+
+def _mk_rec(cid, qtype, normalized, *, outcome="ok", usage=None,
+            latency=100, retries=0):
+    return {"case_id": cid, "sub_index": 0, "repeat_index": 0,
+            "qtype": qtype, "outcome": outcome, "latency_ms": latency,
+            "retry_count": retries, "usage": usage, "request_bytes": 500,
+            "normalized": normalized}
+
+
+def _mk_case(cid, qtype, split, **extra):
+    c = {"case_id": cid, "qtype": qtype, "split": split, "prompt": "p"}
+    c.update(extra)
+    return c
+
+
+def test_metrics_known_answer_fixtures():
+    """Tooth 1: hand-computed metrics on synthetic records, one case per
+    formula where a naive implementation differs (exact integer ECE/Brier,
+    NLL zero-policy, act regret structural zero, tool classes, score
+    MAE/bias/RMSE, multi per-label Brier)."""
+    import math
+    recs, cases = [], {}
+
+    # noul: decided-correct, decided-WRONG, abstained (conf 60 < tau),
+    # invalid (timeout) — taxonomy + ECE/NLL/Brier in one table
+    for cid, probs, argmax, gold, outcome in [
+            ("noul-a", [80, 20], 0, "YES", "ok"),
+            ("noul-b", [80, 20], 0, "NO", "ok"),
+            ("noul-c", [60, 40], 0, "YES", "ok"),
+            ("noul-d", None, None, "YES", "timeout")]:
+        recs.append(_mk_rec(
+            cid, "noul", None if outcome != "ok" else
+            {"declared": ["YES", "NO"], "probs": probs, "argmax": argmax,
+             "conf": max(probs), "loopIdx": 0}, outcome=outcome))
+        cases[cid] = _mk_case(cid, "noul", "test", gold=gold)
+    m = metrics.compute_metrics(recs, cases)
+    g = m["by_type_split"]["noul|test"]
+    assert g["counts"] == {"n": 4, "decided": 2, "abstained": 1, "invalid": 1,
+                           "no_declared_distribution": 0}
+    sm = g["metrics"]
+    assert sm["accuracy"] == {"num": 1, "den": 2, "value": 0.5}
+    # ECE noul5: both decided units conf 80 -> bin 3; |1-160| = 159/2
+    assert (sm["ece"]["exact"]["num"], sm["ece"]["exact"]["den"]) == (159, 2)
+    assert sm["ece"]["bins"][3]["n"] == 2 and sm["ece"]["bins"][3]["correct"] == 1
+    # final edge INCLUSIVE: conf 100 lands in the last bin, not out of range
+    assert metrics._percent_bin(100, "noul5") == 4
+    # Brier: 800 (gold idx0) + 12800 (gold idx1 on (80,20)) = 13600 / 20000
+    assert (sm["brier"]["exact"]["num"], sm["brier"]["exact"]["den"]) == \
+        (13600, 20000)
+    # NLL: p(gold) = .8 and .2 -> -log(.8)-log(.2); no clamps, no zero count
+    assert sm["nll"]["zero_gold_on_probs"] == 0
+    assert abs(sm["nll"]["sum_nll"] - (-(math.log(.8) + math.log(.2)))) < 1e-9
+    # zero-on-gold is COUNTED and EXCLUDED from the mean (D-R3-4, no clamp)
+    n0 = metrics._nll([[0, 100], [80, 20]], [0, 0])
+    assert n0["zero_gold_on_probs"] == 1 and n0["n"] == 1
+    assert abs(n0["sum_nll"] - (-math.log(.8))) < 1e-9
+
+    # act: honest adapter output -> regret STRUCTURALLY zero (sel_min
+    # invariant); a tie-break violation is refused loudly
+    dists = [[(40, 24), (10, 76)], [(40, 1), (10, 99)]]  # exacts 1720/1030
+    exact = [sum(v * w for v, w in d) for d in dists]
+    recs2 = [_mk_rec("act-a", "act", {
+        "actions": ["deploy", "rollback"], "costDists": dists,
+        "exactCostNums": exact, "selected": "rollback",
+        "confidence": 90, "confidenceLoopIdx": 0}, usage={"prompt_tokens": 42})]
+    cases2 = {"act-a": _mk_case(
+        "act-a", "act", "test", gold_action="deploy",
+        actions=[{"name": n, "dist": [{"cost": v, "weight": w}
+                                       for v, w in d]}
+                 for n, d in zip(["deploy", "rollback"], dists)])}
+    o = metrics.observe_unit(recs2[0], cases2["act-a"])
+    assert o["cls"] == "decided" and o["regret_num"] == 0
+    tie = dict(recs2[0])
+    tie["normalized"] = {**recs2[0]["normalized"], "selected": "rollback",
+                         "exactCostNums": [4000, 4000],
+                         "costDists": [[(40, 100)], [(40, 100)]]}
+    cases2["act-a"]["actions"] = [
+        {"name": "deploy", "dist": [{"cost": 40, "weight": 100}]},
+        {"name": "rollback", "dist": [{"cost": 40, "weight": 100}]}]
+    try:
+        metrics.observe_unit(tie, cases2["act-a"])
+        raise AssertionError("tie-break violation NOT refused")
+    except ValueError as e:
+        assert "first-declared" in str(e)
+    # and the exactCostNums-vs-case drift is refused too (tooth 9 basis)
+    drift = dict(recs2[0])
+    drift["normalized"] = {**recs2[0]["normalized"],
+                           "exactCostNums": [1720, 999]}
+    try:
+        metrics.observe_unit(drift, cases2["act-a"])
+        raise AssertionError("exactCostNums drift NOT refused")
+    except ValueError as e:
+        assert "recomputed" in str(e)
+
+    # tool: correct + wrong_step classes (unlisted is adapter-defensive)
+    recs3, cases3 = [], {}
+    for cid, sel, gold in [("tool-a", "a", "a"), ("tool-b", "b", "a")]:
+        recs3.append(_mk_rec(cid, "tool", {
+            "tools": ["a", "b"], "selected": sel, "confidence": 90,
+            "confidenceLoopIdx": 0}))
+        cases3[cid] = _mk_case(cid, "tool", "test", gold_tool=gold,
+                               vocabulary=["a", "b"])
+    g3 = metrics.compute_metrics(recs3, cases3)["by_type_split"]["tool|test"]
+    nse = g3["metrics"]["next_step_error"]
+    assert (nse["correct"], nse["wrong_step"], nse["unlisted"]) == (1, 1, 0)
+    assert nse["error_rate"] == {"num": 1, "den": 2, "value": 0.5}
+
+    # score: MAE/bias/RMSE with the denominator traveling (values 50/30 vs
+    # golds 50/70: errors 0 and -40)
+    recs4, cases4 = [], {}
+    for cid, v, gold in [("score-a", 50, 50), ("score-b", 30, 70)]:
+        recs4.append(_mk_rec(cid, "score", {
+            "value": v, "confidence": 90, "confidenceLoopIdx": 0,
+            "exact_num": v}))
+        cases4[cid] = _mk_case(cid, "score", "test", gold_value=gold)
+    m4 = metrics.compute_metrics(recs4, cases4)
+    sm4 = m4["by_type_split"]["score|test"]["metrics"]
+    assert sm4["mae"] == {"num": 40, "den": 2, "value": 20.0}
+    assert sm4["bias"]["num"] == -40
+    assert abs(sm4["rmse"] - math.sqrt(800)) < 1e-9
+    # score responses declare NO distribution but stay DECIDED (D-R3-9)
+    assert m4["totals"]["no_declared_distribution"] == 2
+
+    # multi (fixture-only): per-label Brier exact + per-label recall
+    recs5, cases5 = [], {}
+    for cid, probs, am, gold in [("multi-a", [80, 20], 0, "YES"),
+                                  ("multi-b", [60, 40], 1, "YES")]:
+        recs5.append(_mk_rec(cid, "multi", {
+            "labels": ["cost"], "decisions": [
+                {"declared": ["YES", "NO"], "probs": probs, "argmax": am,
+                 "conf": max(probs)}]}))
+        cases5[cid] = _mk_case(cid, "multi", "test", gold_labels=[gold],
+                               labels=["cost"])
+    g5 = metrics.compute_metrics(recs5, cases5)["by_type_split"]["multi|test"]
+    assert g5["metrics"]["per_label"]["cost"]["n"] == 2
+    assert g5["metrics"]["per_label"]["cost"]["correct"] == 1
+    # Brier per label: 800 + 3200 = 4000 / 20000
+    br = g5["metrics"]["per_label_brier"]["cost"]
+    assert (br["exact"]["num"], br["exact"]["den"]) == (4000, 20000)
+
+
+def test_metrics_taxonomy_reconciles():
+    """Tooth 2: decided + abstained + invalid = n for every group and the
+    totals; no unit is counted in two classes (each cls bucket is
+    disjoint by construction and the sum is asserted)."""
+    recs, cases = [], {}
+    plan = [("ok", 80, "YES"), ("ok", 80, "NO"), ("ok", 60, "YES"),
+            ("timeout", None, "YES"), ("api_error", None, "NO"),
+            ("ok", 75, "YES")]  # conf == tau -> decided (gate is tau <= conf)
+    for i, (outcome, conf, gold) in enumerate(plan):
+        cid = f"noul-r{i}"
+        norm = None if outcome != "ok" else {
+            "declared": ["YES", "NO"], "probs": [conf, 100 - conf],
+            "argmax": 0, "conf": conf, "loopIdx": 0}
+        recs.append(_mk_rec(cid, "noul", norm, outcome=outcome))
+        cases[cid] = _mk_case(cid, "noul", "calibration", gold=gold)
+    m = metrics.compute_metrics(recs, cases)
+    t = m["totals"]
+    assert t["decided"] + t["abstained"] + t["invalid"] == t["n"] == 6
+    assert (t["decided"], t["abstained"], t["invalid"]) == (3, 1, 2)
+    for key, g in m["by_type_split"].items():
+        c = g["counts"]
+        assert c["decided"] + c["abstained"] + c["invalid"] == c["n"], key
+    # conf == tau is DECIDED: the gate's own rule is tau <= conf
+    units = [metrics.observe_unit(r, cases[r["case_id"]]) for r in recs]
+    assert [u["cls"] for u in units] == ["decided", "decided", "abstained",
+                                         "invalid", "invalid", "decided"]
+
+
+def test_metrics_proxy_mixing_refusal():
+    """Tooth 7: ANY usage-null record in a group flips the cost axis to the
+    deterministic byte-proxy, loudly labeled — a token-based headline is
+    never printed over a mixed group (D-R3-12: never silently mixed)."""
+    full = [_mk_rec(f"t{i}", "tool", {"tools": ["a"], "selected": "a",
+                                      "confidence": 90,
+                                      "confidenceLoopIdx": 0},
+                    usage={"prompt_tokens": 10}) for i in range(3)]
+    c_axis = metrics.cost_axis(full)
+    assert c_axis["mode"] == "tokens"
+    assert c_axis["total_input_tokens"] == 30
+    # one usage-null -> proxy over request_bytes, with the counts beside it
+    mixed = [dict(full[0]), dict(full[1]),
+             _mk_rec("tX", "tool", {"tools": ["a"], "selected": "a",
+                                    "confidence": 90, "confidenceLoopIdx": 0},
+                     usage=None)]
+    p_axis = metrics.cost_axis(mixed)
+    assert p_axis["mode"] == "proxy_bytes"
+    assert p_axis["total_request_bytes"] == 1500
+    assert (p_axis["usage_complete"], p_axis["usage_null"]) == (2, 1)
+    assert "NEVER mixed" in p_axis["note"]
+    # and the group-level metrics carry that mode through (no token number
+    # is emitted for a mixed group)
+    cases = {r["case_id"]: _mk_case(r["case_id"], "tool", "test",
+                                    gold_tool="a", vocabulary=["a"])
+             for r in mixed}
+    g = metrics.compute_metrics(mixed, cases)["by_type_split"]["tool|test"]
+    assert g["shared"]["cost"]["mode"] == "proxy_bytes"
+
+
+def test_metrics_headline_floor():
+    """Tooth 8: a headline metric below the PINNED 30-decided floor per
+    (type x split) refuses loudly; exactly 30 passes."""
+    try:
+        metrics.check_headline_floor(29, "noul|test")
+        raise AssertionError("29 decided units passed the headline floor")
+    except ValueError as e:
+        assert "30" in str(e) and "noul|test" in str(e)
+    metrics.check_headline_floor(30, "noul|test")  # boundary passes
+    assert metrics.HEADLINE_FLOOR == 30  # pinned (D-R3-16)
+
+
+def test_metrics_adapter_call_site():
+    """Tooth 9: decided payloads are asserted against an INDEPENDENT
+    recomputation at the operating point — the gate call site is the REAL
+    adapter code (adapter.decide*), and structural surprises refuse."""
+    # the gate call site is the adapter's own decide (not a re-implementation)
+    resp = {"declared": ["YES", "NO"], "probs": [80, 20], "argmax": 0,
+            "conf": 80, "loopIdx": 0}
+    calib = {"qtype": "noul", "loopIdx": 0, "tau": metrics.PINNED_TAU}
+    # both call sites return the adapter's own payload (the argmax marker)
+    assert metrics.gate_payload("noul", resp) == adapter.decide(
+        calib, adapter.bind("noul", adapter.NoulResponse(
+            declared=("YES", "NO"), probs=(80, 20), argmax=0, conf=80,
+            loopIdx=0)))
+    # one point below the confidence the gate defers — the operating point
+    # genuinely discriminates (not a vacuous always-decide call site)
+    below = dict(resp, conf=74, probs=[74, 26])
+    assert metrics.gate_payload("noul", below) is None
+    # gold outside the declared options refuses (mutated corpus would
+    # otherwise silently corrupt correctness)
+    rec = _mk_rec("noul-z", "noul", resp)
+    case = _mk_case("noul-z", "noul", "test", gold="MAYBE")
+    try:
+        metrics.observe_unit(rec, case)
+        raise AssertionError("gold outside declared options NOT refused")
+    except ValueError as e:
+        assert "not in the declared" in str(e)
+    # record/case qtype mismatch refuses (the join is by id, types must agree)
+    case2 = _mk_case("noul-z", "act", "test", gold_action="YES")
+    try:
+        metrics.observe_unit(rec, case2)
+        raise AssertionError("qtype mismatch NOT refused")
+    except ValueError as e:
+        assert "qtype" in str(e)
+
+
 _ALL_TESTS = [v for k, v in sorted(globals().items())
-               if k.startswith("test_") and callable(v)]
+              if k.startswith("test_") and callable(v)]
 
 if __name__ == "__main__":
     failures = 0

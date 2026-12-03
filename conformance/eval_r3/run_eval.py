@@ -251,6 +251,12 @@ def run_eval(fixtures: list[dict], manifest: dict, driver,
                         manifest, eff, sub, rep, body, transport, attempts,
                         raw_text, raw_b64, normalized, rejection, notes)
                     record["usage"] = usage  # additive field (D-R3-12)
+                    # deterministic byte-proxy basis for the cost axis when
+                    # the usage block is missing (D-R3-12); rendered request
+                    # body size, canonical serialization
+                    record["request_bytes"] = len(json.dumps(
+                        body, ensure_ascii=False, sort_keys=True,
+                        separators=(",", ":")).encode("utf-8"))
                     check_record_invariant(record)
                     writer.append(record)
     finally:

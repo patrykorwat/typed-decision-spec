@@ -127,6 +127,9 @@
         "usage": {
           "anyOf": [{ "type": "object" }, { "type": "null" }],
           "description": "D-R3-12 (#45/#55, additive): the response `usage` block stored VERBATIM by the R3 eval runner (parsed exactly, never summed or interpreted). Optional - R1 capture records do not carry it and remain valid under this schema."
+        },
+        "request_bytes": { "type": "integer", "minimum": 0,
+          "description": "D-R3-12 (#55, additive): the rendered request body size (canonical serialization, bytes) - the deterministic byte-proxy basis for the cost axis when the response carries no `usage` block. Optional - R1 capture records do not carry it and remain valid under this schema."
         }
       },
       "required": [

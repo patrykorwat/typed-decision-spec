@@ -824,6 +824,27 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.44** (2026-12-03, #55 — R3 metrics slice): `conformance/eval_r3/metrics.py`
+  — the gold-joining metrics layer per the pre-registered D-R3-3..D-R3-9
+  definitions: join key `(case_id, sub_index, repeat_index)` against the
+  pinned corpus (dataset hash cross-checked against the run manifest),
+  exact ECE (10-bin multi-class scheme; dedicated noul 5-bin scheme over
+  [50,100], final edge inclusive, full bin table beside the number), NLL
+  with the zero-policy (zero-on-gold counted and excluded, no clamps),
+  exact integer Brier over 10000·N, act cost regret on the exactCostNum
+  basis (structurally zero on honest adapter outputs; the first-declared
+  tie-break and exactCostNums-vs-case recomputation are asserted as loud
+  teeth), tool next-step error classes, score MAE/bias/RMSE, multi
+  per-label Brier + macro F1, the decided/abstained/invalid taxonomy
+  (disjoint, totals reconcile, no-distribution outputs stay decided under
+  the `no_declared_distribution` flag per D-R3-9), the D-R3-12 cost axis
+  (tokens only when EVERY record carries a usable `usage` block; any gap
+  falls back to the deterministic `request_bytes` byte-proxy, loudly
+  labeled, never silently mixed — additive `request_bytes` record field +
+  optional schema property), latency p50/p95, and the pinned 30-decided-
+  unit headline floor (D-R3-16). 5 metrics teeth (tooth plan §7: 1, 2, 7,
+  8, 9); suite 140→145 with full Lean export exit 0; zero Lean/frozen/
+  adapter-contract changes.
 * **v2.43** (2026-12-03, #55 — R3 runner slice): `conformance/eval_r3/run_eval.py`
   — the gold-blind R3 production line per `docs/r3-eval-runner-design.md`
   (D-R3-1/2/10/11/12): manifest-driven iteration over the frozen dataset
