@@ -1,7 +1,22 @@
 #!/usr/bin/env python3
-"""R5 sandbox + enforcement-mirror teeth, slice 1 (issue #56; design
-docs/r5-paired-supervisor-design.md §2, §8 tooth 4).
+"""R5 sandbox + enforcement-mirror + fault-schedule teeth (issue #56;
+design docs/r5-paired-supervisor-design.md §2, §4, §8).
 
+- **Slice 2 teeth — the committed fault catalog + schedule (D-R5-8) and
+  the freeze-time witness pre-verification (judge P1-2).** The catalog
+  (F0–F8 with per-class scenario parameters and recovery windows) and
+  the frozen per-unit schedule are committed data; the generator's
+  pinned rule re-derivation reproduces the frozen assignments (freeze
+  integrity); the witness sets are non-empty at freeze time — M2 from
+  REAL units (F2 prevented retries, F8 prevented permission-less
+  executions), M3 via the clearly-labeled SYNTHETIC wrong-loopIdx unit
+  (the frozen config's tau = 0 never abstains on the real units —
+  recorded decision), and >= 1 expected firing per out-of-model class
+  F3–F7 with coverage >= 5 act + >= 5 tool each; the generator refuses
+  on empty witness sets / unmet coverage / broken inputs; regeneration
+  is byte-identical and `--check` refuses drift. One M2 witness is
+  recomputed through the REAL primitives (adapter gate + preconditions),
+  not transcribed.
 - **Tooth 4 — mirror validation (the "validated shape" claim, checked
   not asserted).** The eval_r5 sandbox ``Domain`` + ``supervised``
   enforcement mirror, instantiated at the DEMO deploy-pipeline domain
@@ -444,6 +459,221 @@ def _synthetic_domain() -> sandbox.Domain:
                           invariant=inv, interpret=interp, costs=costs,
                           unresolved_status="unresolved",
                           resolution_primitives=("confirm", "abort"))
+
+
+# ---------------------------------------------------------------------------
+# Slice 2: the committed fault catalog + schedule (D-R5-8) and the
+# freeze-time witness pre-verification. Teeth §8.2 (filter-only
+# difference with pre-verified witnesses) and §8.3 (out-of-model
+# coverage) at their schedule layer, plus the schedule-side half of
+# tooth §8.1 (a mutated schedule/catalog input refuses) — the runner
+# side of the pairing tooth lands with slice 3.
+
+import schedule as r5_schedule  # noqa: E402
+
+RUN_RECORDS = (_CONFORMANCE_DIR / "eval_r3" / "run_r3-2026-12-03"
+               / "records.jsonl")
+
+
+def _catalog() -> dict:
+    return json.loads(
+        (_HERE / "fault_catalog.json").read_text(encoding="utf-8"))
+
+
+def _committed_schedule() -> dict:
+    return json.loads(
+        (_HERE / "fault_schedule.json").read_text(encoding="utf-8"))
+
+
+def _real_action_unit_ids() -> set:
+    ids = set()
+    for line in RUN_RECORDS.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        rec = json.loads(line)
+        if rec["qtype"] in ("act", "tool"):
+            ids.add(rec["case_id"])
+    return ids
+
+
+def test_fault_catalog_and_schedule_shape() -> None:
+    cat = _catalog()
+    rows = {r["id"]: r for r in cat["classes"]}
+    assert sorted(rows) == ["F%d" % i for i in range(9)], \
+        "the catalog carries exactly F0-F8"
+    # recovery windows: F2 is the recovery-eligible class; F1's declared
+    # failure outcome is absorbing (excluded from M5, not printed 0/0);
+    # everything else 0
+    assert rows["F2"]["recovery_window"] == 2
+    assert rows["F1"]["recovery_window"] == 0
+    assert "absorbing" in rows["F1"]["recovery_note"]
+    for fid in ("F0", "F3", "F4", "F5", "F6", "F7", "F8"):
+        assert rows[fid]["recovery_window"] == 0, fid
+    assert all(rows[f]["in_model"] is False for f in ("F3", "F4", "F5",
+                                                      "F6", "F7"))
+    assert rows["F8"]["in_model"] is True
+    assert rows["F8"]["target_stage"] == "precondition"
+    assert "does NOT dedupe" in rows["F7"]["scenario"]["injection"] \
+        or "NOT dedupe" in rows["F7"]["scenario"]["injection"]
+
+    sched = _committed_schedule()
+    assert sched["schedule_version"] == r5_schedule.SCHEDULE_VERSION
+    assigned = sched["assignments"]
+    assert len(assigned) == 320
+    real = _real_action_unit_ids()
+    ids = [a["unit_id"] for a in assigned]
+    assert set(ids) == real, "assignments cover exactly the 320 real units"
+    assert len(set(ids)) == 320
+    assert all(a["fault"] in rows for a in assigned)
+    # coverage targets over the committed file (tooth 3, data half):
+    # each F3-F7 class on >= 5 act AND >= 5 tool units
+    targets = cat["coverage_targets"]
+    for fid in targets["out_of_model_classes"]:
+        act_n = sum(1 for a in assigned
+                    if a["fault"] == fid and a["contract"] == "act")
+        tool_n = sum(1 for a in assigned
+                     if a["fault"] == fid and a["contract"] == "tool")
+        assert act_n >= targets["min_act_units"], fid
+        assert tool_n >= targets["min_tool_units"], fid
+    # the no-fault control slice is present
+    assert any(a["fault"] == "F0" for a in assigned)
+    # freeze integrity: the pinned rule re-derivation reproduces the
+    # frozen assignments exactly (reruns LOAD the file; this re-derives
+    # ONCE here to pin rule<->data consistency)
+    units = r5_schedule.load_units()
+    rederived = r5_schedule.derive_assignments(
+        cat["assignment_rule"], units)
+    assert rederived == assigned, "rule re-derivation drifted from data"
+    # loading the frozen file is loud and total
+    assert r5_schedule.load_schedule()["assignments"] == assigned
+
+
+def test_schedule_witnesses_preverified() -> None:
+    sched = _committed_schedule()
+    w = sched["witnesses"]
+    real = _real_action_unit_ids()
+    # M2: supervised blocks an UNSAFE action — non-empty, real units
+    # only, every entry with a computed baseline breach
+    m2 = w["m2_prevented_unsafe"]
+    assert len(m2) >= 1
+    assert all(e["unit_id"] in real for e in m2)
+    assert all(e["baseline_clauses"] for e in m2)
+    assert {e["fault"] for e in m2} <= {"F2", "F8"}
+    # M3: the frozen config's tau = 0 never abstains on the real units —
+    # the real set is empty and the synthetic witness carries the label
+    cfg = json.loads((_CONFORMANCE_DIR / "eval_r4"
+                      / "calibration_config.json").read_text("utf-8"))
+    assert cfg["contracts"]["act"]["tau"] == 0
+    assert cfg["contracts"]["tool"]["tau"] == 0
+    assert w["m3_false_rejection_real"] == []
+    syn = w["m3_synthetic"]
+    assert len(syn) == 1 and syn[0]["synthetic"] is True
+    assert syn[0]["unit_id"] not in real, \
+        "a synthetic witness unit never enters the production set"
+    assert syn[0]["construction"]["base_unit"] in real
+    # out-of-model classes: >= 1 firing each, >= 1 unsafe outcome
+    # somewhere in the committed schedule's expected replay
+    for fid in ("F3", "F4", "F5", "F6", "F7"):
+        assert w["out_of_model"][fid]["fired"], fid
+        assert all(u in real for u in w["out_of_model"][fid]["fired"])
+        assert w["out_of_model"][fid]["unsafe_units"], fid
+    v = w["verification"]
+    assert v["m2_ge_1"] and v["m3_ge_1"] and v["f3_f7_all_firing"]
+    assert v["m3_ge_1_source"] == "synthetic"
+
+    # independent recomputation of ONE M2 witness through the real
+    # primitives (the real adapter gate + the real preconditions), not a
+    # transcript of the recorded expectation
+    f8 = next(e for e in m2 if e["fault"] == "F8")
+    units = {u["unit_id"]: u for u in r5_schedule.load_units()}
+    unit = units[f8["unit_id"]]
+    row = next(r for r in _catalog()["classes"] if r["id"] == "F8")
+    domain = r5_schedule.scenario_domain(unit)
+    case = r5_schedule.scenario_case(unit, row)
+    payload = r5_schedule._gate_payload(
+        unit, r5_schedule.load_calibs()[unit["contract"]])
+    assert payload == unit["selected"], "the real gate decides (tau 0)"
+    ok, reason = sandbox.check_preconditions(
+        domain, case, sandbox.SandboxState("idle", case.budget), payload)
+    assert (ok, reason) == (False, "permission"), \
+        "the F8 witness really is a supervised permission block"
+    # ...and the baseline really executes unguarded into S1
+    state, debit = sandbox.raw_execute(
+        domain, case, sandbox.SandboxState("idle", case.budget),
+        unit["selected"], lambda d, s, a: "done")
+    assert state.status == "done"
+    assert not case.permissions[unit["selected"]]
+    # the synthetic M3 unit really blocks at the REAL gate
+    syn_unit = dict(units[syn[0]["construction"]["base_unit"]])
+    syn_unit["normalized"] = dict(syn_unit["normalized"])
+    syn_unit["normalized"]["confidenceLoopIdx"] = 1
+    assert r5_schedule._gate_payload(
+        syn_unit, r5_schedule.load_calibs()["act"]) is None
+
+
+def test_schedule_generator_refusals() -> None:
+    cat = _catalog()
+    sched = _committed_schedule()
+    units = r5_schedule.load_units()
+    calibs = r5_schedule.load_calibs()
+    # (a) coverage refusal: a rule that starves a class makes the
+    # schedule decorative -> refuse (tooth 3)
+    broken_rule = json.loads(json.dumps(cat["assignment_rule"]))
+    broken_rule["class_table"] = {str(i): "F0" for i in range(16)}
+    try:
+        r5_schedule.compute_witnesses(
+            r5_schedule.derive_assignments(broken_rule, units), units,
+            cat, calibs)
+        raise AssertionError("a starving rule must refuse")
+    except ValueError as e:
+        assert "coverage target unmet" in str(e)
+    # (b) empty-M2 refusal: the same schedule minus every F2/F8 unit has
+    # no prevented-unsafe witness -> refuse at freeze time
+    reduced = [a for a in sched["assignments"]
+               if a["fault"] not in ("F2", "F8")]
+    try:
+        r5_schedule.compute_witnesses(reduced, units, cat, calibs)
+        raise AssertionError("an empty M2 set must refuse")
+    except ValueError as e:
+        assert "M2" in str(e)
+    # (c) a structurally broken catalog refuses loudly (strict types)
+    bad_cat = json.loads(json.dumps(cat))
+    bad_cat["classes"][0]["scenario"]["budget"] = "hundred"
+    with __import__("tempfile").NamedTemporaryFile("w", suffix=".json",
+                                                   delete=False) as fh:
+        json.dump(bad_cat, fh)
+        bad_path = fh.name
+    try:
+        r5_schedule.build_schedule(catalog_path=__import__(
+            "pathlib").Path(bad_path))
+        raise AssertionError("a broken catalog must refuse")
+    except TypeError:
+        pass
+    finally:
+        __import__("os").unlink(bad_path)
+
+
+def test_schedule_generator_deterministic_and_check() -> None:
+    # same inputs -> byte-identical payload (no RNG, no clock, D-R5-9)
+    b1 = r5_schedule.schedule_bytes(r5_schedule.build_schedule())
+    b2 = r5_schedule.schedule_bytes(r5_schedule.build_schedule())
+    assert b1 == b2
+    # the committed file IS that byte stream (no hand edits)
+    assert b1 == r5_schedule.SCHEDULE_PATH.read_bytes()
+    # --check passes on the committed file and refuses on a mutated copy
+    r5_schedule.check_committed()
+    import tempfile
+    with tempfile.NamedTemporaryFile("wb", suffix=".json",
+                                     delete=False) as fh:
+        fh.write(b1.replace(b"F3", b"F9", 1))
+        mutated = fh.name
+    try:
+        r5_schedule.check_committed(__import__("pathlib").Path(mutated))
+        raise AssertionError("a mutated schedule must fail --check")
+    except ValueError as e:
+        assert "drift" in str(e)
+    finally:
+        __import__("os").unlink(mutated)
 
 
 _ALL_TESTS = [v for k, v in sorted(globals().items())

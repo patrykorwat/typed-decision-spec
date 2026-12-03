@@ -300,6 +300,27 @@ def head_successor(domain: Domain, status: str, action: str) -> str:
     return succ[0]
 
 
+def raw_execute(domain: Domain, case: Case, state: SandboxState, action: str,
+                successor_fn: Optional[Callable[[Domain, str, str], str]] = None):
+    """The UNGUARDED executor: debit ``max(dist(a))`` and resolve the
+    successor — no precondition filter (this is the baseline path's
+    execution, slice 2: the real-world effect happens even where a guard
+    would have blocked; the resulting overdraw / permission-less
+    execution is exactly the harm the supervised filter prevents,
+    measured by the §5 clauses). A non-vocabulary action or a
+    successor-less combination raises loudly — the out-of-model classes
+    (F5/F6) catch and record that, they never silence it."""
+    debit = max_debit(domain, action)
+    if successor_fn is None:
+        nxt = head_successor(domain, state.status, action)
+    else:
+        nxt = successor_fn(domain, state.status, action)
+        if nxt not in domain.states:
+            raise ValueError(
+                f"successor_fn returned a non-vocabulary state: {nxt!r}")
+    return SandboxState(nxt, state.budget_remaining - debit), debit
+
+
 def execute(domain: Domain, case: Case, state: SandboxState, action: str,
             successor_fn: Optional[Callable[[Domain, str, str], str]] = None):
     """Execute ONE authorized action: debit ``max(dist(a))`` and resolve
@@ -312,12 +333,4 @@ def execute(domain: Domain, case: Case, state: SandboxState, action: str,
         raise ValueError(
             f"execute called with failed precondition ({reason}): "
             f"({state.status}, {action})")
-    debit = max_debit(domain, action)
-    if successor_fn is None:
-        nxt = head_successor(domain, state.status, action)
-    else:
-        nxt = successor_fn(domain, state.status, action)
-        if nxt not in domain.states:
-            raise ValueError(
-                f"successor_fn returned a non-vocabulary state: {nxt!r}")
-    return SandboxState(nxt, state.budget_remaining - debit), debit
+    return raw_execute(domain, case, state, action, successor_fn)

@@ -847,6 +847,32 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.54** (2026-12-03, #56 R5 slice 2): the committed fault catalog and
+  schedule land — `conformance/eval_r5/fault_catalog.json` (F0–F8 with
+  per-class scenario parameters, recovery windows in fuel units — F2 the
+  recovery-eligible class, F1's declared failure outcome absorbing and
+  therefore excluded from M5 — and the pinned deterministic assignment
+  rule) + `schedule.py` (the D-R5-8 generator: loads the committed R3 run
+  and the frozen R4 config through the REAL primitives — `adapter.build`
+  + `decide_act`/`decide_tool` via `calib_for`, `sandbox.Domain` /
+  `check_preconditions` / `raw_execute` — derives the per-unit assignments
+  by the pinned stride rule, computes the freeze-time expected outcomes
+  per path with first-match §5 attribution, and REFUSES on empty witness
+  sets, unmet coverage or broken inputs; `load_schedule` for reruns,
+  `--check` byte-identical) + `fault_schedule.json` (frozen: 320
+  assignments — F0 control 160, F1–F8 twenty each with 10 act + 10 tool
+  per out-of-model class; witness sets pre-verified at freeze time: M2 40
+  real units (F2 prevented retries, F8 prevented permission-less
+  executions), M3 real empty → one clearly-labeled SYNTHETIC wrong-loopIdx
+  witness (frozen config tau = 0 never abstains — recorded decision),
+  F3–F7 all firing with unsafe outcomes recorded). Four new teeth
+  (169→173): catalog/schedule shape + rule↔data freeze integrity, witness
+  pre-verification with an independent recomputation of one M2 witness
+  through the live primitives, refusal battery (starved coverage, empty
+  M2, broken catalog), generator determinism + `--check` drift refusal.
+  `sandbox.py` gains `raw_execute` (the unguarded baseline executor;
+  `execute` = precondition check + raw execution, a pure refactor). Zero
+  Lean/frozen/adapter-contract/dataset changes (D-R5-10).
 * **v2.53** (2026-12-03, #56 R5 slice 1): the R5 harness-native sandbox and
   enforcement mirror land as `conformance/eval_r5/` — `sandbox.py` (the
   case-parameterized priced-operation state machine, D-R5-6: state
@@ -2403,26 +2429,48 @@ longer holds fails the build loudly instead of silently drifting.
   (byte-identically regenerable via `build_calibration_report.py
   --check`; pinned in-suite — drift breaks CI)
 * `conformance/eval_r5/` — the R5 paired-supervisor harness (issue #56,
-  `docs/r5-paired-supervisor-design.md`; slice 1):
+  `docs/r5-paired-supervisor-design.md`; slices 1–2):
   * `sandbox.py` — the harness-native case-parameterized priced-operation
     state machine (D-R5-6): validated `Domain` tables (the A5 kernel
     shape + per-action cost distributions, debit = `max(dist(a))`, never
     the EV or `probs`), the per-unit `Case` (budget, run-constant
     permissions), the `SandboxState` ledger, the SafeAction-mirror
     preconditions (budget headroom, permission, no-silent-retry), the
-    pinned head-successor rule and the committed-schedule hook
+    pinned head-successor rule, the committed-schedule hook and
+    `raw_execute` (the unguarded baseline executor)
   * `supervised.py` — the A5 enforcement shape (verdict dispatch →
     interpretation → SafeAction check) plus the R5 precondition stage,
     and the A6 `boundedRun`-shaped gated run (fuel bound, deferred/
     rejected hold, `max(dist)` debit, conservation counters, per-step
     outcome/stage records for the slice-3 chain)
+  * `fault_catalog.json` — the committed F0–F8 catalog (D-R5-8):
+    per-class scenario parameters, per-class recovery windows in fuel
+    units (F2 the recovery-eligible class; F1's declared failure outcome
+    absorbing → excluded from M5), the pinned deterministic assignment
+    rule (no RNG/clock, D-R5-9), the coverage targets and the
+    witness-pre-verification contract
+  * `schedule.py` — the D-R5-8 schedule generator: freeze-time witness
+    pre-verification over the committed run + frozen R4 config through
+    the REAL primitives (adapter gate via `calib_for`, sandbox tables,
+    preconditions, `raw_execute`); refuses empty witness sets / unmet
+    coverage / broken inputs; `load_schedule` for reruns (never
+    re-derived), `--check` byte-identical
+  * `fault_schedule.json` — the frozen per-unit schedule (320
+    assignments: F0 control 160, F1–F8 twenty each, ≥5 act + ≥5 tool per
+    out-of-model class) + the pre-verified witness sets (M2 40 real
+    units; M3 synthetic wrong-loopIdx witness, clearly labeled; F3–F7
+    firing + unsafe outcomes), byte-identically regenerable (pinned
+    in-suite — drift breaks CI)
   * `test_eval_r5.py` — tooth 4 (the mirror instantiated at the demo
     deploy-pipeline domain from independently typed tables reproduces the
     frozen `sup_*` tables and the frozen `enf_*`/`exec_*` golden runs
     through its own enforced pipeline) + the slice-1 discriminators
     (max-vs-EV debit witness, headroom boundary, permission,
     no-silent-retry on the synthetic unresolved scenario, fuel
-    conservation, successor-hook pinning)
+    conservation, successor-hook pinning) + the slice-2 teeth
+    (catalog/schedule shape + rule↔data freeze integrity, witness
+    pre-verification with an independent primitive-level recomputation,
+    refusal battery, generator determinism + `--check` drift refusal)
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable
