@@ -847,6 +847,38 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.48** (2026-12-03, #46 phase 2 — R4 selection core): R4 threshold
+  selection landed as `conformance/eval_r4/` — `certify.py` (exact
+  binomial tails over integer binomials with `Fraction` arithmetic, the
+  D-R4-3 certification predicate at r* = 1/20 / δ = 1/10 compared
+  EXACTLY, Clopper-Pearson bounds via exact-rational bisection to the
+  pinned 1e-15 with pinned decimal rendering — "exact" claimed for tail
+  comparisons, never for the irrational endpoints — and the naive float
+  tail as the tooth-2 counterfactual only) and `select_thresholds.py`
+  (the D-R4-2 selection door that REFUSES non-calibration records
+  structurally, the D-R4-8 observed-loop binding with loud refusal on
+  inconsistency, the D-R4-3 fixed-sequence sweep over the descending
+  grid reusing `metrics.observe_unit` verbatim, the D-R4-4 empirical
+  plug-in fallback with n_τ ≥ 30 and the carried Lean-pinned τ=75 as
+  `no_operating_point`, and the D-R4-10 config dict emission with
+  STRICT-int field validation). Teeth 1–3 in `test_eval_r4.py` (10
+  tests): selection hygiene with test-split mutation invariance + two
+  calib mutations that move the selection in two different directions,
+  the structural refusal of test/dev records, exact-tail known answers
+  with the (1−r*)^45 ≤ δ < (1−r*)^44 feasibility boundary, the
+  exact-vs-float discrimination (amendment pre-registered in the design
+  note: at pinned p = r* the pinned-p search is provably empty, so the
+  witness is searched over (n, k) with p derived at the exact
+  δ-crossing; the pinned-p regime agreement is asserted separately), and
+  the five fixed-sequence scenarios (all-certify → smallest τ, stop
+  truncation, mid-grid conservativity, carried pinned carry, n_τ = 0
+  fallback ineligibility) plus a noul-path check through the REAL
+  adapter gate. First real-data smoke (not committed as an artifact
+  yet): over the committed run's calibration split the selection yields
+  tool = certified τ=0 (60/60 zero-error), noul/act = empirical fallback
+  τ=0, score = not_selectable. Suite 159/159 with full Lean export
+  exit 0; zero Lean/frozen/adapter-contract/dataset changes.
+
 * **v2.47** (2026-12-03, #55 closure audit fixes — judge APPROVE): the
   Mistral Vibe closure audit of #55 returned APPROVE with 2×P2 / 4×P3;
   applied: (P2) the committed example report is now pinned IN-SUITE —
@@ -2208,6 +2240,26 @@ longer holds fails the build loudly instead of silently drifting.
 * `docs/reports/r3-eval-2026-12-03/` — the committed example Real Model
   Evaluation Report rendered from the first live run (byte-identically
   regenerable via `build_report.py --check`)
+* `conformance/eval_r4/` — the R4 calibration + threshold-certification
+  layer (issue #46, `docs/r4-calibration-design.md`):
+  * `certify.py` — the exact-arithmetic core: exact binomial tails
+    (`Fraction` over integer binomials; float p REFUSED on the
+    certification path), the D-R4-3 certification predicate
+    (r* = 1/20, δ = 1/10, compared exactly), Clopper-Pearson bounds via
+    exact-rational bisection to the pinned 1e-15 with pinned decimal
+    rendering, and `binom_tail_float` as the tooth-2 counterfactual only
+  * `select_thresholds.py` — the selection layer: the D-R4-2 door
+    (refuses non-calibration records structurally), the D-R4-8 observed
+    loop binding (loud refusal on inconsistency), the D-R4-3
+    fixed-sequence sweep over the descending grid (reusing
+    `eval_r3.metrics.observe_unit` verbatim), the D-R4-4 empirical
+    plug-in fallback (n_τ ≥ 30, n_τ = 0 ineligible) with the
+    `no_operating_point` carried-pinned τ=75 outcome, and the D-R4-10
+    config dict with STRICT-int validation
+  * `test_eval_r4.py` — teeth 1–3 of the 7-tooth plan (selection
+    hygiene + structural refusal, exact-tail known answers + the
+    exact-vs-float discrimination witness, the five fixed-sequence
+    scenarios + the noul gate-path check)
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable

@@ -178,6 +178,16 @@ is D-R4-4 on calibration only).
    discrimination: the fixture generator brute-force searches (n, k) over a pinned range
    for a tail within one float ulp of δ = 1/10 and asserts the exact-vs-float comparison
    differs there — no conditional fallback in the tooth.
+   *Amendment (2026-12-03, pre-implementation, same commit as the first implementation):*
+   at the PINNED p = r* no (n, k) in any feasible range puts a tail within float error of
+   δ — a float tail differs from the exact one by ≲ n·ε, and the δ-quantile tails are
+   spaced ≫ that apart, so the pinned-p search is provably empty (verified empirically
+   over n ≤ 300: zero flips). The tooth therefore keeps the pinned deterministic
+   brute-force over (n, k) but derives p at the EXACT δ-crossing of the tail
+   (`delta_crossing_p`, exact-rational bisection) and probes the float neighbours of the
+   crossing; flips exist there (first witness at n = 40) and the tooth asserts a witness
+   EXISTS with no conditional fallback. It additionally asserts the regime statement: at
+   the pinned p = r* the float and exact certification comparisons AGREE over n ≤ 60.
 3. **Fixed-sequence discrimination (D-R4-3/4).** Synthetic calibration slices: (a) two
    candidates both certify → the selected point is the smallest τ in the certified suffix
    and the stopping rule skipped nothing spurious; (b) a mid-grid point certifies while a
