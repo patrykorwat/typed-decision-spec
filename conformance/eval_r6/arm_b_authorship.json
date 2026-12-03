@@ -1,0 +1,21 @@
+{
+  "disclosure_version": "arm-b-authorship-v1",
+  "recorded_at": "2026-12-03",
+  "design_note": "docs/r6-multi-model-design.md (TBD-PIN fill)",
+  "authorship": {
+    "arm_b": {
+      "model": "mistral-large-latest",
+      "transport": "raw Mistral API POST /v1/chat/completions (alias-addressed; pin = per-response echo, revision_source pinned-no-echo)",
+      "harness": "capture driver 'mistral' v1 (conformance/capture/capture.py, TBD-PIN commit 581003d)",
+      "date": "2026-12-03",
+      "temperature_controlled": true,
+      "decoding_pin": {
+        "temperature": 0,
+        "top_p": 1,
+        "max_tokens": 2048
+      },
+      "contamination": "public web-scale training data assumed (c4) — no held-out purity claim beyond the dataset freeze itself"
+    }
+  },
+  "judge_note": "Mistral Vibe stays the independent judge of design coherence and closure diffs; a Mistral model as a measured arm is not the judge of its own numbers; the closure judge prompt for this issue is arm-agnostic."
+}

@@ -44,9 +44,11 @@ import capture  # noqa: E402
 import gen_schema  # noqa: E402
 import metrics  # noqa: E402
 from run_eval import (  # noqa: E402
-    DATASET_SPLITS, DEFAULT_SPLITS, deterministic_record_view, load_dataset,
+    DATASET_SPLITS, DEFAULT_SPLITS, build_run_manifest,
+    deterministic_record_view, load_dataset,
     render_fixture_case, run_eval, select_units,
 )
+from types import SimpleNamespace  # noqa: E402
 
 DATASET_DIR = _CONFORMANCE_DIR / "dataset"
 SCHEMA_DOC = json.loads(
@@ -901,6 +903,60 @@ def test_gate_payload_matches_inline_rule_on_committed_units():
     assert checked == len(records) - noul, (
         f"gate-agreement check traversed {checked} of "
         f"{len(records) - noul} non-noul units")
+
+
+# --- R6 arm-B manifest plumbing (slice 2, #57) ---------------------------------
+
+_MISTRAL_DECODING_PIN = {"temperature": 0, "top_p": 1, "max_tokens": 2048}
+_JEV_LEGACY_DECODING = {"temperature": 0, "seed": None, "top_p": 1}
+_ARM_B_AUTHORSHIP = _CONFORMANCE_DIR / "eval_r6" / "arm_b_authorship.json"
+
+
+def test_manifest_decoding_comes_from_driver_pin():
+    """The manifest's decoding block is the driver's OWN pin, never a
+    hardcoded assumption: the arm-B driver discloses the committed
+    max_tokens-2048 cap; the Jev driver keeps the legacy dict so any
+    future Jev re-run manifest stays byte-consistent with arm-A."""
+    assert capture.make_driver("mistral").manifest_decoding() \
+        == _MISTRAL_DECODING_PIN
+    assert capture.make_driver("jev").manifest_decoding() \
+        == _JEV_LEGACY_DECODING
+
+
+def _arm_b_args(labeling_json):
+    return SimpleNamespace(
+        provider="mistral", model="mistral-large-latest",
+        revision="mistral-large-latest", api_version="v1",
+        base_url="https://api.mistral.ai/v1/chat/completions",
+        repeats=1, max_retries=2, tier="R1",
+        calibration_version="0" * 64, labeling_json=labeling_json)
+
+
+def test_run_manifest_labeling_disclosure_and_decoding_pin():
+    """Design-note v2 disclosure discipline: `authorship.arm_b` rides in
+    the engine block's free-form `labeling` object AT RUN TIME (from a
+    committed JSON FILE, never inline argv), and the decoding block is
+    the driver pin. Without the flag the disclosure stays absent."""
+    ds_manifest, _ = load_dataset(DATASET_DIR)
+    driver = capture.make_driver("mistral")
+    fixtures = [{"case_id": "act-r001", "qtype": "act",
+                 "question": {"probe": True}}]
+    rm = build_run_manifest(
+        _arm_b_args(str(_ARM_B_AUTHORSHIP)), ds_manifest, "0" * 64, False,
+        fixtures, driver, ["calibration", "test"])
+    disclosure = json.loads(_ARM_B_AUTHORSHIP.read_text("utf-8"))
+    assert rm["engine"]["labeling"] == disclosure, \
+        "the labeling disclosure must ride verbatim from the committed file"
+    assert rm["engine"]["decoding"] == _MISTRAL_DECODING_PIN
+    assert rm["splits"] == ["calibration", "test"]
+    arm_b = rm["engine"]["labeling"]["authorship"]["arm_b"]
+    assert arm_b["model"] == "mistral-large-latest"
+    assert arm_b["temperature_controlled"] is True
+    rm2 = build_run_manifest(_arm_b_args(None), ds_manifest, "0" * 64,
+                             False, fixtures, driver,
+                             ["calibration", "test"])
+    assert rm2["engine"]["labeling"] is None
+    assert rm2["engine"]["decoding"] == _MISTRAL_DECODING_PIN
 
 
 _ALL_TESTS = [v for k, v in sorted(globals().items())

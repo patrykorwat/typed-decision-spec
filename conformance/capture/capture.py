@@ -276,6 +276,15 @@ class BackendDriver:
         driver/response does not carry one. Default None."""
         return None
 
+    def manifest_decoding(self) -> dict:
+        """The decoding block disclosed in the run manifest's engine
+        section — what the driver ACTUALLY sends (or the API's pinned
+        defaults), never a hardcoded assumption. The base returns the
+        Jev-era dict (temperature 0, no seed, top_p 1) so legacy Jev
+        manifests stay byte-consistent; drivers with an extra pin
+        (e.g. the arm-B max_tokens cap) override."""
+        return {"temperature": 0, "seed": None, "top_p": 1}
+
 
 def _single_answer(body) -> dict:
     """The per-question answer object: the API wraps answers under
@@ -630,6 +639,12 @@ class MistralDriver(BackendDriver):
     def __init__(self, model: str = "mistral-large-latest"):
         self.model = model
         self.template = _load_arm_b_template()
+
+    def manifest_decoding(self) -> dict:
+        """The committed arm-B decoding pin (TBD-PIN fill): temperature 0 /
+        top_p 1 / max_tokens 2048 — exactly what render_request sends; no
+        seed key (the raw Mistral API takes none)."""
+        return dict(self.template["decoding"])
 
     # -- request rendering ---------------------------------------------------
 

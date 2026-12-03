@@ -271,6 +271,50 @@ def deterministic_record_view(record: dict) -> dict:
             if k not in RECORD_FIELDS_IGNORED_AS_VOLATILE}
 
 
+# --- run manifest ----------------------------------------------------------------
+
+def build_run_manifest(args, ds_manifest: dict, sha: str, dirty: bool,
+                       fixtures: list[dict], driver,
+                       splits: list[str]) -> dict:
+    """The R3 run manifest (engine block + executed unit list). The
+    `labeling` free-form disclosure (authorship.arm_b for R6 arm-B) rides
+    from an optional JSON FILE (--labeling-json), and the decoding block
+    comes from the driver's own pin (manifest_decoding) — what is
+    disclosed is what the driver actually sends."""
+    labeling = None
+    if args.labeling_json:
+        labeling = json.loads(
+            Path(args.labeling_json).read_text(encoding="utf-8"))
+    manifest = capture.build_manifest(
+        provider=args.provider, model=args.model, revision=args.revision,
+        api_version=args.api_version, base_url=args.base_url,
+        decoding=driver.manifest_decoding(),
+        nondeterminism=(f"declared deterministic (temperature 0); headline "
+                        f"N={args.repeats} per case (D-R3-11)"),
+        retry_policy={"retryable_status_codes": [429, 500, 502, 503, 504],
+                      "max_retries": args.max_retries, "backoff_s": 1},
+        calibration_version=args.calibration_version,
+        dataset_hash=ds_manifest["dataset_sha256"],
+        input_fixture_hash=sha256_hex(
+            json.dumps([f["question"] for f in fixtures],
+                       ensure_ascii=False, sort_keys=True).encode("utf-8")),
+        tier=args.tier,
+        capture_git_sha=sha,
+        capture_git_dirty=dirty,
+        labeling=labeling,
+    )
+    return {
+        "run_tier": "R3",
+        "engine": manifest,
+        "dataset_sha256": ds_manifest["dataset_sha256"],
+        "splits": list(splits),
+        "repeats": args.repeats,
+        "units": [{"case_id": f["case_id"], "qtype": f["qtype"]}
+                  for f in fixtures],
+        "unit_count": len(fixtures),
+    }
+
+
 # --- CLI ------------------------------------------------------------------------
 
 def main() -> int:
@@ -296,6 +340,11 @@ def main() -> int:
     parser.add_argument("--calibration-version", type=str, required=True)
     parser.add_argument("--repeats", type=int, default=1,
                         help="headline run N=1 (D-R3-11)")
+    parser.add_argument("--labeling-json", type=str, default=None,
+                        help="optional JSON file with the free-form "
+                             "`labeling` disclosure (e.g. authorship.arm_b) "
+                             "written into the engine block of the run "
+                             "manifest; never inline via argv")
     parser.add_argument("--client-timeout", type=float, default=30.0)
     parser.add_argument("--max-retries", type=int, default=2)
     parser.add_argument("--tier", choices=("R1", "bring-up"), default="R1",
@@ -326,42 +375,15 @@ def main() -> int:
         print("ERROR: tier R1 refuses a dirty tree (R1-D3); commit first "
               "or run --tier bring-up", file=sys.stderr)
         return 2
-    manifest = capture.build_manifest(
-        provider=args.provider, model=args.model, revision=args.revision,
-        api_version=args.api_version, base_url=args.base_url,
-        decoding={"temperature": 0, "seed": None, "top_p": 1},
-        nondeterminism=("declared deterministic (temperature 0); headline "
-                        f"N={args.repeats} per case (D-R3-11)"),
-        retry_policy={"retryable_status_codes": [429, 500, 502, 503, 504],
-                      "max_retries": args.max_retries, "backoff_s": 1},
-        calibration_version=args.calibration_version,
-        dataset_hash=ds_manifest["dataset_sha256"],
-        input_fixture_hash=sha256_hex(
-            json.dumps([f["question"] for f in fixtures],
-                       ensure_ascii=False, sort_keys=True).encode("utf-8")),
-        tier=args.tier,
-        capture_git_sha=sha,
-        capture_git_dirty=dirty,
-    )
-    # run-level manifest: the D-R3 pins + the executed unit list (idempotent
-    # resume is auditable against it)
-    run_manifest = {
-        "run_tier": "R3",
-        "engine": manifest,
-        "dataset_sha256": ds_manifest["dataset_sha256"],
-        "splits": splits,
-        "repeats": args.repeats,
-        "units": [{"case_id": f["case_id"], "qtype": f["qtype"]}
-                  for f in fixtures],
-        "unit_count": len(fixtures),
-    }
+    driver = make_driver(args.driver)
+    run_manifest = build_run_manifest(args, ds_manifest, sha, dirty,
+                                      fixtures, driver, splits)
     out_dir = Path(args.out_dir)
     (out_dir / "run_manifest.json").write_text(
         json.dumps(run_manifest, ensure_ascii=False, indent=2, sort_keys=True)
         + "\n", encoding="utf-8")
 
-    driver = make_driver(args.driver)
-    summary = run_eval(fixtures, manifest, driver, out_dir,
+    summary = run_eval(fixtures, run_manifest["engine"], driver, out_dir,
                        base_url=args.base_url, api_key=api_key,
                        repeats=args.repeats,
                        client_timeout_s=args.client_timeout)

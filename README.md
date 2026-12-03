@@ -847,6 +847,28 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.59** (2026-12-03, #57 R6 slice 2a — arm-B manifest disclosure
+  plumbing): the run manifest now discloses the arm-B authorship and the
+  decoding pin at run time, per the audited design note. `run_eval.py`
+  grew ONE additive input: `--labeling-json FILE` — the free-form
+  `labeling` object (e.g. `authorship.arm_b`) rides from a COMMITTED
+  JSON file (`conformance/eval_r6/arm_b_authorship.json`), never inline
+  argv; without the flag the disclosure stays absent (`labeling: null`),
+  byte-consistent with the legacy Jev manifests. The manifest's
+  `decoding` block comes from the driver itself (`manifest_decoding`):
+  the Mistral driver discloses its committed pin (temperature 0 /
+  top_p 1 / max_tokens 2048 — exactly what `render_request` sends, no
+  seed key since the raw API takes none), the Jev driver keeps the
+  legacy `{"temperature": 0, "seed": null, "top_p": 1}` dict so any
+  future Jev re-run manifest stays byte-consistent with arm-A. The
+  manifest builder is extracted as `build_run_manifest` (same bytes for
+  the same inputs) so the plumbing is tooth-testable without network.
+  Teeth: driver-pin provenance (mistral vs jev decoding) and the
+  labeling-disclosure round-trip (verbatim file → engine block; absent
+  without the flag; disclosure names the model and
+  `temperature_controlled: true`). Suite 193/193 with the full Lean
+  export exit 0; zero changes to Lean modules, frozen vectors, adapter
+  contracts, dataset, or the eval_r4/eval_r5 modules.
 * **v2.58** (2026-12-03, #57 R6 slice 1 — arm-B pin + driver): the R6
   TBD-PIN fill (arm-B = the raw Mistral API, `mistral-large-latest`,
   temperature 0 requested and probe-verified accepted,
@@ -2619,6 +2641,16 @@ longer holds fails the build loudly instead of silently drifting.
     + Lean modules from the committed tree
   * `docs/reports/r5-paired-2026-12-03/` — the committed example report,
     pinned in-suite (`check_report`; drift breaks CI)
+* `conformance/eval_r6/` — the R6 multi-arm comparison layer (issue #57,
+  `docs/r6-multi-model-design.md`; growing per slice):
+  * `pincheck.py` — the pre-registration presence check (tooth 11, slice 1):
+    the committed `arm_b_elicitation.json` template sits in the design
+    note's amendment history; missing/moved fills refuse loudly
+  * `arm_b_authorship.json` — the committed arm-B authorship disclosure
+    (slice 2): the free-form `labeling` object that rides into the run
+    manifest's engine block via `run_eval.py --labeling-json` at run
+    time (model, transport, harness, decoding pin, contamination note,
+    judge note) — never inline argv, absent (`null`) without the flag
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable
