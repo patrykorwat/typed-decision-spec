@@ -163,23 +163,15 @@ def test_hash_input_enumeration_exactly_four() -> None:
 
 
 def test_hash_input_artifact_addition_is_neutral() -> None:
-    """Artifact/authorship fields are NOT hash inputs (D-M3-6 step 4):
-    the freeze flip (freeze_state, labeler_2, per_type.*.second_labeler,
-    adjudication pointer) must never perturb dataset_sha256 — freezing
-    binds WHO labeled through the committed manifest file and the
-    preregistration pointer, not through the data-content hash."""
+    """Artifact keys are NOT hash inputs (D-M3-6 step 4): the shared
+    definition reads ONLY the enumerated keys — an artifact digest added
+    to the inputs dict (a future review_log_sha256, say) does not
+    perturb dataset_sha256. Widening the ENUMERATION itself is the loud
+    path (the fifth-key tooth below)."""
     manifest = checks.load_manifest()
-    mutated = copy.deepcopy(manifest)
-    mutated["freeze_state"] = "frozen"
-    mutated["authorship"]["labeler_2"] = {
-        "disclosed_not_independent": True,
-        "identity": {"model_id": "gemini-4-hydrogen@agy-1.5.21"},
-    }
-    for pt in mutated["per_type"].values():
-        pt["second_labeler"]["kappa_per_mille"] = 999
-        pt["second_labeler"]["sample_size"] = 23
-    assert checks.dataset_sha256(mutated["dataset_inputs"]) == \
-        manifest["dataset_sha256"]
+    inputs = dict(manifest["dataset_inputs"])
+    inputs["review_log_sha256"] = "0" * 64
+    assert checks.dataset_sha256(inputs) == manifest["dataset_sha256"]
 
 
 def test_tooth_hash_input_enumeration_fifth_key() -> None:
@@ -631,6 +623,75 @@ def test_freeze_builder_reproduces_committed_manifest() -> None:
     built = build_manifest.build(freeze=True)
     committed = checks.load_manifest()
     assert built == committed
+
+
+def _patched_run_dir(kr_mutate, rs_mutate=None):
+    """Point build_manifest's freeze inputs at a temp run dir whose kappa
+    report (and optionally run summary) were mutated; restore afterwards.
+    Returns (tmpdir, SystemExit-or-None message) — the caller asserts."""
+    import build_manifest
+    real_kr = build_manifest.KAPPA_REPORT_PATH
+    real_rs = build_manifest.RUN_SUMMARY_PATH
+    td = Path(tempfile.mkdtemp(prefix="tds-freeze-tooth-"))
+    kr = copy.deepcopy(json.loads(real_kr.read_text(encoding="utf-8")))
+    kr_mutate(kr)
+    (td / "kappa_report.json").write_text(json.dumps(kr), encoding="utf-8")
+    shutil.copy(real_rs, td / "run_summary.json")
+    if rs_mutate is not None:
+        rs = json.loads((td / "run_summary.json").read_text(encoding="utf-8"))
+        rs_mutate(rs)
+        (td / "run_summary.json").write_text(json.dumps(rs),
+                                             encoding="utf-8")
+    build_manifest.KAPPA_REPORT_PATH = td / "kappa_report.json"
+    build_manifest.RUN_SUMMARY_PATH = td / "run_summary.json"
+    try:
+        build_manifest._freeze_inputs()
+        return td, None
+    except SystemExit as e:
+        return td, str(e)
+    finally:
+        build_manifest.KAPPA_REPORT_PATH = real_kr
+        build_manifest.RUN_SUMMARY_PATH = real_rs
+
+
+def _expect_freeze_refusal(msg, needle):
+    assert msg is not None, "expected a loud SystemExit refusal"
+    assert needle in msg, f"{needle!r} not in refusal: {msg!r}"
+
+
+def test_tooth_freeze_gate_flag_disagrees_with_kappa() -> None:
+    """The freeze flip must RECOMPUTE the D-M3-4 threshold from the
+    recorded kappa, not trust the report's gate boolean alone (M3-e
+    judge review, P3): a report claiming gate=true with kappa 799 is
+    refused."""
+    def mutate(kr):
+        kr["per_type"]["act"]["kappa_per_mille"] = 799
+    td, msg = _patched_run_dir(mutate)
+    shutil.rmtree(td, ignore_errors=True)
+    _expect_freeze_refusal(msg, "< 800 (recomputed")
+
+
+def test_tooth_freeze_invalid_unit_blocks() -> None:
+    """The docstring-promised zero-INVALID precondition is enforced from
+    the run summary (M3-e judge review, P3): one INVALID parsed unit in
+    the run artifacts refuses the flip — the report alone does not carry
+    the INVALID count."""
+    def mutate_rs(rs):
+        rs["invalid_parsed"] = 1
+    td, msg = _patched_run_dir(lambda kr: None, mutate_rs)
+    shutil.rmtree(td, ignore_errors=True)
+    _expect_freeze_refusal(msg, "INVALID unit(s)")
+
+
+def test_tooth_freeze_missing_revision() -> None:
+    """A kappa report without a harness revision is refused: the derived
+    labeler_2 identity would silently be 'model@None' (M3-e judge
+    review, P3)."""
+    def mutate(kr):
+        del kr["revision"]
+    td, msg = _patched_run_dir(mutate)
+    shutil.rmtree(td, ignore_errors=True)
+    _expect_freeze_refusal(msg, "missing revision")
 
 
 def test_check9_review_log_missing_is_loud() -> None:
@@ -1547,6 +1608,9 @@ _ALL_TESTS = [
     test_tooth_check9_sample_drift,
     test_tooth_check9_freeze_gate_blocked_by_pending,
     test_freeze_builder_reproduces_committed_manifest,
+    test_tooth_freeze_gate_flag_disagrees_with_kappa,
+    test_tooth_freeze_invalid_unit_blocks,
+    test_tooth_freeze_missing_revision,
     test_check9_review_log_missing_is_loud,
     test_check10_sample_deterministic,
     test_check10_floors_both_readings,

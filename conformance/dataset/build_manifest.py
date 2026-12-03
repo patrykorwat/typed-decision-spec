@@ -57,6 +57,9 @@ DATE = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 # Final-run artifacts the freeze flip derives from (M3-e, D-M3-6 step 5).
 KAPPA_REPORT_PATH = (HERE / "labeler2" / "run_r2_m3_c"
                      / "kappa_report.json")
+# The run summary the kappa report was derived from: the INVALID-unit
+# precondition lives here, not in the report (M3-e judge review, P3).
+RUN_SUMMARY_PATH = KAPPA_REPORT_PATH.parent / "run_summary.json"
 # The freeze flip is a dated fact, not a clock read: pinned so that a
 # re-run of the frozen builder reproduces the committed manifest
 # byte-identically on any later day.
@@ -67,7 +70,11 @@ def _freeze_inputs() -> tuple[dict, dict]:
     """Validate the freeze preconditions and derive the freeze fields.
 
     Returns (labeler_2, {qtype: second_labeler}). Loud SystemExit on any
-    missing gate — the flip is a deliberate, fully-checked action.
+    missing gate — the flip is a deliberate, fully-checked action. The
+    D-M3-4 gate is checked BOTH ways: the report's own gate boolean AND
+    a recomputation of kappa_per_mille >= 800 from the recorded value;
+    the run summary must record zero INVALID units (the report alone
+    does not carry the INVALID count).
     """
     if not KAPPA_REPORT_PATH.exists():
         raise SystemExit(f"--freeze: kappa report missing "
@@ -77,6 +84,21 @@ def _freeze_inputs() -> tuple[dict, dict]:
         raise SystemExit("--freeze: kappa report schema mismatch")
     if kr.get("mode") != "run":
         raise SystemExit("--freeze: kappa report is not a real run")
+    if not kr.get("revision"):
+        raise SystemExit("--freeze: kappa report missing revision — the "
+                         "harness identity would silently be "
+                         "'model@None'")
+
+    # zero INVALID units in the run artifacts (D-M3-4; M3-e judge review)
+    if not RUN_SUMMARY_PATH.exists():
+        raise SystemExit(f"--freeze: run summary missing "
+                         f"({RUN_SUMMARY_PATH})")
+    rs = json.loads(RUN_SUMMARY_PATH.read_text(encoding="utf-8"))
+    if rs.get("schema") != "labeler2-run-artifacts":
+        raise SystemExit("--freeze: run summary schema mismatch")
+    if rs.get("invalid_parsed", 0) != 0:
+        raise SystemExit(f"--freeze: run has {rs['invalid_parsed']} "
+                         "INVALID unit(s) — D-M3-4 blocks the freeze")
 
     # unit counts must equal the committed Labeler-2 sample (D-M3-3)
     sample = json.loads(checks.L2_SAMPLE_PATH.read_text(encoding="utf-8"))
@@ -93,6 +115,10 @@ def _freeze_inputs() -> tuple[dict, dict]:
         if not rec.get("gate_per_mille_800"):
             raise SystemExit(f"--freeze: {qtype} kappa gate failed — "
                              "D-M3-4 blocks the freeze")
+        if rec["kappa_per_mille"] < 800:
+            raise SystemExit(f"--freeze: {qtype} kappa_per_mille "
+                             f"{rec['kappa_per_mille']} < 800 (recomputed "
+                             "from the report) — the gate flag disagrees")
         second[qtype] = {
             "sample_size": rec["n"],
             "test_split_sample": rec["per_split"]["test"],

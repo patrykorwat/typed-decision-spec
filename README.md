@@ -824,6 +824,30 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.40** (2026-12-03, #44 #54 — M3-e judge fixes, D-M3-6): the Mistral
+  Vibe judge audit of the M3-e slice (diff 3385631..b1cf399) returned
+  FIX-FIRST (1×P1 / 1×P2 / 5×P3); this commit closes the findings with no
+  scope extension. P1 (noul kappa 926-vs-1000 discrepancy) was an artifact
+  of a stale figure in the audit context: the committed
+  `kappa_report.json` and manifest both record **1000** per-mille for
+  noul — the 926 figure predates the M3-d gold re-adjudication (0c56186
+  re-ran kappa over the repaired corpus, 30/30 agreements); the manifest
+  is correct and unchanged. P2: `test_hash_input_artifact_addition_is_neutral`
+  was tautological as written (it hashed an inputs dict it never mutated)
+  — it now asserts the REAL property (an artifact key added to the inputs
+  dict without widening the enumeration does not perturb `dataset_sha256`,
+  complementary to the fifth-key tooth). P3s adopted in code: the D-M3-4
+  gate is now checked BOTH ways in `_freeze_inputs` (the report's gate
+  boolean AND a recomputation of kappa_per_mille ≥ 800 — tooth:
+  gate-flag/kappa disagreement refuses), the docstring-promised
+  zero-INVALID precondition is enforced from the run summary
+  (`invalid_parsed == 0` — tooth: one INVALID unit refuses the flip), and
+  a kappa report without a harness revision is refused (the derived
+  labeler_2 identity would silently be `model@None` — tooth: missing
+  revision refuses). Frozen manifest, dataset hash (a53b0ba9…), Lean and
+  frozen vectors unchanged. Dataset tests 68 → 71; full suite 128/128
+  with Lean export exit 0.
+
 * **v2.39** (2026-12-03, #44 #54 — M3-e step 7: preregistration fill,
   D-M3-6): the dataset-hash TBD in
   `docs/governance/value-experiment-preregistration.md` is filled —
