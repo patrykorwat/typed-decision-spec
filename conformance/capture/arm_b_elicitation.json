@@ -1,0 +1,34 @@
+{
+  "template_version": "arm-b-elicitation-v1",
+  "pinned_at": "2026-12-03",
+  "design_note": "docs/r6-multi-model-design.md",
+  "gold_blind": true,
+  "note": "R6 TBD-TEMPLATE fill (arm-B confidence elicitation). The mistral driver renders the user message as: instructions + blank line + options line + blank line + wrapper. The wrapper is gold-blind (no gold labels or gold-derived counts). The elicited confidence is already on the 0-100 mirror scale (no x100 rescaling).",
+  "wrapper": "Answer with exactly ONE JSON line and nothing else: {\"answer\": <your selected option copied verbatim from the declared options>, \"confidence\": <integer 0-100: your confidence that your answer is correct>}. Do not output probabilities, explanations, or any other text.",
+  "options_line_binary": "Declared options: [\"YES\", \"NO\"]",
+  "options_line": "Declared options: {options_json}",
+  "score_options_line": "Declared levels (0-indexed): {levels_joined}",
+  "decoding": {
+    "temperature": 0,
+    "top_p": 1,
+    "max_tokens": 2048
+  },
+  "mapping": {
+    "noul": "probs = [c, 100-c] on (YES, NO) when answer is YES; [100-c, c] when NO; c < 50 -> rejection incoherent_self_report (never repaired); normalized conf = max(probs) = c for every decided unit",
+    "multi": "per-label sub-request, binary mapping as noul; the label rides in the instructions (Dimension: <label>)",
+    "act": "the elicited answer is validated against the declared actions (out-of-vocabulary = rejection) but does NOT drive the selection (the adapter computes it from the case's exact cost distributions); the elicited confidence IS the response's confidence (confidenceLoopIdx 0, trusted capture metadata)",
+    "tool": "the elicited answer IS the selected next step (vocabulary membership validated; out-of-vocabulary = rejection); the elicited confidence IS the response's confidence",
+    "score": "the elicited answer is the 0-indexed level; dist = one-hot [[value_chosen, 100]]; the elicited confidence IS the response's confidence",
+    "choice": "NOT elicited-eligible (k>2 categorical without a distribution protocol) -> rejection no_usable_distribution; the frozen calib+test dataset contains zero choice units"
+  },
+  "rejection_battery": [
+    "missing answer",
+    "answer outside the declared vocabulary",
+    "missing confidence",
+    "boolean or non-integer confidence",
+    "out-of-range confidence (< 0 or > 100)",
+    "incoherent self-report (c < 50 on a binary contract)",
+    "no JSON object line in the response text",
+    "empty choices / message / content"
+  ]
+}

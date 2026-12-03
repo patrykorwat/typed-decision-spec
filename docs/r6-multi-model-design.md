@@ -280,14 +280,15 @@ unchanged CLI).
 
 ## 10. Open items
 
-- **TBD-PIN: arm-B provider** — constraints (c1)–(c4) above; the pin (provider,
-  model, harness, decoding, revision_source) is appended to the amendment
-  history below BEFORE the first arm-B request and mirrored into the run
-  manifest. Presence is CI-checkable (tooth 11).
-- **TBD-TEMPLATE: arm-B confidence-elicitation wrapper** — pre-registered with
-  the pin; gold-blind; committed as data.
-- Budget estimate for the arm-B run (600 units × per-call overhead) recorded
-  at pin time.
+- **TBD-PIN: arm-B provider** — FILLED 2026-12-03 (amendment history below,
+  before the first arm-B request): raw Mistral API, `mistral-large-latest`,
+  temperature 0 requested (probe-verified), `revision_source: pinned-no-echo`.
+- **TBD-TEMPLATE: arm-B confidence-elicitation wrapper** — FILLED 2026-12-03;
+  committed as data at `conformance/capture/arm_b_elicitation.json` (the
+  driver renders the wrapper FROM the committed template; a tooth asserts
+  driver/template identity). Gold-blind.
+- Budget estimate for the arm-B run — RECORDED at pin time (amendment history
+  below; ~420k input / ≤400k output token upper bound over 600 units).
 
 ## Amendment history (append-only)
 
@@ -319,3 +320,88 @@ unchanged CLI).
   delta discipline; arm-A reused verbatim; R1 gating rule; exact arithmetic;
   deterministic `--check` + in-suite pins; pre-registration before first
   request; scope guard.
+- 2026-12-03 — **TBD-PIN FILL (before the first arm-B request)**: arm-B =
+  **raw Mistral API**, `https://api.mistral.ai/v1/chat/completions`, model
+  `mistral-large-latest` — chosen on (c2): temperature 0 REQUESTED and
+  accepted live (pin probe 2026-12-03: HTTP 200, `finish_reason: stop`,
+  single minimal request with `temperature: 0, top_p: 1`; the response
+  `model` field echoes the alias verbatim — NO dated revision is disclosed
+  by the API, so `revision_source: "pinned-no-echo"`; the mixed-resolution
+  refusal is structurally vacuous for this arm and the run manifest
+  discloses that). Harness: the existing Python capture harness — a new
+  `mistral` `BackendDriver` in `conformance/capture/capture.py` driven by
+  the UNCHANGED `run_eval.py` CLI (`--driver mistral --base-url
+  https://api.mistral.ai/v1/chat/completions --api-key-env MISTRAL_API_KEY
+  --provider mistral --model mistral-large-latest`); key from ATX
+  `~/.config/mistral/key`, exported as `MISTRAL_API_KEY` (never argv,
+  never printed). Decoding pinned: `{"temperature": 0, "top_p": 1,
+  "max_tokens": 2048}` — max_tokens sized for the model's thinking blocks
+  (probe evidence: `content` arrives as a LIST of typed blocks with a
+  thinking block even on trivial probes; the elicited JSON line is read
+  from the LAST non-empty `type: "text"` block). Usage-block keys are
+  live-verified `prompt_tokens` / `completion_tokens` (NOT Jev's
+  `input_tokens`/`output_tokens`) — the arm-B O3-style completeness check
+  reads THOSE keys; the driver stores the block VERBATIM. Authorship
+  disclosure (`authorship.arm_b`, rides in the engine block's free-form
+  `labeling` object at run time): model `mistral-large-latest` via the raw
+  Mistral API; harness = capture driver `mistral` v1 (the pin commit);
+  date 2026-12-03; `temperature_controlled: true` (temperature 0
+  requested); contamination (c4): public web-scale training data assumed —
+  no held-out purity claim beyond the dataset freeze itself. Disclosure
+  note (unchanged from v2): Mistral Vibe stays the independent judge of
+  design coherence and closure diffs; a Mistral model as a measured arm is
+  not the judge of its own numbers; the closure judge prompt for this
+  issue is arm-agnostic.
+- 2026-12-03 — **TBD-TEMPLATE FILL (same pin commit; committed as data at
+  `conformance/capture/arm_b_elicitation.json`)**: the elicitation wrapper
+  (appended by the driver after the question's instructions; gold-blind —
+  no gold labels or gold-derived counts anywhere) asks for ONE JSON line:
+  `{"answer": <selected option verbatim>, "confidence": <integer 0-100>}`,
+  and the driver prepends a structural `Declared options:` line (the
+  vocabulary is structural, never parsed from prose — D-R3-2 discipline;
+  score uses a 0-INDEXED level legend, the Jev off-by-one convention).
+  Mapping of the elicited pair (answer, confidence) — the confidence is
+  ALREADY on the 0–100 mirror scale, no ×100 rescaling:
+  (a) **noul / multi per-label sub-requests**: the confidence is read as
+  the model's P(chosen option correct) and maps to the binary distribution
+  over the declared YES/NO pair (answer YES → probs [c, 100−c]; answer NO
+  → probs [100−c, c]); a self-report with c < 50 is INCOHERENT (the model
+  asserts an option it rates below chance) → rejection
+  `incoherent_self_report`, never repaired — the unit re-enters the retry
+  policy and lands as a rejection record (loud data). For every decided
+  unit the normalized confidence equals the elicited c (conf =
+  max(probs), computed-never-supplied unchanged); (b) **act**: the
+  elicited answer does NOT select the action — the adapter computes the
+  selection from the case's exact cost distributions (act semantics
+  unchanged; engine output informs only the confidence); the elicited
+  answer is validated against the declared actions (out-of-vocabulary =
+  rejection) but does not drive the selection and is not carried in the
+  normalized shape (the raw line stays in `raw_text`); the elicited
+  confidence IS the response's confidence (`confidenceLoopIdx` 0, trusted
+  capture metadata); costDists come from the case (problem data),
+  construction identical to the Jev driver; (c) **tool**: the elicited
+  answer IS the selected next step (vocabulary membership validated —
+  out-of-vocabulary = rejection, `sel_mem` unchanged); the elicited
+  confidence IS the response's confidence; (d) **score**: the elicited
+  answer is the 0-indexed level; the dist is the one-hot
+  `[[value_chosen, 100]]` (the arm asserts its level categorically; the
+  value is the EV floor of that dist); the elicited confidence IS the
+  response's confidence; (e) **choice**: NOT elicited-eligible (a k>2
+  categorical without a distribution protocol) → rejection
+  `no_usable_distribution` with a loud reason; the frozen calib+test
+  dataset contains zero choice units (noul 280 + act 160 + tool 160), so
+  this never fires in the committed run. Driver-side rejection battery
+  (never repair): missing answer, answer outside the declared vocabulary,
+  missing confidence, boolean or non-integer confidence, out-of-range
+  confidence (<0 or >100), no JSON object line in the response text,
+  empty choices/message/content; a non-JSON API body stays
+  transport-malformed upstream.
+- 2026-12-03 — **Budget estimate at pin time** (from the committed arm-A
+  run's usage blocks, 600/600 records with complete usage, same frozen
+  prompts): input ≈ 343k tokens (mean 572/unit) + elicitation-wrapper
+  overhead ≈ 75k (≈125 tokens × 600) → input ≤ ~420k; output ≤ ~400k UPPER
+  BOUND (thinking blocks 300–650 tokens per call dominate; the elicited
+  JSON line is ≤ ~20 tokens; arm-A's output mean 46/unit is NOT
+  representative for this arm). Total ≤ ~0.9M tokens for the 600-unit
+  calib+test run, N=1; retry-policy re-adds only transport retries, never
+  additional units.

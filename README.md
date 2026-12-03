@@ -847,6 +847,35 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.58** (2026-12-03, #57 R6 slice 1 — arm-B pin + driver): the R6
+  TBD-PIN fill (arm-B = the raw Mistral API, `mistral-large-latest`,
+  temperature 0 requested and probe-verified accepted,
+  `revision_source: pinned-no-echo` — the API echoes the alias without a
+  dated revision; authorship disclosure content pre-registered) and the
+  TBD-TEMPLATE fill (the gold-blind confidence-elicitation wrapper,
+  committed as data at `conformance/capture/arm_b_elicitation.json`,
+  with the per-qtype mapping and the rejection battery) landed in the
+  design note's amendment history BEFORE the first arm-B request, with a
+  budget estimate at pin time (~420k input / ≤400k output tokens over 600
+  units, thinking-block upper bound). New `MistralDriver` in
+  `conformance/capture/capture.py` (engine-only delta, R1-D10): chat
+  envelope rendered FROM the committed template, elicited
+  `(answer, confidence)` mapped into the EXISTING normalized shapes
+  (noul/multi → binary distribution with the pre-registered
+  `incoherent_self_report` rejection for c < 50; tool → selection +
+  separate confidence; act → adapter-computed selection from the case's
+  exact cost distributions via the now-shared `_act_cost_dists` helper
+  (identical construction to Jev, one source); score → one-hot level +
+  separate confidence; choice → loud not-elicited-eligible rejection);
+  usage stored verbatim (`prompt_tokens`/`completion_tokens` keys,
+  live-verified). Teeth: the normalize battery (tooth 5: out-of-range /
+  non-integer / boolean / missing confidence, out-of-vocabulary answer,
+  incoherent self-report, choice refusal, malformed lines — rejection,
+  never repair) and the pre-registration presence check (tooth 11:
+  `conformance/eval_r6/pincheck.py` — the comparison layer's future
+  refusal, CI-checkable from slice 1). Suite 191/191 with the full Lean
+  export exit 0; zero changes to Lean modules, frozen vectors, adapter
+  contracts, dataset, or the eval_r3/eval_r4/eval_r5 modules.
 * **v2.57** (2026-12-03, #56 R5 closure — judge fixes): independent judge
   review (Mistral Vibe) verdict **APPROVE** with 4×P2 / 3×P3, all applied:
   the paired report now renders the per-path accounting table (D-R5-4)

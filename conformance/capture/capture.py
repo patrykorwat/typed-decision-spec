@@ -97,7 +97,7 @@ SCHEMA_VERSION = 1
 QTYPES = adapter.QTYPES
 OUTCOMES = ("ok", "api_error", "timeout", "malformed", "empty")
 TIERS = ("R1", "bring-up")
-DRIVERS = ("jev",)
+DRIVERS = ("jev", "mistral")
 
 # rejection codes (explicit, recorded — never silent rounding/clamping).
 # R_ZERO_PROB is RETIRED (policy revision 2 accepts exact 0.0 levels and
@@ -110,6 +110,11 @@ R_MISSING_OPTION = "probability_missing_option"
 R_NO_DIST = "no_usable_distribution"
 R_ADAPTER = "adapter_rejection"
 R_NO_COST = "cost_not_declared"
+# R6 arm-B (elicited confidence, no native distributions): a binary
+# self-report that asserts an option while attaching below-chance
+# confidence to it (c < 50) is INCOHERENT — rejected, never repaired
+# (pre-registered in docs/r6-multi-model-design.md, TBD-TEMPLATE fill).
+R_INCOHERENT = "incoherent_self_report"
 
 
 class NormalizationError(Exception):
@@ -449,43 +454,14 @@ class JevDriver(BackendDriver):
                 return {"loopIdx": 0, "tools": declared,
                         "selected": selected, "confidence": conf,
                         "_notes": notes}
-            # act: the engine's action probabilities inform only the
+            # the engine's action probabilities inform only the
             # confidence — the selection is COMPUTED by the adapter from
             # the exact costs (exactCostNum, first-declared tie-break);
             # the cost distributions are PROBLEM DATA from the case
-            # (real costs for regret, R2 scope), never engine output.
-            # Preferred form: `action_dists` — the case's FULL per-action
-            # cost distributions verbatim (name -> [[cost, weight], ...],
-            # weights summing to 100; R2 act cases are weighted, and a
-            # point-cost collapse would corrupt exactCostNum and could
-            # flip the selection). Fallback: `action_costs` point costs
-            # => one-entry distributions [[cost, 100]] each (R1 fixture
-            # shape, behavior unchanged).
-            dists = q.get("action_dists")
-            cost_dists = []
-            for opt in declared:
-                if dists is not None:
-                    if opt not in dists:
-                        raise NormalizationError(
-                            R_NO_COST, "case declares no cost dist for action",
-                            opt)
-                    entry = dists[opt]
-                    if (not isinstance(entry, list) or not entry
-                            or not all(isinstance(e, (list, tuple))
-                                       and len(e) == 2 for e in entry)
-                            or sum(int(e[1]) for e in entry) != 100):
-                        raise NormalizationError(
-                            R_NO_COST,
-                            "action dist must be a non-empty [[cost, "
-                            "weight], ...] list with weights summing to 100",
-                            f"{opt}: {entry!r}")
-                    cost_dists.append([list(e) for e in entry])
-                else:
-                    costs = q.get("action_costs")
-                    if costs is None or opt not in costs:
-                        raise NormalizationError(
-                            R_NO_COST, "case declares no cost for action", opt)
-                    cost_dists.append([[costs[opt], 100]])
+            # (real costs for regret, R2 scope), never engine output
+            # (shared construction with the mistral driver — see
+            # _act_cost_dists).
+            cost_dists = _act_cost_dists(q, declared)
             notes.append("selection computed by the adapter from exact "
                          "costs (exactCostNum, first-declared tie-break); "
                          "engine action probabilities inform only the "
@@ -543,9 +519,342 @@ class JevDriver(BackendDriver):
         raise ValueError(f"unknown qtype: {t!r}")
 
 
+# --- R6 arm-B driver (TBD-PIN / TBD-TEMPLATE fills, docs/r6-multi-model-
+#     design.md amendment history 2026-12-03) -----------------------------------
+
+_ARM_B_TEMPLATE_PATH = Path(__file__).resolve().parent / \
+    "arm_b_elicitation.json"
+
+
+def _load_arm_b_template() -> dict:
+    """The committed elicitation template (arm_b_elicitation.json) — the
+    driver renders the wrapper FROM the committed data, never from an
+    inline copy (a tooth asserts the two cannot drift). Missing file =
+    loud failure at construction time."""
+    return json.loads(_ARM_B_TEMPLATE_PATH.read_text(encoding="utf-8"))
+
+
+def _elicited_text(content) -> str:
+    """The model's answer text: mistral-large-4 returns `content` as a
+    LIST of typed blocks (thinking / text — live-verified pin probe,
+    2026-12-03); the elicited line is read from the text blocks (joined
+    in order). A plain string passes through. Anything else (None,
+    empty) is a rejection."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for block in content:
+            if (isinstance(block, dict) and block.get("type") == "text"
+                    and isinstance(block.get("text"), str)):
+                parts.append(block["text"])
+        return "\n".join(parts)
+    return ""
+
+
+def _elicited_line(text: str) -> dict:
+    """The LAST line of the response text that parses as a JSON object
+    (pre-registered: the model is instructed to emit ONE JSON line; the
+    last object line is the answer, earlier object-shaped fragments from
+    the model's own reasoning are never mistaken for it)."""
+    found = None
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith("{") and s.endswith("}"):
+            try:
+                obj = json.loads(s, parse_float=Decimal)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(obj, dict):
+                found = obj
+    if found is None:
+        raise NormalizationError(
+            R_NO_DIST,
+            "elicited response carries no JSON object line", text[:200])
+    return found
+
+
+def _elicited_confidence(obj: dict) -> int:
+    """The elicited confidence is ALREADY on the 0-100 mirror scale (no
+    x100 rescaling): strict int (`type(x) is int` — bool is rejected,
+    mirroring the Python-mirror strictness), both bounds. Missing /
+    non-integer / out-of-range = rejection, never repair."""
+    c = obj.get("confidence")
+    if c is None:
+        raise NormalizationError(
+            R_NO_DIST, "elicited response carries no confidence",
+            repr(obj)[:200])
+    if isinstance(c, bool) or not isinstance(c, int):
+        raise NormalizationError(
+            R_CONF_OFF_GRID,
+            "elicited confidence is not a JSON integer (boolean and "
+            "float are rejected)", repr(c))
+    if not 0 <= c <= 100:
+        raise NormalizationError(
+            R_CONF_OFF_GRID,
+            "elicited confidence off the [0,100] mirror scale "
+            "(both directions)", repr(c))
+    return c
+
+
+def _elicited_answer(obj: dict) -> str:
+    a = obj.get("answer")
+    if a is None:
+        raise NormalizationError(
+            R_NO_DIST, "elicited response carries no answer",
+            repr(obj)[:200])
+    if not isinstance(a, str):
+        raise NormalizationError(
+            R_NO_DIST, "elicited answer is not a string", repr(a))
+    return a
+
+
+class MistralDriver(BackendDriver):
+    """R6 arm-B (TBD-PIN fill, docs/r6-multi-model-design.md): the raw
+    Mistral API (`POST /v1/chat/completions`), model `mistral-large-latest`.
+    A text LLM has NO native distributions over the contract shapes (c3):
+    confidence is ELICITED self-reported via the committed template
+    (arm_b_elicitation.json) and mapped into the EXISTING normalized
+    confidence fields — schema.json untouched. Decoding pinned:
+    temperature 0 / top_p 1 / max_tokens 2048 (temperature 0 requested —
+    pin preference (c2), probe-verified accepted; engine-level
+    reproducibility is claimed for NO arm regardless, D-R6-2). The
+    response `model` field echoes the alias verbatim (no dated revision
+    disclosed by the API) — `revision_source: pinned-no-echo`; the
+    mixed-resolution refusal is structurally vacuous for this arm and
+    the run manifest discloses that. Engine-only by R1-D10: an API
+    change edits this driver, never schema.json or the capture loop."""
+
+    name = "mistral"
+
+    def __init__(self, model: str = "mistral-large-latest"):
+        self.model = model
+        self.template = _load_arm_b_template()
+
+    # -- request rendering ---------------------------------------------------
+
+    def _options_line(self, case: dict, sub_index: int) -> str:
+        t = case["qtype"]
+        tpl = self.template
+        if t == "noul":
+            return tpl["options_line_binary"]
+        if t == "multi":
+            # per-label sub-request: the binary pair, the label rides in
+            # the instructions (Dimension: <label>, Jev convention)
+            return tpl["options_line_binary"]
+        if t in ("choice", "act", "tool"):
+            return tpl["options_line"].format(
+                options_json=json.dumps(list(case["question"]["options"]),
+                                        ensure_ascii=False))
+        if t == "score":
+            levels = case["question"]["options"]
+            return tpl["score_options_line"].format(
+                levels_joined="; ".join(f"{i}: {lab}"
+                                        for i, lab in enumerate(levels)))
+        raise ValueError(f"unknown qtype: {t!r}")
+
+    def render_request(self, case: dict, sub_index: int = 0) -> dict:
+        q = case["question"]
+        t = case["qtype"]
+        instructions = q["instructions"]
+        if t == "multi":
+            instructions = (f"{instructions} "
+                            f"Dimension: {q['labels'][sub_index]}.")
+        user = "\n\n".join((instructions, self._options_line(case, sub_index),
+                            self.template["wrapper"]))
+        return {"model": self.model,
+                "messages": [{"role": "user", "content": user}],
+                "temperature": self.template["decoding"]["temperature"],
+                "top_p": self.template["decoding"]["top_p"],
+                "max_tokens": self.template["decoding"]["max_tokens"]}
+
+    # -- response side -------------------------------------------------------
+
+    @staticmethod
+    def _content(raw_text: str):
+        body = json.loads(raw_text, parse_float=Decimal)
+        if not isinstance(body, dict):
+            raise NormalizationError(
+                R_NO_DIST, "chat-completion body is not an object",
+                repr(body)[:120])
+        choices = body.get("choices")
+        if not isinstance(choices, list) or not choices:
+            raise NormalizationError(
+                R_NO_DIST, "chat-completion body carries no choices",
+                repr(body)[:200])
+        msg = choices[0].get("message")
+        if not isinstance(msg, dict):
+            raise NormalizationError(
+                R_NO_DIST, "chat-completion choice carries no message",
+                repr(choices[0])[:200])
+        content = msg.get("content")
+        if content is None:
+            raise NormalizationError(
+                R_NO_DIST, "chat-completion message carries no content",
+                repr(msg)[:200])
+        return _elicited_text(content)
+
+    def resolved_model(self, raw_text: str) -> str | None:
+        body = json.loads(raw_text, parse_float=Decimal)
+        if not isinstance(body, dict):
+            return None
+        m = body.get("model")
+        return str(m) if m is not None else None
+
+    def response_usage(self, raw_text: str) -> dict | None:
+        """The Mistral `usage` block VERBATIM (live-verified pin probe
+        keys: prompt_tokens / completion_tokens / total_tokens — NOT
+        Jev's input_tokens/output_tokens; the arm-B O3-style
+        completeness check reads THOSE keys). None when absent."""
+        body = json.loads(raw_text, parse_float=Decimal)
+        if not isinstance(body, dict):
+            return None
+        usage = body.get("usage")
+        if usage is None:
+            return None
+
+        def _plain(v) -> Any:
+            if isinstance(v, Decimal):
+                return int(v) if v == v.to_integral_value() else str(v)
+            if isinstance(v, dict):
+                return {k: _plain(x) for k, x in v.items()}
+            if isinstance(v, list):
+                return [_plain(x) for x in v]
+            return v
+
+        return cast(dict, _plain(usage))
+
+    def parse_to_engine_output(self, case: dict, request_body: dict,
+                               raw_text: str) -> dict:
+        text = self._content(raw_text)
+        obj = _elicited_line(text)
+        answer = _elicited_answer(obj)
+        conf = _elicited_confidence(obj)
+        q = case["question"]
+        t = case["qtype"]
+
+        if t in ("noul", "multi"):
+            if answer not in ("YES", "NO"):
+                raise NormalizationError(
+                    R_NO_DIST,
+                    "elicited answer outside the declared YES/NO pair",
+                    answer)
+            if conf < 50:
+                raise NormalizationError(
+                    R_INCOHERENT,
+                    "incoherent binary self-report: the model asserts "
+                    "an option while attaching below-chance confidence "
+                    "to it (pre-registered, never repaired)",
+                    f"answer={answer} confidence={conf}")
+            p_yes = conf if answer == "YES" else 100 - conf
+            if t == "noul":
+                return {"loopIdx": 0, "declared": ["YES", "NO"],
+                        "probs": [p_yes, 100 - p_yes]}
+            label = q.get("label")
+            if label is None:
+                raise NormalizationError(
+                    R_NO_DIST, "multi sub-request carries no label", None)
+            return {"labels": [label],
+                    "probs": [[p_yes, 100 - p_yes]]}
+
+        if t in ("choice", "act", "tool"):
+            declared = list(q["options"])
+            if answer not in declared:
+                raise NormalizationError(
+                    R_NO_DIST,
+                    "elicited answer outside the declared options",
+                    answer)
+            if t == "choice":
+                raise NormalizationError(
+                    R_NO_DIST,
+                    "choice is not elicited-eligible (a k>2 categorical "
+                    "without a distribution protocol; the frozen "
+                    "calib+test dataset contains zero choice units)",
+                    answer)
+            if t == "tool":
+                return {"loopIdx": 0, "tools": declared,
+                        "selected": answer, "confidence": conf}
+            # act: the elicited answer is validated above but does NOT
+            # drive the selection — the adapter computes it from the
+            # case's exact cost distributions (problem data); the
+            # elicited confidence IS the response's confidence
+            cost_dists = _act_cost_dists(q, declared)
+            notes = ["confidence elicited self-reported (no native "
+                     "distributions, R6 arm-B): not eligible for "
+                     "gating (R1 rule); selection computed by the "
+                     "adapter from exact costs (exactCostNum, "
+                     "first-declared tie-break); elicited answer kept "
+                     "in raw_text only"]
+            return {"loopIdx": 0, "actions": declared,
+                    "costDists": cost_dists, "confidence": conf,
+                    "_notes": notes}
+
+        if t == "score":
+            levels = q["options"]
+            values = q["level_values"]
+            # the elicited answer is the 0-INDEXED level (the Jev
+            # off-by-one convention); the dist is the one-hot on the
+            # chosen level (the arm asserts its level categorically)
+            if not answer.isdigit():
+                raise NormalizationError(
+                    R_NO_DIST,
+                    "elicited score answer is not a 0-indexed level",
+                    answer)
+            idx = int(answer)
+            if not 0 <= idx < len(levels):
+                raise NormalizationError(
+                    R_NO_DIST,
+                    "elicited score level outside the declared levels",
+                    answer)
+            return {"loopIdx": 0,
+                    "dist": [[values[idx], 100]], "confidence": conf}
+
+        raise ValueError(f"unknown qtype: {t!r}")
+
+
+def _act_cost_dists(q: dict, declared: list) -> list:
+    """The act cost distributions are PROBLEM DATA from the case (real
+    costs for regret, R2 scope), never engine output. Preferred form:
+    `action_dists` — the case's FULL per-action cost distributions
+    verbatim (name -> [[cost, weight], ...], weights summing to 100; R2
+    act cases are weighted, and a point-cost collapse would corrupt
+    exactCostNum and could flip the selection). Fallback: `action_costs`
+    point costs => one-entry distributions [[cost, 100]] each (R1
+    fixture shape, behavior unchanged). Shared by the Jev and mistral
+    drivers (identical construction, R6 TBD-TEMPLATE fill)."""
+    dists = q.get("action_dists")
+    cost_dists = []
+    for opt in declared:
+        if dists is not None:
+            if opt not in dists:
+                raise NormalizationError(
+                    R_NO_COST, "case declares no cost dist for action",
+                    opt)
+            entry = dists[opt]
+            if (not isinstance(entry, list) or not entry
+                    or not all(isinstance(e, (list, tuple))
+                               and len(e) == 2 for e in entry)
+                    or sum(int(e[1]) for e in entry) != 100):
+                raise NormalizationError(
+                    R_NO_COST,
+                    "action dist must be a non-empty [[cost, "
+                    "weight], ...] list with weights summing to 100",
+                    f"{opt}: {entry!r}")
+            cost_dists.append([list(e) for e in entry])
+        else:
+            costs = q.get("action_costs")
+            if costs is None or opt not in costs:
+                raise NormalizationError(
+                    R_NO_COST, "case declares no cost for action", opt)
+            cost_dists.append([[costs[opt], 100]])
+    return cost_dists
+
+
 def make_driver(name: str) -> BackendDriver:
     if name == "jev":
         return JevDriver()
+    if name == "mistral":
+        return MistralDriver()
     raise ValueError(f"unknown driver {name!r} (expected one of {DRIVERS})")
 
 

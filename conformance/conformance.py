@@ -51,6 +51,9 @@ import test_eval_r4 as _eval_r4_tests  # R4 calibration teeth (issue #46)
 sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r5"))
 import test_eval_r5 as _eval_r5_tests  # R5 sandbox/mirror teeth (issue #56)
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r6"))
+import test_eval_r6 as _eval_r6_tests  # R6 pre-registration teeth (issue #57)
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VECTORS_PATH = REPO_ROOT / "test-vectors" / "tier1.json"
 EXPORT_PATH = REPO_ROOT / "conformance" / "ExportVectors.lean"
@@ -4061,7 +4064,7 @@ def main() -> int:
         test_ungated_engine_violates_conformance,
     ] + list(_capture_tests._ALL_TESTS) + list(_dataset_tests._ALL_TESTS) \
         + list(_eval_r3_tests._ALL_TESTS) + list(_eval_r4_tests._ALL_TESTS) \
-        + list(_eval_r5_tests._ALL_TESTS)
+        + list(_eval_r5_tests._ALL_TESTS) + list(_eval_r6_tests._ALL_TESTS)
     if args.only:
         tests = [t for t in tests if args.only in t.__name__]
         if not tests:

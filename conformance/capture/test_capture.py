@@ -641,6 +641,197 @@ def test_capture_renormalize_rewrites_and_replay_passes(tmp_path=None):
     assert (total, changed) == (1, 0), (total, changed)
 
 
+# --- R6 arm-B driver teeth (slice 1, issue #57; TBD-PIN / TBD-TEMPLATE
+#     fills in docs/r6-multi-model-design.md) --------------------------------
+
+_MISTRAL_CASES = {
+    "noul": {"case_id": "noul-t", "qtype": "noul",
+             "question": {"instructions": "Is 3x70 > 180? YES or NO."}},
+    "tool": {"case_id": "tool-t", "qtype": "tool",
+             "question": {"instructions": "Next step?",
+                          "options": ["x", "y"]}},
+    "act": {"case_id": "act-t", "qtype": "act",
+            "question": {"instructions": "Pick the cheapest.",
+                         "options": ["a", "b"],
+                         "action_dists": {"a": [[40, 88], [42, 12]],
+                                          "b": [[40, 93], [41, 7]]}}},
+    "choice": {"case_id": "choice-t", "qtype": "choice",
+               "question": {"instructions": "?",
+                            "options": ["p", "q", "r"]}},
+    "score": {"case_id": "score-t", "qtype": "score",
+              "question": {"instructions": "?",
+                           "options": ["low", "mid", "high"],
+                           "level_values": [10, 50, 90]}},
+}
+
+
+def _mistral_chat(content) -> str:
+    """A minimal mistral chat-completion envelope around `content`
+    (the response-side shape live-verified by the 2026-12-03 pin probe:
+    choices[0].message.content as a LIST of typed blocks, usage with
+    prompt_tokens/completion_tokens keys, model echoing the alias)."""
+    return json.dumps({
+        "model": "mistral-large-latest",
+        "choices": [{"message": {"role": "assistant", "content": content},
+                     "finish_reason": "stop"}],
+        "usage": {"prompt_tokens": 10, "completion_tokens": 5,
+                  "total_tokens": 15},
+    })
+
+
+def _mistral_parse(qtype: str, content) -> dict:
+    d = capture.make_driver("mistral")
+    return d.parse_to_engine_output(_MISTRAL_CASES[qtype], {},
+                                    _mistral_chat(content))
+
+
+def test_mistral_driver_registered_and_pinned(tmp_path=None):
+    assert "mistral" in capture.DRIVERS
+    d = capture.make_driver("mistral")
+    assert isinstance(d, capture.MistralDriver)
+    assert d.model == "mistral-large-latest"  # the TBD-PIN model string
+    # decoding comes from the COMMITTED template, not an inline copy
+    assert d.template["decoding"] == {"temperature": 0, "top_p": 1,
+                                      "max_tokens": 2048}
+
+
+def test_mistral_render_request_from_committed_template(tmp_path=None):
+    d = capture.make_driver("mistral")
+    wrapper = d.template["wrapper"]
+    # noul: binary options line + the wrapper, nothing else appended
+    body = d.render_request(_MISTRAL_CASES["noul"])
+    assert body["model"] == "mistral-large-latest"
+    assert body["temperature"] == 0 and body["top_p"] == 1
+    user = body["messages"][0]["content"]
+    assert user.split("\n\n")[-1] == wrapper
+    assert 'Declared options: ["YES", "NO"]' in user
+    assert "gold" not in user.lower()
+    # act/tool: the STRUCTURAL vocabulary line (never parsed from prose)
+    for qt in ("act", "tool"):
+        user = d.render_request(_MISTRAL_CASES[qt])["messages"][0]["content"]
+        assert 'Declared options: ["a", "b"]' in user or \
+            'Declared options: ["x", "y"]' in user
+    # score: the 0-INDEXED level legend (the Jev off-by-one convention)
+    user = d.render_request(_MISTRAL_CASES["score"])["messages"][0]["content"]
+    assert "Declared levels (0-indexed): 0: low; 1: mid; 2: high" in user
+    # the template itself is gold-blind: no gold-bearing DATA anywhere
+    tpl_text = json.dumps(d.template)
+    assert "gold_action" not in tpl_text
+    assert "gold" not in wrapper.lower()
+
+
+def test_mistral_normalize_positive_battery(tmp_path=None):
+    # noul: elicited pair -> binary distribution; normalized conf == the
+    # elicited c (computed-never-supplied unchanged), argmax == the answer
+    eo = _mistral_parse(
+        "noul", [{"type": "thinking",
+                  "thinking": [{"type": "text", "text": "hm"}]},
+                 {"type": "text",
+                  "text": '{"answer": "YES", "confidence": 80}'}])
+    assert eo == {"loopIdx": 0, "declared": ["YES", "NO"],
+                  "probs": [80, 20]}
+    resp = capture.serialize_response(
+        adapter.build("noul", {k: v for k, v in eo.items()
+                               if k != "_notes"}))
+    assert resp["conf"] == 80 and resp["argmax"] == 0
+    # boundary: c == 50 decides (NOT incoherent); answer NO maps p_yes = 50
+    eo = _mistral_parse("noul", '{"answer": "NO", "confidence": 50}')
+    assert eo["probs"] == [50, 50]
+    # tool: the elicited answer IS the selection, the confidence separate
+    assert _mistral_parse("tool", '{"answer": "x", "confidence": 60}') == \
+        {"loopIdx": 0, "tools": ["x", "y"], "selected": "x",
+         "confidence": 60}
+    # act: the elicited answer does NOT drive the selection; costDists
+    # are the case's problem data; the elicited confidence carried
+    eo = _mistral_parse("act", '{"answer": "b", "confidence": 55}')
+    assert eo["confidence"] == 55
+    assert eo["costDists"] == [[[40, 88], [42, 12]], [[40, 93], [41, 7]]]
+    assert any("elicited" in n for n in eo.get("_notes", []))
+    # score: 0-indexed level -> one-hot dist + separate confidence
+    assert _mistral_parse("score", '{"answer": "2", "confidence": 70}') == \
+        {"loopIdx": 0, "dist": [[90, 100]], "confidence": 70}
+
+
+def test_mistral_usage_and_resolved_model_verbatim(tmp_path=None):
+    d = capture.make_driver("mistral")
+    raw = _mistral_chat({"type": "text",
+                         "text": '{"answer": "YES", "confidence": 80}'})
+    usage = d.response_usage(raw)
+    assert usage == {"prompt_tokens": 10, "completion_tokens": 5,
+                     "total_tokens": 15}
+    # the arm-B O3-style completeness keys are prompt_tokens /
+    # completion_tokens (NOT Jev's input_tokens/output_tokens)
+    assert "prompt_tokens" in usage and "input_tokens" not in usage
+    assert d.resolved_model(raw) == "mistral-large-latest"
+
+
+def test_mistral_normalize_rejection_battery(tmp_path=None):
+    """Tooth 5 (D-R6-8): rejection, NEVER silent repair."""
+    battery = [
+        (("noul", '{"answer": "YES", "confidence": 101}'),
+         "confidence_off_grid"),                       # out of range (high)
+        (("noul", '{"answer": "YES", "confidence": -1}'),
+         "confidence_off_grid"),                       # out of range (low)
+        (("noul", '{"answer": "YES", "confidence": 80.5}'),
+         "confidence_off_grid"),                       # non-integer
+        (("noul", '{"answer": "YES", "confidence": true}'),
+         "confidence_off_grid"),                       # bool is not int
+        (("noul", '{"answer": "YES"}'),
+         "no_usable_distribution"),                    # missing confidence
+        (("noul", '{"confidence": 80}'),
+         "no_usable_distribution"),                    # missing answer
+        (("noul", '{"answer": "MAYBE", "confidence": 80}'),
+         "no_usable_distribution"),                    # non-conforming opt
+        (("noul", "The answer is YES, I am 80 percent sure."),
+         "no_usable_distribution"),                    # no JSON line
+        (("noul", ""),
+         "no_usable_distribution"),                    # empty text content
+        (("noul", '{"answer": "YES", "confidence": 49}'),
+         "incoherent_self_report"),                    # c < 50, never fixed
+        (("choice", '{"answer": "p", "confidence": 90}'),
+         "no_usable_distribution"),                    # not elicited-eligible
+        (("score", '{"answer": "3", "confidence": 70}'),
+         "no_usable_distribution"),                    # level off the legend
+    ]
+    for (qt, content), expected in battery:
+        try:
+            _mistral_parse(qt, content)
+            raise AssertionError(
+                f"{qt} accepted a non-conforming line: {content!r}")
+        except capture.NormalizationError as e:
+            assert e.code == expected, (qt, content, e.code, expected)
+
+
+def test_act_cost_dists_shared_by_both_drivers(tmp_path=None):
+    """The act cost construction is ONE shared helper — the Jev and
+    mistral drivers cannot drift apart, and a malformed case dist is
+    rejected by BOTH (loud, never repaired)."""
+    jev_drv = capture.JevDriver()
+    jev_req = jev_drv.render_request(_MISTRAL_CASES["act"])
+    jev = jev_drv.parse_to_engine_output(
+        _MISTRAL_CASES["act"], jev_req,
+        json.dumps({"answers": {"q": {"probabilities":
+                                      {"a": 0.5, "b": 0.5}}}}))
+    mist = _mistral_parse("act", '{"answer": "a", "confidence": 70}')
+    assert jev["costDists"] == mist["costDists"]
+    bad = {"case_id": "bad", "qtype": "act",
+           "question": {"instructions": "?", "options": ["a"],
+                        "action_dists": {"a": [[40, 90]]}}}  # weights != 100
+    bad_req = jev_drv.render_request(bad)
+    for drv, raw, req in ((jev_drv,
+                           json.dumps({"answers": {"q": {"probabilities":
+                                                         {"a": 1.0}}}}),
+                           bad_req),
+                          (capture.make_driver("mistral"),
+                           _mistral_chat('{"answer": "a", "confidence": 70}'),
+                           None)):
+        try:
+            drv.parse_to_engine_output(bad, req, raw)
+            raise AssertionError("malformed action dist accepted")
+        except capture.NormalizationError as e:
+            assert e.code == capture.R_NO_COST
+
+
 # --- runner -------------------------------------------------------------------
 
 def _scratch(tmp_path=None) -> Path:
