@@ -107,10 +107,19 @@ arms, smaller case set) — the next artifact is DATA, not another amendment.
 | 2026-11-29 | Amendment 3: reviewer veto + conservative rule; declared-path interpretation pre-committed (B-C tie = NO EDGE); parallel recruitment; timebox 2026-12-06 | Review round 5 (Sonnet 5.5) |
 | 2026-11-29 | Amendment 4: minimum contract set (act, tool, noul); labeler floor (>=15/type) + Cohen's kappa + adjudicator; recruitment record at freeze; committed governance files are canonical | Review round 6 (Sonnet 5.5) |
 | 2026-11-29 | **Amendment 5 (R2 M0)**: adjudicator governance — no external adjudicator recruitable before the 2026-12-06 timebox, so P. Orwat recorded as CONFLICTED SOLE-HUMAN adjudicator (disclosed, not resolved away); barred from Labeler 2 on any item he may adjudicate; hard rule `second_labeler != adjudicator` on every adjudicated item (machine-readable in the manifest, suite-checkable per R2-D9-8); committed adjudication log with rationale per resolved disagreement (fix spec/data or drop, never hand-edit a label); revisit trigger if an external adjudicator appears before dataset freeze. Supersedes Amendment 4's "NOT the supervisor's author" for the adjudicator role only | R2 design note v2 (docs/r2-dataset-design.md R2-D7), adopted as R2 M0 |
+| 2026-12-03 | **Freeze-point fill (R2 M3-e, D-M3-6)**: dataset hash `a53b0ba9…` + freeze commit `19f5812` recorded above (dataset frozen 2026-12-03, ahead of the 2026-12-06 timebox). The experiment-design TBDs (arm-B author, fuzz-generator author, MDD numbers) intentionally stay OPEN — they are filled before the FIRST ARM RUN (#49), not by the dataset freeze | R2 design note (docs/r2-m3-freeze-design.md D-M3-6 step 7) |
 
 ## To be filled at the freeze point (2026-12-06)
 
-- Dataset hash(es): TBD
+- Dataset hash(es): **a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe**
+  (`dataset_sha256` in the committed manifest — the canonical exactly-4-input
+  hash over `mapping_table_hash`, `procedure_spec_hashes`,
+  `source_archive_hashes`, `split_hashes`, per R2-D8) — dataset frozen
+  2026-12-03 at freeze commit **19f5812** (`freeze_state: "frozen"`). Freezing
+  binds WHO labeled and adjudicated through the committed manifest file at
+  that commit and through this hash + pointer, NOT through the data hash
+  (freeze/authorship fields are hash-neutral, pinned by the pre-freeze
+  assertion P2-7).
 - Arm B author + what they had seen: TBD
 - Fuzz generator author + what they had seen: TBD
 - Disagreement adjudicator: P. Orwat (CONFLICTED SOLE-HUMAN per Amendment 5;

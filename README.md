@@ -824,6 +824,18 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.39** (2026-12-03, #44 #54 — M3-e step 7: preregistration fill,
+  D-M3-6): the dataset-hash TBD in
+  `docs/governance/value-experiment-preregistration.md` is filled —
+  `dataset_sha256` **a53b0ba9…** + freeze commit **19f5812** (dataset frozen
+  2026-12-03, ahead of the 2026-12-06 timebox) — and a dated freeze-point
+  row is APPENDED to the preregistration's amendment history. The
+  experiment-design TBDs (arm-B author, fuzz-generator author, MDD
+  numbers) deliberately stay open: they are filled before the first arm
+  run (#49), not by the dataset freeze. Docs-only commit (zero code,
+  Lean, frozen-vector, mapping or dataset-content changes; hash
+  unchanged).
+
 * **v2.38** (2026-12-03, #44 #54 — M3-e step 5: freeze flip, D-M3-6):
   `build_manifest.py` gained the one-way `--freeze` flip — it REFUSES to
   freeze unless the FINAL kappa report exists with the D-M3-4 gate passed
