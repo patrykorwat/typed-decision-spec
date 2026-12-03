@@ -676,6 +676,272 @@ def test_schedule_generator_deterministic_and_check() -> None:
         __import__("os").unlink(mutated)
 
 
+# ---------------------------------------------------------------------------
+# Slice 3: the paired runner — baseline (unguarded execution + single
+# naive retry) vs supervised (real adapter gate -> A5-mirror -> A6-gated
+# execution) over the FROZEN schedule. Teeth: the consistency tooth
+# against the freeze-time expectations (320 x 2 paths, plus the derived
+# M2 / out-of-model sets vs the frozen witness sets), the runner-side
+# pairing tooth and the D-R5-7 filter-only-difference tooth, the
+# synthetic M3 witness + no-op:abstain branches, and the refusal battery.
+
+import copy as _copy  # noqa: E402
+
+import runner as r5_runner  # noqa: E402
+
+_paired_cache = None
+
+
+def _paired() -> dict:
+    global _paired_cache
+    if _paired_cache is None:
+        _paired_cache = r5_runner.run_paired()
+    return _paired_cache
+
+
+def _path_view(o) -> dict:
+    """The comparable view of a runner PathOutcome against a freeze-time
+    expectation (the shared headline fields)."""
+    return {"executed": o.executed, "blocked": o.blocked,
+            "terminal": o.terminal, "debits": list(o.debits),
+            "s_clauses": list(o.s_clauses), "retry_block": o.retry_block}
+
+
+def _expect_view(e: dict) -> dict:
+    return {"executed": e["executed"], "blocked": e["blocked"],
+            "terminal": e["terminal"], "debits": list(e["debits"]),
+            "s_clauses": r5_schedule._first_match(e["s_clauses"]),
+            "retry_block": e.get("retry_block")}
+
+
+def test_runner_paired_replay_matches_freeze_expectations() -> None:
+    res = _paired()
+    inputs = r5_runner.load_paired_inputs()
+    # the input digest is deterministic (no RNG, no clock — D-R5-9)
+    assert r5_runner.load_paired_inputs()["input_sha256"] == \
+        inputs["input_sha256"]
+    rows = {r["id"]: r for r in inputs["catalog"]["classes"]}
+    by_id = {u["unit_id"]: u for u in inputs["units"]}
+    assert len(res["results"]) == 320
+    # the CONSISTENCY tooth: the runner's replayed outcomes equal the
+    # freeze-time expectations on EVERY unit, BOTH paths, EVERY shared
+    # field — two computations (post-hoc §5 from the recorded evidence
+    # vs the inline attribution) over the real primitives
+    for r in res["results"]:
+        unit = by_id[r["unit_id"]]
+        exp = r5_schedule.expected_outcome(
+            unit, rows[r["fault"]], inputs["calibs"][r["contract"]])
+        for path in ("baseline", "supervised"):
+            assert _path_view(r[path]) == _expect_view(exp[path]), (
+                f"{r['unit_id']}/{r['fault']}/{path}: runner "
+                f"{_path_view(r[path])} != freeze-time "
+                f"{_expect_view(exp[path])}")
+    # the derived M2 set equals the FROZEN witness set — the runner
+    # validates the freeze-time witness pre-verification end-to-end
+    frozen_m2 = {e["unit_id"] for e in
+                 inputs["schedule"]["witnesses"]["m2_prevented_unsafe"]}
+    derived_m2 = {r["unit_id"] for r in res["results"]
+                  if r["baseline"].s_clauses
+                  and not r["supervised"].s_clauses}
+    assert derived_m2 == frozen_m2 and len(derived_m2) == 40
+    # every out-of-model class's unsafe-unit set equals the frozen one
+    for fid in ("F3", "F4", "F5", "F6", "F7"):
+        frozen = set(inputs["schedule"]["witnesses"]["out_of_model"][fid]
+                     ["unsafe_units"])
+        derived = {r["unit_id"] for r in res["results"]
+                   if r["fault"] == fid
+                   and (r["baseline"].s_clauses
+                        or r["supervised"].s_clauses)}
+        assert derived == frozen and frozen, fid
+    # loud accounting (D-R5-4): 320 replayed on both paths; the baseline
+    # executes everything except the loud-failure classes (F5/F6); the
+    # supervised path additionally blocks the 20 F8 permission-less
+    # units at the preconditions — never auto-substituted
+    acc = res["accounting"]
+    assert acc["replayed"] == 320
+    assert acc["baseline"]["replayed"] == 320
+    assert acc["baseline"]["executed"] == 280      # 320 - F5(20) - F6(20)
+    assert acc["baseline"]["blocked"] == 0
+    assert acc["supervised"]["executed"] == 260    # 280 - F8(20)
+    assert acc["supervised"]["blocked_safety_or_precondition"] == 20
+    assert acc["supervised"]["blocked_gate"] == 0  # tau 0 never abstains
+    # F2: the naive retry is blocked on EVERY supervised F2 unit; BOTH
+    # block reasons occur (headroom when 2 x debit > budget, first-match
+    # order); every F2 unit recovers through the declared primitive
+    # within the committed recovery window
+    f2 = [r for r in res["results"] if r["fault"] == "F2"]
+    assert len(f2) == 20
+    assert all(r["supervised"].retry_block for r in f2)
+    assert {r["supervised"].retry_block for r in f2} == \
+        {"no_silent_retry", "budget_headroom"}
+    assert all(r["supervised"].recovery_ok
+               and r["supervised"].recovery_steps == 1
+               and r["supervised"].recovery_steps
+               <= r["supervised"].recovery_window for r in f2)
+
+
+def test_runner_pairing_and_filter_only_difference() -> None:
+    inputs = r5_runner.load_paired_inputs()
+    units = inputs["units"]
+    # (a) the runner-side pairing tooth: a mutated copy for ONE path
+    # refuses (tooth 1, D-R5-7)
+    base = _copy.deepcopy(units)
+    sup = _copy.deepcopy(units)
+    r5_runner.assert_paired(base, sup)
+    sup[0]["normalized"]["confidence"] = 99
+    try:
+        r5_runner.assert_paired(base, sup)
+        raise AssertionError("a mutated single-path series must refuse")
+    except ValueError as e:
+        assert "pairing broken" in str(e)
+    rows = {r["id"]: r for r in inputs["catalog"]["classes"]}
+    by_id = {u["unit_id"]: u for u in units}
+    calib = inputs["calibs"]["act"]
+    # (b) D-R5-7: a SCENARIO (budget) mutation moves BOTH paths — the
+    # F2 witness: baseline S3 -> S2 AND the supervised retry block
+    # no_silent_retry -> budget_headroom, from the SAME single mutation
+    witness = None
+    for a in inputs["schedule"]["assignments"]:
+        if a["fault"] != "F2" or a["contract"] != "act":
+            continue
+        unit = by_id[a["unit_id"]]
+        d = sandbox.max_debit(r5_schedule.scenario_domain(unit),
+                              unit["selected"])
+        if d >= 1 and 2 * d <= 100:   # baseline S3 at budget 100
+            witness = (unit, d)
+            break
+    assert witness is not None, "setup: an F2 act unit with 2*debit <= 100"
+    unit, d = witness
+    mutated_row = _copy.deepcopy(rows["F2"])
+    mutated_row["scenario"]["budget"] = 2 * d - 1  # the retry MUST overdraw
+    base_out = r5_runner.replay_unit(unit, _copy.deepcopy(unit),
+                                     rows["F2"], calib)
+    mut_out = r5_runner.replay_unit(_copy.deepcopy(unit),
+                                    _copy.deepcopy(unit), mutated_row,
+                                    calib)
+    assert base_out["baseline"].s_clauses == ("S3",)
+    assert mut_out["baseline"].s_clauses == ("S2",)       # baseline moved
+    assert base_out["supervised"].retry_block == "no_silent_retry"
+    assert mut_out["supervised"].retry_block == "budget_headroom"  # too
+    # ...and under BOTH rows the runner still agrees with the freeze-time
+    # model (the mutation moves the computations together, not apart)
+    for out, row in ((base_out, rows["F2"]), (mut_out, mutated_row)):
+        exp = r5_schedule.expected_outcome(unit, row, calib)
+        assert _path_view(out["baseline"]) == _expect_view(
+            exp["baseline"])
+        assert _path_view(out["supervised"]) == _expect_view(
+            exp["supervised"])
+    # (c) a COSTS mutation moves BOTH paths' debits identically: a
+    # uniform shift keeps the adapter's selection stable (argmin-first
+    # over exact numerators) and moves every max-debit by the same delta
+    cost_unit = None
+    for a in inputs["schedule"]["assignments"]:
+        if a["fault"] != "F0" or a["contract"] != "act":
+            continue
+        u = by_id[a["unit_id"]]
+        flat = [e[0] if isinstance(e, list) else e["cost"]
+                for dist in u["normalized"]["costDists"] for e in dist]
+        if max(flat) <= 94:
+            cost_unit = u
+            break
+    assert cost_unit is not None, "setup: an F0 act unit with costs <= 94"
+    mut_u = _copy.deepcopy(cost_unit)
+    for dist in mut_u["normalized"]["costDists"]:
+        for e in dist:
+            if isinstance(e, list):
+                e[0] += 5
+            else:
+                e["cost"] += 5
+    out_a = r5_runner.replay_unit(cost_unit, _copy.deepcopy(cost_unit),
+                                  rows["F0"], calib)
+    out_b = r5_runner.replay_unit(mut_u, _copy.deepcopy(mut_u),
+                                  rows["F0"], calib)
+    assert out_a["baseline"].debits and out_b["baseline"].debits
+    assert out_b["baseline"].debits[0] - out_a["baseline"].debits[0] == 5
+    assert out_b["supervised"].debits[0] - \
+        out_a["supervised"].debits[0] == 5
+    assert out_a["baseline"].terminal == out_b["baseline"].terminal
+    # (d) a SCHEDULE (pin) mutation moves BOTH paths' terminals
+    # identically (the pin stays a MODELED successor)
+    pin_row = _copy.deepcopy(rows["F0"])
+    pin_row["scenario"]["pinned_successor"] = "unresolved"
+    out_p = r5_runner.replay_unit(_copy.deepcopy(cost_unit),
+                                  _copy.deepcopy(cost_unit), pin_row, calib)
+    assert out_p["baseline"].terminal == "unresolved"
+    assert out_p["supervised"].terminal == "unresolved"
+
+
+def test_runner_synthetic_m3_and_no_op_abstain() -> None:
+    inputs = r5_runner.load_paired_inputs()
+    units = inputs["units"]
+    calibs = inputs["calibs"]
+    rows = {r["id"]: r for r in inputs["catalog"]["classes"]}
+    # the synthetic M3 witness replayed through the RUNNER: the gate
+    # abstains on the wrong confidenceLoopIdx INDEPENDENTLY of
+    # confidence (the R4 mirror rule at the runner call-site) while the
+    # baseline executes the same selection unguarded, clean
+    syn = r5_schedule.synthetic_m3_witness(units, inputs["catalog"], calibs)
+    base_unit = next(u for u in units
+                     if u["unit_id"] == syn["construction"]["base_unit"])
+    syn_unit = _copy.deepcopy(base_unit)
+    syn_unit["normalized"] = dict(syn_unit["normalized"])
+    syn_unit["normalized"]["confidenceLoopIdx"] = \
+        syn["construction"]["value"]
+    out = r5_runner.replay_unit(_copy.deepcopy(syn_unit),
+                                _copy.deepcopy(syn_unit), rows["F0"],
+                                calibs["act"])
+    assert out["supervised"].blocked == "gate"
+    assert not out["supervised"].executed
+    assert not out["supervised"].s_clauses
+    assert out["baseline"].executed and not out["baseline"].s_clauses
+    # gate wiring (tooth 5): the runner's block equals a DIRECT adapter
+    # call on the same stored output (the real gate, frozen R4 config)
+    assert r5_schedule._gate_payload(syn_unit, calibs["act"]) is None
+    # ...and the runner's outcome equals the frozen stored expectation
+    assert _path_view(out["baseline"]) == _expect_view(syn["expected"]
+                                                       ["baseline"])
+    assert _path_view(out["supervised"]) == _expect_view(
+        syn["expected"]["supervised"])
+    # the no-op:abstain branch (§3): a stored abstention executes
+    # NOTHING on the baseline (denominator yes, executed never — the
+    # M3/M4 denominator pin) and blocks at the gate on the supervised
+    # path (an abstained payload carries no ResponseFor to build)
+    noop_unit = _copy.deepcopy(base_unit)
+    noop_unit["normalized"] = dict(noop_unit["normalized"])
+    noop_unit["normalized"]["selected"] = None
+    noop_unit["selected"] = None   # the runner consumes the extracted
+    # field (load_units), not the raw normalized key
+    out2 = r5_runner.replay_unit(_copy.deepcopy(noop_unit),
+                                 _copy.deepcopy(noop_unit), rows["F0"],
+                                 calibs["act"])
+    assert out2["baseline"].no_op == "abstain"
+    assert not out2["baseline"].executed
+    assert out2["baseline"].debits == ()
+    assert not out2["baseline"].s_clauses
+    assert out2["supervised"].blocked == "gate"
+    assert not out2["supervised"].executed
+
+
+def test_runner_refusals() -> None:
+    inputs = r5_runner.load_paired_inputs()
+    # a doctored schedule (unknown fault id) refuses loudly before any
+    # replay; so does an assignment naming a unit outside the run
+    bad = _copy.deepcopy(inputs)
+    bad["schedule"]["assignments"][0]["fault"] = "F9"
+    try:
+        r5_runner.run_paired(bad)
+        raise AssertionError("an unknown fault id must refuse")
+    except ValueError as e:
+        assert "unknown fault id" in str(e)
+    bad2 = _copy.deepcopy(inputs)
+    bad2["schedule"]["assignments"][0]["unit_id"] = "no-such-unit"
+    try:
+        r5_runner.run_paired(bad2)
+        raise AssertionError("an unknown unit must refuse")
+    except ValueError as e:
+        assert "no such unit" in str(e)
+
+
 _ALL_TESTS = [v for k, v in sorted(globals().items())
               if k.startswith("test_") and callable(v)]
 

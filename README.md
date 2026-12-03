@@ -847,6 +847,34 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.55** (2026-12-03, #56 R5 slice 3): the paired runner lands —
+  `conformance/eval_r5/runner.py` replays the ONE committed stored-output
+  series twice over the FROZEN schedule (D-R5-4: the 320 action-bearing
+  units; D-R5-5: calibration units play too): baseline (unguarded
+  execution + the pre-registered single naive retry, `no-op:abstain` on a
+  stored abstention — denominator yes, executed never) vs supervised
+  (real adapter gate with the frozen R4 config → A5-shape safety → R5
+  preconditions → gated execution; on unresolved the declared resolution
+  primitive, never a silent retry). Inputs are hash-paired
+  (`assert_paired` — a mutated single-path series refuses, the runner
+  half of tooth 1); the §5 clauses are evaluated POST-HOC from the
+  recorded run evidence (per-dispatch permission snapshots, the debit
+  ledger, the effect log — S2 reads the ledger at debit time, so F4's
+  corrupted-ledger overdraw and the uncorrupted cumulative-budget reading
+  coincide; F4's re-settle is a LEDGER event, F7's duplicate dispatch a
+  second real-world effect → S6, D-R5-7 filter-only difference: a
+  budget/costs/pin mutation moves BOTH paths, witnessed concretely).
+  Per-path outcomes carry recovery bookkeeping for M5 (20/20 F2 units
+  recover through `confirm` in 1 fuel step ≤ the committed window of 2;
+  both retry-block reasons occur — 16 no_silent_retry, 4
+  budget_headroom, first-match). Four new teeth (173→177): the
+  consistency tooth (runner == freeze-time expectations on all 320 × 2
+  paths, and the derived M2 / out-of-model unsafe sets equal the frozen
+  witness sets — 40 M2 units, F3–F7 firing+unsafe end-to-end), pairing +
+  filter-only difference, the synthetic M3 witness and no-op:abstain
+  branches through the runner (with direct-adapter gate-wiring
+  equality), and the refusal battery. Zero Lean/frozen/adapter-contract/
+  dataset changes (D-R5-10).
 * **v2.54** (2026-12-03, #56 R5 slice 2): the committed fault catalog and
   schedule land — `conformance/eval_r5/fault_catalog.json` (F0–F8 with
   per-class scenario parameters, recovery windows in fuel units — F2 the
@@ -2429,7 +2457,7 @@ longer holds fails the build loudly instead of silently drifting.
   (byte-identically regenerable via `build_calibration_report.py
   --check`; pinned in-suite — drift breaks CI)
 * `conformance/eval_r5/` — the R5 paired-supervisor harness (issue #56,
-  `docs/r5-paired-supervisor-design.md`; slices 1–2):
+  `docs/r5-paired-supervisor-design.md`; slices 1–3):
   * `sandbox.py` — the harness-native case-parameterized priced-operation
     state machine (D-R5-6): validated `Domain` tables (the A5 kernel
     shape + per-action cost distributions, debit = `max(dist(a))`, never
@@ -2461,6 +2489,17 @@ longer holds fails the build loudly instead of silently drifting.
     units; M3 synthetic wrong-loopIdx witness, clearly labeled; F3–F7
     firing + unsafe outcomes), byte-identically regenerable (pinned
     in-suite — drift breaks CI)
+  * `runner.py` — the slice-3 paired runner: replays the ONE committed
+    stored-output series twice over the FROZEN schedule — baseline
+    (unguarded execution + the pre-registered single naive retry;
+    `no-op:abstain` on a stored abstention) vs supervised (real adapter
+    gate with the frozen R4 config → A5-shape safety → R5 preconditions
+    → gated execution; the declared resolution primitive on unresolved);
+    hash-paired inputs (`assert_paired` refuses a mutated single-path
+    series), §5 evaluated post-hoc from the recorded evidence
+    (permission snapshots, debit ledger, effect log; F4's re-settle is a
+    ledger event, F7's duplicate a second real-world effect), per-path
+    recovery bookkeeping for M5, loud per-path accounting
   * `test_eval_r5.py` — tooth 4 (the mirror instantiated at the demo
     deploy-pipeline domain from independently typed tables reproduces the
     frozen `sup_*` tables and the frozen `enf_*`/`exec_*` golden runs
@@ -2470,7 +2509,13 @@ longer holds fails the build loudly instead of silently drifting.
     conservation, successor-hook pinning) + the slice-2 teeth
     (catalog/schedule shape + rule↔data freeze integrity, witness
     pre-verification with an independent primitive-level recomputation,
-    refusal battery, generator determinism + `--check` drift refusal)
+    refusal battery, generator determinism + `--check` drift refusal) +
+    the slice-3 runner teeth (the consistency tooth: runner ==
+    freeze-time expectations on all 320 × 2 paths and the derived
+    M2/out-of-model sets equal the frozen witness sets; pairing +
+    D-R5-7 filter-only difference with budget/costs/pin mutation
+    witnesses; the synthetic M3 witness and the no-op:abstain branch
+    through the runner; the refusal battery)
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable
