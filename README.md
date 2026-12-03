@@ -824,6 +824,19 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.42** (2026-12-03, #45 — R3 design note, judge-audited):
+  `docs/r3-eval-runner-design.md` — the R3 real-model evaluation design
+  (#45): gold-blind runner over the frozen dataset (records-first, golds
+  joined only in metrics), normative dataset→fixture renderer mapping,
+  pre-registered per-QType metrics (ECE/NLL-zero policy/Brier/act cost
+  regret/tool next-step error), outcome taxonomy (decided/abstained/invalid,
+  never merged; no-distribution outputs stay decided with a flag), cost from
+  the response `usage` block with a pinned per-executed-unit denominator,
+  latency p50/p95, calib-vs-held-out split policy with the held-out headline,
+  the two-reports README convention, and a 9-tooth test plan. Mistral Vibe
+  judge audit: FIX-FIRST (1×P1 / 4×P2 / 3×P3) — all findings applied to the
+  note before any implementation issue is opened. Docs-only; zero Lean,
+  frozen-vector, adapter or dataset changes.
 * **v2.41** (2026-12-03, #43 closure — R1 judge round applied): the Mistral
   Vibe judge audit of the proposed #43 closure returned FIX-FIRST
   (2×P1 / 3×P2 / 2×P3); all findings applied. P1-1: the zero-probability
@@ -2092,6 +2105,12 @@ longer holds fails the build loudly instead of silently drifting.
   the hash-input enumeration assertion, preregistration fill; judge
   audit FIX-FIRST (4×P1/5×P2/3×P3) — all applied before the
   implementation issue
+* `docs/r3-eval-runner-design.md` — the R3 real-model evaluation design
+  note (#45, v2.42): gold-blind runner + per-QType metrics + two-reports
+  convention; normative renderer mapping, pre-registered metric
+  definitions (D-R3-1..D-R3-16), outcome taxonomy, cost/latency axis,
+  9-tooth test plan; judge audit FIX-FIRST (1×P1/4×P2/3×P3) — all
+  applied before the implementation issue
 * `conformance/dataset/review_log_m3.json` — the M3 human content-review
   record (#53, v2.27): one pending record per D-M3-1 unit (59 tool
   specs + 79 act clusters + 75 stratified noul cases); verdicts are
