@@ -293,6 +293,10 @@ partial run presented as full.
 - **O2 (score/multi/choice rows)** are implemented but unexercised by the pinned
   dataset; their known-answer fixtures are the only evidence until a dataset
   with those types exists. Stated in the report.
-- **O3 (usage field completeness)** — whether the Jev `usage` block always
-  carries `prompt_tokens` on every response is verified at the first live run;
-  the proxy fallback (D-R3-12) covers the gap if not.
+- **O3 (usage field completeness)** — VERIFIED at the first live run
+  (2026-12-03, calib+test, 600/600 records): every Jev response carries a
+  `usage` block, but with keys `input_tokens` + `output_tokens` — NOT the
+  pre-registered `prompt_tokens` guess (falsified on the key name,
+  confirmed on completeness; input-only billing holds). The cost axis
+  reads `input_tokens` (live-verified); the proxy fallback (D-R3-12)
+  covers any group with missing usage.

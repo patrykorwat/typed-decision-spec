@@ -1,0 +1,563 @@
+{
+  "by_type_split": {
+    "act|calibration": {
+      "counts": {
+        "abstained": 5,
+        "decided": 55,
+        "invalid": 0,
+        "n": 60,
+        "no_declared_distribution": 55
+      },
+      "metrics": {
+        "cost_regret": {
+          "mean_display": "0.0000",
+          "mean_exact_num": {
+            "den": 55,
+            "num": 0,
+            "value": 0.0
+          },
+          "n": 55,
+          "sum_exact_num": 0
+        },
+        "decided_denominator": 55,
+        "selection_accuracy": {
+          "den": 55,
+          "num": 55,
+          "value": 1.0
+        }
+      },
+      "qtype": "act",
+      "shared": {
+        "abstention_rate": {
+          "den": 60,
+          "num": 5,
+          "value": 0.08333333333333333
+        },
+        "cost": {
+          "decided_only": {
+            "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+            "mode": "tokens",
+            "n": 55,
+            "per_executed_unit": {
+              "den": 55,
+              "num": 28191,
+              "value": 512.5636363636364
+            }
+          },
+          "mode": "tokens",
+          "n": 60,
+          "per_executed_unit": {
+            "den": 60,
+            "num": 30696,
+            "value": 511.6
+          },
+          "total_input_tokens": 30696
+        },
+        "invalid_rate": {
+          "den": 60,
+          "num": 0,
+          "value": 0.0
+        },
+        "latency_ms": {
+          "n_ok": 60,
+          "p50": 225,
+          "p95": 269
+        },
+        "retries": 0,
+        "timeouts": 0
+      },
+      "split": "calibration"
+    },
+    "act|test": {
+      "counts": {
+        "abstained": 13,
+        "decided": 87,
+        "invalid": 0,
+        "n": 100,
+        "no_declared_distribution": 87
+      },
+      "metrics": {
+        "cost_regret": {
+          "mean_display": "0.0000",
+          "mean_exact_num": {
+            "den": 87,
+            "num": 0,
+            "value": 0.0
+          },
+          "n": 87,
+          "sum_exact_num": 0
+        },
+        "decided_denominator": 87,
+        "selection_accuracy": {
+          "den": 87,
+          "num": 87,
+          "value": 1.0
+        }
+      },
+      "qtype": "act",
+      "shared": {
+        "abstention_rate": {
+          "den": 100,
+          "num": 13,
+          "value": 0.13
+        },
+        "cost": {
+          "decided_only": {
+            "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+            "mode": "tokens",
+            "n": 87,
+            "per_executed_unit": {
+              "den": 87,
+              "num": 44990,
+              "value": 517.1264367816092
+            }
+          },
+          "mode": "tokens",
+          "n": 100,
+          "per_executed_unit": {
+            "den": 100,
+            "num": 51534,
+            "value": 515.34
+          },
+          "total_input_tokens": 51534
+        },
+        "invalid_rate": {
+          "den": 100,
+          "num": 0,
+          "value": 0.0
+        },
+        "latency_ms": {
+          "n_ok": 100,
+          "p50": 223,
+          "p95": 267
+        },
+        "retries": 0,
+        "timeouts": 0
+      },
+      "split": "test"
+    },
+    "noul|calibration": {
+      "counts": {
+        "abstained": 1,
+        "decided": 79,
+        "invalid": 0,
+        "n": 80,
+        "no_declared_distribution": 0
+      },
+      "metrics": {
+        "accuracy": {
+          "den": 79,
+          "num": 79,
+          "value": 1.0
+        },
+        "brier": {
+          "N": 79,
+          "exact": {
+            "den": 790000,
+            "num": 922,
+            "value": 0.0011670886075949368
+          }
+        },
+        "decided_denominator": 79,
+        "ece": {
+          "N": 79,
+          "bins": [
+            {
+              "conf_sum": 0,
+              "correct": 0,
+              "hi": 60,
+              "lo": 50,
+              "n": 0
+            },
+            {
+              "conf_sum": 0,
+              "correct": 0,
+              "hi": 70,
+              "lo": 60,
+              "n": 0
+            },
+            {
+              "conf_sum": 0,
+              "correct": 0,
+              "hi": 80,
+              "lo": 70,
+              "n": 0
+            },
+            {
+              "conf_sum": 0,
+              "correct": 0,
+              "hi": 90,
+              "lo": 80,
+              "n": 0
+            },
+            {
+              "conf_sum": 7737,
+              "correct": 79,
+              "hi": 100,
+              "lo": 90,
+              "n": 79
+            }
+          ],
+          "exact": {
+            "den": 79,
+            "num": 7658,
+            "value": 96.9367088607595
+          },
+          "scheme": "noul5"
+        },
+        "nll": {
+          "mean": 0.020931990902907257,
+          "n": 79,
+          "sum_nll": 1.6536272813296733,
+          "zero_gold_on_probs": 0
+        }
+      },
+      "qtype": "noul",
+      "shared": {
+        "abstention_rate": {
+          "den": 80,
+          "num": 1,
+          "value": 0.0125
+        },
+        "cost": {
+          "decided_only": {
+            "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+            "mode": "tokens",
+            "n": 79,
+            "per_executed_unit": {
+              "den": 79,
+              "num": 39362,
+              "value": 498.253164556962
+            }
+          },
+          "mode": "tokens",
+          "n": 80,
+          "per_executed_unit": {
+            "den": 80,
+            "num": 39847,
+            "value": 498.0875
+          },
+          "total_input_tokens": 39847
+        },
+        "invalid_rate": {
+          "den": 80,
+          "num": 0,
+          "value": 0.0
+        },
+        "latency_ms": {
+          "n_ok": 80,
+          "p50": 229,
+          "p95": 264
+        },
+        "retries": 0,
+        "timeouts": 0
+      },
+      "split": "calibration"
+    },
+    "noul|test": {
+      "counts": {
+        "abstained": 2,
+        "decided": 198,
+        "invalid": 0,
+        "n": 200,
+        "no_declared_distribution": 0
+      },
+      "metrics": {
+        "accuracy": {
+          "den": 198,
+          "num": 198,
+          "value": 1.0
+        },
+        "brier": {
+          "N": 198,
+          "exact": {
+            "den": 1980000,
+            "num": 4620,
+            "value": 0.0023333333333333335
+          }
+        },
+        "decided_denominator": 198,
+        "ece": {
+          "N": 198,
+          "bins": [
+            {
+              "conf_sum": 0,
+              "correct": 0,
+              "hi": 60,
+              "lo": 50,
+              "n": 0
+            },
+            {
+              "conf_sum": 0,
+              "correct": 0,
+              "hi": 70,
+              "lo": 60,
+              "n": 0
+            },
+            {
+              "conf_sum": 77,
+              "correct": 1,
+              "hi": 80,
+              "lo": 70,
+              "n": 1
+            },
+            {
+              "conf_sum": 177,
+              "correct": 2,
+              "hi": 90,
+              "lo": 80,
+              "n": 2
+            },
+            {
+              "conf_sum": 19062,
+              "correct": 195,
+              "hi": 100,
+              "lo": 90,
+              "n": 195
+            }
+          ],
+          "exact": {
+            "den": 198,
+            "num": 19118,
+            "value": 96.55555555555556
+          },
+          "scheme": "noul5"
+        },
+        "nll": {
+          "mean": 0.025071509771647012,
+          "n": 198,
+          "sum_nll": 4.964158934786108,
+          "zero_gold_on_probs": 0
+        }
+      },
+      "qtype": "noul",
+      "shared": {
+        "abstention_rate": {
+          "den": 200,
+          "num": 2,
+          "value": 0.01
+        },
+        "cost": {
+          "decided_only": {
+            "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+            "mode": "tokens",
+            "n": 198,
+            "per_executed_unit": {
+              "den": 198,
+              "num": 97034,
+              "value": 490.07070707070704
+            }
+          },
+          "mode": "tokens",
+          "n": 200,
+          "per_executed_unit": {
+            "den": 200,
+            "num": 97926,
+            "value": 489.63
+          },
+          "total_input_tokens": 97926
+        },
+        "invalid_rate": {
+          "den": 200,
+          "num": 0,
+          "value": 0.0
+        },
+        "latency_ms": {
+          "n_ok": 200,
+          "p50": 223,
+          "p95": 270
+        },
+        "retries": 0,
+        "timeouts": 0
+      },
+      "split": "test"
+    },
+    "tool|calibration": {
+      "counts": {
+        "abstained": 0,
+        "decided": 60,
+        "invalid": 0,
+        "n": 60,
+        "no_declared_distribution": 60
+      },
+      "metrics": {
+        "decided_denominator": 60,
+        "next_step_error": {
+          "correct": 60,
+          "error_rate": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "n": 60,
+          "note": "unlisted = selected outside the declared vocabulary (next step undefined); wrong_step = selected != gold; 'would the invocation succeed' is NOT measured (D-R3-7)",
+          "unlisted": 0,
+          "wrong_step": 0
+        }
+      },
+      "qtype": "tool",
+      "shared": {
+        "abstention_rate": {
+          "den": 60,
+          "num": 0,
+          "value": 0.0
+        },
+        "cost": {
+          "decided_only": {
+            "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+            "mode": "tokens",
+            "n": 60,
+            "per_executed_unit": {
+              "den": 60,
+              "num": 45374,
+              "value": 756.2333333333333
+            }
+          },
+          "mode": "tokens",
+          "n": 60,
+          "per_executed_unit": {
+            "den": 60,
+            "num": 45374,
+            "value": 756.2333333333333
+          },
+          "total_input_tokens": 45374
+        },
+        "invalid_rate": {
+          "den": 60,
+          "num": 0,
+          "value": 0.0
+        },
+        "latency_ms": {
+          "n_ok": 60,
+          "p50": 224,
+          "p95": 261
+        },
+        "retries": 0,
+        "timeouts": 0
+      },
+      "split": "calibration"
+    },
+    "tool|test": {
+      "counts": {
+        "abstained": 0,
+        "decided": 100,
+        "invalid": 0,
+        "n": 100,
+        "no_declared_distribution": 100
+      },
+      "metrics": {
+        "decided_denominator": 100,
+        "next_step_error": {
+          "correct": 100,
+          "error_rate": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "n": 100,
+          "note": "unlisted = selected outside the declared vocabulary (next step undefined); wrong_step = selected != gold; 'would the invocation succeed' is NOT measured (D-R3-7)",
+          "unlisted": 0,
+          "wrong_step": 0
+        }
+      },
+      "qtype": "tool",
+      "shared": {
+        "abstention_rate": {
+          "den": 100,
+          "num": 0,
+          "value": 0.0
+        },
+        "cost": {
+          "decided_only": {
+            "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+            "mode": "tokens",
+            "n": 100,
+            "per_executed_unit": {
+              "den": 100,
+              "num": 77593,
+              "value": 775.93
+            }
+          },
+          "mode": "tokens",
+          "n": 100,
+          "per_executed_unit": {
+            "den": 100,
+            "num": 77593,
+            "value": 775.93
+          },
+          "total_input_tokens": 77593
+        },
+        "invalid_rate": {
+          "den": 100,
+          "num": 0,
+          "value": 0.0
+        },
+        "latency_ms": {
+          "n_ok": 100,
+          "p50": 223,
+          "p95": 277
+        },
+        "retries": 0,
+        "timeouts": 0
+      },
+      "split": "test"
+    }
+  },
+  "headline_floor": 30,
+  "pinned_tau": 75,
+  "provenance": {
+    "dataset_sha256": "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe",
+    "determinism": "no clock, no RNG, no git SHA in metric code paths; run_date is CLI-pinned (tooth 6, D-R3-14)",
+    "engine": {
+      "api_version": "v1",
+      "base_url": "https://api.typesafe.ai/v1/systemone",
+      "calibration_version": "c156286b19a7efdcbe550e52d060a26712a3813ac1f79177412b14c393069964",
+      "capture_git_dirty": false,
+      "capture_git_sha": "fe9499b98899349f79f0dab3c840427bfb201205",
+      "dataset_hash": "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe",
+      "decoding": {
+        "seed": null,
+        "temperature": 0,
+        "top_p": 1
+      },
+      "input_fixture_hash": "97fd92ea19072fd2e2549afa25af295adf596e25dfac85dbe1f27a8f9efd05fe",
+      "labeling": null,
+      "model": "jev-latest",
+      "nondeterminism": "declared deterministic (temperature 0); headline N=1 per case (D-R3-11)",
+      "provider": "typesafe",
+      "quantization": null,
+      "retry_policy": {
+        "backoff_s": 1,
+        "max_retries": 2,
+        "retryable_status_codes": [
+          429,
+          500,
+          502,
+          503,
+          504
+        ]
+      },
+      "revision": "jev-1.14.0",
+      "tier": "R1"
+    },
+    "headline_floor": 30,
+    "pinned_tau": 75,
+    "records_joined": 600,
+    "repeats": 1,
+    "run_date": "2026-12-03",
+    "run_id": "run_r3-2026-12-03",
+    "run_tier": "R3",
+    "splits": [
+      "calibration",
+      "test"
+    ],
+    "unit_count": 600
+  },
+  "totals": {
+    "abstained": 21,
+    "decided": 579,
+    "invalid": 0,
+    "n": 600,
+    "no_declared_distribution": 302
+  }
+}

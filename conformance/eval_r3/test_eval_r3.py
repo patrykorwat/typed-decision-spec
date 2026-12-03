@@ -122,7 +122,7 @@ def _jev_answer(request_body: bytes, *, usage: bool, model: str) -> bytes:
         answer = {"probabilities": probs, "choice": opts[0]}
     resp = {"model": model, "answers": {next(iter(req["questions"])): answer}}
     if usage:
-        resp["usage"] = {"prompt_tokens": 42, "completion_tokens": 0}
+        resp["usage"] = {"input_tokens": 42, "output_tokens": 0}
     return json.dumps(resp).encode("utf-8")
 
 
@@ -346,8 +346,8 @@ def test_eval_usage_recorded_and_schema_valid():
         records = _read_records(run_dir)
         assert len(records) == len(units)
         for r in records:
-            assert r["usage"] == {"prompt_tokens": 42,
-                                  "completion_tokens": 0}, r["usage"]
+            assert r["usage"] == {"input_tokens": 42,
+                                  "output_tokens": 0}, r["usage"]
             assert validate_record(r) == [], \
                 f"record+usage fails schema: {validate_record(r)}"
         # without a usage block: null, and the proxy decision is data
@@ -514,7 +514,7 @@ def test_metrics_known_answer_fixtures():
     recs2 = [_mk_rec("act-a", "act", {
         "actions": ["deploy", "rollback"], "costDists": dists,
         "exactCostNums": exact, "selected": "rollback",
-        "confidence": 90, "confidenceLoopIdx": 0}, usage={"prompt_tokens": 42})]
+        "confidence": 90, "confidenceLoopIdx": 0}, usage={"input_tokens": 42})]
     cases2 = {"act-a": _mk_case(
         "act-a", "act", "test", gold_action="deploy",
         actions=[{"name": n, "dist": [{"cost": v, "weight": w}
@@ -626,7 +626,7 @@ def test_metrics_proxy_mixing_refusal():
     full = [_mk_rec(f"t{i}", "tool", {"tools": ["a"], "selected": "a",
                                       "confidence": 90,
                                       "confidenceLoopIdx": 0},
-                    usage={"prompt_tokens": 10}) for i in range(3)]
+                    usage={"input_tokens": 10}) for i in range(3)]
     c_axis = metrics.cost_axis(full)
     assert c_axis["mode"] == "tokens"
     assert c_axis["total_input_tokens"] == 30
@@ -744,12 +744,12 @@ def _report_fixture(tmp: Path):
         recs.append(_mk_rec(cid, "noul", norm, outcome=outcome, usage=usage))
         made.append(_mk_case(cid, "noul", split, gold="YES"))
     for i in range(30):  # test: decided, tokens cost axis
-        add(f"r3t-{i}", "test", "ok", 80, usage={"prompt_tokens": 10})
-    add("r3t-ab1", "test", "ok", 60, usage={"prompt_tokens": 10})
+        add(f"r3t-{i}", "test", "ok", 80, usage={"input_tokens": 10})
+    add("r3t-ab1", "test", "ok", 60, usage={"input_tokens": 10})
     add("r3t-inv1", "test", "timeout", 0, usage=None)
     for i in range(30):  # calibration: labeled, not evidence
-        add(f"r3c-{i}", "calibration", "ok", 80, usage={"prompt_tokens": 10})
-    add("r3c-ab1", "calibration", "ok", 60, usage={"prompt_tokens": 10})
+        add(f"r3c-{i}", "calibration", "ok", 80, usage={"input_tokens": 10})
+    add("r3c-ab1", "calibration", "ok", 60, usage={"input_tokens": 10})
     for i in range(30):  # dev: development-only diagnostics, NO usage -> proxy
         add(f"r3d-{i}", "dev", "ok", 80, usage=None)
     return _mk_run_dir(tmp, "run_fix", recs), {c["case_id"]: c for c in made}
@@ -799,9 +799,9 @@ def test_report_refusals_and_drift():
         run_dir, cases = _report_fixture(tmp)
         # floor: gut the calibration group to a single decided unit
         thin = [_mk_rec("r3t-a", "noul", _noul_norm(80),
-                        usage={"prompt_tokens": 10}),
+                        usage={"input_tokens": 10}),
                 _mk_rec("r3c-x", "noul", _noul_norm(80),
-                        usage={"prompt_tokens": 10})]
+                        usage={"input_tokens": 10})]
         thin_dir = _mk_run_dir(tmp, "run_thin", thin,
                                splits=("calibration", "test"))
         thin_cases = {"r3t-a": _mk_case("r3t-a", "noul", "test", gold="YES"),
@@ -832,7 +832,7 @@ def test_report_refusals_and_drift():
         bad_dir = _mk_run_dir(
             tmp, "run_bad",
             [_mk_rec("r3t-a", "noul", _noul_norm(80),
-                     usage={"prompt_tokens": 10})],
+                     usage={"input_tokens": 10})],
             splits=("smoke",))
         try:
             build_report.build_summary(bad_dir, "2026-12-03",

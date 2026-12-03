@@ -847,6 +847,20 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.46** (2026-12-03, #55 — first live R3 run + O3 resolution): the
+  first live calib+test run over the frozen dataset executed against the
+  pinned Jev engine (`jev-1.14.0`, calibration pin `c156286b`, tier R1,
+  clean tree at `fe9499b`): **600/600 records ok, zero rejections, single
+  resolved revision, usage present on every response**. O3 verified: the
+  usage block carries `input_tokens`/`output_tokens`, NOT the
+  pre-registered `prompt_tokens` guess — `metrics.cost_axis` now reads
+  the live-verified key (completeness confirmed 600/600), test stubs
+  updated to the live shape. Committed run artifacts
+  (`conformance/eval_r3/run_r3-2026-12-03/`) and the committed example
+  report (`docs/reports/r3-eval-2026-12-03/`, byte-identically
+  regenerable, `--check` verified). Headline sanity: act selection
+  matches the rule-based gold 160/160 (Jev is the reference engine —
+  expected, independently spot-checked outside the metrics path).
 * **v2.45** (2026-12-03, #55 — R3 report slice): `conformance/eval_r3/build_report.py`
   — the deterministic report renderer (tooth plan §7 tooth 6):
   `report.md` + `summary.json` in `docs/reports/r3-eval-<date>/` derived
@@ -2167,6 +2181,12 @@ longer holds fails the build loudly instead of silently drifting.
     D-R3-14 provenance, D-R3-16 completeness + floor)
   * `test_eval_r3.py` — 16 teeth (runner 7, metrics 5, report 2 +
     the shared stub machinery)
+  * `run_r3-2026-12-03/` — the FIRST live run artifacts (calib+test,
+    600/600 ok, zero rejections, single resolved revision `jev-1.14.0`;
+    committed records + run manifest + capture summary)
+* `docs/reports/r3-eval-2026-12-03/` — the committed example Real Model
+  Evaluation Report rendered from the first live run (byte-identically
+  regenerable via `build_report.py --check`)
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable

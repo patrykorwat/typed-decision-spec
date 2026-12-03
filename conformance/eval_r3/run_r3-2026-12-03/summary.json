@@ -1,0 +1,21 @@
+{
+  "by_outcome": {
+    "ok": 600
+  },
+  "by_qtype": {
+    "act": {
+      "ok": 160
+    },
+    "noul": {
+      "ok": 280
+    },
+    "tool": {
+      "ok": 160
+    }
+  },
+  "records": 600,
+  "rejection_codes": {},
+  "resolved_revisions": {
+    "jev-1.14.0": 600
+  }
+}

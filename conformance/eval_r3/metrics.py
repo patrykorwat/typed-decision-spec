@@ -412,16 +412,22 @@ def _brier(probs: list[list[int]], gold_idxs: list[int]) -> dict:
 
 def cost_axis(records: list[dict]) -> dict:
     """D-R3-12 cost axis for a group of executed units. Token counts
-    (Jev input-only billing: usage.prompt_tokens) ONLY when every record
-    in the group carries a usable usage block; ANY missing usage falls
-    back to the deterministic byte-proxy (rendered request body size,
-    `request_bytes`) — loudly labeled, never silently mixed."""
+    (Jev input-only billing) ONLY when every record in the group carries
+    a usable usage block; ANY missing usage falls back to the
+    deterministic byte-proxy (rendered request body size,
+    `request_bytes`) — loudly labeled, never silently mixed.
+
+    The input-token key is LIVE-VERIFIED at the first R3 run
+    (2026-12-03, 600/600 records): the Jev usage block carries
+    `input_tokens` (+ `output_tokens`), NOT the pre-registered
+    `prompt_tokens` guess (O3 falsified on the key name, confirmed on
+    completeness). The usable-block check reads `input_tokens`."""
     n = len(records)
     usable = [r for r in records
               if isinstance(r.get("usage"), dict)
-              and r["usage"].get("prompt_tokens") is not None]
+              and r["usage"].get("input_tokens") is not None]
     if n and len(usable) == n:
-        total = sum(r["usage"]["prompt_tokens"] for r in records)
+        total = sum(r["usage"]["input_tokens"] for r in records)
         return {"mode": "tokens", "total_input_tokens": total,
                 "per_executed_unit": frac(total, n), "n": n,
                 "decided_only": None}  # filled by the caller if needed
