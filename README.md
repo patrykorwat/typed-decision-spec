@@ -822,8 +822,55 @@ question, not a contract property.
   `no_calib_never_decides`; a first-class theorem needs a weights model
   and is Tier-2.
 
+## Two reports (D-R3-15, the two-reports convention)
+
+Per release, this repo maintains TWO distinct report artifacts — they answer
+different questions and are computed by different machinery:
+
+1. **Formal Conformance Report** — what the system MATCHES: whether the
+   implementation agrees with the declared contracts. Computed by
+   `conformance/conformance.py` + the Lean spec (frozen Tier-1 vectors,
+   three-way differential bridge, supervisory/eval teeth) in CI; lives in
+   the repo (frozen vectors + the check suite). Green, or the release is
+   broken.
+2. **Real Model Evaluation Report** — whether the system is WORTH USING:
+   per-QType metrics (accuracy/ECE/NLL/Brier/act cost regret/tool
+   next-step error/MAE·RMSE·bias), cost, latency, and the
+   decided/abstained/invalid taxonomy of the pinned engine over the frozen
+   dataset. Computed by `conformance/eval_r3/` (`run_eval.py` →
+   `metrics.py` → `build_report.py`) from committed capture records; lives
+   in `docs/reports/r3-eval-<date>/`.
+
+Standing rule: conformance green says NOTHING about real-model quality,
+and vice versa. The evaluation report is byte-identically regenerable from
+the committed records (`build_report.py --check`).
+
 ## Version history
 
+* **v2.45** (2026-12-03, #55 — R3 report slice): `conformance/eval_r3/build_report.py`
+  — the deterministic report renderer (tooth plan §7 tooth 6):
+  `report.md` + `summary.json` in `docs/reports/r3-eval-<date>/` derived
+  from committed records + frozen cases with NO clock, RNG or git SHA in
+  the metric code paths (run date is CLI-pinned via `--run-date`), pinned
+  group ordering, fixed-precision float formatting, and `--check`
+  byte-for-byte regeneration comparison (drift refuses). Report
+  discipline: completeness asserted against the run manifest (a partial
+  run refuses, D-R3-16), the 30-decided-unit headline floor enforced for
+  EVERY printed group (D-R3-16), held-out tables as the headline with the
+  calibration tables labeled "tuning inputs, not evidence" and a dev table
+  as development-only diagnostics (D-R3-10), the D-R3-8 taxonomy totals,
+  both cost modes rendered (tokens / byte-proxy, never mixed, D-R3-12),
+  latency p50/p95, per-QType contract metrics with denominators traveling
+  (D-R3-3..D-R3-9), and the O2/O3 scope statements. Provenance block
+  carries the engine pins, dataset hash, splits, repeats and the
+  determinism note (D-R3-14). Two report teeth: byte-identical
+  regeneration over a fixture run (both files, plus `check_report`) and
+  the refusal battery (sub-floor group, partial run, unknown split role,
+  missing run date, mutated committed report). The D-R3-15 two-reports
+  convention is now a README section. Suite 145→147 with full Lean export
+  exit 0; zero Lean/frozen/adapter-contract changes. Next slice: first
+  live run over calib+test on Jev (O1 endpoint availability; O3 usage
+  completeness), then the committed example report.
 * **v2.44** (2026-12-03, #55 — R3 metrics slice): `conformance/eval_r3/metrics.py`
   — the gold-joining metrics layer per the pre-registered D-R3-3..D-R3-9
   definitions: join key `(case_id, sub_index, repeat_index)` against the
@@ -2107,6 +2154,19 @@ longer holds fails the build loudly instead of silently drifting.
   deterministic risk-coverage evaluation of the gated contracts over
   the reference engine through the production adapter; regenerates the
   committed report byte-identically (not part of the conformance suite)
+* `conformance/eval_r3/` — the R3 real-model evaluation layer (issue #55,
+  `docs/r3-eval-runner-design.md`):
+  * `run_eval.py` — the gold-blind runner over the frozen dataset
+    (manifest-driven, per-case file-sha256 re-assertion, D-R3-2 renderer,
+    idempotent resume, verbatim `usage` block, run-level
+    `run_manifest.json`)
+  * `metrics.py` — the gold-joining metrics layer (D-R3-3..D-R3-9
+    pre-registered definitions, D-R3-12 cost axis, D-R3-16 headline floor)
+  * `build_report.py` — the deterministic report builder (tooth 6:
+    byte-identical regeneration, `--check`; D-R3-10 split roles,
+    D-R3-14 provenance, D-R3-16 completeness + floor)
+  * `test_eval_r3.py` — 16 teeth (runner 7, metrics 5, report 2 +
+    the shared stub machinery)
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable

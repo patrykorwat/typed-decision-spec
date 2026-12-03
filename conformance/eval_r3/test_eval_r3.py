@@ -39,6 +39,7 @@ for _p in (str(_HERE), str(_CONFORMANCE_DIR), str(_CONFORMANCE_DIR / "capture"))
         sys.path.insert(0, _p)
 
 import adapter  # noqa: E402
+import build_report  # noqa: E402
 import capture  # noqa: E402
 import gen_schema  # noqa: E402
 import metrics  # noqa: E402
@@ -693,6 +694,168 @@ def test_metrics_adapter_call_site():
         raise AssertionError("qtype mismatch NOT refused")
     except ValueError as e:
         assert "qtype" in str(e)
+
+
+# --- report teeth (tooth 6 + the D-R3-10/14/16 report discipline) ----------------
+
+def _noul_norm(conf: int) -> dict:
+    return {"declared": ["YES", "NO"], "probs": [conf, 100 - conf],
+            "argmax": 0, "conf": conf, "loopIdx": 0}
+
+
+def _mk_run_dir(tmp: Path, name: str, records: list[dict], *,
+                splits=("calibration", "test", "dev"), repeats=1) -> Path:
+    """A minimal R3-shaped run dir (run_manifest.json + records.jsonl) for
+    the report teeth; the canonical path cross-checks the real dataset."""
+    run_dir = tmp / name
+    run_dir.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "run_tier": "R3",
+        "engine": {"provider": "stub", "model": "stub-1",
+                   "revision": "stub-1.0", "api_version": "v1",
+                   "base_url": "http://stub/",
+                   "decoding": {"temperature": 0, "seed": None, "top_p": 1},
+                   "nondeterminism": "declared deterministic (temperature 0)",
+                   "retry_policy": {"max_retries": 2, "backoff_s": 0},
+                   "calibration_version": "calib-test"},
+        "dataset_sha256": "f" * 64,
+        "splits": list(splits), "repeats": repeats,
+        "units": [{"case_id": r["case_id"], "qtype": r["qtype"]}
+                  for r in records],
+        "unit_count": len(records),
+    }
+    (run_dir / "run_manifest.json").write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8")
+    (run_dir / "records.jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in records), encoding="utf-8")
+    return run_dir
+
+
+def _report_fixture(tmp: Path):
+    """93-unit noul fixture: every (type x split) group at/above the 30
+    decided floor (boundary groups included); covers decided/abstained/
+    invalid, BOTH cost modes (tokens with usage, byte-proxy without) and
+    all three split roles (test headline, calibration, dev diagnostics)."""
+    recs, made = [], []
+
+    def add(cid, split, outcome, conf, *, usage):
+        norm = _noul_norm(conf) if outcome == "ok" else None
+        recs.append(_mk_rec(cid, "noul", norm, outcome=outcome, usage=usage))
+        made.append(_mk_case(cid, "noul", split, gold="YES"))
+    for i in range(30):  # test: decided, tokens cost axis
+        add(f"r3t-{i}", "test", "ok", 80, usage={"prompt_tokens": 10})
+    add("r3t-ab1", "test", "ok", 60, usage={"prompt_tokens": 10})
+    add("r3t-inv1", "test", "timeout", 0, usage=None)
+    for i in range(30):  # calibration: labeled, not evidence
+        add(f"r3c-{i}", "calibration", "ok", 80, usage={"prompt_tokens": 10})
+    add("r3c-ab1", "calibration", "ok", 60, usage={"prompt_tokens": 10})
+    for i in range(30):  # dev: development-only diagnostics, NO usage -> proxy
+        add(f"r3d-{i}", "dev", "ok", 80, usage=None)
+    return _mk_run_dir(tmp, "run_fix", recs), {c["case_id"]: c for c in made}
+
+
+def test_report_regeneration_byte_identical():
+    """Tooth 6: build_report over a fixture run reproduces both files
+    byte-identically across two writes and via check_report; the split
+    roles are labeled per D-R3-10, both cost modes render (never mixed),
+    and the known-answer ECE value appears with its denominator."""
+    with tempfile.TemporaryDirectory(prefix="tds-eval-r3-report-") as td:
+        tmp = Path(td)
+        run_dir, cases = _report_fixture(tmp)
+        out1, out2 = tmp / "rep1", tmp / "rep2"
+        build_report.build_report(run_dir, "2026-12-03", cases=cases,
+                                  out_dir=out1)
+        build_report.build_report(run_dir, "2026-12-03", cases=cases,
+                                  out_dir=out2)
+        for name in ("report.md", "summary.json"):
+            got = (out1 / name).read_bytes()
+            assert got == (out2 / name).read_bytes(), f"{name} not byte-stable"
+        assert build_report.check_report(run_dir, "2026-12-03", out1,
+                                         cases=cases) == []
+        md = (out1 / "report.md").read_text("utf-8")
+        assert "Held-out (test) — headline" in md       # D-R3-10 headline
+        assert "Calibration — tuning inputs, not evidence" in md
+        assert "Development-only diagnostics" in md
+        assert "mode=tokens" in md and "mode=proxy_bytes" in md
+        # known answer: noul|test ECE = |30 correct - 30*80| / 30 = 79
+        assert "2370/30 = 79.0000" in md, "known-answer ECE missing"
+        # totals: 93 units -> 90 decided + 2 abstained + 1 invalid
+        assert "n=93 decided=90 abstained=2 invalid=1" in md
+        # determinism statements (tooth 6): CLI-pinned date in the report,
+        # the full provenance note in summary.json
+        assert "no clock in metric code paths" in md
+        sj = (out1 / "summary.json").read_text("utf-8")
+        assert "no clock, no RNG, no git SHA" in sj
+
+
+def test_report_refusals_and_drift():
+    """The report layer refuses loudly: sub-floor group (tooth 8), partial
+    run (D-R3-16), unplanned unit, unknown split role, missing run_date
+    (no clock in metric paths); and check_report catches a mutated
+    committed report byte-for-byte."""
+    with tempfile.TemporaryDirectory(prefix="tds-eval-r3-report-") as td:
+        tmp = Path(td)
+        run_dir, cases = _report_fixture(tmp)
+        # floor: gut the calibration group to a single decided unit
+        thin = [_mk_rec("r3t-a", "noul", _noul_norm(80),
+                        usage={"prompt_tokens": 10}),
+                _mk_rec("r3c-x", "noul", _noul_norm(80),
+                        usage={"prompt_tokens": 10})]
+        thin_dir = _mk_run_dir(tmp, "run_thin", thin,
+                               splits=("calibration", "test"))
+        thin_cases = {"r3t-a": _mk_case("r3t-a", "noul", "test", gold="YES"),
+                      "r3c-x": _mk_case("r3c-x", "noul", "calibration",
+                                        gold="YES")}
+        try:
+            build_report.build_summary(thin_dir, "2026-12-03",
+                                       cases=thin_cases)
+            raise AssertionError("sub-floor group did not refuse")
+        except ValueError as e:
+            assert "noul|calibration" in str(e) and "30" in str(e)
+        # partial run: drop the last record while the manifest still plans
+        # it -> completeness refusal (D-R3-16: never quiet-partial)
+        run_dir2, cases2 = _report_fixture(tmp)  # fresh full fixture
+        part_dir = tmp / "run_part"
+        part_dir.mkdir()
+        shutil.copy(run_dir2 / "run_manifest.json",
+                    part_dir / "run_manifest.json")
+        lines = (run_dir2 / "records.jsonl").read_text("utf-8").splitlines()
+        (part_dir / "records.jsonl").write_text(
+            "\n".join(lines[:-1]) + "\n", encoding="utf-8")
+        try:
+            build_report.build_summary(part_dir, "2026-12-03", cases=cases)
+            raise AssertionError("partial run did not refuse")
+        except ValueError as e:
+            assert "run incomplete" in str(e)
+        # unknown split refuses (the report does not guess roles)
+        bad_dir = _mk_run_dir(
+            tmp, "run_bad",
+            [_mk_rec("r3t-a", "noul", _noul_norm(80),
+                     usage={"prompt_tokens": 10})],
+            splits=("smoke",))
+        try:
+            build_report.build_summary(bad_dir, "2026-12-03",
+                                       cases={"r3t-a": _mk_case(
+                                           "r3t-a", "noul", "smoke",
+                                           gold="YES")})
+            raise AssertionError("unknown split did not refuse")
+        except ValueError as e:
+            assert "smoke" in str(e)
+        # missing run_date refuses (no clock in metric paths, tooth 6)
+        try:
+            build_report.build_summary(run_dir, "", cases=cases)
+            raise AssertionError("empty run_date did not refuse")
+        except ValueError as e:
+            assert "run_date" in str(e)
+        # drift: mutate the committed report -> check_report lists it
+        out = tmp / "rep"
+        build_report.build_report(run_dir, "2026-12-03", cases=cases,
+                                  out_dir=out)
+        (out / "report.md").write_text("# tampered\n", encoding="utf-8")
+        drift = build_report.check_report(run_dir, "2026-12-03", out,
+                                          cases=cases)
+        assert any(d.startswith("report.md:") for d in drift), drift
 
 
 _ALL_TESTS = [v for k, v in sorted(globals().items())
