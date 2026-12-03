@@ -14,6 +14,12 @@ eligibility invariant guard: an elicited arm never renders eligible) and
 tooth 9 in BOTH directions (judge A1/E1): a no-delta same-basis fixture
 produces ZERO flags, a two-engines-shape fixture produces F3/F4 as
 structural rows that are NOT counted as information-bearing.
+
+Slice 3b (D-R6-4): per-arm metric cards — committed-card byte pins
+(in-suite), gating rows from the arm's committed config + basis,
+elicited-caption presence in BOTH directions, the cost-axis bridge
+(discriminating fixture + independent recomputation of the committed
+totals from the raw records) and the refusal battery.
 """
 
 from __future__ import annotations
@@ -33,6 +39,7 @@ for _p in (str(_CONFORMANCE_DIR), str(_HERE),
 import pincheck  # noqa: E402
 from pincheck import PreRegistrationError  # noqa: E402
 import per_arm_calibration as pac  # noqa: E402
+import per_arm_cards as pcard  # noqa: E402
 import select_thresholds  # noqa: E402
 
 REPO_ROOT = _CONFORMANCE_DIR.parent
@@ -253,6 +260,172 @@ def test_drift_refusals_and_check(tmp_path=None):
             basis_a=pac.BASIS_DECLARED, run_b=RUN_B, config_b=CONFIG_B,
             basis_b=pac.BASIS_ELICITED, run_date=COMMITTED_DATE)
         assert len(drift) == 1 and "missing" in drift[0], drift
+
+
+# --- slice 3b (D-R6-4): per-arm metric cards -------------------------------------
+
+COMMITTED_CARDS = REPO_ROOT / "docs" / "reports" / "r6-comparison-2026-12-03"
+DATASET_DIR = _CONFORMANCE_DIR / "dataset"
+
+
+def _card_build_kwargs(label: str) -> dict:
+    if label == "A":
+        return dict(run_dir=RUN_A, arm_label="A",
+                    confidence_basis=pac.BASIS_DECLARED, config_path=CONFIG_A)
+    return dict(run_dir=RUN_B, arm_label="B",
+                confidence_basis=pac.BASIS_ELICITED, config_path=CONFIG_B)
+
+
+def test_arm_cards_committed_byte_identical(tmp_path=None):
+    """In-suite pin: both committed cards regenerate byte-for-byte from
+    the committed runs (renderer determinism, judge B5 — the card
+    renderer never calls an engine)."""
+    for label in ("A", "B"):
+        kw = _card_build_kwargs(label)
+        drift = pcard.check_card(
+            kw["run_dir"], COMMITTED_DATE, COMMITTED_CARDS,
+            arm_label=kw["arm_label"],
+            confidence_basis=kw["confidence_basis"],
+            config_path=kw["config_path"],
+            dataset_dir=DATASET_DIR)
+        assert drift == [], (label, drift)
+        # rebuild twice — identical bytes (fresh-interpreter determinism proxy)
+        fresh = pcard.build_arm_card(
+            kw["run_dir"], COMMITTED_DATE, arm_label=kw["arm_label"],
+            confidence_basis=kw["confidence_basis"],
+            config_path=kw["config_path"], dataset_dir=DATASET_DIR,
+            write=False)["files"]
+        again = pcard.build_arm_card(
+            kw["run_dir"], COMMITTED_DATE, arm_label=kw["arm_label"],
+            confidence_basis=kw["confidence_basis"],
+            config_path=kw["config_path"], dataset_dir=DATASET_DIR,
+            write=False)["files"]
+        assert fresh == again
+
+
+def test_card_gating_rows_and_elicited_caption(tmp_path=None):
+    """The card's gating rows come from the arm's committed config + the
+    basis (tooth 6 inherited): arm-B never renders eligible, arm-A gates
+    act/noul/tool at its config taus and score stays not_selectable.
+    The elicited caption renders on confidence-reading groups (noul) and
+    NOWHERE on arm-A's card."""
+    card_a = json.loads((COMMITTED_CARDS / "arm_A-card.json").read_text("utf-8"))
+    card_b = json.loads((COMMITTED_CARDS / "arm_B-card.json").read_text("utf-8"))
+    rows_a = {r["contract"]: r for r in card_a["gating_rows"]}
+    rows_b = {r["contract"]: r for r in card_b["gating_rows"]}
+    assert set(rows_a) == set(rows_b) == {"act", "noul", "tool", "score"}
+    for contract, row in rows_b.items():
+        assert row["gating_eligibility"] == pac.NOT_ELIGIBLE_NOTE, row
+    for contract in ("act", "noul", "tool"):
+        assert rows_a[contract]["gating_eligibility"] == "eligible (tau=0)", \
+            rows_a[contract]
+    assert rows_a["score"]["gating_eligibility"] == "not eligible (not_selectable)"
+    # caption both directions
+    md_a = (COMMITTED_CARDS / "arm_A-card.md").read_text("utf-8")
+    md_b = (COMMITTED_CARDS / "arm_B-card.md").read_text("utf-8")
+    assert pcard.ELICITED_CAPTION not in md_a
+    # noul groups read confidence -> captioned; act/tool do not -> not
+    n_b = md_b.count(pcard.ELICITED_CAPTION)
+    assert n_b == 2, f"expected exactly the two noul captions, got {n_b}"
+    for head in ("### noul|test", "### noul|calibration"):
+        idx = md_b.find(head)
+        assert idx >= 0 and pcard.ELICITED_CAPTION in md_b[idx:idx + 600]
+    for head in ("### act|test", "### tool|test", "### act|calibration",
+                 "### tool|calibration"):
+        idx = md_b.find(head)
+        assert idx >= 0
+        assert pcard.ELICITED_CAPTION not in md_b[idx:idx + 600], head
+
+
+def test_cost_bridge_discriminating_and_committed_totals(tmp_path=None):
+    """The bridge is discriminating: it fires ONLY on the R3 proxy
+    fallback with O3-complete native usage.  The committed arm-B card's
+    bridge totals are recomputed INDEPENDENTLY from the raw records (the
+    test reads records.jsonl directly, never the card module); arm-A's
+    card carries NO bridge (Jev usage is native to the R3 rule)."""
+    # unit-level fixture: complete native usage -> exact sums
+    recs = [{"usage": {"prompt_tokens": 10, "completion_tokens": 3}},
+            {"usage": {"prompt_tokens": 20, "completion_tokens": 7}}]
+    r3_cost = {"mode": "proxy_bytes", "n": 2}
+    b = pcard.bridge_cost_axis(recs, r3_cost, decided_records=recs[:1])
+    assert b["total_prompt_tokens"] == 30 and b["total_completion_tokens"] == 10
+    assert b["n"] == 2 and b["decided_only"]["n"] == 1
+    assert b["decided_only"]["total_prompt_tokens"] == 10
+    # missing native usage in ONE record -> no bridge (proxy stands)
+    recs_gap = recs + [{"usage": {"prompt_tokens": None,
+                                  "completion_tokens": 5}}]
+    assert pcard.bridge_cost_axis(recs_gap, r3_cost, recs_gap) is None
+    # R3 already rendered tokens (Jev-shaped complete usage) -> no bridge
+    assert pcard.bridge_cost_axis(recs, {"mode": "tokens", "n": 2}, recs) is None
+    # empty group -> no bridge
+    assert pcard.bridge_cost_axis([], r3_cost, []) is None
+    # committed-data verification, independently recomputed
+    card_b = json.loads((COMMITTED_CARDS / "arm_B-card.json").read_text("utf-8"))
+    card_a = json.loads((COMMITTED_CARDS / "arm_A-card.json").read_text("utf-8"))
+    assert card_a["bridged_cost"] == {}
+    assert card_b["bridged_cost"], "arm-B usage is O3-complete: the bridge must fire"
+    from run_eval import load_dataset  # the same loader metrics uses
+    _, cases = load_dataset(DATASET_DIR)
+    raw = [json.loads(l) for l in
+           (RUN_B / "records.jsonl").read_text("utf-8").splitlines() if l.strip()]
+    groups: dict = {}
+    for r in raw:
+        groups.setdefault((r["qtype"], cases[r["case_id"]]["split"]), []).append(r)
+    assert set(card_b["bridged_cost"]) == {f"{q}|{s}" for q, s in groups}
+    for (q, s), g in groups.items():
+        got = card_b["bridged_cost"][f"{q}|{s}"]
+        assert got["total_prompt_tokens"] == \
+            sum(r["usage"]["prompt_tokens"] for r in g), (q, s)
+        assert got["total_completion_tokens"] == \
+            sum(r["usage"]["completion_tokens"] for r in g), (q, s)
+        assert got["n"] == len(g)
+        # the R3 summary the card embeds still shows the proxy fallback
+        # for the same group (the bridge ADDS a row in eval_r6 only; it
+        # never rewrites the R3 layer)
+        assert card_b["summary"]["by_type_split"][f"{q}|{s}"]["shared"][
+            "cost"]["mode"] == "proxy_bytes"
+
+
+def test_card_refusals(tmp_path=None):
+    """Refusal battery: an unknown basis refuses (descriptor reuse), a
+    missing config refuses, and --check catches a mutated committed
+    card."""
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="tds-eval-r6-") as td:
+        try:
+            pcard.build_arm_card(
+                RUN_B, COMMITTED_DATE, arm_label="X",
+                confidence_basis="vibes", config_path=CONFIG_B,
+                dataset_dir=DATASET_DIR, out_dir=Path(td), write=False)
+            raise AssertionError("an unknown basis was accepted")
+        except ValueError as e:
+            assert "unknown confidence basis" in str(e), e
+        try:
+            pcard.build_arm_card(
+                RUN_B, COMMITTED_DATE, arm_label="B",
+                confidence_basis=pac.BASIS_ELICITED,
+                config_path=Path(td) / "nope.json",
+                dataset_dir=DATASET_DIR, out_dir=Path(td), write=False)
+            raise AssertionError("a missing config was accepted")
+        except (FileNotFoundError, ValueError) as e:
+            assert "nope.json" in str(e) or "no such file" in str(e).lower(), e
+        # a mutated committed copy drifts
+        mut_dir = Path(td) / "committed"
+        mut_dir.mkdir()
+        for name in ("arm_B-card.md", "arm_B-card.json"):
+            mut_dir.joinpath(name).write_bytes(
+                (COMMITTED_CARDS / name).read_bytes())
+        obj = json.loads((COMMITTED_CARDS / "arm_B-card.json").read_text("utf-8"))
+        obj["arm"]["label"] = "doctored"
+        (mut_dir / "arm_B-card.json").write_bytes(
+            pcard.render_card_json(obj).encode("utf-8"))
+        kw = _card_build_kwargs("B")
+        drift = pcard.check_card(
+            kw["run_dir"], COMMITTED_DATE, mut_dir,
+            arm_label=kw["arm_label"],
+            confidence_basis=kw["confidence_basis"],
+            config_path=kw["config_path"], dataset_dir=DATASET_DIR)
+        assert len(drift) == 1 and "differ" in drift[0], drift
 
 
 _ALL_TESTS = [v for k, v in sorted(globals().items())

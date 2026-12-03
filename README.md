@@ -847,6 +847,41 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.61** (2026-12-03, #57 R6 slice 3b — per-arm metric cards): the
+  D-R6-4 card layer. NEW `conformance/eval_r6/per_arm_cards.py` — one
+  card per arm (arm-A = the committed R3 run, arm-B = the committed R6
+  arm-B run), whose EVERY metric number is the R3 report machinery
+  verbatim (`build_report.build_summary`: same gold join, D-R3-8
+  taxonomy, 30-decided floors, completeness and dataset-hash refusals);
+  the card never recomputes a metric. The eval_r6-only additions (judge
+  B6/F1: n/a rendering confined to eval_r6 — the R3 committed card stays
+  byte-identical BY CONSTRUCTION): the identity/pins block (arm
+  descriptor reused verbatim — basis/disclosure cross-check in BOTH
+  directions, config/manifest/records sha256 provenance, harness module
+  hashes), the confidence-basis statement, per-contract gating rows from
+  the arm's committed R4 config via the verbatim reuse of
+  `per_arm_calibration._arm_eligibility` (arm-B renders
+  `not-eligible (no native distributions, R1 rule)` on every contract,
+  including its certified entries; tooth 6 inherited), the per-table
+  elicited-confidence caption on confidence-reading groups (noul ECE/
+  NLL/Brier; act/tool metrics read no confidence and get no caption),
+  and the cost-axis bridge (D-R6-4 O3 rule): R3's token rule reads Jev's
+  live-verified `input_tokens`, so arm-B's COMPLETE native usage
+  (`prompt_tokens`/`completion_tokens`, 600/600) falls back to the byte
+  proxy in the R3 layer — the eval_r6 bridge replaces that fallback with
+  a token-cost row from the native keys ONLY when every executed record
+  of the group carries a usable native block; an incomplete group keeps
+  R3's proxy line, the modes never mix. Committed cards:
+  `docs/reports/r6-comparison-2026-12-03/arm_{A,B}-card.{md,json}` —
+  pinned byte-identically in-suite (slice 4's comparison report joins
+  the same directory). Teeth: committed-card byte pins, gating-row/
+  caption assertions in both directions, discriminating bridge fixture +
+  independent recomputation of the committed bridge totals from the raw
+  records (the test reads records.jsonl directly), refusal battery
+  (unknown basis, missing config, mutated committed card). Suite 203/203
+  with the full Lean export exit 0 (199→203); zero changes to Lean
+  modules, frozen vectors, adapter contracts, dataset, or the
+  eval_r3/eval_r4/eval_r5 modules.
 * **v2.60** (2026-12-03, #57 R6 slice 3a — per-arm calibration + drift
   table): the D-R6-5 calibration-per-arm layer. arm-B's config artifact
   is emitted by the UNCHANGED R4 canonical path
@@ -2555,6 +2590,11 @@ longer holds fails the build loudly instead of silently drifting.
 * `docs/reports/r3-eval-2026-12-03/` — the committed example Real Model
   Evaluation Report rendered from the first live run (byte-identically
   regenerable via `build_report.py --check`)
+* `docs/reports/r6-comparison-2026-12-03/` — the committed R6 per-arm
+  cards (slice 3b, D-R6-4): `arm_A-card.{md,json}` (the committed R3 run
+  verbatim) and `arm_B-card.{md,json}` (the committed arm-B run),
+  byte-identically regenerable via `per_arm_cards.py --check`; slice 4's
+  cross-arm comparison report joins this directory
 * `conformance/eval_r4/` — the R4 calibration + threshold-certification
   layer (issue #46, `docs/r4-calibration-design.md`):
   * `certify.py` — the exact-arithmetic core: exact binomial tails
@@ -2712,6 +2752,15 @@ longer holds fails the build loudly instead of silently drifting.
     arms' configs, F3/F4 rendered `structural (expected in two-engines
     shape)` with named surfaces and NOT counted as information-bearing;
     byte-identical regeneration (`--check`) + tooth 6/9 in-suite
+  * `per_arm_cards.py` — the D-R6-4 per-arm card builder (slice 3b):
+    one card per arm from the committed run, R3 report machinery
+    verbatim + eval_r6-only additions (identity/pins block with
+    basis/disclosure cross-check, confidence-basis statement,
+    per-contract gating rows via `per_arm_calibration._arm_eligibility`,
+    per-table elicited-confidence captions, the O3 cost-axis bridge for
+    arms whose native usage keys differ from Jev's); committed cards at
+    `docs/reports/r6-comparison-2026-12-03/arm_{A,B}-card.{md,json}`,
+    pinned byte-identically in-suite
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable

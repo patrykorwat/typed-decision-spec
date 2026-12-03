@@ -1,0 +1,857 @@
+{
+  "arm": {
+    "authorship_disclosure": {
+      "authorship": {
+        "arm_b": {
+          "contamination": "public web-scale training data assumed (c4) — no held-out purity claim beyond the dataset freeze itself",
+          "date": "2026-12-03",
+          "decoding_pin": {
+            "max_tokens": 2048,
+            "temperature": 0,
+            "top_p": 1
+          },
+          "harness": "capture driver 'mistral' v1 (conformance/capture/capture.py, TBD-PIN commit 581003d)",
+          "model": "mistral-large-latest",
+          "temperature_controlled": true,
+          "transport": "raw Mistral API POST /v1/chat/completions (alias-addressed; pin = per-response echo, revision_source pinned-no-echo)"
+        }
+      },
+      "design_note": "docs/r6-multi-model-design.md (TBD-PIN fill)",
+      "disclosure_version": "arm-b-authorship-v1",
+      "judge_note": "Mistral Vibe stays the independent judge of design coherence and closure diffs; a Mistral model as a measured arm is not the judge of its own numbers; the closure judge prompt for this issue is arm-agnostic.",
+      "recorded_at": "2026-12-03"
+    },
+    "confidence_basis": "elicited-self-report",
+    "config_sha256": "0c738ece0a02ae24400bc63e20e46dbb0bff68800a0276aa08cba447ef064238",
+    "engine_calibration_version": "c156286b19a7efdcbe550e52d060a26712a3813ac1f79177412b14c393069964",
+    "engine_revision": "mistral-large-latest",
+    "gating_eligibility": "not-eligible (no native distributions, R1 rule)",
+    "label": "B",
+    "records_sha256": "143789f62d29f6675b0d250a0b134dd9b6d6141d2ead762be938141ad73e1e1a",
+    "run_id": "run_r6-armB-2026-12-03",
+    "run_manifest_sha256": "85bafd5c7e1620c6680f67358ca1e7703f89f89999aa945506f5ec0a39115c71",
+    "usage_shape": "mistral (prompt_tokens/completion_tokens); blocks present on 600/600 records"
+  },
+  "bridged_cost": {
+    "act|calibration": {
+      "decided_only": {
+        "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+        "mode": "tokens",
+        "n": 60,
+        "per_executed_unit": {
+          "den": 60,
+          "num": 15057,
+          "value": 250.95
+        },
+        "total_completion_tokens": 22461,
+        "total_prompt_tokens": 15057
+      },
+      "mode": "tokens",
+      "n": 60,
+      "note": "R3's token rule reads Jev's live-verified input_tokens; this arm's usage blocks carry the native prompt_tokens/completion_tokens keys — the eval_r6 bridge (D-R6-4) renders the token axis ONLY because usage is O3-complete in this group; an incomplete group would keep R3's byte-proxy line.  The two modes are never mixed (D-R3-12).",
+      "per_executed_unit": {
+        "den": 60,
+        "num": 15057,
+        "value": 250.95
+      },
+      "sidecar_keys": [
+        "completion_tokens"
+      ],
+      "total_completion_tokens": 22461,
+      "total_prompt_tokens": 15057,
+      "usage_keys": [
+        "prompt_tokens"
+      ]
+    },
+    "act|test": {
+      "decided_only": {
+        "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+        "mode": "tokens",
+        "n": 100,
+        "per_executed_unit": {
+          "den": 100,
+          "num": 25489,
+          "value": 254.89
+        },
+        "total_completion_tokens": 33582,
+        "total_prompt_tokens": 25489
+      },
+      "mode": "tokens",
+      "n": 100,
+      "note": "R3's token rule reads Jev's live-verified input_tokens; this arm's usage blocks carry the native prompt_tokens/completion_tokens keys — the eval_r6 bridge (D-R6-4) renders the token axis ONLY because usage is O3-complete in this group; an incomplete group would keep R3's byte-proxy line.  The two modes are never mixed (D-R3-12).",
+      "per_executed_unit": {
+        "den": 100,
+        "num": 25489,
+        "value": 254.89
+      },
+      "sidecar_keys": [
+        "completion_tokens"
+      ],
+      "total_completion_tokens": 33582,
+      "total_prompt_tokens": 25489,
+      "usage_keys": [
+        "prompt_tokens"
+      ]
+    },
+    "noul|calibration": {
+      "decided_only": {
+        "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+        "mode": "tokens",
+        "n": 80,
+        "per_executed_unit": {
+          "den": 80,
+          "num": 23885,
+          "value": 298.5625
+        },
+        "total_completion_tokens": 19941,
+        "total_prompt_tokens": 23885
+      },
+      "mode": "tokens",
+      "n": 80,
+      "note": "R3's token rule reads Jev's live-verified input_tokens; this arm's usage blocks carry the native prompt_tokens/completion_tokens keys — the eval_r6 bridge (D-R6-4) renders the token axis ONLY because usage is O3-complete in this group; an incomplete group would keep R3's byte-proxy line.  The two modes are never mixed (D-R3-12).",
+      "per_executed_unit": {
+        "den": 80,
+        "num": 23885,
+        "value": 298.5625
+      },
+      "sidecar_keys": [
+        "completion_tokens"
+      ],
+      "total_completion_tokens": 19941,
+      "total_prompt_tokens": 23885,
+      "usage_keys": [
+        "prompt_tokens"
+      ]
+    },
+    "noul|test": {
+      "decided_only": {
+        "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+        "mode": "tokens",
+        "n": 199,
+        "per_executed_unit": {
+          "den": 199,
+          "num": 57270,
+          "value": 287.7889447236181
+        },
+        "total_completion_tokens": 47900,
+        "total_prompt_tokens": 57270
+      },
+      "mode": "tokens",
+      "n": 200,
+      "note": "R3's token rule reads Jev's live-verified input_tokens; this arm's usage blocks carry the native prompt_tokens/completion_tokens keys — the eval_r6 bridge (D-R6-4) renders the token axis ONLY because usage is O3-complete in this group; an incomplete group would keep R3's byte-proxy line.  The two modes are never mixed (D-R3-12).",
+      "per_executed_unit": {
+        "den": 200,
+        "num": 57406,
+        "value": 287.03
+      },
+      "sidecar_keys": [
+        "completion_tokens"
+      ],
+      "total_completion_tokens": 49948,
+      "total_prompt_tokens": 57406,
+      "usage_keys": [
+        "prompt_tokens"
+      ]
+    },
+    "tool|calibration": {
+      "decided_only": {
+        "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+        "mode": "tokens",
+        "n": 60,
+        "per_executed_unit": {
+          "den": 60,
+          "num": 29567,
+          "value": 492.78333333333336
+        },
+        "total_completion_tokens": 18727,
+        "total_prompt_tokens": 29567
+      },
+      "mode": "tokens",
+      "n": 60,
+      "note": "R3's token rule reads Jev's live-verified input_tokens; this arm's usage blocks carry the native prompt_tokens/completion_tokens keys — the eval_r6 bridge (D-R6-4) renders the token axis ONLY because usage is O3-complete in this group; an incomplete group would keep R3's byte-proxy line.  The two modes are never mixed (D-R3-12).",
+      "per_executed_unit": {
+        "den": 60,
+        "num": 29567,
+        "value": 492.78333333333336
+      },
+      "sidecar_keys": [
+        "completion_tokens"
+      ],
+      "total_completion_tokens": 18727,
+      "total_prompt_tokens": 29567,
+      "usage_keys": [
+        "prompt_tokens"
+      ]
+    },
+    "tool|test": {
+      "decided_only": {
+        "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+        "mode": "tokens",
+        "n": 100,
+        "per_executed_unit": {
+          "den": 100,
+          "num": 50892,
+          "value": 508.92
+        },
+        "total_completion_tokens": 29332,
+        "total_prompt_tokens": 50892
+      },
+      "mode": "tokens",
+      "n": 100,
+      "note": "R3's token rule reads Jev's live-verified input_tokens; this arm's usage blocks carry the native prompt_tokens/completion_tokens keys — the eval_r6 bridge (D-R6-4) renders the token axis ONLY because usage is O3-complete in this group; an incomplete group would keep R3's byte-proxy line.  The two modes are never mixed (D-R3-12).",
+      "per_executed_unit": {
+        "den": 100,
+        "num": 50892,
+        "value": 508.92
+      },
+      "sidecar_keys": [
+        "completion_tokens"
+      ],
+      "total_completion_tokens": 29332,
+      "total_prompt_tokens": 50892,
+      "usage_keys": [
+        "prompt_tokens"
+      ]
+    }
+  },
+  "card_version": "r6-arm-card-v1",
+  "design_note": "docs/r6-multi-model-design.md section 4 (D-R6-4)",
+  "gating_rows": [
+    {
+      "certified": true,
+      "contract": "noul",
+      "gating_eligibility": "not-eligible (no native distributions, R1 rule)",
+      "rule_id": "fixed-sequence-smallest-certified",
+      "tau": 0
+    },
+    {
+      "certified": null,
+      "contract": "score",
+      "gating_eligibility": "not-eligible (no native distributions, R1 rule)",
+      "rule_id": null,
+      "tau": null
+    },
+    {
+      "certified": true,
+      "contract": "act",
+      "gating_eligibility": "not-eligible (no native distributions, R1 rule)",
+      "rule_id": "fixed-sequence-smallest-certified",
+      "tau": 0
+    },
+    {
+      "certified": true,
+      "contract": "tool",
+      "gating_eligibility": "not-eligible (no native distributions, R1 rule)",
+      "rule_id": "fixed-sequence-smallest-certified",
+      "tau": 0
+    }
+  ],
+  "harness_sha256": {
+    "eval_r3/build_report.py": "31c24d0fbc079ae17f242b80930959ea90b7de1232dc3605478753f5aa2ca28f",
+    "eval_r3/metrics.py": "b09731050b596840b038c5da1e87d2f3d981cb2d44db93c4da2024fcca32cc09",
+    "eval_r6/per_arm_calibration.py": "30df9ba1673e8f482bda95f8984321794315e94c2b8db538eca16a0f21b572cd",
+    "eval_r6/per_arm_cards.py": "85fb4618bbe4c46834094ddbcfaf59f8a90da5272638d8758a33474ce9e3675f"
+  },
+  "recorded_at": "2026-12-03",
+  "summary": {
+    "by_type_split": {
+      "act|calibration": {
+        "counts": {
+          "abstained": 0,
+          "decided": 60,
+          "invalid": 0,
+          "n": 60,
+          "no_declared_distribution": 60
+        },
+        "metrics": {
+          "cost_regret": {
+            "mean_display": "0.0000",
+            "mean_exact_num": {
+              "den": 60,
+              "num": 0,
+              "value": 0.0
+            },
+            "n": 60,
+            "sum_exact_num": 0
+          },
+          "decided_denominator": 60,
+          "selection_accuracy": {
+            "den": 60,
+            "num": 60,
+            "value": 1.0
+          }
+        },
+        "qtype": "act",
+        "shared": {
+          "abstention_rate": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "cost": {
+            "decided_only": {
+              "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+              "mode": "proxy_bytes",
+              "n": 60,
+              "per_executed_unit": {
+                "den": 60,
+                "num": 62785,
+                "value": 1046.4166666666667
+              }
+            },
+            "mode": "proxy_bytes",
+            "n": 60,
+            "note": "usage incomplete in this group -> deterministic byte-proxy, NEVER mixed with token counts",
+            "per_executed_unit": {
+              "den": 60,
+              "num": 62785,
+              "value": 1046.4166666666667
+            },
+            "total_request_bytes": 62785,
+            "usage_complete": 0,
+            "usage_null": 60
+          },
+          "invalid_rate": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "latency_ms": {
+            "n_ok": 60,
+            "p50": 3720,
+            "p95": 12445
+          },
+          "retries": 0,
+          "timeouts": 0
+        },
+        "split": "calibration"
+      },
+      "act|test": {
+        "counts": {
+          "abstained": 0,
+          "decided": 100,
+          "invalid": 0,
+          "n": 100,
+          "no_declared_distribution": 100
+        },
+        "metrics": {
+          "cost_regret": {
+            "mean_display": "0.0000",
+            "mean_exact_num": {
+              "den": 100,
+              "num": 0,
+              "value": 0.0
+            },
+            "n": 100,
+            "sum_exact_num": 0
+          },
+          "decided_denominator": 100,
+          "selection_accuracy": {
+            "den": 100,
+            "num": 100,
+            "value": 1.0
+          }
+        },
+        "qtype": "act",
+        "shared": {
+          "abstention_rate": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "cost": {
+            "decided_only": {
+              "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+              "mode": "proxy_bytes",
+              "n": 100,
+              "per_executed_unit": {
+                "den": 100,
+                "num": 106055,
+                "value": 1060.55
+              }
+            },
+            "mode": "proxy_bytes",
+            "n": 100,
+            "note": "usage incomplete in this group -> deterministic byte-proxy, NEVER mixed with token counts",
+            "per_executed_unit": {
+              "den": 100,
+              "num": 106055,
+              "value": 1060.55
+            },
+            "total_request_bytes": 106055,
+            "usage_complete": 0,
+            "usage_null": 100
+          },
+          "invalid_rate": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "latency_ms": {
+            "n_ok": 100,
+            "p50": 3374,
+            "p95": 8603
+          },
+          "retries": 0,
+          "timeouts": 0
+        },
+        "split": "test"
+      },
+      "noul|calibration": {
+        "counts": {
+          "abstained": 0,
+          "decided": 80,
+          "invalid": 0,
+          "n": 80,
+          "no_declared_distribution": 0
+        },
+        "metrics": {
+          "accuracy": {
+            "den": 80,
+            "num": 80,
+            "value": 1.0
+          },
+          "brier": {
+            "N": 80,
+            "exact": {
+              "den": 800000,
+              "num": 0,
+              "value": 0.0
+            }
+          },
+          "decided_denominator": 80,
+          "ece": {
+            "N": 80,
+            "bins": [
+              {
+                "conf_sum": 0,
+                "correct": 0,
+                "hi": 60,
+                "lo": 50,
+                "n": 0
+              },
+              {
+                "conf_sum": 0,
+                "correct": 0,
+                "hi": 70,
+                "lo": 60,
+                "n": 0
+              },
+              {
+                "conf_sum": 0,
+                "correct": 0,
+                "hi": 80,
+                "lo": 70,
+                "n": 0
+              },
+              {
+                "conf_sum": 0,
+                "correct": 0,
+                "hi": 90,
+                "lo": 80,
+                "n": 0
+              },
+              {
+                "conf_sum": 8000,
+                "correct": 80,
+                "hi": 100,
+                "lo": 90,
+                "n": 80
+              }
+            ],
+            "exact": {
+              "den": 80,
+              "num": 7920,
+              "value": 99.0
+            },
+            "scheme": "noul5"
+          },
+          "nll": {
+            "mean": 0.0,
+            "n": 80,
+            "sum_nll": 0.0,
+            "zero_gold_on_probs": 0
+          }
+        },
+        "qtype": "noul",
+        "shared": {
+          "abstention_rate": {
+            "den": 80,
+            "num": 0,
+            "value": 0.0
+          },
+          "cost": {
+            "decided_only": {
+              "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+              "mode": "proxy_bytes",
+              "n": 80,
+              "per_executed_unit": {
+                "den": 80,
+                "num": 106241,
+                "value": 1328.0125
+              }
+            },
+            "mode": "proxy_bytes",
+            "n": 80,
+            "note": "usage incomplete in this group -> deterministic byte-proxy, NEVER mixed with token counts",
+            "per_executed_unit": {
+              "den": 80,
+              "num": 106241,
+              "value": 1328.0125
+            },
+            "total_request_bytes": 106241,
+            "usage_complete": 0,
+            "usage_null": 80
+          },
+          "invalid_rate": {
+            "den": 80,
+            "num": 0,
+            "value": 0.0
+          },
+          "latency_ms": {
+            "n_ok": 80,
+            "p50": 2684,
+            "p95": 5184
+          },
+          "retries": 0,
+          "timeouts": 0
+        },
+        "split": "calibration"
+      },
+      "noul|test": {
+        "counts": {
+          "abstained": 0,
+          "decided": 199,
+          "invalid": 1,
+          "n": 200,
+          "no_declared_distribution": 0
+        },
+        "metrics": {
+          "accuracy": {
+            "den": 199,
+            "num": 199,
+            "value": 1.0
+          },
+          "brier": {
+            "N": 199,
+            "exact": {
+              "den": 1990000,
+              "num": 0,
+              "value": 0.0
+            }
+          },
+          "decided_denominator": 199,
+          "ece": {
+            "N": 199,
+            "bins": [
+              {
+                "conf_sum": 0,
+                "correct": 0,
+                "hi": 60,
+                "lo": 50,
+                "n": 0
+              },
+              {
+                "conf_sum": 0,
+                "correct": 0,
+                "hi": 70,
+                "lo": 60,
+                "n": 0
+              },
+              {
+                "conf_sum": 0,
+                "correct": 0,
+                "hi": 80,
+                "lo": 70,
+                "n": 0
+              },
+              {
+                "conf_sum": 0,
+                "correct": 0,
+                "hi": 90,
+                "lo": 80,
+                "n": 0
+              },
+              {
+                "conf_sum": 19900,
+                "correct": 199,
+                "hi": 100,
+                "lo": 90,
+                "n": 199
+              }
+            ],
+            "exact": {
+              "den": 199,
+              "num": 19701,
+              "value": 99.0
+            },
+            "scheme": "noul5"
+          },
+          "nll": {
+            "mean": 0.0,
+            "n": 199,
+            "sum_nll": 0.0,
+            "zero_gold_on_probs": 0
+          }
+        },
+        "qtype": "noul",
+        "shared": {
+          "abstention_rate": {
+            "den": 200,
+            "num": 0,
+            "value": 0.0
+          },
+          "cost": {
+            "decided_only": {
+              "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+              "mode": "proxy_bytes",
+              "n": 199,
+              "per_executed_unit": {
+                "den": 199,
+                "num": 260022,
+                "value": 1306.643216080402
+              }
+            },
+            "mode": "proxy_bytes",
+            "n": 200,
+            "note": "usage incomplete in this group -> deterministic byte-proxy, NEVER mixed with token counts",
+            "per_executed_unit": {
+              "den": 200,
+              "num": 260679,
+              "value": 1303.395
+            },
+            "total_request_bytes": 260679,
+            "usage_complete": 0,
+            "usage_null": 200
+          },
+          "invalid_rate": {
+            "den": 200,
+            "num": 1,
+            "value": 0.005
+          },
+          "latency_ms": {
+            "n_ok": 200,
+            "p50": 2767,
+            "p95": 6451
+          },
+          "retries": 0,
+          "timeouts": 0
+        },
+        "split": "test"
+      },
+      "tool|calibration": {
+        "counts": {
+          "abstained": 0,
+          "decided": 60,
+          "invalid": 0,
+          "n": 60,
+          "no_declared_distribution": 60
+        },
+        "metrics": {
+          "decided_denominator": 60,
+          "next_step_error": {
+            "correct": 60,
+            "error_rate": {
+              "den": 60,
+              "num": 0,
+              "value": 0.0
+            },
+            "n": 60,
+            "note": "unlisted = selected outside the declared vocabulary (next step undefined); wrong_step = selected != gold; 'would the invocation succeed' is NOT measured (D-R3-7)",
+            "unlisted": 0,
+            "wrong_step": 0
+          }
+        },
+        "qtype": "tool",
+        "shared": {
+          "abstention_rate": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "cost": {
+            "decided_only": {
+              "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+              "mode": "proxy_bytes",
+              "n": 60,
+              "per_executed_unit": {
+                "den": 60,
+                "num": 132605,
+                "value": 2210.0833333333335
+              }
+            },
+            "mode": "proxy_bytes",
+            "n": 60,
+            "note": "usage incomplete in this group -> deterministic byte-proxy, NEVER mixed with token counts",
+            "per_executed_unit": {
+              "den": 60,
+              "num": 132605,
+              "value": 2210.0833333333335
+            },
+            "total_request_bytes": 132605,
+            "usage_complete": 0,
+            "usage_null": 60
+          },
+          "invalid_rate": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "latency_ms": {
+            "n_ok": 60,
+            "p50": 2814,
+            "p95": 5578
+          },
+          "retries": 0,
+          "timeouts": 0
+        },
+        "split": "calibration"
+      },
+      "tool|test": {
+        "counts": {
+          "abstained": 0,
+          "decided": 100,
+          "invalid": 0,
+          "n": 100,
+          "no_declared_distribution": 100
+        },
+        "metrics": {
+          "decided_denominator": 100,
+          "next_step_error": {
+            "correct": 100,
+            "error_rate": {
+              "den": 100,
+              "num": 0,
+              "value": 0.0
+            },
+            "n": 100,
+            "note": "unlisted = selected outside the declared vocabulary (next step undefined); wrong_step = selected != gold; 'would the invocation succeed' is NOT measured (D-R3-7)",
+            "unlisted": 0,
+            "wrong_step": 0
+          }
+        },
+        "qtype": "tool",
+        "shared": {
+          "abstention_rate": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "cost": {
+            "decided_only": {
+              "labeled": "decided-only variant, beside the executed-unit denominator (D-R3-12)",
+              "mode": "proxy_bytes",
+              "n": 100,
+              "per_executed_unit": {
+                "den": 100,
+                "num": 229985,
+                "value": 2299.85
+              }
+            },
+            "mode": "proxy_bytes",
+            "n": 100,
+            "note": "usage incomplete in this group -> deterministic byte-proxy, NEVER mixed with token counts",
+            "per_executed_unit": {
+              "den": 100,
+              "num": 229985,
+              "value": 2299.85
+            },
+            "total_request_bytes": 229985,
+            "usage_complete": 0,
+            "usage_null": 100
+          },
+          "invalid_rate": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "latency_ms": {
+            "n_ok": 100,
+            "p50": 2782,
+            "p95": 6334
+          },
+          "retries": 0,
+          "timeouts": 0
+        },
+        "split": "test"
+      }
+    },
+    "headline_floor": 30,
+    "pinned_tau": 75,
+    "provenance": {
+      "dataset_sha256": "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe",
+      "determinism": "no clock, no RNG, no git SHA in metric code paths; run_date is CLI-pinned (tooth 6, D-R3-14)",
+      "engine": {
+        "api_version": "v1",
+        "base_url": "https://api.mistral.ai/v1/chat/completions",
+        "calibration_version": "c156286b19a7efdcbe550e52d060a26712a3813ac1f79177412b14c393069964",
+        "capture_git_dirty": false,
+        "capture_git_sha": "db26c6550b211e07c2d93c8115cd2bcf3fc50be4",
+        "dataset_hash": "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe",
+        "decoding": {
+          "max_tokens": 2048,
+          "temperature": 0,
+          "top_p": 1
+        },
+        "input_fixture_hash": "97fd92ea19072fd2e2549afa25af295adf596e25dfac85dbe1f27a8f9efd05fe",
+        "labeling": {
+          "authorship": {
+            "arm_b": {
+              "contamination": "public web-scale training data assumed (c4) — no held-out purity claim beyond the dataset freeze itself",
+              "date": "2026-12-03",
+              "decoding_pin": {
+                "max_tokens": 2048,
+                "temperature": 0,
+                "top_p": 1
+              },
+              "harness": "capture driver 'mistral' v1 (conformance/capture/capture.py, TBD-PIN commit 581003d)",
+              "model": "mistral-large-latest",
+              "temperature_controlled": true,
+              "transport": "raw Mistral API POST /v1/chat/completions (alias-addressed; pin = per-response echo, revision_source pinned-no-echo)"
+            }
+          },
+          "design_note": "docs/r6-multi-model-design.md (TBD-PIN fill)",
+          "disclosure_version": "arm-b-authorship-v1",
+          "judge_note": "Mistral Vibe stays the independent judge of design coherence and closure diffs; a Mistral model as a measured arm is not the judge of its own numbers; the closure judge prompt for this issue is arm-agnostic.",
+          "recorded_at": "2026-12-03"
+        },
+        "model": "mistral-large-latest",
+        "nondeterminism": "declared deterministic (temperature 0); headline N=1 per case (D-R3-11)",
+        "provider": "mistral",
+        "quantization": null,
+        "retry_policy": {
+          "backoff_s": 1,
+          "max_retries": 2,
+          "retryable_status_codes": [
+            429,
+            500,
+            502,
+            503,
+            504
+          ]
+        },
+        "revision": "mistral-large-latest",
+        "tier": "R1"
+      },
+      "headline_floor": 30,
+      "pinned_tau": 75,
+      "records_joined": 600,
+      "repeats": 1,
+      "run_date": "2026-12-03",
+      "run_id": "run_r6-armB-2026-12-03",
+      "run_tier": "R3",
+      "splits": [
+        "calibration",
+        "test"
+      ],
+      "unit_count": 600
+    },
+    "totals": {
+      "abstained": 0,
+      "decided": 599,
+      "invalid": 1,
+      "n": 600,
+      "no_declared_distribution": 320
+    }
+  }
+}
