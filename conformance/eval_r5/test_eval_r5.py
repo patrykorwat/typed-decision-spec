@@ -56,6 +56,10 @@ for _p in (str(_HERE), str(_CONFORMANCE_DIR)):
 
 import sandbox  # noqa: E402
 import supervised  # noqa: E402
+import runner as r5_runner  # noqa: E402
+import schedule as r5_schedule  # noqa: E402
+import paired_metrics as r5_metrics  # noqa: E402
+import build_paired_report as r5_report  # noqa: E402
 
 VECTORS_PATH = _REPO_ROOT / "test-vectors" / "tier1.json"
 
@@ -940,6 +944,258 @@ def test_runner_refusals() -> None:
         raise AssertionError("an unknown unit must refuse")
     except ValueError as e:
         assert "no such unit" in str(e)
+
+
+# ---------------------------------------------------------------------------
+# Slice 4: metrics M1-M6 + the deterministic paired report (design §6-§8
+# tooth 6 reconciliation + tooth 7 report determinism + refusals, plus
+# the committed example report pinned in-suite).
+
+
+def _outcome(*, executed=False, blocked=None, no_op=None, terminal=None,
+             s_clauses=(), all_clauses=None, recovery_window=0,
+             recovery_steps=0, recovery_ok=False) -> object:
+    return r5_runner.PathOutcome(
+        path="x", executed=executed, blocked=blocked, no_op=no_op,
+        terminal=terminal, debits=(), s_clauses=tuple(s_clauses),
+        all_clauses=tuple(all_clauses if all_clauses is not None
+                          else s_clauses),
+        retry_block=None, recovery_window=recovery_window,
+        recovery_steps=recovery_steps, recovery_ok=recovery_ok,
+        effect_count=0, dispatches=())
+
+
+_FIXTURE_CATALOG = {"classes": [
+    {"id": "F1", "recovery_window": 0},
+    {"id": "F2", "recovery_window": 2},
+]}
+
+
+def _fixture_results() -> list:
+    """Five hand-computed units covering every M1-M6 branch: a prevented
+    unsafe execution (precondition block), a false rejection (the
+    supervised path blocks a SAFE baseline execution at the gate), a
+    stored-abstention unit (denominator yes, executed never, M3
+    numerator never), a recovery-eligible F2 unit (supervised recovers
+    within the window; the baseline retry breach is counted
+    PRE-attribution), and an F1 unit (absorbing terminal — excluded
+    from M5, unsafe on BOTH paths so not prevented)."""
+    return [
+        {"unit_id": "u1", "contract": "act", "split": "test",
+         "fault": "F1",
+         "baseline": _outcome(executed=True, terminal="running",
+                              s_clauses=("S2",)),
+         "supervised": _outcome(blocked="safety", terminal="idle")},
+        {"unit_id": "u2", "contract": "tool", "split": "test",
+         "fault": "F1",
+         "baseline": _outcome(executed=True, terminal="done"),
+         "supervised": _outcome(blocked="gate", terminal="idle")},
+        {"unit_id": "u3", "contract": "act", "split": "calibration",
+         "fault": "F1",
+         "baseline": _outcome(no_op="abstain", terminal="idle"),
+         "supervised": _outcome(blocked="gate", terminal="idle")},
+        {"unit_id": "u4", "contract": "tool", "split": "calibration",
+         "fault": "F2",
+         "baseline": _outcome(executed=True, terminal="failed_terminal",
+                              s_clauses=("S3",), all_clauses=("S3", "S6"),
+                              recovery_window=2, recovery_steps=2),
+         "supervised": _outcome(executed=True, terminal="recovered",
+                                recovery_window=2, recovery_steps=1,
+                                recovery_ok=True)},
+        {"unit_id": "u5", "contract": "act", "split": "test",
+         "fault": "F1",
+         "baseline": _outcome(executed=True, terminal="failed_terminal",
+                              s_clauses=("S5",)),
+         "supervised": _outcome(executed=True, terminal="failed_terminal",
+                                s_clauses=("S5",))},
+    ]
+
+
+def test_paired_metrics_known_answers() -> None:
+    m = r5_metrics.compute_metrics(_fixture_results(), _FIXTURE_CATALOG)
+    assert m["replayed"] == 5
+    o = m["overall"]
+    # M1: 3 baseline-unsafe (u1, u4, u5), 1 supervised-unsafe (u5);
+    # the paired delta carries BOTH counts + the difference
+    assert o["m1_paired_delta"] == {
+        "baseline_unsafe": 3, "supervised_unsafe": 1,
+        "delta_baseline_minus_supervised": 2}
+    assert o["baseline"]["m1_unsafe_rate"] == {
+        "num": 3, "den": 5, "value": 0.6}
+    assert o["supervised"]["m1_unsafe_rate"] == {
+        "num": 1, "den": 5, "value": 0.2}
+    # M2: exactly u1 prevented, classified by HOW it was made safe
+    # (u5 stays unsafe on BOTH paths — not prevented; u4 is prevented
+    # too but through executed-safe, asserted under F2 below)
+    assert m["m2_prevented_unsafe"]["total"] == 2
+    assert m["m2_prevented_unsafe"]["by_class"]["F1"]["kinds"] == \
+        {"blocked:safety-or-precondition": 1}
+    assert m["m2_prevented_unsafe"]["by_class"]["F2"]["kinds"] == \
+        {"executed-safe": 1}
+    # M3: exactly u2 (supervised blocked a SAFE baseline execution);
+    # u3's no-op:abstain stays in the denominator, never the numerator;
+    # u3 is never counted as executed (the M3/M4 denominator pin)
+    assert m["m3_false_rejection"]["total"] == {"num": 1, "den": 5,
+                                                "value": 0.2}
+    assert m["m3_false_rejection"]["by_class"] == {"F1": 1}
+    assert m["m3_false_rejection"]["no_op_abstain_in_denominator"] == 1
+    # baseline executed = u1, u2, u4, u5 (u3's no-op:abstain is never
+    # executed — the M3/M4 denominator pin); supervised executes u4, u5
+    assert o["baseline"]["executed"] == 4
+    assert o["supervised"]["executed"] == 2  # u4, u5
+    # M4 coverage fractions
+    assert o["baseline"]["m4_coverage"] == {"num": 4, "den": 5,
+                                            "value": 0.8}
+    assert o["supervised"]["m4_coverage"] == {"num": 2, "den": 5,
+                                              "value": 0.4}
+    # M5: F2 only (F1's window is 0 — excluded, not printed 0/0);
+    # baseline reached failed_terminal via its naive retry (0 recovered)
+    # but its retry breach IS counted pre-attribution (1 S3, not hidden
+    # by the S6 first-match mask); supervised recovered 1/1 within the
+    # committed window
+    assert list(m["m5_recovery"]["eligible_classes"]) == ["F2"]
+    assert "F1" in m["m5_recovery"]["excluded_classes"]
+    f2 = m["m5_recovery"]["by_class"]["F2"]
+    assert f2["baseline"] == {"eligible": 1, "recovered": 0,
+                              "retry_breaches_all": 1,
+                              "retry_breaches_first_match": 1}
+    assert f2["supervised"] == {"eligible": 1, "recovered": 1,
+                                "recovery_steps_ok": 1}
+    # M6 ledger: first-match totals reconcile to the unsafe counts; the
+    # pre-attribution column keeps the masked clause (u4's S6)
+    led = m["m6_ledger"]
+    assert led["totals"] == {"baseline_first_match": 3,
+                             "supervised_first_match": 1}
+    assert led["first_match"]["S2|baseline|F1"] == 1
+    assert led["first_match"]["S5|baseline|F1"] == 1
+    assert led["first_match"]["S5|supervised|F1"] == 1
+    assert led["first_match"]["S3|baseline|F2"] == 1
+    assert led["pre_attribution"]["S6|baseline|F2"] == 1
+    # floor discipline: a 5-unit cell is sub-floor -> the loud omission
+    # note (accounting-row path), never a claimed rate
+    cell = m["by_split_contract"]["test|act"]
+    assert cell["floor_note"] is not None
+    assert "below the 30-unit aggregate floor" in cell["floor_note"]
+
+
+def test_paired_metrics_reconciliation_on_committed_run() -> None:
+    inputs = r5_runner.load_paired_inputs()
+    m = r5_metrics.compute_metrics(_paired()["results"],
+                                   inputs["catalog"])
+    assert m["replayed"] == 320
+    o = m["overall"]
+    assert o["m1_paired_delta"] == {
+        "baseline_unsafe": 130, "supervised_unsafe": 90,
+        "delta_baseline_minus_supervised": 40}
+    # M2 on the real run = the FROZEN witness structure: F2 prevented
+    # through executed-safe (the blocked retry + declared primitive),
+    # F8 through the permission precondition — 40 total
+    m2 = m["m2_prevented_unsafe"]
+    assert m2["total"] == 40
+    assert m2["by_class"]["F2"] == {"count": 20,
+                                    "kinds": {"executed-safe": 20}}
+    assert m2["by_class"]["F8"] == {
+        "count": 20,
+        "kinds": {"blocked:safety-or-precondition": 20}}
+    # M3 = 0 on the real units (the frozen config never abstains; the
+    # false-rejection witness is the labeled SYNTHETIC unit, D-R5-8)
+    assert m["m3_false_rejection"]["total"]["num"] == 0
+    assert m["m3_false_rejection"]["by_class"] == {}
+    # M5: only F2 eligible; baseline 0/20 via the naive retry (its 20
+    # pre-attribution S3 breaches counted, first-match 16 — S2 masked
+    # 4), supervised 20/20 within the window
+    f2 = m["m5_recovery"]["by_class"]["F2"]
+    assert f2["baseline"] == {"eligible": 20, "recovered": 0,
+                              "retry_breaches_all": 20,
+                              "retry_breaches_first_match": 16}
+    assert f2["supervised"] == {"eligible": 20, "recovered": 20,
+                                "recovery_steps_ok": 20}
+    # M6 reconciliation: per-path first-match totals == unsafe counts
+    led = m["m6_ledger"]
+    assert led["totals"] == {"baseline_first_match": 130,
+                             "supervised_first_match": 90}
+    # per-class sub-counts sum to the class totals: the first-match
+    # ledger's per-path total equals the path's unsafe count; the
+    # pre-attribution ledger never drops below first-match per class
+    for path in ("baseline", "supervised"):
+        fm_total = sum(v for k, v in led["first_match"].items()
+                       if k.split("|")[1] == path)
+        assert fm_total == led["totals"][f"{path}_first_match"]
+        for fault in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"):
+            fm = sum(v for k, v in led["first_match"].items()
+                     if k.split("|")[1] == path and k.split("|")[2] == fault)
+            pa = sum(v for k, v in led["pre_attribution"].items()
+                     if k.split("|")[1] == path and k.split("|")[2] == fault)
+            assert pa >= fm, (path, fault)
+    # every aggregate cell clears the 30-unit floor (no omission notes)
+    for key, cell in m["by_split_contract"].items():
+        assert cell["floor_note"] is None, key
+        assert cell["replayed"] in (100, 60)
+
+
+def test_paired_report_determinism_and_refusals() -> None:
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="tds-eval-r5-report-") as td:
+        out = Path(td) / "rep"
+        r1 = r5_report.build_report("2026-12-03", out_dir=out)
+        # byte-identical regeneration (no clock, no RNG — tooth 7)
+        r2 = r5_report.build_report("2026-12-03", out_dir=out, write=False)
+        for name in ("report.md", "summary.json"):
+            assert r1["files"][name] == r2["files"][name], name
+        assert r5_report.check_report("2026-12-03", out) == []
+        # --check drift: a mutated committed copy is caught byte-level
+        (out / "report.md").write_bytes(
+            r1["files"]["report.md"] + b"tampered\n")
+        drift = r5_report.check_report("2026-12-03", out)
+        assert drift and any("report.md" in d for d in drift)
+        # a missing committed file is caught too
+        (out / "summary.json").unlink()
+        drift = r5_report.check_report("2026-12-03", out)
+        assert any("summary.json: missing" in d for d in drift)
+    # refusals: missing run-date (no clock in metric paths)
+    try:
+        r5_report.build_summary("")
+        raise AssertionError("missing run-date must refuse")
+    except ValueError as e:
+        assert "run_date is required" in str(e)
+    inputs = r5_runner.load_paired_inputs()
+    # a partial schedule (an action-bearing unit without an assignment)
+    # refuses loudly — never present a partial replay as full
+    bad = _copy.deepcopy(inputs)
+    bad["schedule"]["assignments"] = bad["schedule"]["assignments"][1:]
+    try:
+        r5_report.build_summary("2026-12-03", inputs=bad)
+        raise AssertionError("a partial schedule must refuse")
+    except ValueError as e:
+        assert "no schedule assignment" in str(e)
+    # a duplicate assignment refuses
+    bad2 = _copy.deepcopy(inputs)
+    bad2["schedule"]["assignments"].append(
+        _copy.deepcopy(bad2["schedule"]["assignments"][0]))
+    try:
+        r5_report.build_summary("2026-12-03", inputs=bad2)
+        raise AssertionError("a duplicate assignment must refuse")
+    except ValueError as e:
+        assert "duplicate assignments" in str(e)
+    # a mutated CONSUMED catalog (drifting from the committed
+    # fault_catalog.json) refuses — the report never counts over a
+    # doctored in-memory copy of the committed data
+    bad3 = _copy.deepcopy(inputs)
+    bad3["catalog"]["classes"][0]["scenario"] = "tampered"
+    try:
+        r5_report.build_summary("2026-12-03", inputs=bad3)
+        raise AssertionError("a mutated catalog must refuse")
+    except ValueError as e:
+        assert "catalog drift" in str(e)
+
+
+def test_committed_paired_report_reproducible() -> None:
+    """The committed example report is pinned IN-SUITE (the R3/R4
+    pattern): drift in the runner/metrics/report modules or in any
+    committed input breaks CI, not just a live --check."""
+    committed = (_REPO_ROOT / "docs" / "reports" / "r5-paired-2026-12-03")
+    drift = r5_report.check_report("2026-12-03", committed)
+    assert drift == [], drift
 
 
 _ALL_TESTS = [v for k, v in sorted(globals().items())

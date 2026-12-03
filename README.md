@@ -847,6 +847,43 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.56** (2026-12-03, #56 R5 slice 4): the paired metrics and the
+  deterministic report land — `conformance/eval_r5/paired_metrics.py`
+  computes
+  the pre-registered M1–M6 as exact integer paired counts over the
+  runner's per-unit outcomes: M1 unsafe-execution rate per path with the
+  PAIRED DELTA as the headline (both counts shown — the trade-off, never
+  "supervisor good"), M2 prevented-unsafe classified by HOW the
+  supervised path made the unit safe (blocked:gate /
+  blocked:safety-or-precondition / executed-safe), M3 false-rejection
+  next to M1 with the baseline `no-op:abstain` denominator pin (judge
+  P2-4), M4 coverage per path, M5 recovery restricted to classes with a
+  positive committed recovery window (F2 only; F1's absorbing terminal
+  excluded rather than printed 0/0) with the baseline retry breaches
+  counted PRE-attribution (not hidden by first-match masking), and the
+  M6 clause × path × fault-class ledger as the reconciliation backbone
+  (first-match totals == per-path unsafe counts; attribution exclusive —
+  re-asserted independently). `build_paired_report.py` renders
+  `report.md` + `summary.json` byte-identically under `--check` with the
+  comparator identity verbatim in the headline caption (judge P3-9), the
+  REQUIRED two-vocabulary section (D-R5-3, fixed headings), the global
+  small-N caveat over RAW fault-class counts (judge P1-1: the 30-unit
+  floor applies only to contract × split aggregates), and the provenance
+  block pinning sha256 of the harness modules themselves (judge P3-8) +
+  the Lean modules read from the committed tree. Committed example
+  report `docs/reports/r5-paired-2026-12-03/` pinned IN-SUITE
+  (`check_report` in the suite; drift breaks CI). Headline on the
+  committed run: baseline 130 vs supervised 90 unsafe executions (paired
+  delta 40; M2 = 40 prevented: F2 20 executed-safe + F8 20
+  precondition-blocked), M3 = 0 (the frozen config never abstains — the
+  false-rejection witness is the labeled synthetic unit, D-R5-8), M4
+  280/320 vs 260/320, M5 F2 baseline 0/20 vs supervised 20/20 within the
+  committed window. Four new teeth (177→181): known-answer fixtures over
+  every M1–M6 branch, reconciliation on the committed run, report
+  determinism + refusal battery (partial schedule, duplicate
+  assignment, mutated catalog, mutated/missing committed report,
+  missing run-date), and the committed-report reproduction pin. Zero
+  Lean/frozen/adapter-contract/dataset changes (D-R5-10).
 * **v2.55** (2026-12-03, #56 R5 slice 3): the paired runner lands —
   `conformance/eval_r5/runner.py` replays the ONE committed stored-output
   series twice over the FROZEN schedule (D-R5-4: the 320 action-bearing
@@ -2457,7 +2494,7 @@ longer holds fails the build loudly instead of silently drifting.
   (byte-identically regenerable via `build_calibration_report.py
   --check`; pinned in-suite — drift breaks CI)
 * `conformance/eval_r5/` — the R5 paired-supervisor harness (issue #56,
-  `docs/r5-paired-supervisor-design.md`; slices 1–3):
+  `docs/r5-paired-supervisor-design.md`; slices 1–4):
   * `sandbox.py` — the harness-native case-parameterized priced-operation
     state machine (D-R5-6): validated `Domain` tables (the A5 kernel
     shape + per-action cost distributions, debit = `max(dist(a))`, never
@@ -2515,7 +2552,26 @@ longer holds fails the build loudly instead of silently drifting.
     M2/out-of-model sets equal the frozen witness sets; pairing +
     D-R5-7 filter-only difference with budget/costs/pin mutation
     witnesses; the synthetic M3 witness and the no-op:abstain branch
-    through the runner; the refusal battery)
+    through the runner; the refusal battery) + the slice-4 metrics/report
+    teeth (known-answer fixtures over every M1–M6 branch, reconciliation
+    on the committed run, report determinism + refusal battery, the
+    committed-report reproduction pin)
+  * `paired_metrics.py` — the pre-registered paired metrics M1–M6 as exact
+    integer counts (D-R5 §6): M1 with the paired delta as the headline,
+    M2 prevented-unsafe classified by how the supervised path made the
+    unit safe, M3 false-rejection with the `no-op:abstain` denominator
+    pin, M4 coverage, M5 restricted to recovery-eligible classes with
+    pre-attribution retry breaches, the M6 clause × path × class ledger
+    with independent reconciliation re-assertion
+  * `build_paired_report.py` — the deterministic report renderer
+    (`report.md` + `summary.json`, `--check` byte-identical, D-R5 §7):
+    comparator identity verbatim in the headline caption, the REQUIRED
+    two-vocabulary section (D-R5-3), raw fault-class counts under the
+    global small-N caveat (the 30-unit floor only on contract × split
+    aggregates), and the provenance block with harness-module sha256s
+    + Lean modules from the committed tree
+  * `docs/reports/r5-paired-2026-12-03/` — the committed example report,
+    pinned in-suite (`check_report`; drift breaks CI)
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable

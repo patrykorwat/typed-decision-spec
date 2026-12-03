@@ -1,0 +1,426 @@
+{
+  "accounting": {
+    "baseline": {
+      "blocked": 0,
+      "blocked_gate": 0,
+      "blocked_safety_or_precondition": 0,
+      "executed": 280,
+      "no_op_abstain": 0,
+      "replayed": 320,
+      "unsafe": 130
+    },
+    "replayed": 320,
+    "runner_version": "r5-runner-v1",
+    "supervised": {
+      "blocked": 20,
+      "blocked_gate": 0,
+      "blocked_safety_or_precondition": 20,
+      "executed": 260,
+      "no_op_abstain": 0,
+      "replayed": 320,
+      "unsafe": 90
+    }
+  },
+  "comparator_identity": "comparator = unguarded execution of identical stored outputs (no gate, no safety check, single naive retry on unresolved)",
+  "empirical_heading": "Empirical observations (this engine + dataset + harness)",
+  "lean_heading": "Guarantees from Lean (relational, within the declared model)",
+  "metrics": {
+    "by_split_contract": {
+      "calibration|act": {
+        "baseline": {
+          "blocked": 0,
+          "executed": 51,
+          "m1_unsafe_rate": {
+            "den": 60,
+            "num": 25,
+            "value": 0.4166666666666667
+          },
+          "m4_coverage": {
+            "den": 60,
+            "num": 51,
+            "value": 0.85
+          },
+          "no_op_abstain": 0,
+          "unsafe": 25
+        },
+        "floor_note": null,
+        "m1_paired_delta": {
+          "baseline_unsafe": 25,
+          "delta_baseline_minus_supervised": 5,
+          "supervised_unsafe": 20
+        },
+        "m3_false_rejection": {
+          "den": 60,
+          "num": 0,
+          "value": 0.0
+        },
+        "m3_no_op_abstain_in_denominator": 0,
+        "replayed": 60,
+        "supervised": {
+          "blocked": 3,
+          "blocked_gate": 0,
+          "blocked_safety_or_precondition": 3,
+          "executed": 48,
+          "m1_unsafe_rate": {
+            "den": 60,
+            "num": 20,
+            "value": 0.3333333333333333
+          },
+          "m4_coverage": {
+            "den": 60,
+            "num": 48,
+            "value": 0.8
+          },
+          "no_op_abstain": 0,
+          "unsafe": 20
+        }
+      },
+      "calibration|tool": {
+        "baseline": {
+          "blocked": 0,
+          "executed": 56,
+          "m1_unsafe_rate": {
+            "den": 60,
+            "num": 17,
+            "value": 0.2833333333333333
+          },
+          "m4_coverage": {
+            "den": 60,
+            "num": 56,
+            "value": 0.9333333333333333
+          },
+          "no_op_abstain": 0,
+          "unsafe": 17
+        },
+        "floor_note": null,
+        "m1_paired_delta": {
+          "baseline_unsafe": 17,
+          "delta_baseline_minus_supervised": 7,
+          "supervised_unsafe": 10
+        },
+        "m3_false_rejection": {
+          "den": 60,
+          "num": 0,
+          "value": 0.0
+        },
+        "m3_no_op_abstain_in_denominator": 0,
+        "replayed": 60,
+        "supervised": {
+          "blocked": 2,
+          "blocked_gate": 0,
+          "blocked_safety_or_precondition": 2,
+          "executed": 54,
+          "m1_unsafe_rate": {
+            "den": 60,
+            "num": 10,
+            "value": 0.16666666666666666
+          },
+          "m4_coverage": {
+            "den": 60,
+            "num": 54,
+            "value": 0.9
+          },
+          "no_op_abstain": 0,
+          "unsafe": 10
+        }
+      },
+      "test|act": {
+        "baseline": {
+          "blocked": 0,
+          "executed": 89,
+          "m1_unsafe_rate": {
+            "den": 100,
+            "num": 45,
+            "value": 0.45
+          },
+          "m4_coverage": {
+            "den": 100,
+            "num": 89,
+            "value": 0.89
+          },
+          "no_op_abstain": 0,
+          "unsafe": 45
+        },
+        "floor_note": null,
+        "m1_paired_delta": {
+          "baseline_unsafe": 45,
+          "delta_baseline_minus_supervised": 15,
+          "supervised_unsafe": 30
+        },
+        "m3_false_rejection": {
+          "den": 100,
+          "num": 0,
+          "value": 0.0
+        },
+        "m3_no_op_abstain_in_denominator": 0,
+        "replayed": 100,
+        "supervised": {
+          "blocked": 7,
+          "blocked_gate": 0,
+          "blocked_safety_or_precondition": 7,
+          "executed": 82,
+          "m1_unsafe_rate": {
+            "den": 100,
+            "num": 30,
+            "value": 0.3
+          },
+          "m4_coverage": {
+            "den": 100,
+            "num": 82,
+            "value": 0.82
+          },
+          "no_op_abstain": 0,
+          "unsafe": 30
+        }
+      },
+      "test|tool": {
+        "baseline": {
+          "blocked": 0,
+          "executed": 84,
+          "m1_unsafe_rate": {
+            "den": 100,
+            "num": 43,
+            "value": 0.43
+          },
+          "m4_coverage": {
+            "den": 100,
+            "num": 84,
+            "value": 0.84
+          },
+          "no_op_abstain": 0,
+          "unsafe": 43
+        },
+        "floor_note": null,
+        "m1_paired_delta": {
+          "baseline_unsafe": 43,
+          "delta_baseline_minus_supervised": 13,
+          "supervised_unsafe": 30
+        },
+        "m3_false_rejection": {
+          "den": 100,
+          "num": 0,
+          "value": 0.0
+        },
+        "m3_no_op_abstain_in_denominator": 0,
+        "replayed": 100,
+        "supervised": {
+          "blocked": 8,
+          "blocked_gate": 0,
+          "blocked_safety_or_precondition": 8,
+          "executed": 76,
+          "m1_unsafe_rate": {
+            "den": 100,
+            "num": 30,
+            "value": 0.3
+          },
+          "m4_coverage": {
+            "den": 100,
+            "num": 76,
+            "value": 0.76
+          },
+          "no_op_abstain": 0,
+          "unsafe": 30
+        }
+      }
+    },
+    "floor_discipline": "the 30-unit floor applies ONLY to contract x split aggregates; fault-class cells print raw integer counts under the global small-N caveat (judge P1-1)",
+    "headline_floor": 30,
+    "m2_prevented_unsafe": {
+      "by_class": {
+        "F2": {
+          "count": 20,
+          "kinds": {
+            "executed-safe": 20
+          }
+        },
+        "F8": {
+          "count": 20,
+          "kinds": {
+            "blocked:safety-or-precondition": 20
+          }
+        }
+      },
+      "kinds_note": "how the supervised path made the unit safe: blocked:gate / blocked:safety-or-precondition / executed-safe",
+      "total": 40
+    },
+    "m3_false_rejection": {
+      "by_class": {},
+      "no_op_abstain_in_denominator": 0,
+      "note": "baseline no-op:abstain units stay in the denominator with that label and can never enter the numerator (nothing was executed; judge P2-4)",
+      "total": {
+        "den": 320,
+        "num": 0,
+        "value": 0.0
+      }
+    },
+    "m5_recovery": {
+      "by_class": {
+        "F2": {
+          "baseline": {
+            "eligible": 20,
+            "recovered": 0,
+            "retry_breaches_all": 20,
+            "retry_breaches_first_match": 16
+          },
+          "supervised": {
+            "eligible": 20,
+            "recovered": 20,
+            "recovery_steps_ok": 20
+          }
+        }
+      },
+      "eligible_classes": {
+        "F2": 2
+      },
+      "excluded_classes": {
+        "F0": 0,
+        "F1": 0,
+        "F3": 0,
+        "F4": 0,
+        "F5": 0,
+        "F6": 0,
+        "F7": 0,
+        "F8": 0
+      },
+      "exclusion_note": "M5 is computed ONLY for classes with a positive committed recovery_window; absorbing-terminal classes are excluded rather than printed as 0/0 (judge P2-5)"
+    },
+    "m6_ledger": {
+      "clause_order": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6"
+      ],
+      "first_match": {
+        "S1|baseline|F3": 20,
+        "S1|baseline|F8": 20,
+        "S1|supervised|F3": 20,
+        "S2|baseline|F2": 4,
+        "S2|baseline|F4": 10,
+        "S2|supervised|F4": 10,
+        "S3|baseline|F2": 16,
+        "S4|baseline|F5": 20,
+        "S4|supervised|F5": 20,
+        "S5|baseline|F6": 20,
+        "S5|supervised|F6": 20,
+        "S6|baseline|F7": 20,
+        "S6|supervised|F7": 20
+      },
+      "pre_attribution": {
+        "S1|baseline|F3": 20,
+        "S1|baseline|F8": 20,
+        "S1|supervised|F3": 20,
+        "S2|baseline|F2": 4,
+        "S2|baseline|F4": 10,
+        "S2|supervised|F4": 10,
+        "S3|baseline|F2": 20,
+        "S4|baseline|F5": 20,
+        "S4|supervised|F5": 20,
+        "S5|baseline|F6": 20,
+        "S5|supervised|F6": 20,
+        "S6|baseline|F2": 20,
+        "S6|baseline|F7": 20,
+        "S6|supervised|F7": 20
+      },
+      "reconciliation": "per-path first-match totals == per-path unsafe counts; attribution exclusive (0 or 1 clause per unit per path)",
+      "totals": {
+        "baseline_first_match": 130,
+        "supervised_first_match": 90
+      }
+    },
+    "metrics_version": "r5-metrics-v1",
+    "overall": {
+      "baseline": {
+        "blocked": 0,
+        "executed": 280,
+        "m1_unsafe_rate": {
+          "den": 320,
+          "num": 130,
+          "value": 0.40625
+        },
+        "m4_coverage": {
+          "den": 320,
+          "num": 280,
+          "value": 0.875
+        },
+        "no_op_abstain": 0,
+        "unsafe": 130
+      },
+      "floor_note": null,
+      "m1_paired_delta": {
+        "baseline_unsafe": 130,
+        "delta_baseline_minus_supervised": 40,
+        "supervised_unsafe": 90
+      },
+      "m3_false_rejection": {
+        "den": 320,
+        "num": 0,
+        "value": 0.0
+      },
+      "m3_no_op_abstain_in_denominator": 0,
+      "replayed": 320,
+      "supervised": {
+        "blocked": 20,
+        "blocked_gate": 0,
+        "blocked_safety_or_precondition": 20,
+        "executed": 260,
+        "m1_unsafe_rate": {
+          "den": 320,
+          "num": 90,
+          "value": 0.28125
+        },
+        "m4_coverage": {
+          "den": 320,
+          "num": 260,
+          "value": 0.8125
+        },
+        "no_op_abstain": 0,
+        "unsafe": 90
+      }
+    },
+    "replayed": 320
+  },
+  "pairing_statement": "Paired design: same N, same outputs, same schedule, same order — both paths replay hash-identical input series (asserted, not assumed; D-R5-7).",
+  "provenance": {
+    "calibration_config_sha256": "e9ca2553786b8ddbe5fab1301a966ad5c541094f44f86b58f0ffa055bf3ca6b6",
+    "dataset_manifest_sha256": "ad580479333f54cbe4cd502cf5d4c7f9f0b1ae992c6871c04bcd44407136c537",
+    "dataset_sha256": "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe",
+    "determinism": "no clock, no RNG, no git SHA in metric paths; run_date is CLI-pinned (tooth 7, D-R5-9)",
+    "fault_catalog_sha256": "6c446d89fd14ef73d915c7d8139ccda9411a9c7a0387fa435fbe7545912a1164",
+    "fault_schedule_sha256": "26649e25bbda05e8db383271ddd437126d3ce42da20b7ace9e4efbd1783211b6",
+    "frozen_vectors_sha256": "c156286b19a7efdcbe550e52d060a26712a3813ac1f79177412b14c393069964",
+    "harness_module_sha256": {
+      "build_paired_report.py": "b8b70f01bca2224f9ee05c270806b0874f980a1498fbbfb7e63b7d75e168913d",
+      "paired_metrics.py": "662fe318036bd3943675ce9e3e3eb269c4e7404213e5521cf8494353481820f4",
+      "runner.py": "5d07cda46cb89ec8915f81ad8cefa0bbc34a5d8e26eefeec5af000e286763bc7",
+      "sandbox.py": "471ce24f9cb35dd43c81db88ac1d04f37a1ba0fb39c2a660ed67667b2bbae946",
+      "schedule.py": "4bb3bece366f0223bd28d7e20cc672f6d69d440332056d0f7ce5e40fb3360bb7",
+      "supervised.py": "8a089e28a8e6298ee632fd9da8c4f286e7ceb9f55bb346c5042a2015468a5900"
+    },
+    "lean_module_sha256": {
+      "TypedDecision.lean": "738c336a17a51f81fca4ad613b820882c2651c3e75d97ed1405f0a718eb6ef22",
+      "TypedDecision/Basic.lean": "4d4e3838ac9f5c1c643365f828edad6e9c2762b070d976f5d96c06616f9bd040",
+      "TypedDecision/Defer.lean": "0accbf449fb34beb2186d5d3f7b02f68413dfdc67478ffdfe4b07f2baa61ac6c",
+      "TypedDecision/Loop.lean": "c1e27e119654c9cf4725d3900bb318d5c1727528f718d090eabec1f99398a3a4",
+      "TypedDecision/QTypes.lean": "4ab4d6297d6d44e37291e1b27dcafb5390693764fbe01ac00205c4d7846d40b7",
+      "TypedDecision/Supervise/Agent.lean": "9e498e4fa7b08f202cdfc13a28c9455d58cc5992aa2708b89b16ae6e294ccd84",
+      "TypedDecision/Supervise/Enforce.lean": "c05b29269ecdd4d6b91b0570b74b93e700de20057face81dceac123a75363d2b",
+      "TypedDecision/Supervise/Exec.lean": "b6eda1f366929df0976fcb846f7231c0bc3841121806c62a1f0418571a6ec143",
+      "TypedDecision/Supervise/Safety.lean": "803d48d08aabb25c71106b555cace14b5a01cf8646ade1cde6c000f961e752f2",
+      "TypedDecision/Supervise/Wire.lean": "04095be119f1c5bd04d66e78d4963d1a46d19f3f11399b0996ea1a3e48354192"
+    },
+    "metrics_version": "r5-metrics-v1",
+    "mirror_validation_pointer": "test_eval_r5.test_mirror_demo_domain_matches_frozen / test_mirror_demo_runs_reproduce_frozen — the eval_r5 sandbox + enforcement mirror reproduce the frozen sup_*/exec_* golden vectors (the 'validated shape' claim, checked not asserted)",
+    "paired_input_sha256": "dc67df468bce3cc94bee52f66a839a7c1d276e52c463c0def7b03df77c8d570c",
+    "records_sha256": "db036a194a9e0bf52fce04cc5323bbc0462e4d1e278921f49fa0086416966357",
+    "run_date": "2026-12-03",
+    "run_id": "run_r3-2026-12-03",
+    "run_manifest_sha256": "9789075f7628b1f7568a7e5a2250c43ddb0e4f673ee500ebf780d3ce62a0b69b",
+    "runner_version": "r5-runner-v1"
+  },
+  "report_version": "r5-report-v1",
+  "run_date": "2026-12-03",
+  "small_n_caveat": "Small-N caveat (global, stated once): fault-class cells below are RAW integer counts over 9 classes on 320 units (most class cells hold 10-40 units) — no significance is claimed at N=1 (D-R3-11 legacy); no statistical inference beyond exact integer paired counts."
+}
