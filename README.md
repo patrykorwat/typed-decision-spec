@@ -847,6 +847,22 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.53** (2026-12-03, #56 R5 slice 1): the R5 harness-native sandbox and
+  enforcement mirror land as `conformance/eval_r5/` — `sandbox.py` (the
+  case-parameterized priced-operation state machine, D-R5-6: state
+  `(status, budget_remaining)` over the domain's OWN vocabulary, debit =
+  `max(dist(a))` never the EV or `probs`, normalized per-action cost
+  distributions with per-entry scale, strict-typed validated tables with a
+  forged-safe rejection) + `supervised.py` (the A5 enforcement shape —
+  verdict dispatch → interpretation → SafeAction check — plus the R5
+  precondition stage: budget headroom, permission, no-silent-retry; and the
+  A6 `boundedRun`-shaped gated run with conservation counters, the head
+  successor rule and the committed-schedule hook). Tooth 4: the mirror,
+  instantiated at the demo deploy-pipeline domain from independently typed
+  tables, reproduces the frozen `sup_*` tables and the frozen
+  `enf_*`/`exec_*` golden runs through its own enforced pipeline (+2
+  slice-1 teeth: preconditions/costs/successor-hook discriminators;
+  166→169). Zero Lean/frozen/adapter-contract/dataset changes (D-R5-10).
 * **v2.52** (2026-12-03, #47 R5 design note): `docs/r5-paired-supervisor-design.md`
   v2 — the paired supervisor evaluation design (baseline = unguarded execution of
   the same stored outputs vs supervised = gate + A5-shape check + A6-shape
@@ -2386,6 +2402,27 @@ longer holds fails the build loudly instead of silently drifting.
   Calibration Report rendered from the committed run + frozen config
   (byte-identically regenerable via `build_calibration_report.py
   --check`; pinned in-suite — drift breaks CI)
+* `conformance/eval_r5/` — the R5 paired-supervisor harness (issue #56,
+  `docs/r5-paired-supervisor-design.md`; slice 1):
+  * `sandbox.py` — the harness-native case-parameterized priced-operation
+    state machine (D-R5-6): validated `Domain` tables (the A5 kernel
+    shape + per-action cost distributions, debit = `max(dist(a))`, never
+    the EV or `probs`), the per-unit `Case` (budget, run-constant
+    permissions), the `SandboxState` ledger, the SafeAction-mirror
+    preconditions (budget headroom, permission, no-silent-retry), the
+    pinned head-successor rule and the committed-schedule hook
+  * `supervised.py` — the A5 enforcement shape (verdict dispatch →
+    interpretation → SafeAction check) plus the R5 precondition stage,
+    and the A6 `boundedRun`-shaped gated run (fuel bound, deferred/
+    rejected hold, `max(dist)` debit, conservation counters, per-step
+    outcome/stage records for the slice-3 chain)
+  * `test_eval_r5.py` — tooth 4 (the mirror instantiated at the demo
+    deploy-pipeline domain from independently typed tables reproduces the
+    frozen `sup_*` tables and the frozen `enf_*`/`exec_*` golden runs
+    through its own enforced pipeline) + the slice-1 discriminators
+    (max-vs-EV debit witness, headroom boundary, permission,
+    no-silent-retry on the synthetic unresolved scenario, fuel
+    conservation, successor-hook pinning)
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable
