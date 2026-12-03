@@ -824,6 +824,29 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.38** (2026-12-03, #44 #54 — M3-e step 5: freeze flip, D-M3-6):
+  `build_manifest.py` gained the one-way `--freeze` flip — it REFUSES to
+  freeze unless the FINAL kappa report exists with the D-M3-4 gate passed
+  (kappa_per_mille ≥ 800 per type, run unit counts equal to the committed
+  Labeler-2 sample) and the review log is fully decided, then fills
+  `authorship.labeler_2` (`gemini-4-hydrogen@agy-1.5.21`) and
+  `per_type.*.second_labeler` FROM the report (act 23/15/1000, tool
+  23/15/1000, noul 30/15/1000 — sample/test-split/kappa-per-mille) and
+  sets `freeze_state: "frozen"`. The committed manifest is frozen;
+  `dataset_sha256` is byte-identical to the pre-freeze value (a53b0ba9… —
+  freeze fields are not hash inputs, as pinned by P2-7); the freeze date
+  is pinned (`FREEZE_DATE`) so re-runs of the frozen builder reproduce
+  the committed manifest exactly. Frozen-only check 3 and cluster floors
+  are now ACTIVE and green; check-9 freeze gate is open (213/213
+  decided). Suite: `test_manifest_schema_valid_and_frozen` (schema +
+  freeze invariants + hash pin), the floors-not-vacuous tooth retargeted
+  at nulling the committed second-labeler record, and a new
+  reproducibility tooth (`build(freeze=True)` rebuilds the committed
+  manifest exactly — replaces the obsolete draft-flip gate test). Dataset
+  tests 68 (names changed, count stable); full suite 125/125 with Lean
+  export; zero Lean/frozen-vector/mapping changes; dataset hash
+  unchanged.
+
 * **v2.37** (2026-12-02, #44 #54 — M3-e step 4: hash-input enumeration
   pre-freeze assertion, P2-7 / D-M3-6): `dataset_sha256`'s exactly-4-input
   definition is now a single shared function `checks.dataset_sha256` +

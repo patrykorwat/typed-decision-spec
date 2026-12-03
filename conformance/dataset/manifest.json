@@ -31,7 +31,12 @@
         "procedure_id": "rule:labeler-v1"
       }
     },
-    "labeler_2": null,
+    "labeler_2": {
+      "disclosed_not_independent": false,
+      "identity": {
+        "model_id": "gemini-4-hydrogen@agy-1.5.21"
+      }
+    },
     "rule_table_author": {
       "disclosed_not_independent": true,
       "identity": {
@@ -8491,7 +8496,7 @@
       "split": "calibration"
     }
   ],
-  "created": "2026-12-02",
+  "created": "2026-12-03",
   "dataset_inputs": {
     "mapping_table_hash": "b2b313d1ba4c7e35f96e3de830e68bcff810be91eca9f9b4546943df233636ba",
     "procedure_spec_hashes": {
@@ -8672,7 +8677,7 @@
     }
   },
   "dataset_sha256": "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe",
-  "freeze_state": "draft",
+  "freeze_state": "frozen",
   "per_type": {
     "act": {
       "cluster_floors": {
@@ -8684,9 +8689,9 @@
         "rule": "3/n_test"
       },
       "second_labeler": {
-        "kappa_per_mille": null,
-        "sample_size": null,
-        "test_split_sample": null
+        "kappa_per_mille": 1000,
+        "sample_size": 23,
+        "test_split_sample": 15
       },
       "target_sizes": {
         "calibration": 60,
@@ -8704,9 +8709,9 @@
         "rule": "3/n_test"
       },
       "second_labeler": {
-        "kappa_per_mille": null,
-        "sample_size": null,
-        "test_split_sample": null
+        "kappa_per_mille": 1000,
+        "sample_size": 30,
+        "test_split_sample": 15
       },
       "target_sizes": {
         "calibration": 80,
@@ -8724,9 +8729,9 @@
         "rule": "3/n_test"
       },
       "second_labeler": {
-        "kappa_per_mille": null,
-        "sample_size": null,
-        "test_split_sample": null
+        "kappa_per_mille": 1000,
+        "sample_size": 23,
+        "test_split_sample": 15
       },
       "target_sizes": {
         "calibration": 60,

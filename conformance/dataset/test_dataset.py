@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """R2 dataset suite tests (#44 M1): positive + teeth.
 
-Every check in checks.py must (a) pass on the committed seed corpus in
-draft mode and (b) FAIL under a targeted tamper applied to a COPY of
+Every check in checks.py must (a) pass on the committed corpus in its
+committed freeze state (draft before M3-e, frozen after the flip) and
+(b) FAIL under a targeted tamper applied to a COPY of
 the dataset tree — a check that only ever passes is prose, not teeth.
-The frozen-mode floor gate is itself tooth-tested: flipping the draft
-manifest to "frozen" MUST fail (the seeded partial corpus has no
-second-labeler record), proving the floors are not vacuous.
+The frozen-mode floor gate is itself tooth-tested: nulling the
+committed second-labeler record under freeze_state "frozen" MUST fail,
+proving the floors are not vacuous; the freeze flip is additionally
+reproducibility-tested (build(freeze=True) rebuilds the committed
+manifest exactly).
 
 The labeler is tested directly too: exact integer arithmetic (floats
 and bools REJECTED, mirroring the repo's strict-int convention),
@@ -106,16 +109,29 @@ def test_dataset_checks_pass_on_seed() -> None:
     assert not fails, f"committed seed corpus must pass: {fails}"
 
 
-def test_manifest_schema_valid_and_draft() -> None:
+def test_manifest_schema_valid_and_frozen() -> None:
     manifest = checks.load_manifest()
     errs = gen_schema.validate_against_def(
         manifest, "Manifest", checks.SCHEMA_DOC)
     assert not errs, errs
-    assert manifest["freeze_state"] == "draft"
+    assert manifest["freeze_state"] == "frozen"
     assert manifest["adjudication"]["separation_rule"] == \
         "second_labeler != adjudicator"
     adj = manifest["adjudication"]["adjudicator"]
     assert adj["disclosed_conflicted"] and adj["barred_from_labeling"]
+    # freeze invariants (M3-e, D-M3-6 step 5): the flip binds WHO labeled
+    # and adjudicated without perturbing the data-content hash (P2-7).
+    assert manifest["dataset_sha256"] == \
+        "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe"
+    l2 = manifest["authorship"]["labeler_2"]
+    assert l2 is not None
+    assert "gemini-4-hydrogen" in l2["identity"]["model_id"]
+    assert l2["disclosed_not_independent"] is False
+    for qtype, plan in manifest["per_type"].items():
+        second = plan["second_labeler"]
+        assert second["sample_size"] >= 15, qtype
+        assert second["test_split_sample"] >= 15, qtype
+        assert second["kappa_per_mille"] >= 800, qtype
 
 
 def test_dataset_sha256_definition() -> None:
@@ -324,12 +340,17 @@ def test_tooth_check8_undisclosed_authoring_family() -> None:
 
 
 def test_frozen_mode_floors_not_vacuous() -> None:
+    """The frozen gate is not sample-size-only: an INCOMPLETE
+    second-labeler record (nulls under freeze_state frozen) must fail."""
     def mutate(tmp: Path) -> None:
         p = tmp / "manifest.json"
         m = json.loads(p.read_text(encoding="utf-8"))
-        m["freeze_state"] = "frozen"
+        for plan in m["per_type"].values():
+            plan["second_labeler"] = {"sample_size": None,
+                                      "kappa_per_mille": None,
+                                      "test_split_sample": None}
         p.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
-    _tampered_fails(mutate, "check3")
+    _tampered_fails(mutate, "incomplete")
 
 
 def test_check3_kappa_gate_and_cluster_floors() -> None:
@@ -600,30 +621,16 @@ def test_tooth_check9_freeze_gate_blocked_by_pending() -> None:
     _tampered_fails(mutate, "freeze gate blocked")
 
 
-def test_check9_freeze_gate_opens_when_review_complete() -> None:
-    """Symmetric positive: with every verdict recorded by the disclosed
-    reviewer and an adjudication log present, the frozen flip's only
-    remaining failures come from the (untouched) check-3 floors — the
-    check-9 gate itself is satisfied."""
-    tmp = _dataset_copy()
-    try:
-        log = _review_log_copy(tmp)
-        for rec in log:
-            rec["verdict"] = "pass"
-            rec["reviewed_by"] = checks.DISCLOSED_REVIEWER
-            rec["date"] = "2026-12-01"
-        _write_review_log(tmp, log)
-        p = tmp / "manifest.json"
-        m = json.loads(p.read_text(encoding="utf-8"))
-        m["freeze_state"] = "frozen"
-        m["adjudication"]["adjudication_log"] = "adjudication_m3.json"
-        p.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
-        fails = _run_checks_on(tmp)
-        assert not any(f.startswith("check9") for f in fails), fails
-        assert any("check3" in f for f in fails), (
-            "frozen flip should still trip the untouched check-3 floors")
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+def test_freeze_builder_reproduces_committed_manifest() -> None:
+    """Reproducibility of the freeze flip: build(freeze=True) — the same
+    code path that produced the frozen manifest — rebuilds the committed
+    manifest EXACTLY (dict equality; byte-stable output was verified by
+    the double-run of the builder). A silent drift between the builder
+    and the committed artifact would fail here, not in CI."""
+    import build_manifest
+    built = build_manifest.build(freeze=True)
+    committed = checks.load_manifest()
+    assert built == committed
 
 
 def test_check9_review_log_missing_is_loud() -> None:
@@ -1504,7 +1511,7 @@ def test_kappa_report_cli_fresh_interpreter() -> None:
 
 _ALL_TESTS = [
     test_dataset_checks_pass_on_seed,
-    test_manifest_schema_valid_and_draft,
+    test_manifest_schema_valid_and_frozen,
     test_dataset_sha256_definition,
     test_hash_input_enumeration_exactly_four,
     test_hash_input_artifact_addition_is_neutral,
@@ -1539,7 +1546,7 @@ _ALL_TESTS = [
     test_tooth_check9_forged_reviewer_identity,
     test_tooth_check9_sample_drift,
     test_tooth_check9_freeze_gate_blocked_by_pending,
-    test_check9_freeze_gate_opens_when_review_complete,
+    test_freeze_builder_reproduces_committed_manifest,
     test_check9_review_log_missing_is_loud,
     test_check10_sample_deterministic,
     test_check10_floors_both_readings,
