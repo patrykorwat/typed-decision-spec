@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import shutil
 import sys
+import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -263,7 +264,7 @@ def test_eval_renderer_mapping_and_determinism():
 def test_eval_gold_blindness():
     """Tooth 3: mutated golds -> byte-identical deterministic record views;
     no gold value ever reaches a record."""
-    tmp = Path(__import__("tempfile").mkdtemp(dir="/opt/data/cache/scratch"))
+    tmp = Path(tempfile.mkdtemp(prefix="tds-eval-r3-"))
     try:
         ds = _make_tmp_dataset(tmp)
         _, cases = load_dataset(ds)
@@ -307,7 +308,7 @@ def test_eval_gold_blindness():
 
 def test_eval_idempotent_resume():
     """Tooth 5: a re-run over an existing run dir appends nothing."""
-    tmp = Path(__import__("tempfile").mkdtemp(dir="/opt/data/cache/scratch"))
+    tmp = Path(tempfile.mkdtemp(prefix="tds-eval-r3-"))
     try:
         ds = _make_tmp_dataset(tmp)
         _, cases = load_dataset(ds)
@@ -327,7 +328,7 @@ def test_eval_idempotent_resume():
 def test_eval_usage_recorded_and_schema_valid():
     """D-R3-12: `usage` stored VERBATIM as an additive record field;
     records (with and without usage) validate against the capture schema."""
-    tmp = Path(__import__("tempfile").mkdtemp(dir="/opt/data/cache/scratch"))
+    tmp = Path(tempfile.mkdtemp(prefix="tds-eval-r3-"))
     try:
         ds = _make_tmp_dataset(tmp)
         _, cases = load_dataset(ds)
@@ -393,8 +394,7 @@ def test_eval_act_weighted_dists_flow():
 
 def test_eval_dataset_integrity_refusal():
     """A drifted case file / non-frozen manifest refuses to load."""
-    import tempfile
-    tmp = Path(tempfile.mkdtemp(dir="/opt/data/cache/scratch"))
+    tmp = Path(tempfile.mkdtemp(prefix="tds-eval-r3-"))
     try:
         ds = _make_tmp_dataset(tmp)
         _, cases = load_dataset(ds)  # clean copy loads
