@@ -847,27 +847,40 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
-* **v2.59** (2026-12-03, #57 R6 slice 2a — arm-B manifest disclosure
-  plumbing): the run manifest now discloses the arm-B authorship and the
-  decoding pin at run time, per the audited design note. `run_eval.py`
-  grew ONE additive input: `--labeling-json FILE` — the free-form
-  `labeling` object (e.g. `authorship.arm_b`) rides from a COMMITTED
-  JSON file (`conformance/eval_r6/arm_b_authorship.json`), never inline
-  argv; without the flag the disclosure stays absent (`labeling: null`),
-  byte-consistent with the legacy Jev manifests. The manifest's
-  `decoding` block comes from the driver itself (`manifest_decoding`):
-  the Mistral driver discloses its committed pin (temperature 0 /
-  top_p 1 / max_tokens 2048 — exactly what `render_request` sends, no
-  seed key since the raw API takes none), the Jev driver keeps the
-  legacy `{"temperature": 0, "seed": null, "top_p": 1}` dict so any
-  future Jev re-run manifest stays byte-consistent with arm-A. The
-  manifest builder is extracted as `build_run_manifest` (same bytes for
-  the same inputs) so the plumbing is tooth-testable without network.
-  Teeth: driver-pin provenance (mistral vs jev decoding) and the
-  labeling-disclosure round-trip (verbatim file → engine block; absent
-  without the flag; disclosure names the model and
-  `temperature_controlled: true`). Suite 193/193 with the full Lean
-  export exit 0; zero changes to Lean modules, frozen vectors, adapter
+* **v2.59** (2026-12-03, #57 R6 slice 2 — arm-B run + manifest disclosure
+  plumbing): the FIRST arm-B run executed and committed. Plumbing (slice
+  2a): `run_eval.py` grew ONE additive input, `--labeling-json FILE` —
+  the free-form `labeling` object (e.g. `authorship.arm_b`) rides from a
+  COMMITTED JSON file (`conformance/eval_r6/arm_b_authorship.json`),
+  never inline argv; without the flag the disclosure stays absent
+  (`labeling: null`), byte-consistent with the legacy Jev manifests. The
+  manifest's `decoding` block comes from the driver itself
+  (`manifest_decoding`): the Mistral driver discloses its committed pin
+  (temperature 0 / top_p 1 / max_tokens 2048 — exactly what
+  `render_request` sends, no seed key since the raw API takes none), the
+  Jev driver keeps the legacy `{"temperature": 0, "seed": null,
+  "top_p": 1}` dict so any future Jev re-run manifest stays
+  byte-consistent with arm-A. The manifest builder is extracted as
+  `build_run_manifest` (same bytes for the same inputs) so the plumbing
+  is tooth-testable without network. The RUN (slice 2b): arm-B = the raw
+  Mistral API, `mistral-large-latest`, over the SAME frozen dataset
+  (a53b0ba9… re-asserted, calib+test 600 units, N=1) — committed at
+  `conformance/eval_r6/run_r6-armB-2026-12-03/`: **600/600 records ok,
+  single resolved revision `mistral-large-latest` (600/600 echo), ONE
+  rejection (`no_usable_distribution`: noul-s005 exceeded max_tokens
+  2048 mid-reasoning and never emitted the JSON line — rejection, never
+  repair, per pre-registration)**; O3-style usage completeness 600/600
+  on the live-verified `prompt_tokens`/`completion_tokens` keys
+  (202,296 prompt / 173,991 completion tokens — under the ~0.9M pin-time
+  estimate); manifest carries the authorship disclosure and the decoding
+  pin. Elicited self-report at temperature 0 pins confidence at 100 on
+  every decided act/tool unit and degenerates the noul binary
+  distributions to {100, 0} — an honest property of the arm, disclosed
+  for the slice-3 per-arm cards (arm-B gating stays not-eligible per the
+  R1 rule). Teeth: driver-pin provenance (mistral vs jev decoding) and
+  the labeling-disclosure round-trip (verbatim file → engine block;
+  absent without the flag). Suite 193/193 with the full Lean export
+  exit 0; zero changes to Lean modules, frozen vectors, adapter
   contracts, dataset, or the eval_r4/eval_r5 modules.
 * **v2.58** (2026-12-03, #57 R6 slice 1 — arm-B pin + driver): the R6
   TBD-PIN fill (arm-B = the raw Mistral API, `mistral-large-latest`,
@@ -2651,6 +2664,13 @@ longer holds fails the build loudly instead of silently drifting.
     manifest's engine block via `run_eval.py --labeling-json` at run
     time (model, transport, harness, decoding pin, contamination note,
     judge note) — never inline argv, absent (`null`) without the flag
+  * `run_r6-armB-2026-12-03/` — the FIRST arm-B run artifacts (raw
+    Mistral API, `mistral-large-latest`, over the same frozen dataset:
+    calib+test 600/600 records ok, single resolved revision, ONE
+    rejection — noul-s005 hit the max_tokens cap mid-reasoning and never
+    emitted the JSON line; rejection, never repair; verbatim usage
+    blocks with `prompt_tokens`/`completion_tokens`; committed records +
+    run manifest with the authorship disclosure + capture summary)
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable

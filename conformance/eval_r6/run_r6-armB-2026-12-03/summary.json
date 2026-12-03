@@ -1,0 +1,23 @@
+{
+  "by_outcome": {
+    "ok": 600
+  },
+  "by_qtype": {
+    "act": {
+      "ok": 160
+    },
+    "noul": {
+      "ok": 280
+    },
+    "tool": {
+      "ok": 160
+    }
+  },
+  "records": 600,
+  "rejection_codes": {
+    "no_usable_distribution": 1
+  },
+  "resolved_revisions": {
+    "mistral-large-latest": 600
+  }
+}
