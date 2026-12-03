@@ -847,6 +847,27 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.51** (2026-12-03, #46 closure — judge fixes): Mistral Vibe
+  closure audit FIX-FIRST (1×P1 / 2×P2 / 2×P3), all applied. **P1**:
+  `certify._bisect_root` carried the upper branch's update rule into
+  the lower side, so `cp_interval` RAISED for every k ≥ 1 ("not
+  bracketed") — the committed report's all-zero-error rows never
+  exercised it; the two orientations are now separate bisection
+  branches (survival increasing / tail decreasing in p), verified live
+  against the textbook CP95% reference for 1/10 ≈ [0.0025, 0.4450].
+  **P2-1**: new tooth over a (n, k) grid — no raise, `lower ≤ k/n ≤
+  upper`, each endpoint satisfies its defining tail equation within
+  1e-12. **P2-2**: new report tooth — a fixture group with 40 decided /
+  5 errors renders its CP interval (the acceptance path the committed
+  run never exercised). **P3-1**: D-R4-9 prose now names the per-
+  contract response fields (`confidenceLoopIdx` scalar contracts,
+  `loopIdx` noul; resolved by `LOOP_KEY`). **P3-2**: the report's notes
+  block cites the selective-risk framing literature (Chow; El-Yaniv &
+  Wiener; Geifman & El-Yaniv); committed example report regenerated
+  (notes block + CP fix ripple; still byte-identically regenerable,
+  in-suite pin green). Suite 166/166 with full Lean export exit 0
+  (164→166); zero Lean/frozen/adapter-contract/dataset changes.
+
 * **v2.50** (2026-12-03, #46 phase 4 — R4 calibration report): the
   deterministic report builder landed as
   `conformance/eval_r4/build_calibration_report.py` — the D-R4-6

@@ -111,9 +111,12 @@ report.
   are loop-inconsistent, no config is emitted for it (loud refusal) — selecting a loop is
   out of scope for R4.
 - **D-R4-9 (wrong-loop / calibration-mismatch incidence).** Reported per contract on BOTH
-  splits by the evaluation module: the fraction of units whose response
-  `confidenceLoopIdx` ≠ config `loopIdx` (these would be gated down purely by loop binding
-  at any τ); the run-wide loop-consistency observation is recorded as provenance in the
+  splits by the evaluation module: the fraction of units whose response loop index differs
+  from the config `loopIdx` (these would be gated down purely by loop binding
+  at any τ); the response field is `confidenceLoopIdx` on the scalar contracts (act/tool/
+  score) and `loopIdx` on the binary contract (noul) — the code resolves this per contract
+  (`LOOP_KEY`), the honest call-site binds the index from the response itself either way;
+  the run-wide loop-consistency observation is recorded as provenance in the
   report. On the committed run this is expected to be structurally zero (the adapter writes
   the loop index itself); the metric still ships with a forged-loopIdx tooth (§5).
 - **D-R4-10 (config artifact).** Canonical home: `conformance/eval_r4/calibration_config.json`

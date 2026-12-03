@@ -911,6 +911,68 @@ def test_r4_report_committed_reproduction():
         + "; ".join(drift))
 
 
+def test_r4_tooth2_cp_interval_k_ge_1():
+    """Judge P2-1 (#46 closure): the CP path for k >= 1 — the branch the
+    committed run's k = 0 rows never exercise (and which, pre-fix,
+    RAISED for every k >= 1). Known reference: the textbook CP95%
+    interval for 1/10 is about [0.0025, 0.4450]."""
+    # Round-trip over a small grid: no raise, lower <= k/n <= upper, and
+    # each endpoint satisfies its defining tail equation within a
+    # tolerance far above the pinned 1e-15 bisection precision.
+    for n, k in ((10, 1), (10, 3), (40, 5), (60, 2), (100, 7), (200, 13)):
+        lo, hi = certify.cp_interval(n, k)
+        assert lo <= Fraction(k, n) <= hi, f"{n},{k}: interval misses k/n"
+        tol = Fraction(1, 10 ** 12)
+        if k > 0:
+            assert abs(certify.binom_survival(n, k, lo)
+                       - certify.CP_ALPHA / 2) <= tol, f"{n},{k}: lower root"
+        if k < n:
+            assert abs(certify.binom_tail(n, k, hi)
+                       - certify.CP_ALPHA / 2) <= tol, f"{n},{k}: upper root"
+    lo, hi = certify.cp_interval(10, 1)
+    assert Fraction(1, 400) <= lo <= Fraction(1, 250), (
+        f"lower bound off the textbook reference: {float(lo)}")
+    assert Fraction(445, 1000) <= hi <= Fraction(446, 1000), (
+        f"upper bound off the textbook reference: {float(hi)}")
+
+
+def test_r4_report_renders_cp_for_erring_group():
+    """Judge P2-2 (#46 closure): the report builder renders a CP
+    interval (not a crash) for an at-floor group with >= 1 error — the
+    acceptance-criterion path ('confidence intervals on headline
+    numbers') that the all-zero-error committed run never exercised."""
+    import tempfile
+    calib_records, calib_cases, cfg = _calib45_fixture()
+    records, cases = [], dict(calib_cases)
+    i = 0
+    for correct, conf in ([(True, 100)] * 35 + [(False, 100)] * 5):
+        r, c = _tool_unit(2000 + i, correct=correct, confidence=conf,
+                          split="test")
+        records.append(r)
+        cases[c["case_id"]] = c
+        i += 1
+    all_records = calib_records + records
+    all_cases = dict(calib_cases)
+    all_cases.update(cases)
+    with tempfile.TemporaryDirectory(prefix="tds-r4-cp-err-") as td:
+        run_dir = _report_run_dir(all_records, td)
+        cfg_path = _report_cfg_file(cfg, td)
+        res = bcr.build_report(run_dir, _REPORT_DATE, cfg=cfg,
+                               config_path=cfg_path, cases=all_cases,
+                               write=False)
+    tool = json.loads(res["files"]["summary.json"])["contracts"]["tool"]
+    g = tool["groups"]["test"]
+    assert g["counts"]["decided"] == 40 and g["errors"] == 5, (
+        f"fixture misbuilt: {g['counts']}, errors={g['errors']}")
+    assert g["below_floor"] is False, "40 decided must clear the floor"
+    cp = g["cp_interval"]
+    assert float(cp["lower"]) <= 0.125 <= float(cp["upper"]), (
+        f"the CP interval does not contain the observed risk 5/40: {cp}")
+    text = res["files"]["report.md"].decode("utf-8")
+    assert "5/40" in text and cp["lower"] in text and cp["upper"] in text, (
+        "the erring group's CP interval is not rendered in the report")
+
+
 _ALL_TESTS = [v for k, v in sorted(globals().items())
               if k.startswith("test_") and callable(v)]
 

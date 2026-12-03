@@ -112,6 +112,11 @@ SAMPLE_SIZE_CAVEAT = (
     "60-80 units per contract and test splits 100-200; no cross-revision "
     "claim is made. CP intervals cover proportions only; ECE/NLL/regret are "
     "printed with their denominators, without fabricated intervals.")
+SELECTIVE_RISK_NOTE = (
+    "Selective-risk framing: the risk-coverage trade-off follows the "
+    "selective-classification literature (Chow 1970; El-Yaniv & Wiener "
+    "2010; Geifman & El-Yaniv 2017) — abstention alone is not success; the "
+    "trade-off is the result (#46 scope).")
 CURVE_LABEL = (
     "post-hoc description of the test-split frontier — NOT a selection "
     "input (selecting on it would be test-set tuning; the pre-registered "
@@ -327,6 +332,7 @@ def build_summary(run_dir, run_date: str, *, cfg: dict | None = None,
             "notes": {"procedural": PROCEDURAL_NOTE,
                       "exchangeability": EXCHANGE_CAVEAT,
                       "sample_size": SAMPLE_SIZE_CAVEAT,
+                      "selective_risk": SELECTIVE_RISK_NOTE,
                       "curve": CURVE_LABEL,
                       "calibration_role": CALIB_ROLE_LABEL,
                       "test_role": TEST_ROLE_LABEL}}
@@ -560,6 +566,7 @@ def render_report_md(summary: dict) -> str:
     L.append(f"- {summary['notes']['procedural']}")
     L.append(f"- {summary['notes']['exchangeability']}")
     L.append(f"- {summary['notes']['sample_size']}")
+    L.append(f"- {summary['notes']['selective_risk']}")
     L.append("")
     L.append("## Pins (config artifact + provenance)")
     L.append("")
