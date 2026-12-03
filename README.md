@@ -847,6 +847,37 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.50** (2026-12-03, #46 phase 4 — R4 calibration report): the
+  deterministic report builder landed as
+  `conformance/eval_r4/build_calibration_report.py` — the D-R4-6
+  held-out pass at the frozen config's operating points (headline
+  selective risk per contract with two-sided Clopper–Pearson intervals
+  computed by exact-rational bisection and rendered at the pinned 15
+  decimals, coverage, and the reliability metrics over DECIDED units
+  only reusing `metrics.observe_unit`/`_type_metrics` verbatim), the
+  D-R4-9 wrong-loop incidence per contract on BOTH splits (a wrong-loop
+  unit is classified abstained in the module's own pass — the mirror of
+  the adapter gate's loop agreement), the post-hoc risk–coverage curve
+  over the full grid on the test split with the chosen point marked and
+  the NOT-a-selection-input label, and the D-R4-11 discipline: the
+  30-decided-unit floor applied PER PRINTED GROUP (below-floor groups
+  keep accounting rows and a loud omission note; the risk row and the
+  reliability table are omitted), the procedural frozen-before-held-out
+  note, the exchangeability + cluster caveat and the N=1 sample-size
+  caveats rendered verbatim. summary.json pins the sha256 of the
+  committed config artifact (the report embeds the hash, not a copy);
+  `--check` regenerates both files byte-for-byte AND re-verifies the
+  config-sha pin. The committed example report lives at
+  `docs/reports/r4-calibration-2026-12-03/` and is pinned IN-SUITE
+  (future drift breaks CI). Teeth 5/6 in `test_eval_r4.py` (+3 tests,
+  161→164): the forged-loopIdx tooth (the incidence counter moves AND
+  the unit leaves the decided set at every τ), report determinism +
+  the refusal battery (missing run date, loop-inconsistent calibration
+  records, mutated committed report, stale config-sha pin, below-floor
+  handling), and the committed-report reproduction tooth. Suite 164/164
+  with full Lean export exit 0; zero Lean/frozen/adapter-contract/
+  dataset changes.
+
 * **v2.49** (2026-12-03, #46 phase 3 — R4 config artifact + loader): the
   D-R4-10 artifact landed as a committed file —
   `conformance/eval_r4/calibration_config.json`, emitted by the
@@ -2296,13 +2327,29 @@ longer holds fails the build loudly instead of silently drifting.
     select_thresholds.py: recomputed exact tail, rule/certified/carried
     consistency, k ≤ n, pinned r*/δ/grid/order, hash shapes, the
     no-tau-anywhere not_selectable subtree)
-  * `test_eval_r4.py` — teeth 1–3 and 4/7 of the 7-tooth plan
+  * `build_calibration_report.py` — the deterministic D-R4-6/D-R4-9/
+    D-R4-11 report builder: the held-out pass at the frozen operating
+    points (selective risk + Clopper–Pearson intervals via
+    `certify.cp_interval`, coverage, decided-only reliability metrics
+    reused from `eval_r3.metrics` verbatim), the wrong-loop incidence on
+    both splits (a wrong-loop unit abstains in the module's own pass —
+    the mirror of the gate's loop agreement), the post-hoc risk–coverage
+    curve on the test split (labeled NOT-a-selection-input), the
+    30-decided-unit floor per printed group (below-floor groups keep
+    accounting rows + a loud omission note), `--check` byte-identical
+    regeneration + the config-sha256 pin in summary.json
+  * `test_eval_r4.py` — the full 7-tooth plan
     (selection hygiene + structural refusal, exact-tail known answers +
     the exact-vs-float discrimination witness, the five
     fixed-sequence scenarios + the noul gate-path check, the
     config → adapter round-trip through real Calib objects at the
-    loaded (τ, loopIdx), the schema + artifact pin + the two-layer
-    refusal battery)
+    loaded (τ, loopIdx), the forged-loopIdx incidence tooth, report
+    determinism + the refusal battery, the schema + artifact pin + the
+    two-layer refusal battery)
+* `docs/reports/r4-calibration-2026-12-03/` — the committed example R4
+  Calibration Report rendered from the committed run + frozen config
+  (byte-identically regenerable via `build_calibration_report.py
+  --check`; pinned in-suite — drift breaks CI)
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable

@@ -1,0 +1,2737 @@
+{
+  "contracts": {
+    "act": {
+      "carried_pinned": false,
+      "certified": false,
+      "curve": {
+        "chosen_tau": 0,
+        "label": "post-hoc description of the test-split frontier — NOT a selection input (selecting on it would be test-set tuning; the pre-registered rule is D-R4-4 on calibration only)",
+        "points": [
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 0
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 1
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 2
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 3
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 4
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 5
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 6
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 7
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 8
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 9
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 10
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 11
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 12
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 13
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 14
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 15
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 16
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 17
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 18
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 19
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 20
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 21
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 22
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 23
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 24
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 25
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 26
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 27
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 28
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 29
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 30
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 31
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 32
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 33
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 34
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 35
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 36
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 37
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 38
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 39
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 40
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 41
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 42
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 43
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 44
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 45
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 46
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 47
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 48
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 49
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 50
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 51
+          },
+          {
+            "coverage": 0.99,
+            "n_decided": 99,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 52
+          },
+          {
+            "coverage": 0.98,
+            "n_decided": 98,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 53
+          },
+          {
+            "coverage": 0.97,
+            "n_decided": 97,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 54
+          },
+          {
+            "coverage": 0.96,
+            "n_decided": 96,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 55
+          },
+          {
+            "coverage": 0.96,
+            "n_decided": 96,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 56
+          },
+          {
+            "coverage": 0.96,
+            "n_decided": 96,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 57
+          },
+          {
+            "coverage": 0.96,
+            "n_decided": 96,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 58
+          },
+          {
+            "coverage": 0.95,
+            "n_decided": 95,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 59
+          },
+          {
+            "coverage": 0.95,
+            "n_decided": 95,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 60
+          },
+          {
+            "coverage": 0.95,
+            "n_decided": 95,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 61
+          },
+          {
+            "coverage": 0.95,
+            "n_decided": 95,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 62
+          },
+          {
+            "coverage": 0.93,
+            "n_decided": 93,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 63
+          },
+          {
+            "coverage": 0.93,
+            "n_decided": 93,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 64
+          },
+          {
+            "coverage": 0.93,
+            "n_decided": 93,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 65
+          },
+          {
+            "coverage": 0.93,
+            "n_decided": 93,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 66
+          },
+          {
+            "coverage": 0.93,
+            "n_decided": 93,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 67
+          },
+          {
+            "coverage": 0.93,
+            "n_decided": 93,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 68
+          },
+          {
+            "coverage": 0.93,
+            "n_decided": 93,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 69
+          },
+          {
+            "coverage": 0.91,
+            "n_decided": 91,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 70
+          },
+          {
+            "coverage": 0.91,
+            "n_decided": 91,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 71
+          },
+          {
+            "coverage": 0.9,
+            "n_decided": 90,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 72
+          },
+          {
+            "coverage": 0.9,
+            "n_decided": 90,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 73
+          },
+          {
+            "coverage": 0.9,
+            "n_decided": 90,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 74
+          },
+          {
+            "coverage": 0.87,
+            "n_decided": 87,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 75
+          },
+          {
+            "coverage": 0.87,
+            "n_decided": 87,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 76
+          },
+          {
+            "coverage": 0.87,
+            "n_decided": 87,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 77
+          },
+          {
+            "coverage": 0.87,
+            "n_decided": 87,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 78
+          },
+          {
+            "coverage": 0.87,
+            "n_decided": 87,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 79
+          },
+          {
+            "coverage": 0.86,
+            "n_decided": 86,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 80
+          },
+          {
+            "coverage": 0.84,
+            "n_decided": 84,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 81
+          },
+          {
+            "coverage": 0.83,
+            "n_decided": 83,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 82
+          },
+          {
+            "coverage": 0.83,
+            "n_decided": 83,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 83
+          },
+          {
+            "coverage": 0.82,
+            "n_decided": 82,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 84
+          },
+          {
+            "coverage": 0.81,
+            "n_decided": 81,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 85
+          },
+          {
+            "coverage": 0.79,
+            "n_decided": 79,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 86
+          },
+          {
+            "coverage": 0.74,
+            "n_decided": 74,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 87
+          },
+          {
+            "coverage": 0.72,
+            "n_decided": 72,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 88
+          },
+          {
+            "coverage": 0.72,
+            "n_decided": 72,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 89
+          },
+          {
+            "coverage": 0.7,
+            "n_decided": 70,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 90
+          },
+          {
+            "coverage": 0.67,
+            "n_decided": 67,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 91
+          },
+          {
+            "coverage": 0.65,
+            "n_decided": 65,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 92
+          },
+          {
+            "coverage": 0.61,
+            "n_decided": 61,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 93
+          },
+          {
+            "coverage": 0.58,
+            "n_decided": 58,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 94
+          },
+          {
+            "coverage": 0.53,
+            "n_decided": 53,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 95
+          },
+          {
+            "coverage": 0.47,
+            "n_decided": 47,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 96
+          },
+          {
+            "coverage": 0.42,
+            "n_decided": 42,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 97
+          },
+          {
+            "coverage": 0.35,
+            "n_decided": 35,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 98
+          },
+          {
+            "coverage": 0.21,
+            "n_decided": 21,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 99
+          },
+          {
+            "coverage": 0.1,
+            "n_decided": 10,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 100
+          }
+        ]
+      },
+      "groups": {
+        "calibration": {
+          "below_floor": false,
+          "counts": {
+            "abstained": 0,
+            "decided": 60,
+            "invalid": 0,
+            "loop_gated_abstained": 0,
+            "n": 60
+          },
+          "coverage": {
+            "den": 60,
+            "num": 60,
+            "value": 1.0
+          },
+          "cp_interval": {
+            "alpha": {
+              "den": 20,
+              "num": 1
+            },
+            "lower": "0.000000000000000",
+            "note": "two-sided Clopper-Pearson, exact-rational bisection to the pinned 1e-15, rendered at 15 decimals (D-R4-6a: endpoints are irrational — the tail comparisons are exact, the rendering is pinned)",
+            "upper": "0.059629492286167"
+          },
+          "errors": 0,
+          "floor": 30,
+          "metrics": {
+            "cost_regret": {
+              "mean_display": "0.0000",
+              "mean_exact_num": {
+                "den": 60,
+                "num": 0,
+                "value": 0.0
+              },
+              "n": 60,
+              "sum_exact_num": 0
+            },
+            "decided_denominator": 60,
+            "selection_accuracy": {
+              "den": 60,
+              "num": 60,
+              "value": 1.0
+            }
+          },
+          "role": "tuning inputs, not evidence (D-R3-10/D-R4-2)",
+          "selective_risk": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          }
+        },
+        "test": {
+          "below_floor": false,
+          "counts": {
+            "abstained": 0,
+            "decided": 100,
+            "invalid": 0,
+            "loop_gated_abstained": 0,
+            "n": 100
+          },
+          "coverage": {
+            "den": 100,
+            "num": 100,
+            "value": 1.0
+          },
+          "cp_interval": {
+            "alpha": {
+              "den": 20,
+              "num": 1
+            },
+            "lower": "0.000000000000000",
+            "note": "two-sided Clopper-Pearson, exact-rational bisection to the pinned 1e-15, rendered at 15 decimals (D-R4-6a: endpoints are irrational — the tail comparisons are exact, the rendering is pinned)",
+            "upper": "0.036216692645177"
+          },
+          "errors": 0,
+          "floor": 30,
+          "metrics": {
+            "cost_regret": {
+              "mean_display": "0.0000",
+              "mean_exact_num": {
+                "den": 100,
+                "num": 0,
+                "value": 0.0
+              },
+              "n": 100,
+              "sum_exact_num": 0
+            },
+            "decided_denominator": 100,
+            "selection_accuracy": {
+              "den": 100,
+              "num": 100,
+              "value": 1.0
+            }
+          },
+          "role": "held-out headline (D-R4-6)",
+          "selective_risk": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "guarantee_note": "not certified; empirical plug-in point on the calibration split",
+      "k_errors_calib": 0,
+      "loopIdx": 0,
+      "loop_incidence": {
+        "calibration": {
+          "mismatched": 0,
+          "rate": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "readable": 60,
+          "unobservable": 0
+        },
+        "test": {
+          "mismatched": 0,
+          "rate": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "readable": 100,
+          "unobservable": 0
+        }
+      },
+      "loop_values_observed_run_wide": [
+        0
+      ],
+      "n_decided_calib": 60,
+      "rule_id": "empirical-plug-in",
+      "status": "selected",
+      "tau": 0
+    },
+    "noul": {
+      "carried_pinned": false,
+      "certified": false,
+      "curve": {
+        "chosen_tau": 0,
+        "label": "post-hoc description of the test-split frontier — NOT a selection input (selecting on it would be test-set tuning; the pre-registered rule is D-R4-4 on calibration only)",
+        "points": [
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 0
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 1
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 2
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 3
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 4
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 5
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 6
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 7
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 8
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 9
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 10
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 11
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 12
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 13
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 14
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 15
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 16
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 17
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 18
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 19
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 20
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 21
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 22
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 23
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 24
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 25
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 26
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 27
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 28
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 29
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 30
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 31
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 32
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 33
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 34
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 35
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 36
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 37
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 38
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 39
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 40
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 41
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 42
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 43
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 44
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 45
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 46
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 47
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 48
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 49
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 50
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 51
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 52
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 53
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 54
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 55
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 56
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 57
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 58
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 200,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 59
+          },
+          {
+            "coverage": 0.995,
+            "n_decided": 199,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 60
+          },
+          {
+            "coverage": 0.995,
+            "n_decided": 199,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 61
+          },
+          {
+            "coverage": 0.995,
+            "n_decided": 199,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 62
+          },
+          {
+            "coverage": 0.995,
+            "n_decided": 199,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 63
+          },
+          {
+            "coverage": 0.995,
+            "n_decided": 199,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 64
+          },
+          {
+            "coverage": 0.995,
+            "n_decided": 199,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 65
+          },
+          {
+            "coverage": 0.995,
+            "n_decided": 199,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 66
+          },
+          {
+            "coverage": 0.995,
+            "n_decided": 199,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 67
+          },
+          {
+            "coverage": 0.995,
+            "n_decided": 199,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 68
+          },
+          {
+            "coverage": 0.995,
+            "n_decided": 199,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 69
+          },
+          {
+            "coverage": 0.995,
+            "n_decided": 199,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 70
+          },
+          {
+            "coverage": 0.995,
+            "n_decided": 199,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 71
+          },
+          {
+            "coverage": 0.995,
+            "n_decided": 199,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 72
+          },
+          {
+            "coverage": 0.99,
+            "n_decided": 198,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 73
+          },
+          {
+            "coverage": 0.99,
+            "n_decided": 198,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 74
+          },
+          {
+            "coverage": 0.99,
+            "n_decided": 198,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 75
+          },
+          {
+            "coverage": 0.99,
+            "n_decided": 198,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 76
+          },
+          {
+            "coverage": 0.99,
+            "n_decided": 198,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 77
+          },
+          {
+            "coverage": 0.985,
+            "n_decided": 197,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 78
+          },
+          {
+            "coverage": 0.985,
+            "n_decided": 197,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 79
+          },
+          {
+            "coverage": 0.985,
+            "n_decided": 197,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 80
+          },
+          {
+            "coverage": 0.985,
+            "n_decided": 197,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 81
+          },
+          {
+            "coverage": 0.985,
+            "n_decided": 197,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 82
+          },
+          {
+            "coverage": 0.985,
+            "n_decided": 197,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 83
+          },
+          {
+            "coverage": 0.985,
+            "n_decided": 197,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 84
+          },
+          {
+            "coverage": 0.985,
+            "n_decided": 197,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 85
+          },
+          {
+            "coverage": 0.985,
+            "n_decided": 197,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 86
+          },
+          {
+            "coverage": 0.985,
+            "n_decided": 197,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 87
+          },
+          {
+            "coverage": 0.985,
+            "n_decided": 197,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 88
+          },
+          {
+            "coverage": 0.98,
+            "n_decided": 196,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 89
+          },
+          {
+            "coverage": 0.975,
+            "n_decided": 195,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 90
+          },
+          {
+            "coverage": 0.97,
+            "n_decided": 194,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 91
+          },
+          {
+            "coverage": 0.965,
+            "n_decided": 193,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 92
+          },
+          {
+            "coverage": 0.955,
+            "n_decided": 191,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 93
+          },
+          {
+            "coverage": 0.945,
+            "n_decided": 189,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 94
+          },
+          {
+            "coverage": 0.925,
+            "n_decided": 185,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 95
+          },
+          {
+            "coverage": 0.87,
+            "n_decided": 174,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 96
+          },
+          {
+            "coverage": 0.825,
+            "n_decided": 165,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 97
+          },
+          {
+            "coverage": 0.69,
+            "n_decided": 138,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 98
+          },
+          {
+            "coverage": 0.415,
+            "n_decided": 83,
+            "n_total": 200,
+            "risk": 0.0,
+            "tau": 99
+          },
+          {
+            "coverage": 0.0,
+            "n_decided": 0,
+            "n_total": 200,
+            "risk": null,
+            "tau": 100
+          }
+        ]
+      },
+      "groups": {
+        "calibration": {
+          "below_floor": false,
+          "counts": {
+            "abstained": 0,
+            "decided": 80,
+            "invalid": 0,
+            "loop_gated_abstained": 0,
+            "n": 80
+          },
+          "coverage": {
+            "den": 80,
+            "num": 80,
+            "value": 1.0
+          },
+          "cp_interval": {
+            "alpha": {
+              "den": 20,
+              "num": 1
+            },
+            "lower": "0.000000000000000",
+            "note": "two-sided Clopper-Pearson, exact-rational bisection to the pinned 1e-15, rendered at 15 decimals (D-R4-6a: endpoints are irrational — the tail comparisons are exact, the rendering is pinned)",
+            "upper": "0.045064035067692"
+          },
+          "errors": 0,
+          "floor": 30,
+          "metrics": {
+            "accuracy": {
+              "den": 80,
+              "num": 80,
+              "value": 1.0
+            },
+            "brier": {
+              "N": 80,
+              "exact": {
+                "den": 800000,
+                "num": 2722,
+                "value": 0.0034025
+              }
+            },
+            "decided_denominator": 80,
+            "ece": {
+              "N": 80,
+              "bins": [
+                {
+                  "conf_sum": 0,
+                  "correct": 0,
+                  "hi": 60,
+                  "lo": 50,
+                  "n": 0
+                },
+                {
+                  "conf_sum": 0,
+                  "correct": 0,
+                  "hi": 70,
+                  "lo": 60,
+                  "n": 0
+                },
+                {
+                  "conf_sum": 70,
+                  "correct": 1,
+                  "hi": 80,
+                  "lo": 70,
+                  "n": 1
+                },
+                {
+                  "conf_sum": 0,
+                  "correct": 0,
+                  "hi": 90,
+                  "lo": 80,
+                  "n": 0
+                },
+                {
+                  "conf_sum": 7737,
+                  "correct": 79,
+                  "hi": 100,
+                  "lo": 90,
+                  "n": 79
+                }
+              ],
+              "exact": {
+                "den": 80,
+                "num": 7727,
+                "value": 96.5875
+              },
+              "scheme": "noul5"
+            },
+            "nll": {
+              "mean": 0.02512877781585506,
+              "n": 80,
+              "sum_nll": 2.0103022252684046,
+              "zero_gold_on_probs": 0
+            }
+          },
+          "role": "tuning inputs, not evidence (D-R3-10/D-R4-2)",
+          "selective_risk": {
+            "den": 80,
+            "num": 0,
+            "value": 0.0
+          }
+        },
+        "test": {
+          "below_floor": false,
+          "counts": {
+            "abstained": 0,
+            "decided": 200,
+            "invalid": 0,
+            "loop_gated_abstained": 0,
+            "n": 200
+          },
+          "coverage": {
+            "den": 200,
+            "num": 200,
+            "value": 1.0
+          },
+          "cp_interval": {
+            "alpha": {
+              "den": 20,
+              "num": 1
+            },
+            "lower": "0.000000000000000",
+            "note": "two-sided Clopper-Pearson, exact-rational bisection to the pinned 1e-15, rendered at 15 decimals (D-R4-6a: endpoints are irrational — the tail comparisons are exact, the rendering is pinned)",
+            "upper": "0.018275340355137"
+          },
+          "errors": 0,
+          "floor": 30,
+          "metrics": {
+            "accuracy": {
+              "den": 200,
+              "num": 200,
+              "value": 1.0
+            },
+            "brier": {
+              "N": 200,
+              "exact": {
+                "den": 2000000,
+                "num": 9550,
+                "value": 0.004775
+              }
+            },
+            "decided_denominator": 200,
+            "ece": {
+              "N": 200,
+              "bins": [
+                {
+                  "conf_sum": 59,
+                  "correct": 1,
+                  "hi": 60,
+                  "lo": 50,
+                  "n": 1
+                },
+                {
+                  "conf_sum": 0,
+                  "correct": 0,
+                  "hi": 70,
+                  "lo": 60,
+                  "n": 0
+                },
+                {
+                  "conf_sum": 149,
+                  "correct": 2,
+                  "hi": 80,
+                  "lo": 70,
+                  "n": 2
+                },
+                {
+                  "conf_sum": 177,
+                  "correct": 2,
+                  "hi": 90,
+                  "lo": 80,
+                  "n": 2
+                },
+                {
+                  "conf_sum": 19062,
+                  "correct": 195,
+                  "hi": 100,
+                  "lo": 90,
+                  "n": 195
+                }
+              ],
+              "exact": {
+                "den": 200,
+                "num": 19247,
+                "value": 96.235
+              },
+              "scheme": "noul5"
+            },
+            "nll": {
+              "mean": 0.02910147871920258,
+              "n": 200,
+              "sum_nll": 5.820295743840516,
+              "zero_gold_on_probs": 0
+            }
+          },
+          "role": "held-out headline (D-R4-6)",
+          "selective_risk": {
+            "den": 200,
+            "num": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "guarantee_note": "not certified; empirical plug-in point on the calibration split",
+      "k_errors_calib": 0,
+      "loopIdx": 0,
+      "loop_incidence": {
+        "calibration": {
+          "mismatched": 0,
+          "rate": {
+            "den": 80,
+            "num": 0,
+            "value": 0.0
+          },
+          "readable": 80,
+          "unobservable": 0
+        },
+        "test": {
+          "mismatched": 0,
+          "rate": {
+            "den": 200,
+            "num": 0,
+            "value": 0.0
+          },
+          "readable": 200,
+          "unobservable": 0
+        }
+      },
+      "loop_values_observed_run_wide": [
+        0
+      ],
+      "n_decided_calib": 80,
+      "rule_id": "empirical-plug-in",
+      "status": "selected",
+      "tau": 0
+    },
+    "score": {
+      "groups": {
+        "calibration": {
+          "n": 0
+        },
+        "test": {
+          "n": 0
+        }
+      },
+      "loop_incidence": {
+        "calibration": null,
+        "test": null
+      },
+      "reason": "no calibration units in source run",
+      "status": "not_selectable"
+    },
+    "tool": {
+      "carried_pinned": false,
+      "certified": true,
+      "curve": {
+        "chosen_tau": 0,
+        "label": "post-hoc description of the test-split frontier — NOT a selection input (selecting on it would be test-set tuning; the pre-registered rule is D-R4-4 on calibration only)",
+        "points": [
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 0
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 1
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 2
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 3
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 4
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 5
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 6
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 7
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 8
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 9
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 10
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 11
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 12
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 13
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 14
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 15
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 16
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 17
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 18
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 19
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 20
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 21
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 22
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 23
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 24
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 25
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 26
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 27
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 28
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 29
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 30
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 31
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 32
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 33
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 34
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 35
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 36
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 37
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 38
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 39
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 40
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 41
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 42
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 43
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 44
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 45
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 46
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 47
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 48
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 49
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 50
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 51
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 52
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 53
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 54
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 55
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 56
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 57
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 58
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 59
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 60
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 61
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 62
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 63
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 64
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 65
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 66
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 67
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 68
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 69
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 70
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 71
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 72
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 73
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 74
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 75
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 76
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 77
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 78
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 79
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 80
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 81
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 82
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 83
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 84
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 85
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 86
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 87
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 88
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 89
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 90
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 91
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 92
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 93
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 94
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 95
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 96
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 97
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 98
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 99
+          },
+          {
+            "coverage": 1.0,
+            "n_decided": 100,
+            "n_total": 100,
+            "risk": 0.0,
+            "tau": 100
+          }
+        ]
+      },
+      "groups": {
+        "calibration": {
+          "below_floor": false,
+          "counts": {
+            "abstained": 0,
+            "decided": 60,
+            "invalid": 0,
+            "loop_gated_abstained": 0,
+            "n": 60
+          },
+          "coverage": {
+            "den": 60,
+            "num": 60,
+            "value": 1.0
+          },
+          "cp_interval": {
+            "alpha": {
+              "den": 20,
+              "num": 1
+            },
+            "lower": "0.000000000000000",
+            "note": "two-sided Clopper-Pearson, exact-rational bisection to the pinned 1e-15, rendered at 15 decimals (D-R4-6a: endpoints are irrational — the tail comparisons are exact, the rendering is pinned)",
+            "upper": "0.059629492286167"
+          },
+          "errors": 0,
+          "floor": 30,
+          "metrics": {
+            "decided_denominator": 60,
+            "next_step_error": {
+              "correct": 60,
+              "error_rate": {
+                "den": 60,
+                "num": 0,
+                "value": 0.0
+              },
+              "n": 60,
+              "note": "unlisted = selected outside the declared vocabulary (next step undefined); wrong_step = selected != gold; 'would the invocation succeed' is NOT measured (D-R3-7)",
+              "unlisted": 0,
+              "wrong_step": 0
+            }
+          },
+          "role": "tuning inputs, not evidence (D-R3-10/D-R4-2)",
+          "selective_risk": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          }
+        },
+        "test": {
+          "below_floor": false,
+          "counts": {
+            "abstained": 0,
+            "decided": 100,
+            "invalid": 0,
+            "loop_gated_abstained": 0,
+            "n": 100
+          },
+          "coverage": {
+            "den": 100,
+            "num": 100,
+            "value": 1.0
+          },
+          "cp_interval": {
+            "alpha": {
+              "den": 20,
+              "num": 1
+            },
+            "lower": "0.000000000000000",
+            "note": "two-sided Clopper-Pearson, exact-rational bisection to the pinned 1e-15, rendered at 15 decimals (D-R4-6a: endpoints are irrational — the tail comparisons are exact, the rendering is pinned)",
+            "upper": "0.036216692645177"
+          },
+          "errors": 0,
+          "floor": 30,
+          "metrics": {
+            "decided_denominator": 100,
+            "next_step_error": {
+              "correct": 100,
+              "error_rate": {
+                "den": 100,
+                "num": 0,
+                "value": 0.0
+              },
+              "n": 100,
+              "note": "unlisted = selected outside the declared vocabulary (next step undefined); wrong_step = selected != gold; 'would the invocation succeed' is NOT measured (D-R3-7)",
+              "unlisted": 0,
+              "wrong_step": 0
+            }
+          },
+          "role": "held-out headline (D-R4-6)",
+          "selective_risk": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "guarantee_note": "holds under unit-level exchangeability of calibration units",
+      "k_errors_calib": 0,
+      "loopIdx": 0,
+      "loop_incidence": {
+        "calibration": {
+          "mismatched": 0,
+          "rate": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "readable": 60,
+          "unobservable": 0
+        },
+        "test": {
+          "mismatched": 0,
+          "rate": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "readable": 100,
+          "unobservable": 0
+        }
+      },
+      "loop_values_observed_run_wide": [
+        0
+      ],
+      "n_decided_calib": 60,
+      "rule_id": "fixed-sequence-smallest-certified",
+      "status": "selected",
+      "tau": 0
+    }
+  },
+  "notes": {
+    "calibration_role": "tuning inputs, not evidence (D-R3-10/D-R4-2)",
+    "curve": "post-hoc description of the test-split frontier — NOT a selection input (selecting on it would be test-set tuning; the pre-registered rule is D-R4-4 on calibration only)",
+    "exchangeability": "Exchangeability is the load-bearing assumption of every certified row: the fixed-sequence guarantee holds under unit-level exchangeability of calibration units. Dataset cases cluster by source (at most 3 cases per cluster), so exchangeability is claimed at case level at best; each certified config row carries the guarantee note inline (P3-2).",
+    "procedural": "Procedural note (D-R4-2 / design section 0): the thresholds in the config were selected on the calibration split ONLY — the selection API structurally refuses non-calibration records — and the config artifact was frozen and hash-pinned before this held-out evaluation pass. The engine confidences were captured with no threshold involved (the engine never sees tau; the capture pipeline records the raw normalized response verbatim), so applying a later-chosen tau to the committed test-split records is a held-out EVALUATION pass, not a re-capture: post-hoc gating cannot influence the gated numbers.",
+    "sample_size": "Sample-size caveat (R2 discipline, D-R3-11 headline N=1): all numbers describe this run of this engine revision; calibration splits hold 60-80 units per contract and test splits 100-200; no cross-revision claim is made. CP intervals cover proportions only; ECE/NLL/regret are printed with their denominators, without fabricated intervals.",
+    "test_role": "held-out headline (D-R4-6)"
+  },
+  "provenance": {
+    "config_path": "conformance/eval_r4/calibration_config.json",
+    "config_sha256": "e9ca2553786b8ddbe5fab1301a966ad5c541094f44f86b58f0ffa055bf3ca6b6",
+    "config_version": "r4-config-v1",
+    "dataset_sha256": "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe",
+    "delta": {
+      "den": 10,
+      "num": 1
+    },
+    "determinism": "no clock, no RNG, no git SHA in metric code paths; run_date is CLI-pinned",
+    "engine": {
+      "api_version": "v1",
+      "base_url": "https://api.typesafe.ai/v1/systemone",
+      "calibration_version": "c156286b19a7efdcbe550e52d060a26712a3813ac1f79177412b14c393069964",
+      "capture_git_dirty": false,
+      "capture_git_sha": "fe9499b98899349f79f0dab3c840427bfb201205",
+      "dataset_hash": "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe",
+      "decoding": {
+        "seed": null,
+        "temperature": 0,
+        "top_p": 1
+      },
+      "input_fixture_hash": "97fd92ea19072fd2e2549afa25af295adf596e25dfac85dbe1f27a8f9efd05fe",
+      "labeling": null,
+      "model": "jev-latest",
+      "nondeterminism": "declared deterministic (temperature 0); headline N=1 per case (D-R3-11)",
+      "provider": "typesafe",
+      "quantization": null,
+      "retry_policy": {
+        "backoff_s": 1,
+        "max_retries": 2,
+        "retryable_status_codes": [
+          429,
+          500,
+          502,
+          503,
+          504
+        ]
+      },
+      "revision": "jev-1.14.0",
+      "tier": "R1"
+    },
+    "grid": {
+      "max": 100,
+      "min": 0,
+      "step": 1
+    },
+    "headline_floor": 30,
+    "r_star": {
+      "den": 20,
+      "num": 1
+    },
+    "records_joined": 600,
+    "run_date": "2026-12-03",
+    "run_id": "run_r3-2026-12-03",
+    "selection_rules": [
+      "fixed-sequence-smallest-certified",
+      "empirical-plug-in",
+      "carried-pinned"
+    ],
+    "sequence_order": "descending tau"
+  }
+}

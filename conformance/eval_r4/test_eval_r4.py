@@ -695,6 +695,222 @@ def test_r4_tooth7_config_schema_and_not_selectable_score():
     assert e is not None, "a tau smuggled into not_selectable accepted"
 
 
+# --- teeth 5/6: wrong-loop incidence + report determinism/refusals ------------------
+
+import build_calibration_report as bcr  # noqa: E402
+
+_REPORT_DATE = "2026-12-03"
+_COMMITTED_REPORT_DIR = (_CONFORMANCE_DIR.parent / "docs" / "reports"
+                         / "r4-calibration-2026-12-03")
+
+
+def _calib45_fixture():
+    """45 zero-error calibration tool units at conf 100: exactly the
+    a-priori feasibility boundary — is_certified(45, 0) is True, so the
+    config selects the certified tau=0 (loop observed 0)."""
+    records, cases = _tool_fixture([(45, True, 100)])
+    return records, cases, st.build_config(
+        _source(), st.calibration_records(records, cases), cases)
+
+
+def _report_run_dir(records: list, tmpdir: Path) -> Path:
+    """A minimal committed-run shape (manifest + records.jsonl) the R3
+    loader accepts: run_tier R3, one unit per case, repeats=1."""
+    run_dir = Path(tmpdir) / "run_fixture"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "run_tier": "R3", "repeats": 1,
+        "units": [{"case_id": r["case_id"], "qtype": r["qtype"]}
+                  for r in records],
+        "engine": {"provider": "fixture", "model": "fixture",
+                   "revision": "fixture-0"},
+        "dataset_sha256": None,
+    }
+    (run_dir / "run_manifest.json").write_text(
+        json.dumps(manifest), encoding="utf-8")
+    (run_dir / "records.jsonl").write_text(
+        "\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
+    return run_dir
+
+
+def _report_cfg_file(cfg: dict, tmpdir: Path) -> Path:
+    path = Path(tmpdir) / "calibration_config.json"
+    path.write_bytes(st.config_json_bytes(cfg))
+    return path
+
+
+def test_r4_tooth5_wrong_loop_incidence():
+    """Tooth 5 (D-R4-9): forging a record's confidenceLoopIdx moves the
+    incidence counter AND removes the unit from the decided set at ANY
+    tau — the mirror of the gate's loop agreement (the real adapter
+    abstains on wrong loop regardless of conf, tooth 4)."""
+    calib_records, calib_cases, cfg = _calib45_fixture()
+    # _tool_fixture pins split="calibration"; build the test slice via
+    # _tool_unit directly with split="test" (ids offset to avoid colliding
+    # with the calibration fixture's case ids).
+    records, cases = [], {}
+    for i in range(40):
+        r, c = _tool_unit(1000 + i, correct=True, confidence=100,
+                          split="test")
+        records.append(r)
+        cases[c["case_id"]] = c
+    all_records = calib_records + records
+    all_cases = dict(calib_cases)
+    all_cases.update(cases)
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="tds-r4-tooth5-") as td:
+        run_dir = _report_run_dir(all_records, td)
+        cfg_path = _report_cfg_file(cfg, td)
+        base = bcr.build_summary(run_dir, _REPORT_DATE, cfg=cfg,
+                                 config_path=cfg_path, cases=all_cases)
+    tool = base["contracts"]["tool"]
+    assert tool["tau"] == 0 and tool["loopIdx"] == 0
+    inc = tool["loop_incidence"]["test"]
+    assert inc["mismatched"] == 0 and inc["readable"] == 40
+    g = tool["groups"]["test"]
+    assert g["counts"]["decided"] == 40 and g["counts"]["n"] == 40
+    assert g["counts"]["loop_gated_abstained"] == 0
+    assert g["selective_risk"]["num"] == 0 and g["selective_risk"]["den"] == 40
+    # Baseline curve at the chosen tau: 40 decided.
+    assert tool["curve"]["points"][0]["n_decided"] == 40
+
+    # Forge ONE unit's loop index; rebuild from an INDEPENDENT copy.
+    forged_records = copy.deepcopy(all_records)
+    victim = [r for r in forged_records
+              if r["case_id"] == "tool-fixture-1000"]
+    assert len(victim) == 1, "fixture bookkeeping: expected exactly one test unit"
+    victim = victim[0]
+    assert victim["normalized"]["confidenceLoopIdx"] == 0
+    victim["normalized"]["confidenceLoopIdx"] = 7
+    with tempfile.TemporaryDirectory(prefix="tds-r4-tooth5-") as td:
+        run_dir = _report_run_dir(forged_records, td)
+        cfg_path = _report_cfg_file(cfg, td)
+        # The cases map is shared (splits/golds unchanged by the forgery).
+        after = bcr.build_summary(run_dir, _REPORT_DATE, cfg=cfg,
+                                  config_path=cfg_path, cases=all_cases)
+    tool = after["contracts"]["tool"]
+    inc = tool["loop_incidence"]["test"]
+    assert inc["mismatched"] == 1 and inc["readable"] == 40, (
+        f"the incidence counter did not move: {inc}")
+    assert inc["rate"]["num"] == 1 and inc["rate"]["den"] == 40
+    g = tool["groups"]["test"]
+    assert g["counts"]["decided"] == 39, (
+        "a wrong-loop unit stayed decided at the config point — the loop "
+        "gate mirror is broken")
+    assert g["counts"]["abstained"] == 1
+    assert g["counts"]["loop_gated_abstained"] == 1
+    assert g["selective_risk"]["den"] == 39
+    # The unit is excluded at EVERY tau (loop binding is tau-independent).
+    assert all(p["n_decided"] == 39 for p in tool["curve"]["points"]), (
+        "the wrong-loop unit re-entered the decided set at some tau")
+    # The calibration slice (loop-consistent) is untouched.
+    assert tool["groups"]["calibration"]["counts"]["decided"] == 45
+    assert tool["loop_incidence"]["calibration"]["mismatched"] == 0
+
+
+def test_r4_tooth6_report_determinism_and_refusals():
+    """Tooth 6: byte-identical regeneration, the below-floor omission
+    (D-R4-11), the missing run-date refusal, the loop-inconsistent
+    calibration refusal, and the committed-copy drift detection incl.
+    the config-sha pin."""
+    import tempfile
+    calib_records, calib_cases, cfg = _calib45_fixture()
+    # A TEST slice whose decided count is BELOW the floor at the chosen
+    # tau: 20 units -> accounting rows only for the test group, while the
+    # calibration group (45 decided) prints its risk row.
+    records, cases = [], dict(calib_cases)
+    for i in range(20):
+        r, c = _tool_unit(100 + i, correct=True, confidence=100,
+                          split="test")
+        records.append(r)
+        cases[c["case_id"]] = c
+    all_records = calib_records + records
+    with tempfile.TemporaryDirectory(prefix="tds-r4-tooth6-") as td:
+        run_dir = _report_run_dir(all_records, td)
+        cfg_path = _report_cfg_file(cfg, td)
+
+        # Determinism: two independent builds -> identical bytes.
+        first = bcr.build_report(run_dir, _REPORT_DATE, cfg=cfg,
+                                 config_path=cfg_path, cases=cases,
+                                 write=False)["files"]
+        second = bcr.build_report(run_dir, _REPORT_DATE, cfg=cfg,
+                                  config_path=cfg_path, cases=cases,
+                                  write=False)["files"]
+        assert first == second, "the report is not deterministic"
+
+        # Below-floor handling (D-R4-11): the test group keeps accounting
+        # rows and the loud note, and loses risk + reliability.
+        text = first["report.md"].decode("utf-8")
+        assert "FLOOR" in text and "OMITTED" in text, (
+            "a below-floor group did not carry the loud omission note")
+        assert "decided=20" in text
+        assert "selective risk (errors/decided)" in text  # calib group prints
+        tool = json.loads(first["summary.json"])["contracts"]["tool"]
+        tg = tool["groups"]["test"]
+        assert tg["below_floor"] is True and "cp_interval" not in tg
+        assert "metrics" not in tg and "floor_note" in tg
+        cg = tool["groups"]["calibration"]
+        assert cg["below_floor"] is False and "cp_interval" in cg
+
+        # Refusal: missing run date (no clock in metric paths).
+        try:
+            bcr.build_summary(run_dir, "", cfg=cfg, config_path=cfg_path,
+                              cases=cases)
+        except ValueError as e:
+            assert "run_date" in str(e), f"wrong refusal: {e}"
+        else:
+            raise AssertionError("an empty run_date was accepted")
+
+        # Refusal: loop-inconsistent calibration records — the config
+        # emission refuses loudly (D-R4-8), so no report can exist.
+        mixed = copy.deepcopy(calib_records)
+        mixed[0]["normalized"]["confidenceLoopIdx"] = 3
+        try:
+            st.build_config(
+                _source(), st.calibration_records(mixed, calib_cases),
+                calib_cases)
+        except ValueError as e:
+            assert "loop-inconsistent" in str(e), f"wrong refusal: {e}"
+        else:
+            raise AssertionError(
+                "loop-inconsistent calibration records produced a config")
+
+        # Committed-copy drift: mutate report.md / stale config sha.
+        committed = Path(td) / "committed"
+        committed.mkdir()
+        for name, data in first.items():
+            (committed / name).write_bytes(data)
+        assert bcr.check_report(run_dir, _REPORT_DATE, committed, cfg=cfg,
+                                config_path=cfg_path, cases=cases) == []
+        (committed / "report.md").write_bytes(
+            first["report.md"] + b"\n<!-- tampered -->\n")
+        drift = bcr.check_report(run_dir, _REPORT_DATE, committed, cfg=cfg,
+                                 config_path=cfg_path, cases=cases)
+        assert any("report.md" in d for d in drift), f"drift missed: {drift}"
+        # Restore, then stale the config pin inside summary.json.
+        (committed / "report.md").write_bytes(first["report.md"])
+        stale = json.loads(first["summary.json"])
+        stale["provenance"]["config_sha256"] = "0" * 64
+        (committed / "summary.json").write_text(
+            json.dumps(stale, ensure_ascii=False, indent=2,
+                       sort_keys=True) + "\n", encoding="utf-8")
+        drift = bcr.check_report(run_dir, _REPORT_DATE, committed, cfg=cfg,
+                                 config_path=cfg_path, cases=cases)
+        assert any("config_sha256" in d for d in drift), (
+            f"the stale config pin was not detected: {drift}")
+
+
+def test_r4_report_committed_reproduction():
+    """The committed example report is pinned IN-SUITE (mirror of the R3
+    P2-2 tooth): future metric/render drift breaks CI, not only a live
+    --check."""
+    drift = bcr.check_report(_RUN_DIR, _REPORT_DATE, _COMMITTED_REPORT_DIR,
+                             dataset_dir=_DATASET_DIR)
+    assert drift == [], (
+        "the committed R4 report drifted from a fresh regeneration: "
+        + "; ".join(drift))
+
+
 _ALL_TESTS = [v for k, v in sorted(globals().items())
               if k.startswith("test_") and callable(v)]
 
