@@ -3,9 +3,10 @@
 
 Implements `docs/r1-capture-design.md` v2 (R1-D1 .. R1-D10), staged
 milestone M1 (schema + capture + BackendDriver + fault-injection tests +
-fixture). The pinned sample run (M2) waits on the TypeSafe Jev API key —
-a USER action; this module is engine-agnostic and runs against any
-backend that a `BackendDriver` speaks.
+fixture). The official R1-tier sample run (M2 step 2) landed on
+2026-11-29 against `POST /v1/systemone` (evidence:
+`docs/reports/r1-jev-2026-11-29/`); this module is engine-agnostic and
+runs against any backend that a `BackendDriver` speaks.
 
 Design consequences mirrored here (each keyed to its decision):
 
@@ -35,13 +36,13 @@ Design consequences mirrored here (each keyed to its decision):
 * Integer-scale mirror (judge P1-5b): probabilities are parsed from the
   RAW JSON TEXT with `Decimal` (json.loads(parse_float=Decimal) — never
   binary float: int(0.29*100) yields 28), then scaled ×100. Off-grid
-  values, sum != 100 and (per the committed R1-D4 policy) zero
-  probabilities are explicit REJECTION codes, never silent rounding.
-  Zero-probability policy note: #43's live-correction section reports
-  the API emitting 0.0 entries (the "no-zero grid" claim was false);
-  the committed design note still prescribes the zero_probability
-  rejection — the policy lives in ONE helper (`_scale_distribution`) so
-  the first live schema probe (M2) can relax it in a one-line change.
+  values and sum != 100 are explicit REJECTION codes, never silent
+  rounding. Zero-probability policy REVISION 2 (2026-12-03, #43 closure
+  judge round): exact 0.0 levels are ACCEPTED on the integer mirror
+  scale (the live API emits them; the issue's live-correction section
+  struck the "no-zero grid" caveat) and RECORDED as normalization
+  notes — revision 1's `zero_probability` rejection is retired; the
+  policy lives in ONE helper (`_check_scaled`).
 * No loop concept in Jev: the capture layer ASSIGNS loopIdx = 0
   (trusted adapter metadata per the recorded loops_are_metadata
   decision); repeats are grouped by (case_id, repeat_index) instead.
@@ -97,7 +98,9 @@ OUTCOMES = ("ok", "api_error", "timeout", "malformed", "empty")
 TIERS = ("R1", "bring-up")
 DRIVERS = ("jev",)
 
-# rejection codes (explicit, recorded — never silent rounding/clamping)
+# rejection codes (explicit, recorded — never silent rounding/clamping).
+# R_ZERO_PROB is RETIRED (policy revision 2 accepts exact 0.0 levels and
+# records a note instead); kept for renormalization of old evidence.
 R_ZERO_PROB = "zero_probability"
 R_OFF_GRID = "off_grid_probability"
 R_CONF_OFF_GRID = "confidence_off_grid"
@@ -220,16 +223,15 @@ def _scale100(value) -> int:
 
 
 def _check_scaled(scaled: list[int], what: str) -> list[str]:
-    """Shared post-scale checks: zero probabilities (committed R1-D4
-    policy) and the sum=100 invariant with the observed sum in detail."""
+    """Shared post-scale checks: zero probabilities (RECORDED, accepted
+    per the R1-D4 policy revision 2 — the mirror admits exact 0.0; the
+    closure judge round retired the revision-1 rejection) and the
+    sum=100 invariant with the observed sum in detail."""
     notes: list[str] = []
     for i, p in enumerate(scaled):
         if p == 0:
-            notes.append(f"zero probability at {what}[{i}] (recorded per "
-                         "R1-D4 zero-probability policy)")
-            raise NormalizationError(
-                R_ZERO_PROB, "zero-probability option on the mirror scale",
-                f"{what}[{i}] = 0")
+            notes.append(f"zero probability at {what}[{i}] (accepted and "
+                         "recorded per R1-D4 policy revision 2)")
     total = sum(scaled)
     if total != 100:
         raise NormalizationError(
@@ -253,6 +255,14 @@ class BackendDriver:
         """Raw body -> the adapter's engine_output dict (already on the
         integer mirror scale). Raises NormalizationError on rejection."""
         raise NotImplementedError
+
+    def resolved_model(self, raw_text: str) -> str | None:
+        """The response's resolved `model` field (the alias-resolution
+        guarantee, R1-D1): the request can only address model ALIASES, so
+        the pin evidence is the per-response echo — a run that mixes
+        resolved revisions fails loudly at summary time. Default None
+        (driver does not expose a resolved revision)."""
+        return None
 
 
 def _single_answer(body) -> dict:
@@ -284,8 +294,13 @@ class JevDriver(BackendDriver):
     self-contained, so the driver sends an empty string (accepted live).
     Response = {model: <resolved revision>, answers: {name: Answer}, usage} —
     the resolved `model` field (jev-1.14.0 for alias jev-latest) is the pin
-    evidence recorded per R1-D1. Engine-only by R1-D10: a Jev schema change
-    edits this driver, never schema.json or the capture loop."""
+    evidence recorded per R1-D1: the API accepts ONLY aliases (jev-latest /
+    jev-preview, live-verified M2 step 1), so a request-level revision pin
+    is impossible and the alias-resolution guarantee is the per-response
+    echo plus the run-level mixed-resolution refusal (`compile_summary`
+    raises when ok records disagree on the resolved revision). Engine-only
+    by R1-D10: a Jev schema change edits this driver, never schema.json or
+    the capture loop."""
 
     name = "jev"
 
@@ -326,6 +341,13 @@ class JevDriver(BackendDriver):
         return {"model": self.model, "state": "",
                 "questions": {self._question_name(case, sub_index):
                               question}}
+
+    def resolved_model(self, raw_text: str) -> str | None:
+        body = json.loads(raw_text, parse_float=Decimal)
+        if not isinstance(body, dict):
+            return None
+        m = body.get("model")
+        return str(m) if m is not None else None
 
     def parse_to_engine_output(self, case: dict, request_body: dict,
                                raw_text: str) -> dict:
@@ -382,7 +404,10 @@ class JevDriver(BackendDriver):
             notes.append(_engine_confidence_ignored_note())
             conf = max(scaled)
             if t == "choice":
-                return {"loopIdx": 0, "declared": declared, "probs": scaled}
+                # _notes travels to the record's normalization_notes
+                # (normalize() pops it); zero-probability notes are DATA
+                return {"loopIdx": 0, "declared": declared, "probs": scaled,
+                        "_notes": notes}
             if t == "tool":
                 selected = ans.get("choice")
                 if not isinstance(selected, str):
@@ -392,7 +417,8 @@ class JevDriver(BackendDriver):
                 # the engine's argmax IS the selected next step; the
                 # adapter re-checks sel_mem (out-of-vocabulary = rejection)
                 return {"loopIdx": 0, "tools": declared,
-                        "selected": selected, "confidence": conf}
+                        "selected": selected, "confidence": conf,
+                        "_notes": notes}
             # act: the engine's action probabilities inform only the
             # confidence — the selection is COMPUTED by the adapter from
             # the exact costs (exactCostNum, first-declared tie-break);
@@ -411,7 +437,8 @@ class JevDriver(BackendDriver):
                          "engine action probabilities inform only the "
                          "confidence")
             return {"loopIdx": 0, "actions": declared,
-                    "costDists": cost_dists, "confidence": conf}
+                    "costDists": cost_dists, "confidence": conf,
+                    "_notes": notes}
 
         if t == "score":
             levels = q["options"]
@@ -456,7 +483,8 @@ class JevDriver(BackendDriver):
             notes.append("engine-supplied 'score' field ignored; the value "
                          "is computed from the distribution (EV floor)")
             dist = [[values[i], scaled[i]] for i in range(len(levels))]
-            return {"loopIdx": 0, "dist": dist, "confidence": conf}
+            return {"loopIdx": 0, "dist": dist, "confidence": conf,
+                    "_notes": notes}
 
         raise ValueError(f"unknown qtype: {t!r}")
 
@@ -529,7 +557,9 @@ def execute_request(url: str, api_key: str | None, body: dict,
         latency_ms = int((time.monotonic() - start) * 1000)
         if status is not None:
             sha = sha256_hex(data) if data else None
-            attempts.append(Attempt(status, err_class or "HTTPError",
+            # err_class is "" on a successful attempt (the `or "HTTPError"`
+            # fallback mislabelled 200s — closure judge round P2)
+            attempts.append(Attempt(status, err_class,
                                     err_msg, latency_ms, sha))
         else:
             attempts.append(Attempt(None, err_class, err_msg, latency_ms,
@@ -598,6 +628,11 @@ def normalize(case: dict, request_body: dict, raw_text: str,
     try:
         engine_output = driver.parse_to_engine_output(case, request_body,
                                                       raw_text)
+        # driver-side notes (zero-probability records, computed-never-
+        # supplied markers) travel INTO the record: popped here, never
+        # passed to the adapter (driver-only plumbing, R1-D10)
+        if isinstance(engine_output, dict):
+            notes.extend(engine_output.pop("_notes", None) or [])
         response = adapter.build(case["qtype"], engine_output)
         return serialize_response(response), None, notes
     except NormalizationError as e:
@@ -703,7 +738,17 @@ def run_capture(cases: list[dict], manifest: dict, driver: BackendDriver,
                     if transport == "timeout":
                         raw_text = "timeout"  # the marker (R1-D2)
                     elif transport == "api_error":
-                        raw_text = payload.decode("utf-8", errors="replace")
+                        # non-UTF-8 error bodies keep their exact bytes in
+                        # raw_b64 — the schema's raw_b64 conditional covers
+                        # EVERY non-UTF-8 body, not only ok-path ones
+                        # (closure judge round P2)
+                        try:
+                            raw_text = payload.decode("utf-8")
+                        except UnicodeDecodeError:
+                            raw_text = payload.decode("utf-8",
+                                                      errors="replace")
+                            raw_b64 = base64.b64encode(payload).decode(
+                                "ascii")
                     elif len(payload) == 0:
                         transport = "empty"
                     else:
@@ -727,17 +772,23 @@ def run_capture(cases: list[dict], manifest: dict, driver: BackendDriver,
                         raw_text, raw_b64, normalized, rejection, notes))
     finally:
         writer.close()
-    return compile_summary(records_path)
+    return compile_summary(records_path, driver)
 
 
-def compile_summary(records_path: Path) -> dict:
+def compile_summary(records_path: Path,
+                    driver: BackendDriver | None = None) -> dict:
     """The summary is compiled FROM THE LOG afterwards (R1-D2) — a row per
-    request, zero swallowed exceptions."""
+    request, zero swallowed exceptions. With a driver, the resolved
+    revision of every ok record is extracted from its stored raw_text
+    (alias-resolution evidence, R1-D1); a run that mixes resolutions
+    fails LOUDLY here (the closure judge round's P1: `jev-latest` is an
+    alias, the pin is the per-response echo + this refusal)."""
     rows = [json.loads(line) for line in
             open(records_path, encoding="utf-8") if line.strip()]
     by_outcome: dict[str, int] = {}
     by_qtype: dict[str, dict[str, int]] = {}
     rejected_codes: dict[str, int] = {}
+    resolved: dict[str, int] = {}
     for r in rows:
         by_outcome[r["outcome"]] = by_outcome.get(r["outcome"], 0) + 1
         per = by_qtype.setdefault(r["qtype"], {})
@@ -745,12 +796,23 @@ def compile_summary(records_path: Path) -> dict:
         if r["rejection"] is not None:
             code = r["rejection"]["code"]
             rejected_codes[code] = rejected_codes.get(code, 0) + 1
-    return {
+        if driver is not None and r["outcome"] == "ok":
+            m = driver.resolved_model(r["raw_text"])
+            if m is not None:
+                resolved[m] = resolved.get(m, 0) + 1
+    if len(resolved) > 1:
+        raise ValueError(
+            "mixed resolved revisions in one run (alias-resolution "
+            f"guarantee violated, R1-D1): {resolved}")
+    summary = {
         "records": len(rows),
         "by_outcome": by_outcome,
         "by_qtype": by_qtype,
         "rejection_codes": rejected_codes,
     }
+    if driver is not None:
+        summary["resolved_revisions"] = resolved
+    return summary
 
 
 # --- offline replay (R1-D9(i)) -------------------------------------------------
@@ -797,6 +859,60 @@ def replay(records_path: Path, fixture_path: Path,
     return failures
 
 
+def renormalize(records_path: Path, fixture_path: Path,
+                driver: BackendDriver) -> tuple[int, int]:
+    """Offline re-normalization pass (R1-D9(i) machinery, #43 closure
+    judge round): rewrite every ok record's normalized/rejection/
+    normalization_notes from its STORED raw_text under the CURRENT
+    policy — deterministic, no network, raw bytes/attempts/latency
+    untouched. Used when a committed evidence log predates a normalization
+    policy revision (here: zero-probability revision 2). Verifies the
+    prompt_hash first (the stored raw must belong to the fixture case).
+    Returns (records, changed)."""
+    fixture = json.loads(Path(fixture_path).read_text(encoding="utf-8"))
+    cases = {c["case_id"]: c for c in fixture["cases"]}
+    out_lines: list[str] = []
+    changed = 0
+    total = 0
+    for line_no, line in enumerate(open(records_path, encoding="utf-8"), 1):
+        if not line.strip():
+            continue
+        rec = json.loads(line)
+        total += 1
+        rid = rec.get("request_id", f"line {line_no}")
+        case = cases.get(rec.get("case_id"))
+        if case is None:
+            raise ValueError(f"{rid}: case_id not in fixture")
+        body = driver.render_request(case, rec["sub_index"])
+        if canonical_body_hash(body) != rec["prompt_hash"]:
+            raise ValueError(f"{rid}: prompt_hash mismatch (canonical "
+                             "serialization drifted)")
+        if rec["outcome"] == "ok":
+            try:
+                normalized, rejection, notes = normalize(
+                    effective_case(case, rec["sub_index"]), body,
+                    rec["raw_text"], driver)
+            except ValueError as e:
+                raise ValueError(
+                    f"{rid}: stored raw_text no longer parses: {e}") from e
+            if (canonical_json(normalized)
+                    != canonical_json(rec["normalized"])
+                    or canonical_json(rejection)
+                    != canonical_json(rec["rejection"])
+                    or notes != rec["normalization_notes"]):
+                changed += 1
+            rec["normalized"] = normalized
+            rec["rejection"] = rejection
+            rec["normalization_notes"] = notes
+            check_record_invariant(rec)
+        out_lines.append(json.dumps(rec, ensure_ascii=False, sort_keys=True,
+                                    separators=(",", ":")))
+    tmp = records_path.with_suffix(".jsonl.renorm")
+    tmp.write_text("".join(l + "\n" for l in out_lines), encoding="utf-8")
+    tmp.replace(records_path)
+    return total, changed
+
+
 # --- CLI ------------------------------------------------------------------------
 
 def load_fixture(path: Path) -> list[dict]:
@@ -834,9 +950,29 @@ def main() -> int:
                         help="bring-up only: run on a dirty tree")
     parser.add_argument("--replay", type=str, default=None,
                         help="offline-replay a records.jsonl (R1-D9(i))")
+    parser.add_argument("--renormalize", type=str, default=None,
+                        help="rewrite a records.jsonl's normalized/rejection "
+                             "fields offline from stored raw_text under the "
+                             "CURRENT policy, then recompile summary.json "
+                             "next to it (R1-D9(i) machinery; requires "
+                             "--fixture)")
     args = parser.parse_args()
 
     driver = make_driver(args.driver)
+    if args.renormalize:
+        if not args.fixture:
+            parser.error("--renormalize requires --fixture")
+        total, changed = renormalize(Path(args.renormalize),
+                                     Path(args.fixture), driver)
+        records_path = Path(args.renormalize)
+        summary = compile_summary(records_path, driver)
+        summary_path = records_path.parent / "summary.json"
+        summary_path.write_text(
+            json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True)
+            + "\n", encoding="utf-8")
+        print(f"renormalize OK: {total} records, {changed} rewritten; "
+              f"summary recompiled at {summary_path}")
+        return 0
     if args.replay:
         if not args.fixture:
             parser.error("--replay requires --fixture")

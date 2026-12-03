@@ -22,11 +22,20 @@ Issue #43 requires end-to-end: raw request → real inference →
 normalization into `build()`, with every output, API error, timeout and
 unparseable payload RECORDED — no case disappears silently.
 
-### 0.1 Engine availability probe (live, 2026-11-29)
+### 0.1 Engine availability probe (live, 2026-11-29; RESOLVED 2026-11-29/12-03)
+
+> **Status update (2026-12-03, #43 closure):** the TypeSafe Jev key was
+> acquired (see #43 "VERIFIED LIVE") and the full pipeline below has run
+> LIVE: the M2 step-1 schema probe (8/8 ok, commit 706ec12) confirmed and
+> CORRECTED the provisional mapping (the live `SystemOneRequest` envelope,
+> alias-only model addressing with the resolved revision echoed in the
+> response `model` field), and the official R1-tier sample run landed
+> (commit 0e45162, evidence `docs/reports/r1-jev-2026-11-29/`). The
+> provisionality flag below is historical.
 
 | Candidate | Status | Evidence |
 |---|---|---|
-| TypeSafe Jev (`api.typesafe.ai/v1/systemone`, pinned `jev-1.14.0`/`1.13.0`) | **AVAILABLE-ON-KEY: BLOCKED** | No API key found in any reachable environment: `/opt/data/.env` (local, no typesafe/jev keys), ATX `porwat@192.168.0.23 ~/.env` (GITHUB_TOKEN only), DGX `porwat@192.168.0.12` (no ~/.env), OptiPlex `patryk@100.77.153.68` (~/.bashrc mention only, no key file). Key acquisition is a USER ACTION. |
+| TypeSafe Jev (`api.typesafe.ai/v1/systemone`, pinned `jev-1.14.0`/`1.13.0`) | **AVAILABLE-ON-KEY: BLOCKED** (at probe time; key acquired and VERIFIED LIVE 2026-11-29) | No API key found in any reachable environment: `/opt/data/.env` (local, no typesafe/jev keys), ATX `porwat@192.168.0.23 ~/.env` (GITHUB_TOKEN only), DGX `porwat@192.168.0.12` (no ~/.env), OptiPlex `patryk@100.77.153.68` (~/.bashrc mention only, no key file). Key acquisition is a USER ACTION. |
 | `jevplayground.com` | SHAPE-PROBE ONLY | Verified live earlier (2026-11-29, recorded in #43): returns choice/boolean/score with `probabilities` + `confidence`, free, no key; but `/api/evaluate` is undocumented, model unpinned (`jev-latest`), no provenance contract → NOT an R1 backend. |
 | basal-serve (LAN example from the issue) | NOT RUNNING | `basal_health` refused on 127.0.0.1:8000; 192.168.0.23:8000 is Portainer (docker ps); no basal process on ATX/DGX/OptiPlex. |
 | DGX Spark `192.168.0.12:8000` (tensorfold, model id `GLM-5.3-Flash`) | LIVE, LIMITED | `GET /v1/models` 200; plain chat completion works with greedy sampling at temperature 0; **`logprobs: true` rejected — "logprobs are not supported by this model or backend"**; no `/v1/systemone` (404). |
@@ -56,7 +65,14 @@ not touch `schema.json` or the core capture loop (R1-D10).
 
 First OFFICIAL R1 backend: TypeSafe Jev via `POST api.typesafe.ai/v1/
 systemone`, pinned revision `jev-1.14.0` (fallback `jev-1.13.0`) —
-never `jev-latest`. Manifest must pin: model/revision, provider,
+never `jev-latest`. **Alias-resolution guarantee (live finding, M2 step
+1; #43 closure judge round):** the endpoint accepts ONLY aliases
+(`jev-latest` / `jev-preview`), so the request cannot carry the pinned
+revision; the pin is enforced by the per-response echo (every stored
+record keeps the resolved `model` from its raw body) plus a run-level
+refusal when one run mixes resolutions (`compile_summary` /
+`test_capture_mixed_resolved_revision_refused`). Manifest must pin:
+model/revision, provider,
 api_version, decoding (temperature 0; seed where supported),
 quantization (nullable — recorded only if the API exposes it;
 manifest field present in R1-D3). Per-QType request mapping (exact
@@ -189,10 +205,15 @@ with the structural limitation recorded. (Judge P1-7.)
   in `rejection`, not a silent rounding. Sum invariant: scaled
   probabilities must sum to 100 exactly; any other sum is a rejection
   with the observed sum in `rejection.detail`.
-- Zero-probability options are unrepresentable on the mirror scale:
-  policy is REJECT with code `zero_probability` (explicit, recorded —
-  no silent clamping; judge P1-5c), occurrence noted in
-  `normalization_notes`.
+- Zero-probability policy **REVISION 2 (2026-12-03, #43 closure judge
+  round)**: exact 0.0 levels are ACCEPTED on the integer mirror scale
+  (the mirror admits 0; the live API emits them, which revision 1's
+  `zero_probability` rejection treated as unrepresentable) and RECORDED
+  as `normalization_notes` — explicit data, never silent clamping
+  (judge P1-5c rationale kept). Revision 1 (REJECT with code
+  `zero_probability`) is retired; committed evidence predating the
+  revision is re-derived offline from stored `raw_text` via
+  `capture.py --renormalize` (deterministic; raw bytes untouched).
 - Engine without a usable distribution (e.g. the DGX endpoint: no
   logprobs) → `normalized = null` + `rejection` with code; that
   engine × QType is marked not eligible for confidence gating in the

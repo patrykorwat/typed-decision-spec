@@ -225,6 +225,9 @@ def test_capture_retry_429_then_ok(tmp_path=None):
     assert r["attempts"][0]["body_sha256"] == capture.sha256_hex(
         b'{"error":"rate limited"}')
     assert r["attempts"][1]["http_status"] == 200
+    assert r["attempts"][1]["error_class"] == "", \
+        "a successful 200 attempt must NOT be labelled HTTPError " \
+        "(closure judge round P2)"
     assert r["latency_ms"] == r["attempts"][1]["latency_ms"]
 
 
@@ -239,6 +242,21 @@ def test_capture_api_error_400_no_retry(tmp_path=None):
     assert len(r["attempts"]) == 1 and r["attempts"][0]["http_status"] == 400
     assert r["raw_text"] == '{"error":"bad request"}'
     assert r["raw_b64"] is None
+
+
+def test_capture_api_error_binary_body_keeps_raw_b64(tmp_path=None):
+    """A non-UTF-8 4xx/5xx body: outcome api_error, but the schema's
+    raw_b64 conditional covers EVERY non-UTF-8 body — exact bytes
+    round-trip (closure judge round P2)."""
+    tmp = _scratch(tmp_path)
+    raw = b"\xff\xfe\x00binary gateway error"
+    summary, records = _run([(400, raw)], _cases("choice"), tmp)
+    _assert_common(records)
+    r = records[0]
+    assert r["outcome"] == "api_error"
+    assert r["normalized"] is None and r["rejection"] is None
+    assert r["raw_b64"] is not None
+    assert base64.b64decode(r["raw_b64"]) == raw
 
 
 def test_capture_500_retries_exhausted(tmp_path=None):
@@ -310,10 +328,12 @@ def test_capture_truncated_json(tmp_path=None):
     assert r["raw_b64"] is None  # valid UTF-8, so no b64
 
 
-def test_capture_zero_probability_rejected(tmp_path=None):
-    """Committed R1-D4 policy: a zero probability is an explicit
-    `zero_probability` REJECTION (never silent clamping), noted in
-    normalization_notes; outcome stays ok."""
+def test_capture_zero_probability_accepted_with_note(tmp_path=None):
+    """Zero-probability policy REVISION 2 (closure judge round P1: the
+    issue's live correction struck the "no-zero grid" caveat): an exact
+    0.0 level is ACCEPTED on the integer mirror scale and RECORDED as a
+    normalization note — never a silent drop, never a revision-1
+    rejection."""
     tmp = _scratch(tmp_path)
     summary, records = _run([choice_body({"alpha": 0.5, "beta": 0.5,
                                           "gamma": 0.0})],
@@ -321,10 +341,38 @@ def test_capture_zero_probability_rejected(tmp_path=None):
     _assert_common(records)
     r = records[0]
     assert r["outcome"] == "ok"
-    assert r["normalized"] is None
-    assert r["rejection"]["code"] == "zero_probability", r["rejection"]
-    assert any("zero-probability" in n for n in r["normalization_notes"]), \
-        r["normalization_notes"]
+    assert r["rejection"] is None
+    n = r["normalized"]
+    assert n["probs"] == [50, 50, 0], n
+    assert n["conf"] == 50
+    assert any("zero probability" in note and "revision 2" in note
+               for note in r["normalization_notes"]), r["normalization_notes"]
+
+
+def test_capture_score_zero_levels_normalize(tmp_path=None):
+    """The live finding that drove policy revision 2: score responses
+    carry exact 0.0 levels; they now normalize (dist weight 0 on the
+    mirror scale, EV floor computed, engine-supplied confidence kept) —
+    score is eligible for the capture layer again (the eligibility
+    verdict belongs to the report, not to a rejection code)."""
+    tmp = _scratch(tmp_path)
+    summary, records = _run(
+        [score_body({"0": 0.4, "1": 0.3, "2": 0.2, "3": 0.1, "4": 0.0},
+                    confidence=0.55)],
+        _cases("score"), tmp)
+    _assert_common(records)
+    r = records[0]
+    assert r["outcome"] == "ok" and r["rejection"] is None
+    n = r["normalized"]
+    # dist over level values [0,25,50,75,100] with weights 40/30/20/10/0:
+    # exact EV numerator = 750 + 1000 + 750 = 2500 -> value = floor = 25
+    # (computed, never the engine's score field); confidence = supplied 55
+    assert n["exact_num"] == 2500 and n["value"] == 25, n
+    assert n["confidence"] == 55
+    assert n["confidenceLoopIdx"] == 0
+    assert any("zero probability" in note for note in
+               r["normalization_notes"])
+    assert summary["by_qtype"]["score"] == {"ok": 1}
 
 
 def test_capture_off_grid_rejected(tmp_path=None):
@@ -510,6 +558,87 @@ def test_capture_offline_replay_exact_and_discriminating(tmp_path=None):
                   for r in rows) + "\n", encoding="utf-8")
     failures = capture.replay(tampered, FIXTURE_PATH, capture.JevDriver())
     assert any("normalized mismatch" in f for f in failures), failures
+
+
+def _resolved_body(model: str) -> tuple[int, bytes]:
+    ans = {"type": "choice", "confidence": 0.45,
+           "probabilities": {"alpha": 0.59, "beta": 0.3, "gamma": 0.11}}
+    return (200, json.dumps({"model": model,
+                             "answers": {"q": ans}}).encode("utf-8"))
+
+
+def test_capture_single_resolved_revision_recorded(tmp_path=None):
+    """Alias-resolution evidence (R1-D1, closure judge round P1): the
+    resolved `model` of every ok record is extracted into the summary."""
+    tmp = _scratch(tmp_path)
+    summary, records = _run([_resolved_body("jev-1.14.0"),
+                             _resolved_body("jev-1.14.0")],
+                            _cases("choice"), tmp, repeats=2)
+    _assert_common(records)
+    assert summary["resolved_revisions"] == {"jev-1.14.0": 2}
+
+
+def test_capture_mixed_resolved_revision_refused(tmp_path=None):
+    """The tooth: one run that mixes resolved revisions (an alias moved
+    mid-run) fails LOUDLY at summary time — the pin cannot silently
+    straddle two revisions."""
+    tmp = _scratch(tmp_path)
+    try:
+        _run([_resolved_body("jev-1.14.0"),
+              _resolved_body("jev-1.13.0")],
+             _cases("choice"), tmp, repeats=2)
+    except ValueError as e:
+        assert "mixed resolved revisions" in str(e), e
+    else:
+        raise AssertionError("mixed resolved revisions must be refused")
+
+
+def test_capture_renormalize_rewrites_and_replay_passes(tmp_path=None):
+    """--renormalize (R1-D9(i) machinery): a record file written under
+    the RETIRED zero-probability policy (revision 1 rejection) is
+    rewritten offline from its stored raw_text under the current policy;
+    raw bytes/attempts/latency stay untouched; the offline replay is
+    exact afterwards; a second pass changes nothing (idempotent)."""
+    tmp = _scratch(tmp_path)
+    summary, records = _run([choice_body({"alpha": 0.5, "beta": 0.5,
+                                          "gamma": 0.0})],
+                            _cases("choice"), tmp)
+    r = records[0]
+    assert r["normalized"]["probs"] == [50, 50, 0]
+    # simulate the revision-1 evidence: rejection instead of normalized
+    old = dict(r)
+    old["normalized"] = None
+    old["rejection"] = {"code": "zero_probability",
+                        "reason": "zero-probability option on the mirror scale",
+                        "detail": "probs[2] = 0"}
+    old["normalization_notes"] = [
+        "rejection zero_probability: zero-probability option on the "
+        "mirror scale"]
+    old_path = tmp / "old_policy.jsonl"
+    old_path.write_text(
+        json.dumps(old, ensure_ascii=False, sort_keys=True,
+                   separators=(",", ":")) + "\n", encoding="utf-8")
+    total, changed = capture.renormalize(old_path, FIXTURE_PATH,
+                                         capture.JevDriver())
+    assert (total, changed) == (1, 1), (total, changed)
+    rows = [json.loads(l) for l in
+            old_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    rec = rows[0]
+    capture.check_record_invariant(rec)
+    assert rec["rejection"] is None
+    assert rec["normalized"]["probs"] == [50, 50, 0]
+    # raw evidence untouched
+    assert rec["raw_text"] == r["raw_text"]
+    assert rec["attempts"] == r["attempts"]
+    assert rec["latency_ms"] == r["latency_ms"]
+    assert rec["request_id"] == r["request_id"]
+    # offline replay is exact under the current policy
+    assert capture.replay(old_path, FIXTURE_PATH,
+                          capture.JevDriver()) == []
+    # idempotent: a second pass changes nothing
+    total, changed = capture.renormalize(old_path, FIXTURE_PATH,
+                                         capture.JevDriver())
+    assert (total, changed) == (1, 0), (total, changed)
 
 
 # --- runner -------------------------------------------------------------------

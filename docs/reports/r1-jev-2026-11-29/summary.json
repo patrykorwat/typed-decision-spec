@@ -23,7 +23,8 @@
     }
   },
   "records": 240,
-  "rejection_codes": {
-    "zero_probability": 30
+  "rejection_codes": {},
+  "resolved_revisions": {
+    "jev-1.14.0": 240
   }
 }

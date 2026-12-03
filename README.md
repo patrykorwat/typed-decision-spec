@@ -824,6 +824,31 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.41** (2026-12-03, #43 closure — R1 judge round applied): the Mistral
+  Vibe judge audit of the proposed #43 closure returned FIX-FIRST
+  (2×P1 / 3×P2 / 2×P3); all findings applied. P1-1: the zero-probability
+  policy is revised (R1-D4 revision 2) — exact 0.0 levels are ACCEPTED on
+  the integer mirror scale and recorded as normalization notes (the issue's
+  live correction had struck the "no-zero grid" caveat; revision 1's
+  `zero_probability` rejection is retired); the committed sample-run
+  `records.jsonl` is re-derived offline from stored `raw_text` via the new
+  `capture.py --renormalize` (deterministic, raw evidence untouched) — the
+  report now shows 240/240 ok with zero rejections, and the honest stability
+  numbers with explicit per-type denominators: decision-level 149/160 with
+  score at 9/20 (the EV-floor value flips in 7/10 score groups — the retired
+  policy's rejection==rejection counting had inflated the headline to
+  160/160 and masked this). P1-2: alias-resolution guarantee — the API
+  accepts only aliases, so the pin is the per-response echo plus a run-level
+  refusal on mixed resolutions (`resolved_revisions` in the summary,
+  `test_capture_mixed_resolved_revision_refused`). P2s: non-UTF-8 api_error
+  bodies now keep exact bytes in `raw_b64` (schema conditional covers every
+  non-UTF-8 body), successful 200 attempts no longer record
+  `error_class="HTTPError"`, stability prose carries explicit denominators.
+  P3s: the design note's stale key-blocked/provisional prose is refreshed
+  and the evidence-commit vs capture-sha provenance is stated in the
+  report. Dataset (a53b0ba9…), Lean, frozen vectors and the adapter
+  unchanged; suite 131/131 with Lean export exit 0.
+
 * **v2.40** (2026-12-03, #44 #54 — M3-e judge fixes, D-M3-6): the Mistral
   Vibe judge audit of the M3-e slice (diff 3385631..b1cf399) returned
   FIX-FIRST (1×P1 / 1×P2 / 5×P3); this commit closes the findings with no
