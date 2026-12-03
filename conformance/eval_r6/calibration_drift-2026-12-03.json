@@ -1,0 +1,150 @@
+{
+  "arms": {
+    "arm_A": {
+      "confidence_basis": "declared-distribution-derived",
+      "config_sha256": "e9ca2553786b8ddbe5fab1301a966ad5c541094f44f86b58f0ffa055bf3ca6b6",
+      "engine_calibration_version": "c156286b19a7efdcbe550e52d060a26712a3813ac1f79177412b14c393069964",
+      "engine_revision": "jev-1.14.0",
+      "gating_eligibility": "eligible (declared distributions; per-contract rows below)",
+      "label": "arm_A",
+      "run_dir": "run_r3-2026-12-03",
+      "run_manifest_sha256": "9789075f7628b1f7568a7e5a2250c43ddb0e4f673ee500ebf780d3ce62a0b69b"
+    },
+    "arm_B": {
+      "confidence_basis": "elicited-self-report",
+      "config_sha256": "0c738ece0a02ae24400bc63e20e46dbb0bff68800a0276aa08cba447ef064238",
+      "engine_calibration_version": "c156286b19a7efdcbe550e52d060a26712a3813ac1f79177412b14c393069964",
+      "engine_revision": "mistral-large-latest",
+      "gating_eligibility": "not-eligible (no native distributions, R1 rule)",
+      "label": "arm_B",
+      "run_dir": "run_r6-armB-2026-12-03",
+      "run_manifest_sha256": "85bafd5c7e1620c6680f67358ca1e7703f89f89999aa945506f5ec0a39115c71"
+    }
+  },
+  "artifact_version": "r6-calibration-drift-v1",
+  "dataset_sha256": "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe",
+  "design_note": "docs/r6-multi-model-design.md section 5 (D-R6-5)",
+  "flag_family_note": "F3/F4 are rule-based rows (no p-values); the F1+F2 statistical family with Holm-Bonferron adjustment lives in the comparison layer (D-R6-6, slice 4)",
+  "flags": [
+    {
+      "flag": "F3_certification_downgrade",
+      "information_bearing": false,
+      "kind": "structural",
+      "note": "structural (expected in two-engines shape)",
+      "surface": [
+        "tool"
+      ]
+    },
+    {
+      "flag": "F4_gating_eligibility_loss",
+      "information_bearing": false,
+      "kind": "structural",
+      "note": "structural (expected in two-engines shape)",
+      "surface": [
+        "act",
+        "noul",
+        "tool"
+      ]
+    }
+  ],
+  "information_bearing_flag_count": 0,
+  "recorded_at": "2026-12-03",
+  "rows": [
+    {
+      "arm_A": {
+        "certified": false,
+        "n_decided_calib": 60,
+        "rule_id": "empirical-plug-in",
+        "tau": 0
+      },
+      "arm_B": {
+        "certified": true,
+        "n_decided_calib": 60,
+        "rule_id": "fixed-sequence-smallest-certified",
+        "tau": 0
+      },
+      "certification_downgrade": false,
+      "contract": "act",
+      "eligibility": {
+        "arm_A": "eligible (tau=0)",
+        "arm_B": "not-eligible (no native distributions, R1 rule)"
+      },
+      "rule_changed": true,
+      "tau_move": {
+        "delta": 0,
+        "from": 0,
+        "to": 0
+      }
+    },
+    {
+      "arm_A": {
+        "certified": false,
+        "n_decided_calib": 80,
+        "rule_id": "empirical-plug-in",
+        "tau": 0
+      },
+      "arm_B": {
+        "certified": true,
+        "n_decided_calib": 80,
+        "rule_id": "fixed-sequence-smallest-certified",
+        "tau": 0
+      },
+      "certification_downgrade": false,
+      "contract": "noul",
+      "eligibility": {
+        "arm_A": "eligible (tau=0)",
+        "arm_B": "not-eligible (no native distributions, R1 rule)"
+      },
+      "rule_changed": true,
+      "tau_move": {
+        "delta": 0,
+        "from": 0,
+        "to": 0
+      }
+    },
+    {
+      "arm_A": {
+        "status": "not_selectable"
+      },
+      "arm_B": {
+        "status": "not_selectable"
+      },
+      "certification_downgrade": false,
+      "contract": "score",
+      "eligibility": {
+        "arm_A": "not eligible (not_selectable)",
+        "arm_B": "not-eligible (no native distributions, R1 rule)"
+      },
+      "rule_changed": false,
+      "tau_move": null
+    },
+    {
+      "arm_A": {
+        "certified": true,
+        "n_decided_calib": 60,
+        "rule_id": "fixed-sequence-smallest-certified",
+        "tau": 0
+      },
+      "arm_B": {
+        "certified": true,
+        "n_decided_calib": 60,
+        "rule_id": "fixed-sequence-smallest-certified",
+        "tau": 0
+      },
+      "certification_downgrade": false,
+      "contract": "tool",
+      "eligibility": {
+        "arm_A": "eligible (tau=0)",
+        "arm_B": "not-eligible (no native distributions, R1 rule)"
+      },
+      "rule_changed": false,
+      "tau_move": {
+        "delta": 0,
+        "from": 0,
+        "to": 0
+      }
+    }
+  ],
+  "shape": "two-engines",
+  "shape_basis": "the arms' confidence bases differ: declared-distribution-derived vs elicited-self-report"
+}

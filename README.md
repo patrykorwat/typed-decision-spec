@@ -847,6 +847,38 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.60** (2026-12-03, #57 R6 slice 3a — per-arm calibration + drift
+  table): the D-R6-5 calibration-per-arm layer. arm-B's config artifact
+  is emitted by the UNCHANGED R4 canonical path
+  (`select_thresholds.py --run-dir … --dataset-dir …` over the committed
+  arm-B run's calibration split, same pre-registered pins) and committed
+  at `conformance/eval_r6/calibration_config_armB-2026-12-03.json` —
+  canonical R4 shape, loader-validated (schema + semantic mirror).
+  Result: act/noul/tool certified at τ=0 (k=0 on 60/80/60 decided
+  calibration units — the elicited confidence pins at 100, so every
+  candidate on the grid sees the full decided set), score
+  `not_selectable` (no score units), mirroring arm-A's τ=0 operating
+  points with different rules (act/noul: empirical-plug-in → certified).
+  NEW `conformance/eval_r6/per_arm_calibration.py` — the arm descriptor
+  (explicit pre-registered `confidence_basis`: `declared-distribution-
+  derived` vs `elicited-self-report`, cross-checked against the run
+  manifest's authorship disclosure in BOTH directions), the
+  gating-eligibility column (R1 rule: an elicited arm NEVER renders
+  eligible, even on a certified entry — tooth 6 invariant guard), and
+  the calibration drift table committed at
+  `conformance/eval_r6/calibration_drift-2026-12-03.json` (per-contract
+  τ/rule/certified/n_τ rows with exact deltas, cross-arm dataset
+  cross-check). F3/F4 in the committed two-engines shape render as
+  `structural (expected in two-engines shape)` rows with named surfaces
+  (F3: the arm-A certified contracts = [tool]; F4: every contract arm-A
+  gates = [act, noul, tool]) — visible, counted, NOT information-bearing
+  (`information_bearing_flag_count: 0`); tooth 9 asserted in BOTH
+  directions (a no-delta same-basis fixture yields ZERO flags of any
+  kind). `--check` byte-identical regeneration; refusal battery
+  (cross-dataset drift, mutated/missing committed artifact, basis/
+  disclosure mismatch). Suite 199/199 with the full Lean export exit 0
+  (193→199); zero changes to Lean modules, frozen vectors, adapter
+  contracts, dataset, or the eval_r3/eval_r4/eval_r5 modules.
 * **v2.59** (2026-12-03, #57 R6 slice 2 — arm-B run + manifest disclosure
   plumbing): the FIRST arm-B run executed and committed. Plumbing (slice
   2a): `run_eval.py` grew ONE additive input, `--labeling-json FILE` —
@@ -2671,6 +2703,15 @@ longer holds fails the build loudly instead of silently drifting.
     emitted the JSON line; rejection, never repair; verbatim usage
     blocks with `prompt_tokens`/`completion_tokens`; committed records +
     run manifest with the authorship disclosure + capture summary)
+  * `calibration_config_armB-2026-12-03.json` — arm-B's calibration
+    config (slice 3, D-R6-5): emitted by the unchanged R4 canonical path
+    over the arm-B calibration split, canonical R4 shape
+    (act/noul/tool certified τ=0, score not_selectable)
+  * `calibration_drift-2026-12-03.json` — the D-R6-5 calibration drift
+    table (slice 3): per-contract τ/rule/eligibility rows over both
+    arms' configs, F3/F4 rendered `structural (expected in two-engines
+    shape)` with named surfaces and NOT counted as information-bearing;
+    byte-identical regeneration (`--check`) + tooth 6/9 in-suite
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable
