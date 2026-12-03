@@ -824,6 +824,27 @@ question, not a contract property.
 
 ## Version history
 
+* **v2.43** (2026-12-03, #55 — R3 runner slice): `conformance/eval_r3/run_eval.py`
+  — the gold-blind R3 production line per `docs/r3-eval-runner-design.md`
+  (D-R3-1/2/10/11/12): manifest-driven iteration over the frozen dataset
+  (per-case file-sha256 re-assertion; non-frozen or drifted corpus refuses),
+  normative D-R3-2 renderer (authored prose verbatim as `instructions`,
+  option vocabulary structural; act weighted cost dists verbatim),
+  idempotent resume per `(case_id, sub_index, repeat_index)`, `usage` block
+  stored VERBATIM as an additive record field (D-R3-12), run-level
+  `run_manifest.json` (R1 pin discipline reused; dev split not executed by
+  default). Additive capture-layer edits: the JevDriver act branch prefers
+  `action_dists` (full weighted distributions; `action_costs` point-cost
+  fallback unchanged for R1 fixtures) and gained `response_usage` (R1-D10
+  driver edit); `capture/schema.json` gains the optional `usage` property
+  (R1 records remain valid). 7 teeth in `conformance/eval_r3/test_eval_r3.py`
+  (renderer mapping + determinism, gold-blindness under mutated golds,
+  idempotent resume, usage recorded + schema-valid in both shapes, act
+  weighted-dists flow with a discriminating point-cost tooth on the real
+  frozen act-r011, dataset-integrity refusal, split selection). Suite
+  133→140 with full Lean export; zero Lean/frozen/adapter-contract changes.
+  Next slices: metrics.py (per-QType metrics, teeth 1/2/7/8/9), build_report
+  (byte-identical regeneration, tooth 6), first live run over calib+test.
 * **v2.42** (2026-12-03, #45 — R3 design note, judge-audited):
   `docs/r3-eval-runner-design.md` — the R3 real-model evaluation design
   (#45): gold-blind runner over the frozen dataset (records-first, golds

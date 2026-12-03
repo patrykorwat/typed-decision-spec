@@ -84,6 +84,7 @@ import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
+from typing import Any, cast
 from urllib import request as urlrequest
 from urllib.error import HTTPError, URLError
 
@@ -264,6 +265,12 @@ class BackendDriver:
         (driver does not expose a resolved revision)."""
         return None
 
+    def response_usage(self, raw_text: str) -> dict | None:
+        """The response's `usage` block VERBATIM (parsed, never summed or
+        interpreted — D-R3-12 cost accounting basis), or None when the
+        driver/response does not carry one. Default None."""
+        return None
+
 
 def _single_answer(body) -> dict:
     """The per-question answer object: the API wraps answers under
@@ -349,6 +356,29 @@ class JevDriver(BackendDriver):
         m = body.get("model")
         return str(m) if m is not None else None
 
+    def response_usage(self, raw_text: str) -> dict | None:
+        """The Jev `usage` block (live-verified M2 probe: present on
+        responses; input-only billing), parsed EXACTLY from the raw text
+        (Decimal-safe: integral floats stay exact), stored verbatim by the
+        caller — D-R3-12. None when the body carries no usage block."""
+        body = json.loads(raw_text, parse_float=Decimal)
+        if not isinstance(body, dict):
+            return None
+        usage = body.get("usage")
+        if usage is None:
+            return None
+
+        def _plain(v) -> Any:
+            if isinstance(v, Decimal):
+                return int(v) if v == v.to_integral_value() else str(v)
+            if isinstance(v, dict):
+                return {k: _plain(x) for k, x in v.items()}
+            if isinstance(v, list):
+                return [_plain(x) for x in v]
+            return v
+
+        return cast(dict, _plain(usage))
+
     def parse_to_engine_output(self, case: dict, request_body: dict,
                                raw_text: str) -> dict:
         body = json.loads(raw_text, parse_float=Decimal)
@@ -424,14 +454,38 @@ class JevDriver(BackendDriver):
             # the exact costs (exactCostNum, first-declared tie-break);
             # the cost distributions are PROBLEM DATA from the case
             # (real costs for regret, R2 scope), never engine output.
-            # Point costs => one-entry distributions [[cost, 100]] each.
-            costs = q["action_costs"]
+            # Preferred form: `action_dists` — the case's FULL per-action
+            # cost distributions verbatim (name -> [[cost, weight], ...],
+            # weights summing to 100; R2 act cases are weighted, and a
+            # point-cost collapse would corrupt exactCostNum and could
+            # flip the selection). Fallback: `action_costs` point costs
+            # => one-entry distributions [[cost, 100]] each (R1 fixture
+            # shape, behavior unchanged).
+            dists = q.get("action_dists")
             cost_dists = []
             for opt in declared:
-                if opt not in costs:
-                    raise NormalizationError(
-                        R_NO_COST, "case declares no cost for action", opt)
-                cost_dists.append([[costs[opt], 100]])
+                if dists is not None:
+                    if opt not in dists:
+                        raise NormalizationError(
+                            R_NO_COST, "case declares no cost dist for action",
+                            opt)
+                    entry = dists[opt]
+                    if (not isinstance(entry, list) or not entry
+                            or not all(isinstance(e, (list, tuple))
+                                       and len(e) == 2 for e in entry)
+                            or sum(int(e[1]) for e in entry) != 100):
+                        raise NormalizationError(
+                            R_NO_COST,
+                            "action dist must be a non-empty [[cost, "
+                            "weight], ...] list with weights summing to 100",
+                            f"{opt}: {entry!r}")
+                    cost_dists.append([list(e) for e in entry])
+                else:
+                    costs = q.get("action_costs")
+                    if costs is None or opt not in costs:
+                        raise NormalizationError(
+                            R_NO_COST, "case declares no cost for action", opt)
+                    cost_dists.append([[costs[opt], 100]])
             notes.append("selection computed by the adapter from exact "
                          "costs (exactCostNum, first-declared tie-break); "
                          "engine action probabilities inform only the "
