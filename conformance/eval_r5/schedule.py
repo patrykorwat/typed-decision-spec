@@ -158,8 +158,10 @@ def load_units(run_dir: Path = RUN_DIR,
         if u["split"] not in ("calibration", "test"):
             raise ValueError(
                 f"{u['unit_id']}: unexpected split {u['split']!r} "
-                f"(the run executes calib+test only)")
-    del dataset_manifest_path  # the dataset hash is pinned via the config
+                "(the run executes calib+test only)")
+    # dataset_manifest_path intentionally unused here: the dataset hash
+    # is pinned via the frozen R4 config (D-R4-10) and re-asserted in
+    # the report provenance.
     return units
 
 

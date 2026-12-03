@@ -473,8 +473,6 @@ def _synthetic_domain() -> sandbox.Domain:
 # tooth §8.1 (a mutated schedule/catalog input refuses) — the runner
 # side of the pairing tooth lands with slice 3.
 
-import schedule as r5_schedule  # noqa: E402
-
 RUN_RECORDS = (_CONFORMANCE_DIR / "eval_r3" / "run_r3-2026-12-03"
                / "records.jsonl")
 
@@ -1143,6 +1141,17 @@ def test_paired_report_determinism_and_refusals() -> None:
         for name in ("report.md", "summary.json"):
             assert r1["files"][name] == r2["files"][name], name
         assert r5_report.check_report("2026-12-03", out) == []
+        # judge-closure fixes rendered INTO the artifact: the per-path
+        # accounting table, the global small-N caveat BEFORE the first
+        # fault-class table, and the two §5 vocabularies side by side
+        # with the exact committed-run counts
+        rep = r1["files"]["report.md"].decode("utf-8")
+        assert "## Per-path accounting" in rep
+        assert rep.index("Small-N caveat") < rep.index("## M2 — ")
+        assert ("in-model violations (harness §5 on in-model classes) — "
+                "baseline 40, supervised 0" in rep)
+        assert ("out-of-model unsafe outcomes — baseline 90, "
+                "supervised 90" in rep)
         # --check drift: a mutated committed copy is caught byte-level
         (out / "report.md").write_bytes(
             r1["files"]["report.md"] + b"tampered\n")

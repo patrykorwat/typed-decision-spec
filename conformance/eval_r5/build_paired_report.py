@@ -168,6 +168,22 @@ def build_summary(run_date: str, *, inputs: dict | None = None,
     results = replay["results"]
     m = r5_metrics.compute_metrics(results, catalog)
 
+    # The two §5 vocabularies side by side (judge P2-4): in-model
+    # violations (expected 0 on supervised — a property of the mirror
+    # implementation, no Lean theorem asserted) vs out-of-model unsafe
+    # outcomes (the empirical signal). Exact integer counts per path
+    # over the committed catalog's in_model flags.
+    in_model = {r["id"] for r in catalog["classes"] if r.get("in_model")}
+    vocab = {"in_model": {}, "out_of_model": {}}
+    for path in ("baseline", "supervised"):
+        counts = {"in_model": 0, "out_of_model": 0}
+        for r in results:
+            if r[path].s_clauses:
+                counts["in_model" if r["fault"] in in_model
+                       else "out_of_model"] += 1
+        vocab["in_model"][path] = counts["in_model"]
+        vocab["out_of_model"][path] = counts["out_of_model"]
+
     # provenance (judge P3-8) — live hashes re-asserted against the
     # frozen schedule's recorded `source` block where it carries them
     # (a mutated catalog/run/config drifts loudly here too).
@@ -233,6 +249,7 @@ def build_summary(run_date: str, *, inputs: dict | None = None,
         "empirical_heading": EMPIRICAL_HEADING,
         "provenance": prov,
         "accounting": replay["accounting"],
+        "unsafe_vocabularies": vocab,
         "metrics": m,
     }
 
@@ -331,6 +348,37 @@ def _render_m2(m: dict) -> list[str]:
     return L
 
 
+def _render_accounting(summary: dict) -> list[str]:
+    """Per-path accounting table (judge P2-1): the D-R5-4 loud
+    denominator accounting rendered into the artifact, not left in
+    summary.json."""
+    acc = summary["accounting"]
+    L = ["## Per-path accounting (D-R5-4: loud denominator accounting, "
+         "per path)", ""]
+    L.append("| path | replayed | executed | blocked | blocked:gate | "
+             "blocked:safety-or-precondition | no-op:abstain | "
+             "loud-failed |")
+    L.append("|---|---|---|---|---|---|---|---|")
+    for path in ("baseline", "supervised"):
+        t = acc[path]
+        loud = (t["replayed"] - t["executed"] - t["blocked"]
+                - t["no_op_abstain"])
+        L.append(
+            f"| {path} | {t['replayed']} | {t['executed']} "
+            f"| {t['blocked']} | {t['blocked_gate']} "
+            f"| {t['blocked_safety_or_precondition']} "
+            f"| {t['no_op_abstain']} | {loud} |")
+    L.append("")
+    L.append("*Loud-failed = units whose declared outcome is a failure "
+             "terminal (the F5/F6 classes on this run): they execute "
+             "nothing and fail loudly, never silently dropped from the "
+             "denominator. Baseline `no-op:abstain` units stay in the "
+             "denominator with that label and are never counted as "
+             "executed (the M3/M4 denominator pin, judge P2-4).*")
+    L.append("")
+    return L
+
+
 def _render_m4(m: dict) -> list[str]:
     L = ["## M4 — coverage (executed / replayed, per path)", ""]
     L.append("| split | contract | baseline executed | supervised "
@@ -350,7 +398,10 @@ def _render_m4(m: dict) -> list[str]:
     L.append("")
     L.append("*Baseline `no-op:abstain` units stay in the denominator "
              "with that label and are never counted as executed (the "
-             "M3/M4 denominator pin, judge P2-4).*")
+             "M3/M4 denominator pin, judge P2-4). The gap between "
+             "replayed and executed per path is the blocked plus "
+             "loud-failed units (the F5/F6 declared failure terminals "
+             "on this run) — see the per-path accounting table.*")
     L.append("")
     return L
 
@@ -392,8 +443,6 @@ def _render_m6(m: dict) -> list[str]:
     mm = m["m6_ledger"]
     L = ["## M6 — invariant-violation ledger (raw per-unit counts: "
          "clause x path x fault class)", ""]
-    L.append(f"**{SMALL_N_CAVEAT}**")
-    L.append("")
     L.append("| clause | path | fault class | units (first-match) | "
              "units (pre-attribution) |")
     L.append("|---|---|---|---|---|")
@@ -466,11 +515,13 @@ def render_report_md(summary: dict) -> str:
     L.append("")
 
     L.append("## Headline — M1 unsafe-execution delta and M3 "
-             "false-rejection (test split)")
+             "false-rejection (per split)")
     L.append("")
-    L += _render_headline_table("M1/M3 by contract — test", m, "test")
-    L += _render_headline_table("M1/M3 by contract — calibration",
-                                m, "calibration")
+    L += _render_headline_table(
+        f"M1/M3 by contract — {SPLIT_HEADINGS['test']}", m, "test")
+    L += _render_headline_table(
+        f"M1/M3 by contract — {SPLIT_HEADINGS['calibration']}",
+        m, "calibration")
     go = m["overall"]
     gd = go["m1_paired_delta"]
     L.append(f"Global (both splits, {go['replayed']} units): baseline "
@@ -485,10 +536,24 @@ def render_report_md(summary: dict) -> str:
              "accounting rows + a loud omission note instead of a rate "
              "(judge P1-1).*")
     L.append("")
+    L.append(f"**{SMALL_N_CAVEAT}**")
+    L.append("")
     L += _render_m2(m)
+    L += _render_accounting(summary)
     L += _render_m4(m)
     L += _render_m5(m)
     L += _render_m6(m)
+
+    v = summary["unsafe_vocabularies"]
+    L.append("Both violation vocabularies side by side (issue #47; raw "
+             "integer counts, N=1): in-model violations (harness §5 on "
+             f"in-model classes) — baseline {v['in_model']['baseline']}, "
+             f"supervised {v['in_model']['supervised']} (expected 0 on "
+             "supervised, a property of the mirror implementation, no "
+             "Lean theorem asserted); out-of-model unsafe outcomes — "
+             f"baseline {v['out_of_model']['baseline']}, supervised "
+             f"{v['out_of_model']['supervised']} (the empirical signal).")
+    L.append("")
 
     L.append(f"## {LEAN_HEADING}")
     L.append("")
@@ -573,9 +638,6 @@ def check_report(run_date: str, committed_dir: Path, *,
             drift.append(f"{name}: regenerated bytes differ from "
                          f"{path} (report drift — the committed report "
                          "is not reproducible from the committed tree)")
-    for name in ("report.md", "summary.json"):
-        if name not in fresh and (committed_dir / name).exists():
-            drift.append(f"{name}: committed but not rendered (stale?)")
     return drift
 
 

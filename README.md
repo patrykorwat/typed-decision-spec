@@ -847,6 +847,24 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.57** (2026-12-03, #56 R5 closure — judge fixes): independent judge
+  review (Mistral Vibe) verdict **APPROVE** with 4×P2 / 3×P3, all applied:
+  the paired report now renders the per-path accounting table (D-R5-4)
+  into the artifact and the M4 note names the F5/F6 loud-failure
+  classes as the committed run's coverage gap (P2-1); the global
+  small-N caveat is emitted once BEFORE the first fault-class table
+  instead of inside M6 (P2-2); the calibration headline table carries
+  the "tuning inputs, not evidence (D-R3-10)" label via the previously
+  dead SPLIT_HEADINGS constant (P2-3); the two §5 violation
+  vocabularies are stated side by side with exact counts — in-model
+  baseline 40 / supervised 0, out-of-model baseline 90 / supervised 90
+  (P2-4); cosmetic dead code removed (unreachable stale-render check,
+  duplicate import, dead `del`) and the headline section retitled
+  "per split" (P3-2/P3-3). The committed example report regenerated
+  byte-identically (CHECK OK) and re-pinned in-suite; discriminating
+  assertions added to the report tooth (exact vocabulary counts,
+  caveat placement, accounting section). No Lean/frozen/
+  adapter-contract/dataset changes; suite 181/181 with the Lean export.
 * **v2.56** (2026-12-03, #56 R5 slice 4): the paired metrics and the
   deterministic report land — `conformance/eval_r5/paired_metrics.py`
   computes

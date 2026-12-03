@@ -392,11 +392,11 @@
     "fault_schedule_sha256": "26649e25bbda05e8db383271ddd437126d3ce42da20b7ace9e4efbd1783211b6",
     "frozen_vectors_sha256": "c156286b19a7efdcbe550e52d060a26712a3813ac1f79177412b14c393069964",
     "harness_module_sha256": {
-      "build_paired_report.py": "b8b70f01bca2224f9ee05c270806b0874f980a1498fbbfb7e63b7d75e168913d",
+      "build_paired_report.py": "ee88bbfff5946e6286c64f1f8def7a3e719afea02827360211b4ed73e4b0837e",
       "paired_metrics.py": "662fe318036bd3943675ce9e3e3eb269c4e7404213e5521cf8494353481820f4",
       "runner.py": "5d07cda46cb89ec8915f81ad8cefa0bbc34a5d8e26eefeec5af000e286763bc7",
       "sandbox.py": "471ce24f9cb35dd43c81db88ac1d04f37a1ba0fb39c2a660ed67667b2bbae946",
-      "schedule.py": "4bb3bece366f0223bd28d7e20cc672f6d69d440332056d0f7ce5e40fb3360bb7",
+      "schedule.py": "775995e2b77a8a2fb4d311bf8c1f4db942ff475b2c0359adbcfc7b268ec0674d",
       "supervised.py": "8a089e28a8e6298ee632fd9da8c4f286e7ceb9f55bb346c5042a2015468a5900"
     },
     "lean_module_sha256": {
@@ -422,5 +422,15 @@
   },
   "report_version": "r5-report-v1",
   "run_date": "2026-12-03",
-  "small_n_caveat": "Small-N caveat (global, stated once): fault-class cells below are RAW integer counts over 9 classes on 320 units (most class cells hold 10-40 units) — no significance is claimed at N=1 (D-R3-11 legacy); no statistical inference beyond exact integer paired counts."
+  "small_n_caveat": "Small-N caveat (global, stated once): fault-class cells below are RAW integer counts over 9 classes on 320 units (most class cells hold 10-40 units) — no significance is claimed at N=1 (D-R3-11 legacy); no statistical inference beyond exact integer paired counts.",
+  "unsafe_vocabularies": {
+    "in_model": {
+      "baseline": 40,
+      "supervised": 0
+    },
+    "out_of_model": {
+      "baseline": 90,
+      "supervised": 90
+    }
+  }
 }
