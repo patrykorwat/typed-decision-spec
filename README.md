@@ -847,6 +847,21 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.52** (2026-12-03, #47 R5 design note): `docs/r5-paired-supervisor-design.md`
+  v2 — the paired supervisor evaluation design (baseline = unguarded execution of
+  the same stored outputs vs supervised = gate + A5-shape check + A6-shape
+  execution) on the committed R3 run's action-bearing units (act+tool, 320 of 600;
+  noul/score excluded by rule with denominator accounting). Pre-registered:
+  harness-native case-parameterized sandbox, filter-only path difference
+  (D-R5-7), committed fault catalog F0–F8 with five OUT-of-model classes and a
+  frozen per-unit schedule with freeze-time witness pre-verification (D-R5-8),
+  plain-language safety predicate S1–S6 evaluated at execution time against
+  post-fault state (D-R5-1), paired integer metrics M1–M6 with the trade-off as
+  headline, two-vocabulary report discipline (D-R5-3), floor only on contract ×
+  split aggregates (fault-class cells print raw counts under the global small-N
+  caveat). Zero Lean/frozen/adapter/dataset changes (#51 D-R5-10). Judge audit
+  Mistral Vibe FIX-FIRST (2×P1/4×P2/4×P3) — all applied before any
+  implementation issue.
 * **v2.51** (2026-12-03, #46 closure — judge fixes): Mistral Vibe
   closure audit FIX-FIRST (1×P1 / 2×P2 / 2×P3), all applied. **P1**:
   `certify._bisect_root` carried the upper branch's update rule into
@@ -2410,6 +2425,13 @@ longer holds fails the build loudly instead of silently drifting.
   Amendment 5 adjudication + drop contingency, freeze mechanics with
   the hash-input enumeration assertion, preregistration fill; judge
   audit FIX-FIRST (4×P1/5×P2/3×P3) — all applied before the
+  implementation issue
+* `docs/r5-paired-supervisor-design.md` — the R5 paired supervisor evaluation
+  design note (#47, v2.52): paired replay of stored outputs through baseline vs
+  supervised paths on a shared sandbox; fault catalog F0–F8 with out-of-model
+  classes, frozen schedule with freeze-time witness checks; plain-language safety
+  predicate S1–S6; paired metrics M1–M6; two-vocabulary report discipline;
+  judge audit FIX-FIRST (2×P1/4×P2/4×P3) — all applied before the
   implementation issue
 * `docs/r3-eval-runner-design.md` — the R3 real-model evaluation design
   note (#45, v2.42): gold-blind runner + per-QType metrics + two-reports
