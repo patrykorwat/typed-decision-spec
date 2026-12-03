@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""R4 calibration teeth, slice 1 (issue #46; design docs/r4-calibration-design.md).
+"""R4 calibration teeth, slices 1-2 (issue #46; design docs/r4-calibration-design.md).
 
-Covers teeth 1-3 of the 7-tooth plan:
+Covers teeth 1-3 and 4/7 of the 7-tooth plan:
 
 - **Tooth 1 — selection hygiene (D-R4-2).** Mutating every TEST-split
   record's confidence leaves the selected tau unchanged, while mutating
@@ -34,6 +34,22 @@ Covers teeth 1-3 of the 7-tooth plan:
   is ineligible for the fallback (no 0/0). Plus a noul-path check that
   the sweep sees the REAL adapter gate (the declared-distribution
   contracts go through `adapter.decide`, not a re-implementation).
+- **Tooth 4 — config -> adapter round-trip (D-R4-10).** The emitted
+  config, serialized to JSON bytes and loaded back through the loader
+  (`load_config`), instantiates the adapter Calib objects via
+  `calib_for`, and the REAL adapter gates at the loaded (tau, loopIdx)
+  decide/abstain exactly as a direct adapter call with the same values:
+  conf == tau decides, a tau above the conf abstains at the same conf,
+  and a wrong-loop response abstains regardless of conf.
+- **Tooth 7 — schema + not-selectable score (D-R4-10/D-R4-7).** The
+  committed artifact validates against the draft 2020-12 schema, equals
+  a fresh rebuild from the committed run (artifact pin), and the score
+  entry carries `not_selectable` with no tau anywhere in its subtree.
+  A refusal battery covers both validation layers: schema-level
+  (bool/float tau, out-of-grid tau, missing/extra fields) and
+  mirror-level (k > n, mutated exact tail, rule/certified/carried
+  inconsistency, off-pin r*, un-hashed provenance, a tau smuggled into
+  a not_selectable subtree).
 
 Integrated into the conformance runner (conformance/conformance.py).
 Run standalone:  python3 conformance/eval_r4/test_eval_r4.py
@@ -42,7 +58,10 @@ Run standalone:  python3 conformance/eval_r4/test_eval_r4.py
 from __future__ import annotations
 
 import copy
+import dataclasses
+import json
 import sys
+import tempfile
 from fractions import Fraction
 from pathlib import Path
 
@@ -52,10 +71,19 @@ for _p in (str(_HERE), str(_CONFORMANCE_DIR), str(_CONFORMANCE_DIR / "eval_r3"))
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import adapter  # noqa: E402
 import certify  # noqa: E402
+import gen_schema  # noqa: E402
+import metrics  # noqa: E402
 import select_thresholds as st  # noqa: E402
 
 TOOLS = ["alpha", "beta", "gamma"]
+
+# The committed D-R4-10 artifact + its schema + the source run (slice 2).
+CONFIG_PATH = _HERE / "calibration_config.json"
+SCHEMA_PATH = _HERE / "config_schema.json"
+_RUN_DIR = _CONFORMANCE_DIR / "eval_r3" / "run_r3-2026-12-03"
+_DATASET_DIR = _CONFORMANCE_DIR / "dataset"
 
 
 # --- fixtures ---------------------------------------------------------------------
@@ -447,6 +475,224 @@ def test_r4_tooth3_noul_units_go_through_the_real_gate():
     assert entry["tau"] == st.CARRIED_PINNED_TAU
     assert entry["n_decided_calib"] == 3
     assert entry["k_errors_calib"] == 1
+
+
+# --- tooth 4: config -> adapter round-trip (D-R4-10) --------------------------------
+
+def test_r4_tooth4_config_adapter_roundtrip():
+    # A fixture config whose tool entry lands MID-GRID (tau=31): 40
+    # correct units at conf 100 + 40 errors at conf 30 make the
+    # plug-in fallback select tau=31 (same construction as tooth 1
+    # direction 1 — assert the discriminating setup first).
+    records, cases = _tool_fixture([(40, True, 100), (40, False, 30)])
+    cfg = st.build_config(_source(),
+                          st.calibration_records(records, cases), cases)
+    entry = cfg["contracts"]["tool"]
+    assert entry["tau"] == 31, (
+        f"fixture setup: expected the fallback at tau=31, got "
+        f"{entry['tau']}")
+
+    # Full round trip: canonical JSON bytes -> loader (schema + mirror).
+    with tempfile.TemporaryDirectory(prefix="tds-r4-config-") as td:
+        path = Path(td) / "config.json"
+        path.write_bytes(st.config_json_bytes(cfg))
+        loaded = st.load_config(path)
+    assert loaded == cfg, "the config did not survive its own JSON bytes"
+
+    # calib_for instantiates the adapter calibration for the loaded
+    # entry; a direct adapter call with the same (tau, loopIdx) must
+    # agree with the loaded-calib gate on every fixture response.
+    calib = st.calib_for("tool", entry)
+    assert calib == {"tau": 31, "loopIdx": 0}
+    direct = {"tau": entry["tau"], "loopIdx": entry["loopIdx"]}
+
+    def _tool_resp(conf, loop):
+        return adapter.ToolResponse(
+            tools=("alpha", "beta", "gamma"), selected="alpha",
+            confidence=conf, confidenceLoopIdx=loop)
+
+    r_eq = _tool_resp(31, 0)        # conf == tau -> DECIDES
+    r_lo = _tool_resp(30, 0)        # conf < tau -> abstains
+    r_wrong_loop = _tool_resp(100, 1)  # wrong loop -> abstains regardless
+    assert adapter.decide_tool(calib, r_eq) == "alpha", (
+        "conf == tau must decide at the loaded calibration")
+    assert adapter.decide_tool(calib, r_lo) is None
+    assert adapter.decide_tool(calib, r_wrong_loop) is None, (
+        "a wrong-loop response must abstain regardless of conf")
+    # tau+1 abstains at the SAME conf — the loaded tau is load-bearing,
+    # the gate is not a pass-through.
+    assert adapter.decide_tool(dict(calib, tau=32), r_eq) is None
+    for resp in (r_eq, r_lo, r_wrong_loop):
+        assert adapter.decide_tool(calib, resp) == \
+            adapter.decide_tool(direct, resp), (
+            "the loaded-calib gate and the direct adapter call diverged")
+
+    # The committed artifact: real records through the same path. tau=0
+    # decides every loop-0 unit; the wrong-loop copy abstains.
+    committed = st.load_config(CONFIG_PATH)
+    records_run = metrics.load_records(_RUN_DIR)
+    act_rec = next(r for r in records_run if r["qtype"] == "act")
+    act_resp = metrics._resp_obj("act", act_rec["normalized"])
+    acalib = st.calib_for("act", committed["contracts"]["act"])
+    assert acalib == {"tau": 0, "loopIdx": 0}
+    assert adapter.decide_act(acalib, act_resp) == act_resp.selected
+    assert adapter.decide_act(
+        acalib, dataclasses.replace(
+            act_resp, confidenceLoopIdx=act_resp.confidenceLoopIdx + 1),
+    ) is None, "the real act gate must abstain on a wrong-loop copy"
+
+    tool_rec = next(r for r in records_run if r["qtype"] == "tool")
+    tool_resp = metrics._resp_obj("tool", tool_rec["normalized"])
+    tcalib = st.calib_for("tool", committed["contracts"]["tool"])
+    assert adapter.decide_tool(tcalib, tool_resp) == tool_resp.selected
+    assert adapter.decide_tool(
+        tcalib, dataclasses.replace(
+            tool_resp, confidenceLoopIdx=tool_resp.confidenceLoopIdx + 1),
+    ) is None
+
+    # noul: the binary calibration carries the qtype; the committed
+    # tau=0 decides at conf=50, a tau above the conf abstains at the
+    # SAME conf, and a wrong-loop response abstains regardless. (The
+    # conf == tau boundary itself is exercised on the tool fixture
+    # above — a valid binary response never carries conf < 50, so the
+    # committed tau=0 admits every conf.)
+    ncalib = st.calib_for("noul", committed["contracts"]["noul"])
+    assert ncalib == {"qtype": "noul", "loopIdx": 0, "tau": 0}
+
+    def _noul_resp(conf, loop):
+        return adapter.NoulResponse(
+            declared=("YES", "NO"), probs=(conf, 100 - conf),
+            argmax=0, conf=conf, loopIdx=loop)
+
+    assert adapter.decide(ncalib, adapter.bind("noul", _noul_resp(50, 0))) \
+        == "argmax"
+    assert adapter.decide(dict(ncalib, tau=51),
+                          adapter.bind("noul", _noul_resp(50, 0))) is None
+    assert adapter.decide(dict(ncalib, tau=51),
+                          adapter.bind("noul", _noul_resp(50, 0))) == \
+        adapter.decide({"qtype": "noul", "loopIdx": 0, "tau": 51},
+                       adapter.bind("noul", _noul_resp(50, 0)))
+    assert adapter.decide(ncalib, adapter.bind("noul", _noul_resp(100, 1))) \
+        is None
+
+    # score: not_selectable -> NO calibration exists (calib_for yields
+    # the honest None), and the gate at None is the honest no-record
+    # deferral — never a fabricated tau.
+    assert st.calib_for("score", committed["contracts"]["score"]) is None
+    score_resp = adapter.ScoreResponse(
+        value=52, confidence=55, confidenceLoopIdx=0, exact_num=5200)
+    assert adapter.decide_score(None, score_resp) is None
+
+
+# --- tooth 7: schema + not-selectable score (D-R4-10/D-R4-7) ------------------------
+
+def _committed_config() -> dict:
+    return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+
+
+def _assert_no_tau(entry: dict) -> None:
+    """D-R4-7: no tau anywhere in a not_selectable subtree."""
+    if isinstance(entry, dict):
+        for key, val in entry.items():
+            assert key != "tau", (
+                "the not_selectable score subtree carries a tau (D-R4-7)")
+            _assert_no_tau(val)
+    elif isinstance(entry, list):
+        for val in entry:
+            _assert_no_tau(val)
+
+
+def _load_mutated(mutate):
+    """Deep-copy the committed config, mutate it, write it to a temp
+    file and load it — returns (raised exception or None)."""
+    cfg = copy.deepcopy(_committed_config())
+    mutate(cfg)
+    try:
+        with tempfile.TemporaryDirectory(prefix="tds-r4-config-") as td:
+            path = Path(td) / "bad.json"
+            path.write_text(json.dumps(cfg), encoding="utf-8")
+            st.load_config(path)
+    except (TypeError, ValueError) as e:
+        return e
+    return None
+
+
+def test_r4_tooth7_config_schema_and_not_selectable_score():
+    # The committed artifact validates against the draft 2020-12 schema
+    # (repo subset validator) and equals a fresh rebuild from the
+    # committed run — the artifact is pinned, a hand edit or a silent
+    # selection-rule drift fails CI.
+    cfg = _committed_config()
+    schema_doc = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    errors = gen_schema.validate_against_def(
+        cfg, "CalibrationConfig", schema_doc)
+    assert errors == [], f"committed config fails its schema: {errors}"
+    fresh = st.build_config_from_run(_RUN_DIR, _DATASET_DIR)
+    assert st.config_json_bytes(fresh) == CONFIG_PATH.read_bytes(), (
+        "the committed config artifact drifted from a fresh rebuild of "
+        "the committed run")
+    loaded = st.load_config(CONFIG_PATH)
+    assert loaded == cfg
+
+    # Real-data shape pins (the committed run's calibration split):
+    # tool certified at tau=0, noul/act empirical fallbacks, score not
+    # selectable with no tau anywhere in its subtree, loopIdx observed
+    # (D-R4-8) everywhere.
+    contracts = cfg["contracts"]
+    assert contracts["tool"]["certified"] is True
+    assert contracts["tool"]["tau"] == 0
+    assert contracts["tool"]["rule_id"] == st.RULE_CERTIFIED
+    for q in ("noul", "act"):
+        assert contracts[q]["certified"] is False
+        assert contracts[q]["rule_id"] == st.RULE_FALLBACK
+        assert contracts[q]["tau"] == 0
+    for q in ("noul", "act", "tool"):
+        assert contracts[q]["loopIdx"] == 0
+    score = contracts["score"]
+    assert score["status"] == "not_selectable"
+    assert isinstance(score["reason"], str) and score["reason"]
+    _assert_no_tau(score)
+
+    # Schema-level refusals (the draft 2020-12 subset is loud).
+    e = _load_mutated(lambda c: c["contracts"]["tool"].update(tau=True))
+    assert e is not None and "schema" in str(e), f"bool tau accepted: {e}"
+    e = _load_mutated(lambda c: c["contracts"]["tool"].update(tau=31.0))
+    assert e is not None and "schema" in str(e), f"float tau accepted: {e}"
+    e = _load_mutated(lambda c: c["contracts"]["tool"].update(tau=101))
+    assert e is not None and "schema" in str(e), f"tau=101 accepted: {e}"
+    e = _load_mutated(
+        lambda c: c["contracts"]["tool"].pop("guarantee_note"))
+    assert e is not None and "schema" in str(e), f"missing field accepted: {e}"
+    e = _load_mutated(
+        lambda c: c["contracts"]["tool"].update(extra_field=1))
+    assert e is not None and "schema" in str(e), f"extra field accepted: {e}"
+    e = _load_mutated(lambda c: c["contracts"].pop("score"))
+    assert e is not None and "schema" in str(e), "a missing contract accepted"
+
+    # Mirror-level refusals (cross-field pins the schema cannot express).
+    e = _load_mutated(lambda c: c["contracts"]["tool"].update(
+        n_decided_calib=1, k_errors_calib=2))
+    assert e is not None, "k > n accepted (mirror layer)"
+    e = _load_mutated(lambda c: c["contracts"]["tool"].update(tail_den=7))
+    assert e is not None and "recomputed" in str(e), (
+        "a mutated exact tail accepted (mirror layer)")
+    e = _load_mutated(lambda c: c["contracts"]["noul"].update(
+        certified=True))
+    assert e is not None, "a certified fallback row accepted"
+    e = _load_mutated(lambda c: c["contracts"]["tool"].update(
+        rule_id=st.RULE_FALLBACK))
+    assert e is not None, "a certified row with the fallback rule accepted"
+    e = _load_mutated(lambda c: c["contracts"]["tool"].update(
+        carried_pinned=True))
+    assert e is not None, "a carried flag on a certified row accepted"
+    e = _load_mutated(lambda c: c["selection"].update(
+        r_star={"num": 1, "den": 10}))
+    assert e is not None, "an off-pin r* accepted (mirror layer)"
+    e = _load_mutated(
+        lambda c: c["source"].update(dataset_sha256="not-a-hash"))
+    assert e is not None, "an un-hashed provenance accepted"
+    e = _load_mutated(lambda c: c["contracts"]["score"].update(tau=42))
+    assert e is not None, "a tau smuggled into not_selectable accepted"
 
 
 _ALL_TESTS = [v for k, v in sorted(globals().items())

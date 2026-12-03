@@ -37,13 +37,22 @@ Implements the pre-registered selection rule of
   units is emitted as `not_selectable` (no tau anywhere in its subtree).
 - **D-R4-10 (config artifact).** `build_config` emits the canonical
   config dict (STRICT ints; validated field-by-field before emission).
-  The JSON artifact + schema + loader round-trip land in the next slice.
+  The JSON artifact (`calibration_config.json`), its JSON schema
+  (`config_schema.json`, draft 2020-12 subset validator) and the loader
+  (`load_config` + `calib_for` — schema validation, then the mirror
+  re-checks the schema cannot express: cross-field rule consistency,
+  k <= n, the recomputed exact tail, the pinned r*/delta) live here; the
+  loader's `calib_for` instantiates the adapter Calib objects from the
+  loaded artifact (the "consumable by the adapter" acceptance
+  criterion, tooth 4).
 
 No engine calls; no test-split access; no floats on the selection path.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -296,3 +305,199 @@ def build_config(source: dict, records: list, cases: dict) -> dict:
         },
         "contracts": contracts,
     }
+
+
+# --- the config artifact on disk (D-R4-10): emit + load + adapter calib -----------
+
+CONFIG_SCHEMA_PATH = _HERE / "config_schema.json"
+_HEX = frozenset("0123456789abcdef")
+
+
+def build_config_from_run(run_dir, dataset_dir) -> dict:
+    """The canonical config over a committed run's calibration split:
+    records from `run_dir/records.jsonl`, golds + splits from the frozen
+    `dataset_dir` (integrity re-asserted), provenance from the run
+    manifest. `run_dir` is recorded by NAME only (paths must not travel
+    in the committed artifact)."""
+    import metrics  # deferred: the R3 loader layer (same sys.path setup)
+
+    run_dir = Path(run_dir)
+    manifest = json.loads(
+        (run_dir / "run_manifest.json").read_text("utf-8"))
+    records = metrics.load_records(run_dir)
+    cases = metrics.load_golds_dataset(Path(dataset_dir), manifest)
+    source = {
+        "run_dir": run_dir.name,
+        "engine_revision": manifest["engine"]["revision"],
+        "engine_calibration_version":
+            manifest["engine"]["calibration_version"],
+        "dataset_sha256": manifest["dataset_sha256"],
+        "run_manifest_sha256": hashlib.sha256(
+            (run_dir / "run_manifest.json").read_bytes()).hexdigest(),
+    }
+    return build_config(source, calibration_records(records, cases), cases)
+
+
+def config_json_bytes(cfg: dict) -> bytes:
+    """The canonical serialization (pinned formatting — the artifact pin
+    test compares bytes, so this must stay deterministic)."""
+    return (json.dumps(cfg, indent=2, ensure_ascii=False)
+            + "\n").encode("utf-8")
+
+
+def emit_config(run_dir, dataset_dir, out_path) -> dict:
+    """Regenerate the committed config artifact from the committed run."""
+    cfg = build_config_from_run(run_dir, dataset_dir)
+    Path(out_path).write_bytes(config_json_bytes(cfg))
+    return cfg
+
+
+def _validate_entry(qtype: str, e: dict) -> None:
+    """The mirror layer the schema cannot express: strict ints, cross-
+    field rule consistency, k <= n, and the RECOMPUTED exact tail (the
+    loader re-derives tail_num/tail_den from (n, k, r*) instead of
+    trusting the recorded fraction)."""
+    for key in ("tau", "loopIdx", "n_decided_calib", "k_errors_calib",
+                "tail_num", "tail_den"):
+        if type(e[key]) is not int:
+            raise TypeError(
+                f"{qtype}: {key} must be a strict int (bool/float/str "
+                f"refused), got {type(e[key]).__name__}: {e[key]!r}")
+    tau, loop = e["tau"], e["loopIdx"]
+    n, k = e["n_decided_calib"], e["k_errors_calib"]
+    if not 0 <= tau <= 100:
+        raise ValueError(f"{qtype}: tau outside the Pct grid: {tau}")
+    if loop < 0:
+        raise ValueError(f"{qtype}: negative loopIdx: {loop}")
+    if not 0 <= k <= n:
+        raise ValueError(f"{qtype}: k={k} outside [0, n={n}]")
+    tail = certify.binom_tail(n, k, certify.R_STAR)
+    if Fraction(e["tail_num"], e["tail_den"]) != tail:
+        raise ValueError(
+            f"{qtype}: recorded tail {e['tail_num']}/{e['tail_den']} "
+            f"!= recomputed exact binomial tail {tail} at (n={n}, k={k})")
+    rule, certified, carried, note = (
+        e["rule_id"], e["certified"], e["carried_pinned"],
+        e["guarantee_note"])
+    if certified:
+        if rule != RULE_CERTIFIED or carried:
+            raise ValueError(
+                f"{qtype}: a certified row must carry the fixed-sequence "
+                "rule id and no carried flag")
+        if note != EXCHANGE_NOTE:
+            raise ValueError(f"{qtype}: a certified row must carry the "
+                             "exchangeability guarantee note")
+    if rule == RULE_FALLBACK and (certified or carried
+                                  or note != FALLBACK_NOTE):
+        raise ValueError(f"{qtype}: inconsistent empirical-plug-in row")
+    if rule == RULE_CARRIED or carried:
+        if rule != RULE_CARRIED or not carried or certified:
+            raise ValueError(
+                f"{qtype}: carried_pinned must coincide with the "
+                "carried-pinned rule id and a non-certified row")
+        if tau != CARRIED_PINNED_TAU:
+            raise ValueError(
+                f"{qtype}: a carried row must carry the Lean-pinned "
+                f"tau={CARRIED_PINNED_TAU}, got {tau}")
+        if note != CARRIED_NOTE:
+            raise ValueError(f"{qtype}: a carried row must carry the "
+                             "carried guarantee note")
+
+
+def _validate_config(cfg: dict) -> None:
+    """Semantic pins beyond the schema (D-R4-10): the pre-registered
+    r*/delta/grid/order, hash-shaped provenance, the contract set, the
+    no-tau-anywhere subtree for `not_selectable`, and per-entry mirror
+    validation."""
+    if cfg.get("config_version") != CONFIG_VERSION:
+        raise ValueError(
+            f"config_version must be {CONFIG_VERSION!r}, "
+            f"got {cfg.get('config_version')!r}")
+    sel = cfg["selection"]
+    if sel["rule_ids"] != [RULE_CERTIFIED, RULE_FALLBACK, RULE_CARRIED]:
+        raise ValueError("selection.rule_ids drifted from the pinned list")
+    if Fraction(sel["r_star"]["num"], sel["r_star"]["den"]) != \
+            certify.R_STAR:
+        raise ValueError("selection.r_star is not the pinned r* = 1/20")
+    if Fraction(sel["delta"]["num"], sel["delta"]["den"]) != certify.DELTA:
+        raise ValueError("selection.delta is not the pinned delta = 1/10")
+    if sel["grid"] != {"min": 0, "max": 100, "step": 1}:
+        raise ValueError("selection.grid drifted from the pinned 0..100/1")
+    if sel["sequence_order"] != "descending tau":
+        raise ValueError("selection.sequence_order must be the pinned "
+                         "descending-tau fixed sequence")
+    src = cfg["source"]
+    for key in ("dataset_sha256", "run_manifest_sha256"):
+        v = src[key]
+        if len(v) != 64 or any(c not in _HEX for c in v):
+            raise ValueError(
+                f"source.{key} must be a 64-hex digest, got {v!r}")
+    contracts = cfg["contracts"]
+    if set(contracts) != set(CONTRACTS):
+        raise ValueError(
+            f"contracts must be exactly {sorted(CONTRACTS)}, "
+            f"got {sorted(contracts)}")
+    for qtype, entry in contracts.items():
+        if entry.get("status") == "not_selectable":
+            if "tau" in entry or "rule_id" in entry or "loopIdx" in entry:
+                raise ValueError(
+                    f"{qtype}: a not_selectable subtree must carry no tau "
+                    "anywhere (D-R4-7)")
+            continue
+        _validate_entry(qtype, entry)
+
+
+def load_config(path) -> dict:
+    """Load + fully validate the config artifact: JSON parse, the draft
+    2020-12 schema (repo subset validator, loud on unknown keywords),
+    then the semantic mirror. Returns the validated dict."""
+    import gen_schema
+
+    try:
+        cfg = json.loads(Path(path).read_text("utf-8"))
+    except json.JSONDecodeError as e:
+        raise ValueError(f"config is not valid JSON: {e}") from e
+    schema_doc = json.loads(CONFIG_SCHEMA_PATH.read_text("utf-8"))
+    errors = gen_schema.validate_against_def(cfg, "CalibrationConfig",
+                                             schema_doc)
+    if errors:
+        raise ValueError("calibration config fails schema (D-R4-10): "
+                         + "; ".join(errors))
+    _validate_config(cfg)
+    return cfg
+
+
+def calib_for(qtype: str, entry: dict):
+    """The adapter calibration object for one loaded config entry (the
+    mirror of the Lean `Calib` / `ActCalib` / `ToolCalib` / `ScoreCalib`
+    shapes): `noul` carries the binary `{qtype, loopIdx, tau}`; the
+    loop-bearing scalar contracts carry `{tau, loopIdx}` (NO qtype —
+    separate objects, the response type enforces the pairing); a
+    `not_selectable` entry yields None — the honest "no calibration
+    record" (`gateOptCalib none`), never a fabricated tau."""
+    if entry.get("status") == "not_selectable":
+        return None
+    tau = _strict_int(entry["tau"], f"{qtype} tau")
+    loop = _strict_int(entry["loopIdx"], f"{qtype} loopIdx")
+    if not 0 <= tau <= 100:
+        raise ValueError(f"{qtype}: tau outside the Pct grid: {tau}")
+    if loop < 0:
+        raise ValueError(f"{qtype}: negative loopIdx: {loop}")
+    if qtype == "noul":
+        return {"qtype": "noul", "loopIdx": loop, "tau": tau}
+    if qtype in ("act", "tool", "score"):
+        return {"tau": tau, "loopIdx": loop}
+    raise ValueError(f"unknown contract: {qtype!r}")
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(
+        description="Emit the D-R4-10 calibration config from a "
+                    "committed run's calibration split")
+    ap.add_argument("--run-dir", required=True)
+    ap.add_argument("--dataset-dir", required=True)
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args()
+    emit_config(args.run_dir, args.dataset_dir, args.out)
+    print(f"wrote {args.out}")

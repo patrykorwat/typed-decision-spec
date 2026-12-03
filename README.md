@@ -847,6 +847,33 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.49** (2026-12-03, #46 phase 3 — R4 config artifact + loader): the
+  D-R4-10 artifact landed as a committed file —
+  `conformance/eval_r4/calibration_config.json`, emitted by the
+  canonical CLI (`select_thresholds.py --run-dir … --dataset-dir …
+  --out …`) from the committed run's calibration split, plus its draft
+  2020-12 schema (`config_schema.json`, repo subset validator) and the
+  loader (`load_config`: schema first, then the semantic mirror the
+  subset cannot express — recomputed exact binomial tail from (n, k,
+  r*), rule_id ↔ certified/carried consistency, k ≤ n, the pinned
+  r*/δ/grid/order, 64-hex provenance digests, the no-tau-anywhere
+  `not_selectable` subtree) with `calib_for` instantiating the adapter
+  Calib objects from the loaded artifact. Teeth 4/7 in
+  `test_eval_r4.py` (+2 tests, 159→161): the config → adapter
+  round-trip (a mid-grid fixture τ=31 through canonical JSON bytes →
+  loader → real adapter gates: conf == τ decides, a τ above the conf
+  abstains at the same conf, wrong-loop abstains regardless; real
+  committed-run act/tool/noul records through the same path; score =
+  honest no-calibration None) and the schema + artifact pin + two-layer
+  refusal battery (schema-level: bool/float/out-of-grid τ, missing/
+  extra fields; mirror-level: k > n, mutated exact tail, rule
+  inconsistency, off-pin r*, un-hashed provenance, a τ smuggled into
+  the score subtree). The committed artifact pins the real-data
+  selection: tool certified τ=0, noul/act empirical fallback τ=0, score
+  not_selectable, loopIdx=0 observed everywhere. Suite 161/161 with
+  full Lean export exit 0; zero Lean/frozen/adapter-contract/dataset
+  changes.
+
 * **v2.48** (2026-12-03, #46 phase 2 — R4 selection core): R4 threshold
   selection landed as `conformance/eval_r4/` — `certify.py` (exact
   binomial tails over integer binomials with `Fraction` arithmetic, the
@@ -2256,10 +2283,26 @@ longer holds fails the build loudly instead of silently drifting.
     plug-in fallback (n_τ ≥ 30, n_τ = 0 ineligible) with the
     `no_operating_point` carried-pinned τ=75 outcome, and the D-R4-10
     config dict with STRICT-int validation
-  * `test_eval_r4.py` — teeth 1–3 of the 7-tooth plan (selection
-    hygiene + structural refusal, exact-tail known answers + the
-    exact-vs-float discrimination witness, the five fixed-sequence
-    scenarios + the noul gate-path check)
+  * `calibration_config.json` — the committed D-R4-10 config artifact,
+    emitted by the canonical CLI (`select_thresholds.py --run-dir …
+    --dataset-dir … --out …`) from the committed run's calibration
+    split; the suite rebuilds it byte-identically (tooth 7 artifact
+    pin). Content (2026-12-03 run): tool certified τ=0 (60/60
+    zero-error), noul/act empirical fallback τ=0, score
+    `not_selectable`, loopIdx=0 observed everywhere (D-R4-8)
+  * `config_schema.json` — the draft 2020-12 schema of the config
+    (repo subset validator); cross-field pins the subset cannot express
+    are mirror-enforced by the loader (`load_config` in
+    select_thresholds.py: recomputed exact tail, rule/certified/carried
+    consistency, k ≤ n, pinned r*/δ/grid/order, hash shapes, the
+    no-tau-anywhere not_selectable subtree)
+  * `test_eval_r4.py` — teeth 1–3 and 4/7 of the 7-tooth plan
+    (selection hygiene + structural refusal, exact-tail known answers +
+    the exact-vs-float discrimination witness, the five
+    fixed-sequence scenarios + the noul gate-path check, the
+    config → adapter round-trip through real Calib objects at the
+    loaded (τ, loopIdx), the schema + artifact pin + the two-layer
+    refusal battery)
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable

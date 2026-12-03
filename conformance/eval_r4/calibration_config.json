@@ -1,0 +1,73 @@
+{
+  "config_version": "r4-config-v1",
+  "source": {
+    "run_dir": "run_r3-2026-12-03",
+    "engine_revision": "jev-1.14.0",
+    "engine_calibration_version": "c156286b19a7efdcbe550e52d060a26712a3813ac1f79177412b14c393069964",
+    "dataset_sha256": "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe",
+    "run_manifest_sha256": "9789075f7628b1f7568a7e5a2250c43ddb0e4f673ee500ebf780d3ce62a0b69b"
+  },
+  "selection": {
+    "rule_ids": [
+      "fixed-sequence-smallest-certified",
+      "empirical-plug-in",
+      "carried-pinned"
+    ],
+    "r_star": {
+      "num": 1,
+      "den": 20
+    },
+    "delta": {
+      "num": 1,
+      "den": 10
+    },
+    "grid": {
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "sequence_order": "descending tau"
+  },
+  "contracts": {
+    "noul": {
+      "tau": 0,
+      "loopIdx": 0,
+      "n_decided_calib": 80,
+      "k_errors_calib": 0,
+      "certified": false,
+      "tail_num": 1996586251464506635890620712520167111140046472389308873127642730263440424876828325289993051785145582401,
+      "tail_den": 120892581961462917470617600000000000000000000000000000000000000000000000000000000000000000000000000000000,
+      "rule_id": "empirical-plug-in",
+      "carried_pinned": false,
+      "guarantee_note": "not certified; empirical plug-in point on the calibration split"
+    },
+    "act": {
+      "tau": 0,
+      "loopIdx": 0,
+      "n_decided_calib": 60,
+      "k_errors_calib": 0,
+      "certified": false,
+      "tail_num": 53114861964971781805211413858120662813570892087695571452312606929382350146801,
+      "tail_den": 1152921504606846976000000000000000000000000000000000000000000000000000000000000,
+      "rule_id": "empirical-plug-in",
+      "carried_pinned": false,
+      "guarantee_note": "not certified; empirical plug-in point on the calibration split"
+    },
+    "tool": {
+      "tau": 0,
+      "loopIdx": 0,
+      "n_decided_calib": 60,
+      "k_errors_calib": 0,
+      "certified": true,
+      "tail_num": 53114861964971781805211413858120662813570892087695571452312606929382350146801,
+      "tail_den": 1152921504606846976000000000000000000000000000000000000000000000000000000000000,
+      "rule_id": "fixed-sequence-smallest-certified",
+      "carried_pinned": false,
+      "guarantee_note": "holds under unit-level exchangeability of calibration units"
+    },
+    "score": {
+      "status": "not_selectable",
+      "reason": "no calibration units in source run"
+    }
+  }
+}

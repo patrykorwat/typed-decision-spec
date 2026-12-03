@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/patrykorwat/typed-decision-spec/main/conformance/eval_r4/config_schema.json",
+  "title": "R4 calibration config (D-R4-10, issue #46)",
+  "description": "The canonical R4 threshold-selection config emitted from a committed run's calibration split. Validated by the repo's own draft-2020-12 subset validator (conformance/gen_schema.py js_validate); cross-field pins the subset cannot express (rule_id <-> certified/carried consistency, k <= n, the recomputed exact binomial tail, the pinned r*/delta/grid/order, hash shapes, the no-tau-anywhere not_selectable subtree) are mirror-enforced by select_thresholds._validate_config and exercised in test_eval_r4.py. STRICT-int semantics: the validator rejects booleans for integer fields (draft 2020-12), mirroring the strict-int Python mirror.",
+  "$defs": {
+    "Pct": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "A Pct: integer on the [0,100] scale (the Lean-pinned grid D-R4-1)."
+    },
+    "Nat": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "A Nat: non-negative integer (decided/error counts, loop indices)."
+    },
+    "Rational": {
+      "type": "object",
+      "properties": {
+        "num": {"type": "integer", "minimum": 0},
+        "den": {"type": "integer", "minimum": 1}
+      },
+      "required": ["num", "den"],
+      "additionalProperties": false,
+      "description": "An exact rational as num/den (the pre-registered targets; the pinned VALUES are mirror-checked against certify.R_STAR / certify.DELTA)."
+    },
+    "Source": {
+      "type": "object",
+      "properties": {
+        "run_dir": {"type": "string", "minLength": 1, "description": "The source run's directory NAME (paths do not travel in the committed artifact)."},
+        "engine_revision": {"type": "string", "minLength": 1, "description": "The engine's resolved revision echo (provenance, not a candidate operating point)."},
+        "engine_calibration_version": {"type": "string", "minLength": 1, "description": "The engine's own calibration pin (provenance; orthogonal to the selected tau)."},
+        "dataset_sha256": {"type": "string", "minLength": 1, "description": "The frozen dataset hash the run pinned."},
+        "run_manifest_sha256": {"type": "string", "minLength": 1, "description": "sha256 of the source run's run_manifest.json bytes."}
+      },
+      "required": ["run_dir", "engine_revision", "engine_calibration_version", "dataset_sha256", "run_manifest_sha256"],
+      "additionalProperties": false
+    },
+    "Selection": {
+      "type": "object",
+      "properties": {
+        "rule_ids": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {"enum": ["fixed-sequence-smallest-certified", "empirical-plug-in", "carried-pinned"]}
+        },
+        "r_star": {"$ref": "#/$defs/Rational"},
+        "delta": {"$ref": "#/$defs/Rational"},
+        "grid": {
+          "type": "object",
+          "properties": {
+            "min": {"type": "integer", "minimum": 0},
+            "max": {"type": "integer", "minimum": 0},
+            "step": {"type": "integer", "minimum": 1}
+          },
+          "required": ["min", "max", "step"],
+          "additionalProperties": false
+        },
+        "sequence_order": {"const": "descending tau"}
+      },
+      "required": ["rule_ids", "r_star", "delta", "grid", "sequence_order"],
+      "additionalProperties": false
+    },
+    "ContractEntry": {
+      "anyOf": [
+        {"$ref": "#/$defs/SelectedEntry"},
+        {"$ref": "#/$defs/NotSelectable"}
+      ]
+    },
+    "SelectedEntry": {
+      "type": "object",
+      "properties": {
+        "tau": {"$ref": "#/$defs/Pct"},
+        "loopIdx": {"$ref": "#/$defs/Nat", "description": "D-R4-8: observed from 100% of the contract's calibration records (loud refusal on inconsistency at selection time)."},
+        "n_decided_calib": {"$ref": "#/$defs/Nat"},
+        "k_errors_calib": {"$ref": "#/$defs/Nat"},
+        "certified": {"type": "boolean", "description": "True only under the fixed-sequence rule (D-R4-3); the fallback and carried rows are never certified."},
+        "tail_num": {"type": "integer", "minimum": 0, "description": "Numerator of the EXACT binomial tail P(Bin(n, r*) <= k) at the selected point (recomputed by the loader)."},
+        "tail_den": {"type": "integer", "minimum": 1},
+        "rule_id": {"enum": ["fixed-sequence-smallest-certified", "empirical-plug-in", "carried-pinned"]},
+        "carried_pinned": {"type": "boolean", "description": "True only for the no_operating_point carry (D-R4-4): the Lean-pinned tau=75, not selected by data."},
+        "guarantee_note": {"type": "string", "minLength": 1, "description": "Inline guarantee wording per row kind (P3-2): exchangeability on certified rows; explicit not-certified wording otherwise."}
+      },
+      "required": ["tau", "loopIdx", "n_decided_calib", "k_errors_calib", "certified", "tail_num", "tail_den", "rule_id", "carried_pinned", "guarantee_note"],
+      "additionalProperties": false
+    },
+    "NotSelectable": {
+      "type": "object",
+      "properties": {
+        "status": {"const": "not_selectable"},
+        "reason": {"type": "string", "minLength": 1}
+      },
+      "required": ["status", "reason"],
+      "additionalProperties": false,
+      "description": "D-R4-7: a contract with zero calibration units — no tau anywhere in this subtree."
+    },
+    "Contracts": {
+      "type": "object",
+      "properties": {
+        "noul": {"$ref": "#/$defs/ContractEntry"},
+        "act": {"$ref": "#/$defs/ContractEntry"},
+        "tool": {"$ref": "#/$defs/ContractEntry"},
+        "score": {"$ref": "#/$defs/ContractEntry"}
+      },
+      "required": ["noul", "act", "tool", "score"],
+      "additionalProperties": false
+    },
+    "CalibrationConfig": {
+      "type": "object",
+      "properties": {
+        "config_version": {"const": "r4-config-v1"},
+        "source": {"$ref": "#/$defs/Source"},
+        "selection": {"$ref": "#/$defs/Selection"},
+        "contracts": {"$ref": "#/$defs/Contracts"}
+      },
+      "required": ["config_version", "source", "selection", "contracts"],
+      "additionalProperties": false
+    }
+  }
+}
