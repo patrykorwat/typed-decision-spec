@@ -1,0 +1,1092 @@
+{
+  "arms": {
+    "arm_A": {
+      "confidence_basis": "declared-distribution-derived",
+      "config_sha256": "e9ca2553786b8ddbe5fab1301a966ad5c541094f44f86b58f0ffa055bf3ca6b6",
+      "dataset_sha256": "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe",
+      "records_sha256": "db036a194a9e0bf52fce04cc5323bbc0462e4d1e278921f49fa0086416966357",
+      "run_id": "run_r3-2026-12-03",
+      "run_manifest_sha256": "9789075f7628b1f7568a7e5a2250c43ddb0e4f673ee500ebf780d3ce62a0b69b"
+    },
+    "arm_B": {
+      "confidence_basis": "elicited-self-report",
+      "config_sha256": "0c738ece0a02ae24400bc63e20e46dbb0bff68800a0276aa08cba447ef064238",
+      "dataset_sha256": "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe",
+      "records_sha256": "143789f62d29f6675b0d250a0b134dd9b6d6141d2ead762be938141ad73e1e1a",
+      "run_id": "run_r6-armB-2026-12-03",
+      "run_manifest_sha256": "85bafd5c7e1620c6680f67358ca1e7703f89f89999aa945506f5ec0a39115c71"
+    }
+  },
+  "artifact_version": "r6-comparison-v1",
+  "calibration_drift": {
+    "arms": {
+      "arm_A": {
+        "confidence_basis": "declared-distribution-derived",
+        "config_sha256": "e9ca2553786b8ddbe5fab1301a966ad5c541094f44f86b58f0ffa055bf3ca6b6",
+        "engine_calibration_version": "c156286b19a7efdcbe550e52d060a26712a3813ac1f79177412b14c393069964",
+        "engine_revision": "jev-1.14.0",
+        "gating_eligibility": "eligible (declared distributions; per-contract rows below)",
+        "label": "arm_A",
+        "run_dir": "run_r3-2026-12-03",
+        "run_manifest_sha256": "9789075f7628b1f7568a7e5a2250c43ddb0e4f673ee500ebf780d3ce62a0b69b"
+      },
+      "arm_B": {
+        "confidence_basis": "elicited-self-report",
+        "config_sha256": "0c738ece0a02ae24400bc63e20e46dbb0bff68800a0276aa08cba447ef064238",
+        "engine_calibration_version": "c156286b19a7efdcbe550e52d060a26712a3813ac1f79177412b14c393069964",
+        "engine_revision": "mistral-large-latest",
+        "gating_eligibility": "not-eligible (no native distributions, R1 rule)",
+        "label": "arm_B",
+        "run_dir": "run_r6-armB-2026-12-03",
+        "run_manifest_sha256": "85bafd5c7e1620c6680f67358ca1e7703f89f89999aa945506f5ec0a39115c71"
+      }
+    },
+    "artifact_version": "r6-calibration-drift-v1",
+    "dataset_sha256": "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe",
+    "design_note": "docs/r6-multi-model-design.md section 5 (D-R6-5)",
+    "flag_family_note": "F3/F4 are rule-based rows (no p-values); the F1+F2 statistical family with Holm-Bonferron adjustment lives in the comparison layer (D-R6-6, slice 4)",
+    "flags": [
+      {
+        "flag": "F3_certification_downgrade",
+        "information_bearing": false,
+        "kind": "structural",
+        "note": "structural (expected in two-engines shape)",
+        "surface": [
+          "tool"
+        ]
+      },
+      {
+        "flag": "F4_gating_eligibility_loss",
+        "information_bearing": false,
+        "kind": "structural",
+        "note": "structural (expected in two-engines shape)",
+        "surface": [
+          "act",
+          "noul",
+          "tool"
+        ]
+      }
+    ],
+    "information_bearing_flag_count": 0,
+    "recorded_at": "2026-12-03",
+    "rows": [
+      {
+        "arm_A": {
+          "certified": false,
+          "n_decided_calib": 60,
+          "rule_id": "empirical-plug-in",
+          "tau": 0
+        },
+        "arm_B": {
+          "certified": true,
+          "n_decided_calib": 60,
+          "rule_id": "fixed-sequence-smallest-certified",
+          "tau": 0
+        },
+        "certification_downgrade": false,
+        "contract": "act",
+        "eligibility": {
+          "arm_A": "eligible (tau=0)",
+          "arm_B": "not-eligible (no native distributions, R1 rule)"
+        },
+        "rule_changed": true,
+        "tau_move": {
+          "delta": 0,
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "arm_A": {
+          "certified": false,
+          "n_decided_calib": 80,
+          "rule_id": "empirical-plug-in",
+          "tau": 0
+        },
+        "arm_B": {
+          "certified": true,
+          "n_decided_calib": 80,
+          "rule_id": "fixed-sequence-smallest-certified",
+          "tau": 0
+        },
+        "certification_downgrade": false,
+        "contract": "noul",
+        "eligibility": {
+          "arm_A": "eligible (tau=0)",
+          "arm_B": "not-eligible (no native distributions, R1 rule)"
+        },
+        "rule_changed": true,
+        "tau_move": {
+          "delta": 0,
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "arm_A": {
+          "status": "not_selectable"
+        },
+        "arm_B": {
+          "status": "not_selectable"
+        },
+        "certification_downgrade": false,
+        "contract": "score",
+        "eligibility": {
+          "arm_A": "not eligible (not_selectable)",
+          "arm_B": "not-eligible (no native distributions, R1 rule)"
+        },
+        "rule_changed": false,
+        "tau_move": null
+      },
+      {
+        "arm_A": {
+          "certified": true,
+          "n_decided_calib": 60,
+          "rule_id": "fixed-sequence-smallest-certified",
+          "tau": 0
+        },
+        "arm_B": {
+          "certified": true,
+          "n_decided_calib": 60,
+          "rule_id": "fixed-sequence-smallest-certified",
+          "tau": 0
+        },
+        "certification_downgrade": false,
+        "contract": "tool",
+        "eligibility": {
+          "arm_A": "eligible (tau=0)",
+          "arm_B": "not-eligible (no native distributions, R1 rule)"
+        },
+        "rule_changed": false,
+        "tau_move": {
+          "delta": 0,
+          "from": 0,
+          "to": 0
+        }
+      }
+    ],
+    "shape": "two-engines",
+    "shape_basis": "the arms' confidence bases differ: declared-distribution-derived vs elicited-self-report"
+  },
+  "cross_arm_table": {
+    "act|calibration": {
+      "arm_A_run": "run_r3-2026-12-03",
+      "arm_B_run": "run_r6-armB-2026-12-03",
+      "rows": [
+        {
+          "arm_A": 60,
+          "arm_B": 60,
+          "delta": 0,
+          "kind": "int",
+          "metric": "n"
+        },
+        {
+          "arm_A": 55,
+          "arm_B": 60,
+          "delta": 5,
+          "kind": "int",
+          "metric": "decided"
+        },
+        {
+          "arm_A": 5,
+          "arm_B": 0,
+          "delta": -5,
+          "kind": "int",
+          "metric": "abstained"
+        },
+        {
+          "arm_A": 0,
+          "arm_B": 0,
+          "delta": 0,
+          "kind": "int",
+          "metric": "invalid"
+        },
+        {
+          "arm_A": 55,
+          "arm_B": 60,
+          "delta": 5,
+          "kind": "int",
+          "metric": "no_declared_distribution"
+        },
+        {
+          "arm_A": {
+            "den": 60,
+            "num": 5,
+            "value": 0.08333333333333333
+          },
+          "arm_B": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "delta": null,
+          "delta_display": "-1/12 = -0.0833",
+          "kind": "frac",
+          "metric": "abstention_rate"
+        },
+        {
+          "arm_A": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "arm_B": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "delta": null,
+          "delta_display": "0/1 = +0.0000",
+          "kind": "frac",
+          "metric": "invalid_rate"
+        },
+        {
+          "arm_A": 225,
+          "arm_B": 3720,
+          "delta": 3495,
+          "kind": "int_ms",
+          "metric": "latency_ms_p50"
+        },
+        {
+          "arm_A": 269,
+          "arm_B": 12445,
+          "delta": 12176,
+          "kind": "int_ms",
+          "metric": "latency_ms_p95"
+        },
+        {
+          "arm_A": "tokens",
+          "arm_B": "proxy_bytes",
+          "delta": null,
+          "delta_display": "n/a (modes not commensurable, D-R3-12)",
+          "kind": "display",
+          "metric": "cost_mode"
+        },
+        {
+          "arm_A": {
+            "den": 55,
+            "num": 55,
+            "value": 1.0
+          },
+          "arm_B": {
+            "den": 60,
+            "num": 60,
+            "value": 1.0
+          },
+          "delta": null,
+          "delta_display": "0/1 = +0.0000",
+          "kind": "frac",
+          "metric": "selection_accuracy"
+        }
+      ]
+    },
+    "act|test": {
+      "arm_A_run": "run_r3-2026-12-03",
+      "arm_B_run": "run_r6-armB-2026-12-03",
+      "rows": [
+        {
+          "arm_A": 100,
+          "arm_B": 100,
+          "delta": 0,
+          "kind": "int",
+          "metric": "n"
+        },
+        {
+          "arm_A": 87,
+          "arm_B": 100,
+          "delta": 13,
+          "kind": "int",
+          "metric": "decided"
+        },
+        {
+          "arm_A": 13,
+          "arm_B": 0,
+          "delta": -13,
+          "kind": "int",
+          "metric": "abstained"
+        },
+        {
+          "arm_A": 0,
+          "arm_B": 0,
+          "delta": 0,
+          "kind": "int",
+          "metric": "invalid"
+        },
+        {
+          "arm_A": 87,
+          "arm_B": 100,
+          "delta": 13,
+          "kind": "int",
+          "metric": "no_declared_distribution"
+        },
+        {
+          "arm_A": {
+            "den": 100,
+            "num": 13,
+            "value": 0.13
+          },
+          "arm_B": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "delta": null,
+          "delta_display": "-13/100 = -0.1300",
+          "kind": "frac",
+          "metric": "abstention_rate"
+        },
+        {
+          "arm_A": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "arm_B": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "delta": null,
+          "delta_display": "0/1 = +0.0000",
+          "kind": "frac",
+          "metric": "invalid_rate"
+        },
+        {
+          "arm_A": 223,
+          "arm_B": 3374,
+          "delta": 3151,
+          "kind": "int_ms",
+          "metric": "latency_ms_p50"
+        },
+        {
+          "arm_A": 267,
+          "arm_B": 8603,
+          "delta": 8336,
+          "kind": "int_ms",
+          "metric": "latency_ms_p95"
+        },
+        {
+          "arm_A": "tokens",
+          "arm_B": "proxy_bytes",
+          "delta": null,
+          "delta_display": "n/a (modes not commensurable, D-R3-12)",
+          "kind": "display",
+          "metric": "cost_mode"
+        },
+        {
+          "arm_A": {
+            "den": 87,
+            "num": 87,
+            "value": 1.0
+          },
+          "arm_B": {
+            "den": 100,
+            "num": 100,
+            "value": 1.0
+          },
+          "delta": null,
+          "delta_display": "0/1 = +0.0000",
+          "kind": "frac",
+          "metric": "selection_accuracy"
+        }
+      ]
+    },
+    "noul|calibration": {
+      "arm_A_run": "run_r3-2026-12-03",
+      "arm_B_run": "run_r6-armB-2026-12-03",
+      "rows": [
+        {
+          "arm_A": 80,
+          "arm_B": 80,
+          "delta": 0,
+          "kind": "int",
+          "metric": "n"
+        },
+        {
+          "arm_A": 79,
+          "arm_B": 80,
+          "delta": 1,
+          "kind": "int",
+          "metric": "decided"
+        },
+        {
+          "arm_A": 1,
+          "arm_B": 0,
+          "delta": -1,
+          "kind": "int",
+          "metric": "abstained"
+        },
+        {
+          "arm_A": 0,
+          "arm_B": 0,
+          "delta": 0,
+          "kind": "int",
+          "metric": "invalid"
+        },
+        {
+          "arm_A": 0,
+          "arm_B": 0,
+          "delta": 0,
+          "kind": "int",
+          "metric": "no_declared_distribution"
+        },
+        {
+          "arm_A": {
+            "den": 80,
+            "num": 1,
+            "value": 0.0125
+          },
+          "arm_B": {
+            "den": 80,
+            "num": 0,
+            "value": 0.0
+          },
+          "delta": null,
+          "delta_display": "-1/80 = -0.0125",
+          "kind": "frac",
+          "metric": "abstention_rate"
+        },
+        {
+          "arm_A": {
+            "den": 80,
+            "num": 0,
+            "value": 0.0
+          },
+          "arm_B": {
+            "den": 80,
+            "num": 0,
+            "value": 0.0
+          },
+          "delta": null,
+          "delta_display": "0/1 = +0.0000",
+          "kind": "frac",
+          "metric": "invalid_rate"
+        },
+        {
+          "arm_A": 229,
+          "arm_B": 2684,
+          "delta": 2455,
+          "kind": "int_ms",
+          "metric": "latency_ms_p50"
+        },
+        {
+          "arm_A": 264,
+          "arm_B": 5184,
+          "delta": 4920,
+          "kind": "int_ms",
+          "metric": "latency_ms_p95"
+        },
+        {
+          "arm_A": "tokens",
+          "arm_B": "proxy_bytes",
+          "delta": null,
+          "delta_display": "n/a (modes not commensurable, D-R3-12)",
+          "kind": "display",
+          "metric": "cost_mode"
+        },
+        {
+          "arm_A": {
+            "den": 79,
+            "num": 79,
+            "value": 1.0
+          },
+          "arm_B": {
+            "den": 80,
+            "num": 80,
+            "value": 1.0
+          },
+          "delta": null,
+          "delta_display": "0/1 = +0.0000",
+          "kind": "frac",
+          "metric": "accuracy"
+        }
+      ]
+    },
+    "noul|test": {
+      "arm_A_run": "run_r3-2026-12-03",
+      "arm_B_run": "run_r6-armB-2026-12-03",
+      "rows": [
+        {
+          "arm_A": 200,
+          "arm_B": 200,
+          "delta": 0,
+          "kind": "int",
+          "metric": "n"
+        },
+        {
+          "arm_A": 198,
+          "arm_B": 199,
+          "delta": 1,
+          "kind": "int",
+          "metric": "decided"
+        },
+        {
+          "arm_A": 2,
+          "arm_B": 0,
+          "delta": -2,
+          "kind": "int",
+          "metric": "abstained"
+        },
+        {
+          "arm_A": 0,
+          "arm_B": 1,
+          "delta": 1,
+          "kind": "int",
+          "metric": "invalid"
+        },
+        {
+          "arm_A": 0,
+          "arm_B": 0,
+          "delta": 0,
+          "kind": "int",
+          "metric": "no_declared_distribution"
+        },
+        {
+          "arm_A": {
+            "den": 200,
+            "num": 2,
+            "value": 0.01
+          },
+          "arm_B": {
+            "den": 200,
+            "num": 0,
+            "value": 0.0
+          },
+          "delta": null,
+          "delta_display": "-1/100 = -0.0100",
+          "kind": "frac",
+          "metric": "abstention_rate"
+        },
+        {
+          "arm_A": {
+            "den": 200,
+            "num": 0,
+            "value": 0.0
+          },
+          "arm_B": {
+            "den": 200,
+            "num": 1,
+            "value": 0.005
+          },
+          "delta": null,
+          "delta_display": "1/200 = +0.0050",
+          "kind": "frac",
+          "metric": "invalid_rate"
+        },
+        {
+          "arm_A": 223,
+          "arm_B": 2767,
+          "delta": 2544,
+          "kind": "int_ms",
+          "metric": "latency_ms_p50"
+        },
+        {
+          "arm_A": 270,
+          "arm_B": 6451,
+          "delta": 6181,
+          "kind": "int_ms",
+          "metric": "latency_ms_p95"
+        },
+        {
+          "arm_A": "tokens",
+          "arm_B": "proxy_bytes",
+          "delta": null,
+          "delta_display": "n/a (modes not commensurable, D-R3-12)",
+          "kind": "display",
+          "metric": "cost_mode"
+        },
+        {
+          "arm_A": {
+            "den": 198,
+            "num": 198,
+            "value": 1.0
+          },
+          "arm_B": {
+            "den": 199,
+            "num": 199,
+            "value": 1.0
+          },
+          "delta": null,
+          "delta_display": "0/1 = +0.0000",
+          "kind": "frac",
+          "metric": "accuracy"
+        }
+      ]
+    },
+    "tool|calibration": {
+      "arm_A_run": "run_r3-2026-12-03",
+      "arm_B_run": "run_r6-armB-2026-12-03",
+      "rows": [
+        {
+          "arm_A": 60,
+          "arm_B": 60,
+          "delta": 0,
+          "kind": "int",
+          "metric": "n"
+        },
+        {
+          "arm_A": 60,
+          "arm_B": 60,
+          "delta": 0,
+          "kind": "int",
+          "metric": "decided"
+        },
+        {
+          "arm_A": 0,
+          "arm_B": 0,
+          "delta": 0,
+          "kind": "int",
+          "metric": "abstained"
+        },
+        {
+          "arm_A": 0,
+          "arm_B": 0,
+          "delta": 0,
+          "kind": "int",
+          "metric": "invalid"
+        },
+        {
+          "arm_A": 60,
+          "arm_B": 60,
+          "delta": 0,
+          "kind": "int",
+          "metric": "no_declared_distribution"
+        },
+        {
+          "arm_A": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "arm_B": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "delta": null,
+          "delta_display": "0/1 = +0.0000",
+          "kind": "frac",
+          "metric": "abstention_rate"
+        },
+        {
+          "arm_A": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "arm_B": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "delta": null,
+          "delta_display": "0/1 = +0.0000",
+          "kind": "frac",
+          "metric": "invalid_rate"
+        },
+        {
+          "arm_A": 224,
+          "arm_B": 2814,
+          "delta": 2590,
+          "kind": "int_ms",
+          "metric": "latency_ms_p50"
+        },
+        {
+          "arm_A": 261,
+          "arm_B": 5578,
+          "delta": 5317,
+          "kind": "int_ms",
+          "metric": "latency_ms_p95"
+        },
+        {
+          "arm_A": "tokens",
+          "arm_B": "proxy_bytes",
+          "delta": null,
+          "delta_display": "n/a (modes not commensurable, D-R3-12)",
+          "kind": "display",
+          "metric": "cost_mode"
+        },
+        {
+          "arm_A": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "arm_B": {
+            "den": 60,
+            "num": 0,
+            "value": 0.0
+          },
+          "delta": null,
+          "delta_display": "0/1 = +0.0000",
+          "kind": "frac",
+          "metric": "error_rate"
+        }
+      ]
+    },
+    "tool|test": {
+      "arm_A_run": "run_r3-2026-12-03",
+      "arm_B_run": "run_r6-armB-2026-12-03",
+      "rows": [
+        {
+          "arm_A": 100,
+          "arm_B": 100,
+          "delta": 0,
+          "kind": "int",
+          "metric": "n"
+        },
+        {
+          "arm_A": 100,
+          "arm_B": 100,
+          "delta": 0,
+          "kind": "int",
+          "metric": "decided"
+        },
+        {
+          "arm_A": 0,
+          "arm_B": 0,
+          "delta": 0,
+          "kind": "int",
+          "metric": "abstained"
+        },
+        {
+          "arm_A": 0,
+          "arm_B": 0,
+          "delta": 0,
+          "kind": "int",
+          "metric": "invalid"
+        },
+        {
+          "arm_A": 100,
+          "arm_B": 100,
+          "delta": 0,
+          "kind": "int",
+          "metric": "no_declared_distribution"
+        },
+        {
+          "arm_A": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "arm_B": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "delta": null,
+          "delta_display": "0/1 = +0.0000",
+          "kind": "frac",
+          "metric": "abstention_rate"
+        },
+        {
+          "arm_A": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "arm_B": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "delta": null,
+          "delta_display": "0/1 = +0.0000",
+          "kind": "frac",
+          "metric": "invalid_rate"
+        },
+        {
+          "arm_A": 223,
+          "arm_B": 2782,
+          "delta": 2559,
+          "kind": "int_ms",
+          "metric": "latency_ms_p50"
+        },
+        {
+          "arm_A": 277,
+          "arm_B": 6334,
+          "delta": 6057,
+          "kind": "int_ms",
+          "metric": "latency_ms_p95"
+        },
+        {
+          "arm_A": "tokens",
+          "arm_B": "proxy_bytes",
+          "delta": null,
+          "delta_display": "n/a (modes not commensurable, D-R3-12)",
+          "kind": "display",
+          "metric": "cost_mode"
+        },
+        {
+          "arm_A": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "arm_B": {
+            "den": 100,
+            "num": 0,
+            "value": 0.0
+          },
+          "delta": null,
+          "delta_display": "0/1 = +0.0000",
+          "kind": "frac",
+          "metric": "error_rate"
+        }
+      ]
+    }
+  },
+  "dataset_sha256": "a53b0ba939489000434f0e4868f7649326566282960837ca0374600a08b799fe",
+  "design_note": "docs/r6-multi-model-design.md section 6 (D-R6-6)",
+  "invalid_rate_delta": {
+    "b_A_ok_B_invalid": 1,
+    "c_A_invalid_B_ok": 0,
+    "cp_on_discordant_proportion": {
+      "lower": "0.025000000000000",
+      "proportion": {
+        "den": 1,
+        "display": "1/1",
+        "num": 1
+      },
+      "upper": "1.000000000000000"
+    },
+    "invalid_a": 0,
+    "invalid_b": 1,
+    "labels": {
+      "cp": "exact Clopper-Pearson interval on the discordant-pair proportion b/(b+c) — a single-proportion method applied to that proportion and labeled as such (judge B1); NOT an interval on the delta",
+      "mcnemar": "exact McNemar: two-sided p = min(1, 2 * P(X <= min(b, c))) for X ~ Bin(b+c, 1/2), exact Fractions (R4 certify machinery), no floats, no normal approximation"
+    },
+    "mcnemar_p": {
+      "den": 1,
+      "display": "1/1",
+      "num": 1
+    },
+    "n_discordant": 1,
+    "n_paired": 600,
+    "raw_delta": 1,
+    "zero_discordant": false
+  },
+  "paired_correctness": {
+    "act": {
+      "accounting": {
+        "decided_A_only": {
+          "count": 0,
+          "reasons": {}
+        },
+        "decided_B_only": {
+          "count": 18,
+          "reasons": {
+            "abstained (conf 47 < tau 75)": 1,
+            "abstained (conf 51 < tau 75)": 1,
+            "abstained (conf 52 < tau 75)": 1,
+            "abstained (conf 53 < tau 75)": 1,
+            "abstained (conf 54 < tau 75)": 1,
+            "abstained (conf 58 < tau 75)": 1,
+            "abstained (conf 62 < tau 75)": 4,
+            "abstained (conf 65 < tau 75)": 1,
+            "abstained (conf 67 < tau 75)": 1,
+            "abstained (conf 69 < tau 75)": 2,
+            "abstained (conf 71 < tau 75)": 1,
+            "abstained (conf 74 < tau 75)": 3
+          }
+        }
+      },
+      "b_A_correct_B_wrong": 0,
+      "c_A_wrong_B_correct": 0,
+      "cp_on_discordant_proportion": null,
+      "decided_a": 142,
+      "decided_b": 160,
+      "labels": {
+        "cp": "exact Clopper-Pearson interval on the discordant-pair proportion b/(b+c) — a single-proportion method applied to that proportion and labeled as such (judge B1); NOT an interval on the delta",
+        "mcnemar": "exact McNemar: two-sided p = min(1, 2 * P(X <= min(b, c))) for X ~ Bin(b+c, 1/2), exact Fractions (R4 certify machinery), no floats, no normal approximation"
+      },
+      "mcnemar_p": null,
+      "n_discordant": 0,
+      "n_intersection": 142,
+      "present": true,
+      "raw_delta": 0,
+      "zero_discordant": true
+    },
+    "noul": {
+      "accounting": {
+        "decided_A_only": {
+          "count": 0,
+          "reasons": {}
+        },
+        "decided_B_only": {
+          "count": 2,
+          "reasons": {
+            "abstained (conf 59 < tau 75)": 1,
+            "abstained (conf 70 < tau 75)": 1
+          }
+        }
+      },
+      "b_A_correct_B_wrong": 0,
+      "c_A_wrong_B_correct": 0,
+      "cp_on_discordant_proportion": null,
+      "decided_a": 277,
+      "decided_b": 279,
+      "labels": {
+        "cp": "exact Clopper-Pearson interval on the discordant-pair proportion b/(b+c) — a single-proportion method applied to that proportion and labeled as such (judge B1); NOT an interval on the delta",
+        "mcnemar": "exact McNemar: two-sided p = min(1, 2 * P(X <= min(b, c))) for X ~ Bin(b+c, 1/2), exact Fractions (R4 certify machinery), no floats, no normal approximation"
+      },
+      "mcnemar_p": null,
+      "n_discordant": 0,
+      "n_intersection": 277,
+      "present": true,
+      "raw_delta": 0,
+      "zero_discordant": true
+    },
+    "tool": {
+      "accounting": {
+        "decided_A_only": {
+          "count": 0,
+          "reasons": {}
+        },
+        "decided_B_only": {
+          "count": 0,
+          "reasons": {}
+        }
+      },
+      "b_A_correct_B_wrong": 0,
+      "c_A_wrong_B_correct": 0,
+      "cp_on_discordant_proportion": null,
+      "decided_a": 160,
+      "decided_b": 160,
+      "labels": {
+        "cp": "exact Clopper-Pearson interval on the discordant-pair proportion b/(b+c) — a single-proportion method applied to that proportion and labeled as such (judge B1); NOT an interval on the delta",
+        "mcnemar": "exact McNemar: two-sided p = min(1, 2 * P(X <= min(b, c))) for X ~ Bin(b+c, 1/2), exact Fractions (R4 certify machinery), no floats, no normal approximation"
+      },
+      "mcnemar_p": null,
+      "n_discordant": 0,
+      "n_intersection": 160,
+      "present": true,
+      "raw_delta": 0,
+      "zero_discordant": true
+    }
+  },
+  "pinned_tau": 75,
+  "provenance": {
+    "harness_sha256": {
+      "eval_r3/build_report.py": "31c24d0fbc079ae17f242b80930959ea90b7de1232dc3605478753f5aa2ca28f",
+      "eval_r3/metrics.py": "b09731050b596840b038c5da1e87d2f3d981cb2d44db93c4da2024fcca32cc09",
+      "eval_r4/certify.py": "674af792fb1f060c981bab8ef29c1f08de28e5bfc9c3b59a54222fedf5439218",
+      "eval_r6/build_comparison_report.py": "98180d83a60ad77df9df44454e48cb2150266893814ff9a0240d3586b2254b59",
+      "eval_r6/per_arm_calibration.py": "30df9ba1673e8f482bda95f8984321794315e94c2b8db538eca16a0f21b572cd",
+      "eval_r6/per_arm_cards.py": "85fb4618bbe4c46834094ddbcfaf59f8a90da5272638d8758a33474ce9e3675f"
+    },
+    "scope": "dev split unexecuted (D-R3-10); arm-A never re-run inside R6 (D-R6-1); R5 per-engine evaluation optional, attaches after the paired runner as a third view over the same schedule (D-R6-9)"
+  },
+  "recorded_at": "2026-12-03",
+  "rejection_rows": {
+    "act": {
+      "arm_A": {
+        "by_code": {},
+        "total": 0
+      },
+      "arm_B": {
+        "by_code": {},
+        "total": 0
+      }
+    },
+    "noul": {
+      "arm_A": {
+        "by_code": {},
+        "total": 0
+      },
+      "arm_B": {
+        "by_code": {
+          "no_usable_distribution": 1
+        },
+        "total": 1
+      }
+    },
+    "tool": {
+      "arm_A": {
+        "by_code": {},
+        "total": 0
+      },
+      "arm_B": {
+        "by_code": {},
+        "total": 0
+      }
+    }
+  },
+  "shape": "two-engines",
+  "statistical_family": {
+    "adjustment": "Holm-Bonferron, exact Fractions (judge A2)",
+    "alpha": {
+      "den": 20,
+      "display": "1/20",
+      "num": 1
+    },
+    "excluded_tests": [
+      {
+        "reason": "zero discordant pairs on this contract's decided-set intersection — the exact McNemar test is undefined; rendered loud n/a, never a silent p = 1 (tooth 1 degenerate case)",
+        "test": "F1_accuracy:act"
+      },
+      {
+        "reason": "zero discordant pairs on this contract's decided-set intersection — the exact McNemar test is undefined; rendered loud n/a, never a silent p = 1 (tooth 1 degenerate case)",
+        "test": "F1_accuracy:noul"
+      },
+      {
+        "reason": "zero discordant pairs on this contract's decided-set intersection — the exact McNemar test is undefined; rendered loud n/a, never a silent p = 1 (tooth 1 degenerate case)",
+        "test": "F1_accuracy:tool"
+      }
+    ],
+    "family_size": 1,
+    "information_bearing_flag_count": 0,
+    "information_bearing_flags": [],
+    "notes": [
+      "harmful direction (judge A2): accuracy harmful = arm-B strictly worse on the discordant set (b > c); invalid-rate harmful = arm-B invalid > arm-A invalid.  Improvements are data rows, never flags.",
+      "flags are ROWS in the report, not CI verdicts; engine-or-time confound disclosed in the header (judge A3)"
+    ],
+    "structural_flags": [
+      {
+        "flag": "F3_certification_downgrade",
+        "information_bearing": false,
+        "kind": "structural",
+        "note": "structural (expected in two-engines shape)",
+        "surface": [
+          "tool"
+        ]
+      },
+      {
+        "flag": "F4_gating_eligibility_loss",
+        "information_bearing": false,
+        "kind": "structural",
+        "note": "structural (expected in two-engines shape)",
+        "surface": [
+          "act",
+          "noul",
+          "tool"
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "adjusted_p": {
+          "den": 1,
+          "display": "1/1",
+          "num": 1
+        },
+        "b": 1,
+        "c": 0,
+        "fires": false,
+        "harmful_direction_met": true,
+        "kind": "invalid_rate",
+        "raw_p": {
+          "den": 1,
+          "display": "1/1",
+          "num": 1
+        },
+        "surface": "all paired units",
+        "test": "F2_invalid_rate"
+      }
+    ]
+  },
+  "unit_join": {
+    "discipline": "exact key (case_id, sub_index, repeat_index); missing/duplicate keys refuse (tooth 3)",
+    "n_paired": 600
+  }
+}

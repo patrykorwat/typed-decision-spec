@@ -847,6 +847,49 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.62** (2026-12-04, #57 R6 slice 4 — cross-arm comparison report):
+  the D-R6-6/D-R6-7 regression view. NEW
+  `conformance/eval_r6/build_comparison_report.py` — consumes the two
+  committed arm artifacts DIRECTLY (records, manifests, per-arm R4
+  configs; tooth 10 refuses any record lacking a stored join-key /
+  outcome / normalized / rejection field — never a re-derivation from
+  raw). Unit join on the exact R3 key (missing/duplicate keys refuse,
+  tooth 3); paired correctness deltas per contract on the INTERSECTION
+  of the two arms' decided sets (judge B2) with explicit accounting rows
+  for decided-A-only / decided-B-only asymmetries (with reasons); exact
+  McNemar on the discordant pairs (two-sided p = min(1, 2 * P(X <=
+  min(b, c))), exact Fractions via the R4 certify machinery); the
+  uncertainty interval is an exact Clopper–Pearson interval on the
+  DISCORDANT-PAIR PROPORTION b/(b+c), labeled as a single-proportion
+  method (judge B1 — not an interval "on the delta"); zero discordant
+  pairs render a loud n/a, never a silent p = 1. The invalid-output-rate
+  delta uses the same discordant construction over the full paired unit
+  set (membership defined for every unit — pairing-set decision recorded
+  in the module docstring); rejections render as their own per-contract
+  rows, never merged with taxonomy-invalid (judge B3). Flags F1+F2 form
+  ONE pre-registered family adjusted by Holm–Bonferron (exact Fractions,
+  monotone); a flag fires on the ADJUSTED p < 1/20 AND the harmful
+  direction (judge A2); tests undefined on zero-discordant contracts are
+  EXCLUDED from the family loudly; F3/F4 come from the D-R6-5 drift
+  artifact (structural in the two-engines shape, not
+  information-bearing). Cross-arm comparison table per (qtype x split)
+  group with an exact delta column (frac metrics subtract as exact
+  rationals across differing denominators). Deterministic renderer,
+  `--check` byte-identical; committed report
+  `docs/reports/r6-comparison-2026-12-03/comparison-report.{md,json}`
+  pinned in-suite (drift breaks CI). Committed-data headline: both
+  engines are correct on every decided unit (arm-A decided 579/600
+  units, arm-B 599/600 with the one noul-s005 rejection), so every
+  contract's discordant set is EMPTY (loud n/a) and the only defined
+  family test is F2 — invalid-membership discordant pair (1, 0), exact
+  p = 1, no flag fires; the arm-B abstention asymmetry (18 act + 2 noul
+  units decided-B-only, reasons rendered) is accounting data, not a
+  flag. Teeth 1–4/7/8/10 (+ an end-to-end synthetic F1-fires fixture
+  over real corpus units and an independent recomputation of the
+  committed numbers from the raw records). Suite 212/212 with the full
+  Lean export exit 0 (203→212); zero changes to Lean modules, frozen
+  vectors, adapter contracts, dataset, or the eval_r3/eval_r4/eval_r5
+  modules.
 * **v2.61** (2026-12-03, #57 R6 slice 3b — per-arm metric cards): the
   D-R6-4 card layer. NEW `conformance/eval_r6/per_arm_cards.py` — one
   card per arm (arm-A = the committed R3 run, arm-B = the committed R6

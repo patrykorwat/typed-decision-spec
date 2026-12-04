@@ -20,6 +20,15 @@ Slice 3b (D-R6-4): per-arm metric cards — committed-card byte pins
 elicited-caption presence in BOTH directions, the cost-axis bridge
 (discriminating fixture + independent recomputation of the committed
 totals from the raw records) and the refusal battery.
+
+Slice 4 (D-R6-6/D-R6-7): cross-arm comparison report — known-answer
+delta fixtures (exact McNemar, Holm blocking a raw-significant test,
+CP on the discordant proportion, zero-discordant loud n/a), an
+end-to-end synthetic F1-fires fixture over real corpus units, join /
+artifact-input / dataset-drift refusals (teeth 3/10/4), the committed
+report byte pin paired with a doctored-copy refusal (tooth 7), the
+determinism battery (tooth 8) and the independent recomputation of the
+committed numbers from the raw records.
 """
 
 from __future__ import annotations
@@ -426,6 +435,339 @@ def test_card_refusals(tmp_path=None):
             confidence_basis=kw["confidence_basis"],
             config_path=kw["config_path"], dataset_dir=DATASET_DIR)
         assert len(drift) == 1 and "differ" in drift[0], drift
+
+
+# --- slice 4 (D-R6-6/D-R6-7): cross-arm comparison report ------------------------
+
+from fractions import Fraction  # noqa: E402
+
+import build_comparison_report as bcmp  # noqa: E402
+import certify  # noqa: E402  (R4 exact machinery, reused by the comparison)
+import metrics  # noqa: E402
+
+# the comparison report lives in the SAME committed directory as the cards
+COMMITTED_REPORT = COMMITTED_CARDS
+COMPARISON_KWARGS = dict(
+    run_a=RUN_A, config_a=CONFIG_A, basis_a=pac.BASIS_DECLARED,
+    run_b=RUN_B, config_b=CONFIG_B, basis_b=pac.BASIS_ELICITED,
+    run_date=COMMITTED_DATE, dataset_dir=DATASET_DIR)
+
+_REAL_MANIFEST = json.loads((RUN_A / "run_manifest.json").read_text("utf-8"))
+_REAL_DS = _REAL_MANIFEST["dataset_sha256"]
+
+
+def _noul_record(unit_key, gold, correct, conf=80):
+    """A committed-shape noul record with a KNOWN correctness outcome
+    (conf 80 > tau 75 -> decided; probs = [conf, 100-conf] with argmax on
+    the gold side iff correct — the conf/max(probs) mirror holds)."""
+    declared = [gold, "FIXTURE-OTHER"]
+    probs = [conf, 100 - conf] if correct else [100 - conf, conf]
+    return {"case_id": unit_key[0], "sub_index": unit_key[1],
+            "repeat_index": unit_key[2], "qtype": "noul",
+            "outcome": "ok", "latency_ms": 5, "retry_count": 0,
+            "rejection": None,
+            "normalized": {"declared": declared, "probs": probs,
+                           "argmax": 0 if correct else 1, "conf": conf,
+                           "loopIdx": 0}}
+
+
+def _synth_arm(td: Path, name: str, triples, gold_of, correct_flags,
+               dataset_sha256=None, run_dir_name=None):
+    """A minimal run dir in the committed shape (manifest + records.jsonl,
+    noul units only).  correct_flags maps positionally onto triples."""
+    run = Path(td) / (run_dir_name or name)
+    run.mkdir(parents=True)
+    records = [_noul_record(t, gold_of[t[0]], ok)
+               for t, ok in zip(triples, correct_flags)]
+    manifest = {"run_tier": "R3", "repeats": 1,
+                "splits": ["calibration", "test"],
+                "dataset_sha256": dataset_sha256 or _REAL_DS,
+                "unit_count": len(records),
+                "units": [{"case_id": r["case_id"], "qtype": r["qtype"]}
+                          for r in records]}
+    (run / "run_manifest.json").write_text(
+        json.dumps(manifest, sort_keys=True), encoding="utf-8")
+    (run / "records.jsonl").write_text(
+        "\n".join(json.dumps(r, sort_keys=True) for r in records) + "\n",
+        encoding="utf-8")
+    return run
+
+
+def _real_noul_units(n_test=30, n_calib=30):
+    """Real (case_id, sub_index, repeat_index) triples + golds from the
+    frozen corpus: n_test test-split units + n_calib calibration-split
+    units (the synthetic arms keep the 30-decided floor honest)."""
+    cases = metrics.load_golds_dataset(DATASET_DIR, _REAL_MANIFEST)
+    test, calib = [], []
+    for line in (RUN_A / "records.jsonl").read_text("utf-8").splitlines():
+        if not line.strip():
+            continue
+        r = json.loads(line)
+        if r["qtype"] != "noul":
+            continue
+        k = (r["case_id"], r["sub_index"], r["repeat_index"])
+        (test if cases[r["case_id"]]["split"] == "test"
+         else calib).append(k)
+    assert len(test) >= n_test and len(calib) >= n_calib
+    return test[:n_test], calib[:n_calib], \
+        {cid: c["gold"] for cid, c in cases.items() if c["qtype"] == "noul"}
+
+
+def test_tooth1_known_answer_delta_fixtures(tmp_path=None):
+    """Tooth 1 (with tooth 2's independence: these literals are derived
+    BY HAND first — the code must reproduce them, never fixture-vs-
+    fixture).  Exact McNemar p, degenerate cases, Holm blocking a raw-
+    significant test, and CP on the discordant proportion b/(b+c)."""
+    # exact two-sided McNemar: p = 2 * P(X <= min(b,c)), X ~ Bin(b+c, 1/2)
+    assert bcmp.mcnemar_p(5, 0) == Fraction(1, 16)      # 2/32
+    assert bcmp.mcnemar_p(6, 0) == Fraction(1, 32)      # 2/64
+    assert bcmp.mcnemar_p(7, 0) == Fraction(1, 64)      # 2/128 < 1/20
+    assert bcmp.mcnemar_p(5, 0) > bcmp.ALPHA            # 1/16 NOT a flag
+    assert bcmp.mcnemar_p(1, 4) == Fraction(3, 8)       # 2*(1/32 + 5/32)
+    assert bcmp.mcnemar_p(2, 2) == 1                    # 22/16 capped
+    assert bcmp.mcnemar_p(0, 7) == Fraction(1, 64)      # symmetric in b/c
+    # zero discordant: UNDEFINED, never a silent p = 1
+    assert bcmp.mcnemar_p(0, 0) is None
+    # Holm-Bonferron (exact): family of 4 with raw 1/64 best -> 4*(1/64)
+    # = 1/16 >= alpha: the adjustment BLOCKS a raw-significant test
+    adj = bcmp.holm_adjust([("a", Fraction(1, 64)), ("b", Fraction(3, 8)),
+                            ("c", Fraction(1)), ("d", Fraction(1))])
+    by = {n: (raw, a) for n, raw, a in adj}
+    assert by["a"] == (Fraction(1, 64), Fraction(1, 16))
+    assert by["b"] == (Fraction(3, 8), Fraction(1))     # 3*(3/8) = 9/8 cap
+    assert by["c"][1] == 1 and by["d"][1] == 1
+    # CP on the discordant proportion: single-proportion method
+    lo, hi = certify.cp_interval(10, 1)
+    assert lo < Fraction(1, 10) < hi
+    assert abs(float(lo) - 0.002529) < 0.0002   # textbook ~0.0025
+    assert abs(float(hi) - 0.4450) < 0.0005     # textbook ~0.4450
+    assert certify.cp_interval(5, 0)[0] == 0    # k = 0: lower pinned 0
+    assert certify.cp_interval(5, 5)[1] == 1    # k = n: upper pinned 1
+
+
+def test_comparison_full_pipeline_synthetic_f1_fires(tmp_path=None):
+    """End-to-end known-answer fixture: synthetic arms over REAL corpus
+    units — arm-A correct everywhere, arm-B wrong on all 30 test units —
+    produce b=30, c=0, exact p = 2/2^30 = 1/2^29, and the F1 flag FIRES
+    (information-bearing) through the whole pipeline (join -> deltas ->
+    Holm -> report rows).  F2 is excluded loudly (zero discordant
+    invalid pairs)."""
+    import tempfile
+    test, calib, gold_of = _real_noul_units()
+    triples = test + calib
+    flags_a = [True] * len(triples)
+    flags_b = [False] * len(test) + [True] * len(calib)
+    with tempfile.TemporaryDirectory(prefix="tds-eval-r6-") as td:
+        run_a = _synth_arm(td, "run_synthA", triples, gold_of, flags_a)
+        run_b = _synth_arm(td, "run_synthB", triples, gold_of, flags_b)
+        res = bcmp.build_comparison(
+            run_a=run_a, config_a=CONFIG_A, basis_a=pac.BASIS_DECLARED,
+            run_b=run_b, config_b=CONFIG_A, basis_b=pac.BASIS_DECLARED,
+            run_date="2026-12-03", dataset_dir=DATASET_DIR,
+            out_dir=Path(td) / "out")
+        comp = json.loads(
+            res["files"][bcmp.REPORT_JSON].decode("utf-8"))
+        d = comp["paired_correctness"]["noul"]
+        assert d["present"] and d["b_A_correct_B_wrong"] == 30 \
+            and d["c_A_wrong_B_correct"] == 0
+        assert d["mcnemar_p"] == {"num": 1, "den": 2 ** 29,
+                                  "display": f"1/{2 ** 29}"}
+        fam = comp["statistical_family"]
+        assert fam["family_size"] == 1
+        t = fam["tests"][0]
+        assert t["test"] == f"{bcmp.F1_PREFIX}:noul"
+        assert t["fires"] is True and t["harmful_direction_met"] is True
+        assert t["adjusted_p"]["num"] == 1 and t["adjusted_p"]["den"] == 2 ** 29
+        assert fam["information_bearing_flag_count"] == 1
+        # F2 excluded loudly (both arms ok everywhere -> zero discordant)
+        assert [e["test"] for e in fam["excluded_tests"]] == [bcmp.F2_NAME]
+        md = res["files"][bcmp.REPORT_MD].decode("utf-8")
+        assert "| FLAG |" in md
+        assert "excluded from the family" in md
+        # zero-discordant n/a: ABSENT from the noul correctness section
+        # (30 discordant pairs), PRESENT in the invalid section (F2
+        # undefined on this fixture — loud n/a, never p = 1)
+        acc = md.split("## Paired correctness deltas")[1].split(
+            "## Invalid-output-rate")[0]
+        assert bcmp.ZERO_DISCORDANT_NOTE not in acc
+        inv_sec = md.split("## Invalid-output-rate")[1].split("##")[0]
+        assert bcmp.ZERO_DISCORDANT_NOTE in inv_sec
+
+
+def test_tooth3_join_discipline_refusals(tmp_path=None):
+    """Tooth 3: duplicate unit key within one arm and unit-set mismatch
+    across arms are loud refusals."""
+    import tempfile
+    test, calib, gold_of = _real_noul_units(n_test=2, n_calib=2)
+    triples = test + calib
+    flags = [True] * len(triples)
+    with tempfile.TemporaryDirectory(prefix="tds-eval-r6-") as td:
+        run_ok = _synth_arm(td, "run_ok", triples, gold_of, flags)
+        # duplicate unit key inside ONE arm
+        run_dup = _synth_arm(td, "run_dup", triples + triples[:1],
+                             gold_of, flags + [True])
+        try:
+            bcmp.load_arm(run_dup, DATASET_DIR, "arm_X")
+            raise AssertionError("a duplicate unit key was accepted")
+        except ValueError as e:
+            assert "duplicate unit key" in str(e), e
+        # unit-set mismatch ACROSS arms (one unit missing on arm-B)
+        run_short = _synth_arm(td, "run_short", triples[:-1], gold_of,
+                               flags[:-1])
+        try:
+            bcmp.build_comparison(
+                run_a=run_ok, config_a=CONFIG_A,
+                basis_a=pac.BASIS_DECLARED, run_b=run_short,
+                config_b=CONFIG_A, basis_b=pac.BASIS_DECLARED,
+                run_date="2026-12-03", dataset_dir=DATASET_DIR,
+                out_dir=Path(td) / "out")
+            raise AssertionError("a unit-set mismatch was accepted")
+        except ValueError as e:
+            assert "unit-set mismatch" in str(e), e
+
+
+def test_tooth10_artifact_input_refusal(tmp_path=None):
+    """Tooth 10 (judge D1): a record lacking ANY stored field the
+    comparison layer consumes (join key / outcome / normalized /
+    rejection) is a loud refusal — never a re-derivation from raw."""
+    import tempfile
+    test, calib, gold_of = _real_noul_units(n_test=1, n_calib=1)
+    triple = test[0]
+    gold = gold_of[triple[0]]
+    base = _noul_record(triple, gold, True)
+    with tempfile.TemporaryDirectory(prefix="tds-eval-r6-") as td:
+        run = Path(td) / "run_gap"
+        run.mkdir()
+        manifest = {"run_tier": "R3", "repeats": 1,
+                    "splits": ["test"], "dataset_sha256": _REAL_DS,
+                    "unit_count": 1,
+                    "units": [{"case_id": base["case_id"],
+                               "qtype": "noul"}]}
+        (run / "run_manifest.json").write_text(json.dumps(manifest))
+        for missing in ("normalized", "rejection", "outcome"):
+            rec = {k: v for k, v in base.items() if k != missing}
+            (run / "records.jsonl").write_text(
+                json.dumps(rec, sort_keys=True) + "\n", encoding="utf-8")
+            try:
+                bcmp.load_arm(run, DATASET_DIR, "arm_X")
+                raise AssertionError(f"missing {missing!r} was accepted")
+            except ValueError as e:
+                assert "tooth 10" in str(e) and missing in str(e), e
+
+
+def test_tooth4_dataset_drift_refusal_at_comparison_layer(tmp_path=None):
+    """Tooth 4: a run whose manifest pins a DIFFERENT dataset hash
+    refuses at the comparison layer (the R3 loader cross-check)."""
+    import tempfile
+    test, calib, gold_of = _real_noul_units(n_test=1, n_calib=1)
+    other = "b" * 64
+    assert other != _REAL_DS
+    with tempfile.TemporaryDirectory(prefix="tds-eval-r6-") as td:
+        run = _synth_arm(td, "run_drift", test + calib, gold_of,
+                         [True] * len(test + calib),
+                         dataset_sha256=other)
+        try:
+            bcmp.load_arm(run, DATASET_DIR, "arm_X")
+            raise AssertionError("a cross-dataset run was accepted")
+        except ValueError as e:
+            assert "dataset hash drift" in str(e), e
+
+
+def test_comparison_committed_reproducible(tmp_path=None):
+    """Tooth 7 (in-suite pin): the committed comparison report regenerates
+    byte-for-byte from the committed arm artifacts (renderer
+    determinism; the renderer never calls an engine)."""
+    drift = bcmp.check_comparison(COMMITTED_REPORT, **COMPARISON_KWARGS)
+    assert drift == [], drift
+
+
+def test_tooth7_mutated_committed_report_refused(tmp_path=None):
+    """Tooth 7 paired known-answer: a deterministically doctored copy of
+    the committed report must NOT pass --check (the reproduction tooth
+    catches a wrong renderer / drifted artifact)."""
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="tds-eval-r6-") as td:
+        mut = Path(td) / "committed"
+        mut.mkdir()
+        for name in (bcmp.REPORT_MD, bcmp.REPORT_JSON):
+            (mut / name).write_bytes((COMMITTED_REPORT / name).read_bytes())
+        obj = json.loads(
+            (COMMITTED_REPORT / bcmp.REPORT_JSON).read_text("utf-8"))
+        obj["paired_correctness"]["noul"]["b_A_correct_B_wrong"] = 999
+        (mut / bcmp.REPORT_JSON).write_text(
+            json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True)
+            + "\n", encoding="utf-8")
+        drift = bcmp.check_comparison(mut, **COMPARISON_KWARGS)
+        assert len(drift) == 1 and "differ" in drift[0], drift
+        # a missing committed copy refuses too
+        drift = bcmp.check_comparison(Path(td) / "nope",
+                                      **COMPARISON_KWARGS)
+        assert len(drift) == 2 and all("missing" in d for d in drift), drift
+
+
+def test_tooth8_determinism_byte_identical_rebuild(tmp_path=None):
+    """Tooth 8: two in-memory builds (fresh call, same interpreter) are
+    byte-identical AND equal to the committed copies."""
+    a = bcmp.build_comparison(write=False, **COMPARISON_KWARGS)["files"]
+    b = bcmp.build_comparison(write=False, **COMPARISON_KWARGS)["files"]
+    assert a == b
+    for name, data in a.items():
+        assert (COMMITTED_REPORT / name).read_bytes() == data, name
+
+
+def test_comparison_committed_numbers_independently_recomputed(tmp_path=None):
+    """Tautology guard on the COMMITTED data: the report's discordant
+    counts and p-values are recomputed INDEPENDENTLY from the raw
+    records (the test reads records.jsonl directly, never the comparison
+    module's pairing) — both engines are correct on every decided unit
+    of the committed runs, so every contract must show the zero-
+    discordant n/a and the family must contain F2 only."""
+    comp = json.loads(
+        (COMMITTED_REPORT / bcmp.REPORT_JSON).read_text("utf-8"))
+    # independent per-unit correctness crosstab
+    obs = {}
+    for run in (RUN_A, RUN_B):
+        man = json.loads((run / "run_manifest.json").read_text("utf-8"))
+        cases = metrics.load_golds_dataset(DATASET_DIR, man)
+        for line in (run / "records.jsonl").read_text("utf-8").splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            k = (r["case_id"], r["sub_index"], r["repeat_index"])
+            obs.setdefault(k, {})[run.name] = metrics.observe_unit(
+                r, cases[r["case_id"]], metrics.PINNED_TAU)
+    assert len(obs) == 600
+    for qt in ("noul", "act", "tool"):
+        keys = [k for k, o in obs.items()
+                if list(o.values())[0]["qtype"] == qt]
+        inter = [k for k in keys
+                 if all(v["cls"] == "decided" for v in obs[k].values())]
+        b = sum(1 for k in inter
+                if obs[k][RUN_A.name]["correct"]
+                and not obs[k][RUN_B.name]["correct"])
+        c = sum(1 for k in inter
+                if not obs[k][RUN_A.name]["correct"]
+                and obs[k][RUN_B.name]["correct"])
+        d = comp["paired_correctness"][qt]
+        assert (d["b_A_correct_B_wrong"], d["c_A_wrong_B_correct"]) == (b, c), qt
+        assert d["zero_discordant"] is True
+        assert d["mcnemar_p"] is None
+    fam = comp["statistical_family"]
+    assert fam["family_size"] == 1
+    assert [t["test"] for t in fam["tests"]] == [bcmp.F2_NAME]
+    assert fam["information_bearing_flag_count"] == 0
+    # F2's own discordant count is recomputed independently: exactly the
+    # one arm-B invalid unit (noul-s005 rejection) that arm-A decided ok
+    inv = comp["invalid_rate_delta"]
+    b_inv = sum(1 for o in obs.values()
+                if o[RUN_A.name]["cls"] != "invalid"
+                and o[RUN_B.name]["cls"] == "invalid")
+    c_inv = sum(1 for o in obs.values()
+                if o[RUN_A.name]["cls"] == "invalid"
+                and o[RUN_B.name]["cls"] != "invalid")
+    assert (inv["b_A_ok_B_invalid"], inv["c_A_invalid_B_ok"]) == (b_inv, c_inv)
+    assert (b_inv, c_inv) == (1, 0)
+    assert inv["mcnemar_p"]["display"] == "1/1"
 
 
 _ALL_TESTS = [v for k, v in sorted(globals().items())
