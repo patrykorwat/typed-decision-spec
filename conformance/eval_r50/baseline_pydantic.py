@@ -737,12 +737,30 @@ def decide(ctx: ArmPContext, tau: int) -> Decision:
 
     ``tau`` is the unit's threshold — the frozen R4 calibrated value
     under equal-terms pinning (the harness passes it; TAU_MW = 75 stays
-    available as the descriptive alternative-anchor row)."""
+    available as the descriptive alternative-anchor row).
+
+    Fail-closed note (external review P1-2): a non-dict ``engine_output``
+    (truncated JSON string, None, list, scalar) flows UNTOUCHED to
+    :func:`build_response`, whose own dict guard turns it into a p9
+    REJECT — the decision layer never crashes on the payload shape.
+
+    Score-chain note (external review P2-3, declared semantics): no
+    committed R5/R50 scenario exercises the score contract through the
+    chain. On the shared chain a score's “selection” is its computed
+    integer ``value``, so the p1 vocabulary-membership check (a str
+    vocabulary) is False for every score and a chain-reached score
+    decision is always ``REJECT`` at ``p1:allowlist`` — recorded here as
+    the declared chain semantics; the report's six-shape coverage claim
+    is build/pair-level for score, chain-level for the exercised shapes."""
     if ctx.qtype not in RESPONSE_MODEL:
         return Decision("REJECT", None, P10,
                         f"{P10}: unknown request type {ctx.qtype!r}")
     try:
-        resp = build_response(ctx.qtype, dict(ctx.engine_output))
+        eo = ctx.engine_output
+        # P1-2: the defensive copy is taken ONLY for dict payloads; any
+        # other shape reaches build_response's own guard (REJECT p9).
+        payload = dict(eo) if isinstance(eo, dict) else eo
+        resp = build_response(ctx.qtype, payload)
         bound = bind(ctx.qtype, resp)
     except BaselineError as e:
         stage = P10 if isinstance(e, PairingError) else P9

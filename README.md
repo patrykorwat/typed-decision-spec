@@ -847,6 +847,20 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.75** (2026-12-04, #59 external-review fixes before slice 3): the
+  arm-P decision layer is fail-closed on NON-DICT engine outputs (review
+  P1-2: `decide` used to crash on `dict(<non-dict>)` before the p9 guard;
+  a non-dict now flows to `build_response`'s own guard → REJECT p9 —
+  teeth: str/None/list/int/bool); the declared score-chain semantics are
+  recorded and pinned (review P2-3: no committed scenario exercises score
+  through the chain; a chain-reached score always REJECTs at
+  `p1:allowlist` — the computed integer value is never on the str action
+  vocabulary; documented in the `decide` docstring, pinned by a tooth
+  with a discriminating EXECUTE control); the fail-closed battery asserts
+  per-fixture expected-reason fragments instead of a presence-tautology
+  (review P2-5) and the import-scan tooth records the dynamic-import
+  boundary. Two new teeth (275 → 277). No change to runner results,
+  committed data, Lean/frozen/dataset or the R3–R6/R49 artifacts.
 * **v2.74** (2026-12-04, #59 slice 2b — the two-arm paired runner): NEW
   `conformance/eval_r50/run_arms.py` — the P/T paired replay over ALL FOUR
   committed scenario legs (the R5 fault schedule 320, the noul catalog 60,

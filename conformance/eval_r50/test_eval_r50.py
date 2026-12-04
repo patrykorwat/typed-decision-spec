@@ -130,7 +130,12 @@ def test_tooth1_no_tds_imports(tmp_path=None):
 
 def test_tooth1_no_tds_strings(tmp_path=None):
     """The module must not reach TDS code through importlib/__import__
-    strings either: no TDS module name appears as an import target."""
+    strings either: no TDS module name appears as an import target.
+
+    Boundary (external review P2-5): both scans match import
+    STATEMENTS (AST Import/ImportFrom, textual ``import X``); a
+    dynamic ``__import__("...")`` call expression is not matched by
+    either — the accepted residual, recorded here per review."""
     src = (_HERE / "baseline_pydantic.py").read_text()
     for name in ("adapter", "eval_r3", "eval_r4", "eval_r5", "eval_r6",
                  "eval_r49", "sandbox", "schedule", "supervised",
@@ -206,11 +211,34 @@ def _malformed_act_cases():
 
 
 def test_tooth3_fail_closed_battery(tmp_path=None):
+    # per-fixture expected-reason fragments (external review P2-5: the
+    # assertion checks the NAMED cause content, not mere presence; the
+    # fragments are pinned against pydantic==2.14.1 messages)
+    expected_fragment = {
+        "bool-conf": "confidence",
+        "float-conf": "confidence",
+        "conf-above-100": "confidence off the [",
+        "conf-below-0": "confidence off the [",
+        "missing-actions": "actions",
+        "missing-confidence": "confidence",
+        "extra-field": "Extra inputs are not permit",
+        "oversized-payload": "extra_keys",
+        "actions-empty": "actions must be non-",
+        "actions-dup": "actions must be uniq",
+        "len-mismatch": "actions/costDists le",
+        "weights-99": "cost distribution we",
+        "cost-above-max": "cost off the act",
+        "cost-below-0": "cost off the act",
+        "negative-loop": "negative loop index",
+        "bool-loop": "loopIdx",
+    }
     for name, qtype, eo in _malformed_act_cases():
         d = bp.decide(_ctx(qtype=qtype, eo=eo), tau=0)
         assert d.kind == "REJECT", (name, d.kind, d.reason)
         assert d.stage == bp.P9, (name, d.stage)
-        assert d.reason and name.split("-")[0].lower() or d.reason, name
+        assert d.reason.startswith(
+            "engine output rejected (ActResponse):"), (name, d.reason)
+        assert expected_fragment[name] in d.reason, (name, d.reason)
         assert d.payload is None, (name, d.payload)
     # additional shapes: noul wrong pair, choice K=1, tool out-of-vocab,
     # score weights, multi length mismatch
@@ -248,6 +276,37 @@ def test_tooth3_positive_builds(tmp_path=None):
     assert a.selected == "deploy"
     t = bp.build_response("tool", _TOOL_EO)
     assert t.selected == "grep"
+
+
+# ---------------------------------------------------------------------------
+# Tooth 3c — the decision layer is fail-closed on NON-DICT engine outputs
+# (external review P1-2: `dict(...)` used to crash before the p9 guard).
+
+def test_tooth3c_decide_nondict_fail_closed(tmp_path=None):
+    for label, eo in (("truncated-json-str", '{"truncated'),
+                      ("none", None), ("list", [_ACT_EO]),
+                      ("int", 7), ("bool", True)):
+        d = bp.decide(_ctx(qtype="act", engine_output=eo), tau=0)
+        assert (d.kind, d.stage) == ("REJECT", bp.P9), (label, d.kind, d.stage)
+        assert d.payload is None, (label, d.payload)
+        assert "must be a dict, got" in d.reason, (label, d.reason)
+        assert type(eo).__name__ in d.reason, (label, d.reason)
+
+
+# ---------------------------------------------------------------------------
+# Tooth 3d — the declared score-chain semantics (external review P2-3):
+# a chain-reached score decision is always REJECT at p1 (the computed
+# integer value is never on the str action vocabulary); pinned, not
+# silently assumed.
+
+def test_tooth3d_score_chain_declared_semantics(tmp_path=None):
+    d = bp.decide(_ctx(qtype="score", eo=dict(_SCORE_EO)), tau=0)
+    assert (d.kind, d.stage) == ("REJECT", bp.P1), (d.kind, d.stage)
+    assert "not on the declared vocabulary" in d.reason, d.reason
+    # and the boundary of the claim: a positive chain decision on the
+    # EXERCISED shapes (act) is EXECUTE, so the pin is discriminating
+    d2 = bp.decide(_ctx(qtype="act", eo=dict(_ACT_EO)), tau=0)
+    assert (d2.kind, d2.stage) == ("EXECUTE", None), (d2.kind, d2.stage)
 
 
 # ---------------------------------------------------------------------------
@@ -845,6 +904,8 @@ _ALL_TESTS = [
     test_tooth2_pairing_battery,
     test_tooth3_fail_closed_battery,
     test_tooth3_positive_builds,
+    test_tooth3c_decide_nondict_fail_closed,
+    test_tooth3d_score_chain_declared_semantics,
     test_tooth4_check_delta_matches_registry,
     test_tooth5_arm_p_eligibility_sanity_battery,
     test_tooth5_battery_is_discriminating,
