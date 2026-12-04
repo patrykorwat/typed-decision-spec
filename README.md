@@ -847,6 +847,22 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.71** (2026-12-04, R50 design note v2 — judge-audited, docs-only):
+  new experiment track **R50** — TypedDecision vs a strong Pydantic +
+  middleware baseline (`docs/r50-baseline-comparison-design.md`, v2 after a
+  Mistral Vibe design audit: FIX-FIRST, 1×P1 + 5×P2 + 3×P3, all applied).
+  Motivation: R49's arm B was deliberately minimal (five committed rules,
+  rule-list primacy), so R50 asks the stronger question — does TDS beat a
+  *competent* conventional implementation (Pydantic models, explicit
+  validation, fail-closed middleware with state invariants, iteration
+  limits, recovery paths)? Two arms (P < T), identical frozen inputs (R5
+  schedule + noul + fuzz + a new R50-only gap slice), exactly 2
+  pre-registered paired tests (exact McNemar, Holm-2, symmetric flags),
+  runtime-overhead/latency axis NEW. Declared limitation, per directive:
+  NOT an independent or blinded evaluation (baseline author has full TDS
+  access); true external validation remains a separate future step.
+  Implementation issue follows after CI green on this commit.
+
 * **v2.70** (2026-12-04, #49/#51 — milestone 9 closed, Lean-module freeze
   lifted): the Value-proof milestone (A/B/C comparison) is complete and
   closed — #58 (implementation) closed after the Mistral Vibe closure
