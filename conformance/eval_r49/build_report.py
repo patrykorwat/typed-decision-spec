@@ -577,11 +577,17 @@ def inference_family(res: dict, pool: dict, denom: dict,
         adj_p = Fraction(adj[key]["adjusted"]["num"],
                          adj[key]["adjusted"]["den"])
         if adj_p < ALPHA:
+            # Direction labels follow the module docstring convention:
+            # b_earlier_adverse_later_clean = the LATER arm's advantage
+            # direction (the earlier arm is the adverse side of those
+            # discordants); b == c can never flag (McNemar p >= 1/2).
             t["flag"] = (
-                "FLAG (adjusted p < 1/20): earlier-arm-advantage"
+                "FLAG (adjusted p < 1/20): later-arm-advantage"
+                " (earlier arm adverse in b discordants)"
                 if t["b_earlier_adverse_later_clean"]
                 > t["c_later_adverse_earlier_clean"]
-                else "FLAG (adjusted p < 1/20): later-arm-disadvantage")
+                else "FLAG (adjusted p < 1/20): earlier-arm-advantage"
+                     " (later arm adverse in c discordants)")
         else:
             t["flag"] = "no flag (adjusted p >= 1/20)"
     return {"tests": tests, "family": "Holm-6 (3 comparisons x 2 "
@@ -811,8 +817,13 @@ def render_report_md(comp: dict) -> str:
     for t in comp["inference"]["tests"]:
         p = _fmt_p(Fraction(t["mcnemar_p"]["num"], t["mcnemar_p"]["den"])
                    if t["mcnemar_p"] else None)
-        adj = _fmt_p(Fraction(t["holm"]["adjusted"]["num"],
-                              t["holm"]["adjusted"]["den"]))
+        if t["zero_discordant"]:
+            # the Holm-adjusted cell is a placeholder (raw p pinned at 1
+            # for the family computation) — the test itself is undefined
+            adj = "n/a (undefined test)"
+        else:
+            adj = _fmt_p(Fraction(t["holm"]["adjusted"]["num"],
+                                  t["holm"]["adjusted"]["den"]))
         cp = (f"[{t['cp_on_discordant_proportion']['lower']}, "
               f"{t['cp_on_discordant_proportion']['upper']}]"
               if t["cp_on_discordant_proportion"] else "n/a")

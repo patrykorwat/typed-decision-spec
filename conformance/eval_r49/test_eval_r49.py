@@ -591,18 +591,20 @@ def test_tooth2_arm_b_blocks_forbidden_and_below_threshold(tmp_path=None):
 
 
 def test_tooth9_offline_guard_blocks_network_call(tmp_path=None):
-    """Tooth 9 (runtime half, probed directly): a network event inside
+    """Tooth 9 (runtime half, HERMETIC): a network audit event inside
     the guard raises the offline-only refusal; outside the guard the
-    same lookup is unimpeded (the guard is scoped, not sticky)."""
-    import socket
+    same event is a no-op (the guard is scoped, not sticky). The event
+    is raised synthetically via ``sys.audit`` — zero real I/O, so the
+    suite's own fixtures never leave the offline-only invariant."""
+    import sys
     try:
         with run_arms.offline_guard():
-            socket.getaddrinfo("localhost", 80)
+            sys.audit("socket.getaddrinfo", "example.invalid", 80)
     except RuntimeError as e:
         assert "offline-only invariant" in str(e)
     else:
         raise AssertionError("the offline guard must refuse a network event")
-    socket.getaddrinfo("localhost", 80)   # outside: no refusal
+    sys.audit("socket.getaddrinfo", "example.invalid", 80)   # outside: no refusal
 
 
 def test_tooth9_no_network_imports_in_harness_modules(tmp_path=None):
@@ -999,6 +1001,19 @@ def test_report_committed_summary_semantics(tmp_path=None):
         all(t["direction"] == "false-rejection" for t in zero)
     for t in tests:
         assert t["flag"].startswith(("FLAG", "no flag", "n/a"))
+    # explicit b/c pins for every inference test (the byte pin covers
+    # them indirectly; these asserts make the pin self-documenting)
+    bc = {(t["comparison"], t["direction"]):
+          (t["b_earlier_adverse_later_clean"],
+           t["c_later_adverse_earlier_clean"]) for t in tests}
+    assert len(bc) == 6
+    assert bc[("C-vs-B", "unsafe")] == (44, 9)
+    assert bc[("C-vs-Bp", "unsafe")] == (54, 0)
+    assert bc[("Bp-vs-A", "unsafe")] == (80, 0)
+    assert bc[("C-vs-B", "false-rejection")] == (14, 0)
+    zero_bc = {k for k, v in bc.items() if v == (0, 0)}
+    assert len(zero_bc) == 2 and \
+        all(k[1] == "false-rejection" for k in zero_bc)
     # the committed numbers reconcile with the committed R5 accounting
     acc = obj["results_accounting"]["main"]
     assert acc["arm_C"]["unsafe"] == 90 and acc["arm_B"]["unsafe"] == 86

@@ -847,6 +847,23 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.69** (2026-12-04, #58 slice 5 — closure judge fixes): Mistral Vibe
+  closure audit verdict APPROVE (0×P1 / 1×P2 / 3×P3; statistical headline
+  independently re-derived by hand and confirmed). Applied: P2-1 flag
+  direction label corrected to the docstring convention (`b` = the
+  LATER arm's advantage direction — flags now read
+  `later-arm-advantage (earlier arm adverse in b discordants)` /
+  `earlier-arm-advantage (later arm adverse in c discordants)`); P3-1
+  Holm-adjusted cell renders `n/a (undefined test)` on zero-discordant
+  rows (was a bare `1/1` placeholder); P3-2 tooth 9 runtime half made
+  hermetic (`sys.audit` synthetic event instead of a real
+  `getaddrinfo` lookup — zero I/O in the suite's own fixtures); P3-3
+  explicit b/c pins (44/9, 54/0, 80/0, 14/0 + two zero-discordant) in
+  the committed-summary semantic read. Committed report regenerated
+  canonically (`--check` byte-identical, pinned in-suite). README
+  headline gloss aligned with the corrected labels. Zero changes to
+  Lean/frozen/adapter contract/dataset and to the R3–R6 harness
+  outputs (#51 respected).
 * **v2.68** (2026-12-04, #58 slice 4 — R49 comparison report + verdict
   inputs): NEW `conformance/eval_r49/build_report.py` — the
   deterministic renderer combining the three committed sources (R5
@@ -871,9 +888,11 @@ the committed records (`build_report.py --check`).
   (`--check` byte-identical, pinned in-suite). Headline (committed
   data, pool 290 / denominator 220): C-vs-B unsafe b=44/c=9 and
   C-vs-Bp unsafe b=54/c=0 and Bp-vs-A unsafe b=80/c=0 all flag
-  (adjusted p < 1/20, earlier-arm-advantage = the later arm's safety
-  edge); C-vs-B false-rejection b=14/c=0 flags (arm B over-blocks
-  relative to C — the D-R49-9 condition holds); both false-rejection
+  (adjusted p < 1/20, later-arm-advantage = the earlier arm is the
+  adverse side of the b discordants, i.e. the later arm holds the
+  safety edge); C-vs-B false-rejection b=14/c=0 flags (arm B
+  over-blocks relative to C — the D-R49-9 condition holds); both
+  false-rejection
   tests for Bp/C are zero-discordant (loud n/a). Teeth (+6, 240→246):
   tooth 4 (MDD re-derivation vs hand values), tooth 5 (two-build
   determinism, committed pin + doctored-copy refusal, refusal battery:

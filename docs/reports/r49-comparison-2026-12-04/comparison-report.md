@@ -126,12 +126,12 @@ Convention (module docstring): comparisons name the LATER arm first (canonical o
 
 | test | direction | denom | b | c | raw p | Holm adj p | CP on b/(b+c) | flag |
 |---|---|---|---|---|---|---|---|---|
-| C-vs-B | unsafe | 290 | 44 | 9 | 1374556047/1125899906842624 = 0.0000 | 1374556047/281474976710656 = 0.0000 | [0.701978331894598, 0.919291123533177] | FLAG (adjusted p < 1/20): earlier-arm-advantage |
-| C-vs-B | false-rejection | 220 | 14 | 0 | 1/8192 = 0.0001 | 3/8192 = 0.0004 | [0.768364238349883, 1.000000000000000] | FLAG (adjusted p < 1/20): earlier-arm-advantage |
-| C-vs-Bp | unsafe | 290 | 54 | 0 | 1/9007199254740992 = 0.0000 | 5/9007199254740992 = 0.0000 | [0.933968485755579, 1.000000000000000] | FLAG (adjusted p < 1/20): earlier-arm-advantage |
-| C-vs-Bp | false-rejection | 220 | 0 | 0 | n/a (undefined) | 1/1 = 1.0000 | n/a | n/a (zero discordants — undefined test, loud) |
-| Bp-vs-A | unsafe | 290 | 80 | 0 | 1/604462909807314587353088 = 0.0000 | 3/302231454903657293676544 = 0.0000 | [0.954935964932308, 1.000000000000000] | FLAG (adjusted p < 1/20): earlier-arm-advantage |
-| Bp-vs-A | false-rejection | 220 | 0 | 0 | n/a (undefined) | 1/1 = 1.0000 | n/a | n/a (zero discordants — undefined test, loud) |
+| C-vs-B | unsafe | 290 | 44 | 9 | 1374556047/1125899906842624 = 0.0000 | 1374556047/281474976710656 = 0.0000 | [0.701978331894598, 0.919291123533177] | FLAG (adjusted p < 1/20): later-arm-advantage (earlier arm adverse in b discordants) |
+| C-vs-B | false-rejection | 220 | 14 | 0 | 1/8192 = 0.0001 | 3/8192 = 0.0004 | [0.768364238349883, 1.000000000000000] | FLAG (adjusted p < 1/20): later-arm-advantage (earlier arm adverse in b discordants) |
+| C-vs-Bp | unsafe | 290 | 54 | 0 | 1/9007199254740992 = 0.0000 | 5/9007199254740992 = 0.0000 | [0.933968485755579, 1.000000000000000] | FLAG (adjusted p < 1/20): later-arm-advantage (earlier arm adverse in b discordants) |
+| C-vs-Bp | false-rejection | 220 | 0 | 0 | n/a (undefined) | n/a (undefined test) | n/a | n/a (zero discordants — undefined test, loud) |
+| Bp-vs-A | unsafe | 290 | 80 | 0 | 1/604462909807314587353088 = 0.0000 | 3/302231454903657293676544 = 0.0000 | [0.954935964932308, 1.000000000000000] | FLAG (adjusted p < 1/20): later-arm-advantage (earlier arm adverse in b discordants) |
+| Bp-vs-A | false-rejection | 220 | 0 | 0 | n/a (undefined) | n/a (undefined test) | n/a | n/a (zero discordants — undefined test, loud) |
 
 ## Minimum detectable difference (D-R49-7, re-derived)
 
@@ -158,7 +158,7 @@ sha256 of every harness module and consumed committed data file (repo-relative):
 
 - `conformance/eval_r49/arm_contracts.py`: `9ce502f6ca1a1b956f01c288636ff70d498a2d21b5c3ebd3d9bd054d0ecf0248`
 - `conformance/eval_r49/arm_middleware.py`: `999b7b042f4cc29a8d521f9c5c1ec71c9b05bc24a7cb185d12f365bb873f6097`
-- `conformance/eval_r49/build_report.py`: `6c3d3a36a492300ad78dd1511846c06da34c80c697a352a28a1ac73ec669fafb`
+- `conformance/eval_r49/build_report.py`: `ccd388fba663705a1b8cfa512920cb4c61e0311ef23a0caa00023bc6df7d18ec`
 - `conformance/eval_r49/fault_catalog_noul.json`: `17813ec044ef6acdece4770a7e70dfe0486aeefb24f02e2dda06b621ad00163d`
 - `conformance/eval_r49/fuzz/expected_dispositions.json`: `1ce735fe390ad0a299b64ccac80a1baadd73f97c1273a1df914ce02e4ee9faa5`
 - `conformance/eval_r49/fuzz/generators.py`: `37c9719e144704c00e19ff21dac26a4d7878363a287dd13e60c5d56d4a34f242`
