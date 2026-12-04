@@ -847,6 +847,33 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.64** (2026-12-04, #49 — experiment design note v2 + pre-registration
+  TBD fill): `docs/r49-three-way-comparison-design.md` v2 — fills the three
+  experiment TBDs the pre-registration declares open before the first arm
+  run: (1) arm-B / fuzz-generator authorship recorded under the DECLARED
+  branch of Amendment 2.1 (single-operator, full model exposure disclosed;
+  B-vs-C tie = NO EDGE per the pre-committed Amendment 3.2); (2) the four
+  arms mapped onto committed machinery (A = R5 baseline verbatim + the B1
+  label-probability baseline; B = middleware implementing a committed
+  plain-language rule list m1–m5 with rule-list primacy as the anti-strawman
+  control; B' = adapter+gates without the supervisor; C = R5 supervised
+  verbatim); (3) MDD numbers: smallest counting difference = 8 harmful
+  discordants (c = 0; p = 2^(1−b), Holm-6 single-firing threshold 1/120),
+  inference family = 3 comparisons × 2 directions over pooled fault-bearing
+  units (≥290) with the enumerated 220-unit false-rejection denominator,
+  exact McNemar + CP + Holm imported from the R6 machinery. Case suite = the
+  committed R5 schedule (the issue's eight categories map onto F0–F8 without
+  a new class) + a new noul catalog (N0/N1, seeded) + a seeded fuzz suite;
+  offline-only (zero new engine calls). Judge audit (Mistral Vibe):
+  **FIX-FIRST — 0×P1 / 4×P2 / 4×P3, all applied** (unsafe pool now includes
+  in-model fault units; M-B denominator enumerated; τ_mw = 75 anchored to
+  the `isHard_K2` documentation + a descriptive τ-sensitivity row; the
+  ordering-clause supersession recorded as a dated amendment; F2 pool/vocab
+  assignment explicit; B2-cascade restriction reclassified as note-level;
+  rule-list-tailoring limitation moved into the report's limitations
+  section; second-labeler floor declared out of scope). The pre-registration
+  amendment history carries the dated 2026-12-04 Experiment-TBD fill;
+  docs-only commit (zero Lean/frozen/adapter/dataset changes; #51 respected).
 * **v2.63** (2026-12-04, #57 R6 slice 5 — judge review + AC amendment):
   independent judge review (Mistral Vibe) on the R6 closure diff
   (581003d^..9faa77c + the #48 acceptance criteria): verdict **FIX-FIRST**

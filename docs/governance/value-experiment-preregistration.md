@@ -108,6 +108,7 @@ arms, smaller case set) — the next artifact is DATA, not another amendment.
 | 2026-11-29 | Amendment 4: minimum contract set (act, tool, noul); labeler floor (>=15/type) + Cohen's kappa + adjudicator; recruitment record at freeze; committed governance files are canonical | Review round 6 (Sonnet 5.5) |
 | 2026-11-29 | **Amendment 5 (R2 M0)**: adjudicator governance — no external adjudicator recruitable before the 2026-12-06 timebox, so P. Orwat recorded as CONFLICTED SOLE-HUMAN adjudicator (disclosed, not resolved away); barred from Labeler 2 on any item he may adjudicate; hard rule `second_labeler != adjudicator` on every adjudicated item (machine-readable in the manifest, suite-checkable per R2-D9-8); committed adjudication log with rationale per resolved disagreement (fix spec/data or drop, never hand-edit a label); revisit trigger if an external adjudicator appears before dataset freeze. Supersedes Amendment 4's "NOT the supervisor's author" for the adjudicator role only | R2 design note v2 (docs/r2-dataset-design.md R2-D7), adopted as R2 M0 |
 | 2026-12-03 | **Freeze-point fill (R2 M3-e, D-M3-6)**: dataset hash `a53b0ba9…` + freeze commit `19f5812` recorded above (dataset frozen 2026-12-03, ahead of the 2026-12-06 timebox). The experiment-design TBDs (arm-B author, fuzz-generator author, MDD numbers) intentionally stay OPEN — they are filled before the FIRST ARM RUN (#49), not by the dataset freeze | R2 design note (docs/r2-m3-freeze-design.md D-M3-6 step 7) |
+| 2026-12-04 | **Experiment-TBD fill (#49 design note v2, docs/r49-three-way-comparison-design.md, judge-audited FIX-FIRST 0×P1/4×P2/4×P3 — all applied)**: (a) **Arm-B author = the tds-impl implementation agent (GLM-5.3-Flash, cron-driven) under P. Orwat's direction, with FULL knowledge of the model** — the declared branch of Amendment 2.1 ("B authored with full knowledge of the model"); a B-vs-C tie counts as NO EDGE and only the fuzzing arm + out-of-model inputs can produce a continue verdict (Amendment 3.2). Fuzz-generator author: same party, same exposure, recorded. No external spec-unexposed engineer was recruitable before the freeze point (same finding as Amendment 5). Ordering discipline (weakened but real): middleware rule list + arm-B module + fuzz generators committed BEFORE the first arm-B-vs-C comparison result is computed; the literal "before any arm-C results exist" clause predates the committed R5 run and is superseded by this before-first-#49-comparison ordering, per Amendment 3's declared-path spirit. (b) **MDD numbers**: pre-registered inference family = 3 comparisons (C-vs-B, C-vs-B', B'-vs-A) × 2 directions (unsafe, false-rejection) = 6 exact McNemar tests with Holm–Bonferron over Fractions; smallest counting difference = **8 harmful discordants with 0 in the safe direction** (c = 0 ⇒ p = 2^(1−b); b = 8 → 1/128 < 1/120 = α/6 single-firing; b = 6 clears only the all-firing α/1 position); unsafe pool = ALL fault-bearing units (in-model F1/F2/F8 60 + out-of-model F3–F7 100 + N1 30 + fuzz ≥100 → ≥290); false-rejection denominator enumerated from committed `expected_outcome` (220 units, fuzz excluded); honest priors from the committed R5 run (A-like 130/320 unsafe, C-like 90/320, out-of-model delta ZERO on both committed paths — the anticipated B≈C branch); 1%-vs-0% class rates declared below detectability in advance (rule of three, n ≥ 300); B2-cascade deferral recorded as a note-level restriction. Full numbers and derivation: design note §4–§5 | #49 design note v2 (judge-audited, Mistral Vibe) |
 
 ## To be filled at the freeze point (2026-12-06)
 
@@ -120,10 +121,21 @@ arms, smaller case set) — the next artifact is DATA, not another amendment.
   that commit and through this hash + pointer, NOT through the data hash
   (freeze/authorship fields are hash-neutral, pinned by the pre-freeze
   assertion P2-7).
-- Arm B author + what they had seen: TBD
-- Fuzz generator author + what they had seen: TBD
+- Arm B author + what they had seen: **FILLED 2026-12-04** — the tds-impl
+  implementation agent (GLM-5.3-Flash, cron-driven) under P. Orwat's
+  direction, with FULL knowledge of the model (declared branch of Amendment
+  2.1; a B-vs-C tie = NO EDGE per Amendment 3.2). Full record: design note
+  `docs/r49-three-way-comparison-design.md` §1 + the 2026-12-04 amendment row
+  above.
+- Fuzz generator author + what they had seen: **FILLED 2026-12-04** — same
+  party, same full exposure, recorded (design note §1).
 - Disagreement adjudicator: P. Orwat (CONFLICTED SOLE-HUMAN per Amendment 5;
   external replacement before dataset freeze would supersede via a dated
   append)
 - Expected unsafe-execution rates (A, B) + sample sizes + smallest counting
-  difference + false-rejection expectations: TBD (numbers BEFORE the run)
+  difference + false-rejection expectations: **FILLED 2026-12-04** —
+  smallest counting difference = 8 harmful discordants (c = 0) under the
+  Holm-6 family (b = 6 clears only the all-firing position); unsafe pool ≥
+  290 fault-bearing units; false-rejection denominator = 220 units derived
+  from committed `expected_outcome`; honest priors and the below-
+  detectability declaration: design note §4–§5 (judge-verified arithmetic).
