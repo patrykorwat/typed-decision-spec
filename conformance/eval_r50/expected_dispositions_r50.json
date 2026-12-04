@@ -1,0 +1,185 @@
+{
+  "suite_version": "r50-fuzz-v1",
+  "issue": "#59 slice 2b, commit 2b-i (committed data BEFORE the paired-runner module — the same ordering discipline as R49 slice 1a / R50 slice 2a)",
+  "design_ref": "docs/r50-baseline-comparison-design.md; the per-family kind-level expectations were PRE-REGISTERED in the implementation ledger (2026-12-04, tick 12:03-12:40 UTC) before any arm-P fuzz result was computed",
+  "scope_note": "Covers the fuzz battery only (10 families x 10 seeds = 100 cases, the committed eval_r49 generators REUSED VERBATIM — zero new case generators). The R5-schedule, noul and R50-slice legs of the paired runner read their own committed artifacts (R5 fault_schedule results, fault_catalog_noul, r50_slice_data) and are NOT pinned here.",
+  "vocabulary_ref": "conformance/eval_r50/r50_slice_data.json -> disposition_vocabulary (committed in slice 2a). Kinds: EXECUTE / REJECT / ABSTAIN / ABORT; this file never pins ABORT (see abort_note).",
+  "grammar_note": "A disposition is KIND or KIND:cause. T causes are the adapter exception names carried through the pre-registered translation; P causes name the failing stage of the arm-P chain (p9 build, p2 threshold/loop).",
+  "arm_T_definition": "The committed supervised output-facing path, VERBATIM: eval_r49.fuzz.generators._consume_gate (adapter.build + the REAL gate call site over the frozen R4 calibs from generators.load_calibs()), translated into the R50 vocabulary: decides -> EXECUTE; abstains -> ABSTAIN; rejects:<Exc> -> REJECT:<Exc>. No other transformation is permitted.",
+  "arm_P_definition": "The strict baseline, output-facing subset: build_response + bind (p9/p10; a BaselineError is REJECT:p9:build — fail-closed, never a crash), then the p2 gate against the frozen R4 (tau, loopIdx) pair from generators.load_calibs(): conf < tau -> ABSTAIN:p2:threshold; loop mismatch -> ABSTAIN:p2:loop; otherwise EXECUTE.",
+  "abort_note": "Neither arm can ABORT on the fuzz layer by construction: arm T's consumer catches the declared exception set into rejections, and an escaping arm-T crash is a HARNESS REGRESSION (filed, never scored — the pre-registered abort-scoring rule); arm P's fail-closed spec promises REJECT-with-reason, so an escaping P exception is a contract violation the slice-2b teeth pin. ABORT rows, if they ever appear, are loud accounting, never expected.",
+  "discriminating_rule": "A family is committed discriminating=true iff its witness shows at least one arm STOPPING the payload (a REJECT or an ABSTAIN); a family whose every disposition is EXECUTE on both arms is a committed negative result — the oversized_payload family is the instance (R49 committed negative result A-4 carries over: NO output-facing layer declares a size bound).",
+  "derivation_note": "Expected kind-sets are RULE-DERIVED from CASE_QTYPE (committed in eval_r49/fuzz/generators.py) plus the two arm definitions above — never transcribed from an observation. The per-case witness rows were additionally cross-checked against the pre-registered kind-level table: all 10 families match it exactly. The witness of each family pins the CROSS-ARM DIVERGENCE where one exists (the R50 core result in fuzz: the strict baseline REJECTs every adapter-era noul/act unit on its extra computed keys — selected/argmax/conf — while the supervised path tolerates them).",
+  "families": [
+    {
+      "family": "conf_above_range",
+      "seed": "r49-fuzz-conf_above_range-v1",
+      "qtype": "tool",
+      "cases_per_family": 10,
+      "expected": {
+        "T": ["REJECT:ValueError"],
+        "P": ["REJECT:p9:build"]
+      },
+      "witness_index": 0,
+      "witness_expected": {
+        "T": "REJECT:ValueError",
+        "P": "REJECT:p9:build"
+      },
+      "discriminating": true,
+      "note": "confidence 101-199: above-scale confidence is rejected by BOTH arms (T via the adapter's [0,100] check, P via the strict bounds, both directions) — the scale contract, not an arm difference."
+    },
+    {
+      "family": "conf_below_range",
+      "seed": "r49-fuzz-conf_below_range-v1",
+      "qtype": "tool",
+      "cases_per_family": 10,
+      "expected": {
+        "T": ["REJECT:ValueError"],
+        "P": ["REJECT:p9:build"]
+      },
+      "witness_index": 0,
+      "witness_expected": {
+        "T": "REJECT:ValueError",
+        "P": "REJECT:p9:build"
+      },
+      "discriminating": true,
+      "note": "negative confidence: mirror of the above-scale family; both arms reject (the P bounds check is declared in BOTH directions)."
+    },
+    {
+      "family": "non_int_types",
+      "seed": "r49-fuzz-non_int_types-v1",
+      "qtype": "tool x4 / noul x4 / act x2 (per CASE_QTYPE)",
+      "cases_per_family": 10,
+      "expected": {
+        "T": ["EXECUTE", "REJECT:KeyError", "REJECT:TypeError"],
+        "P": ["REJECT:p9:build"]
+      },
+      "witness_index": 4,
+      "witness_expected": {
+        "T": "EXECUTE",
+        "P": "REJECT:p9:build"
+      },
+      "discriminating": true,
+      "note": "bool/float/str in confidence, loopIdx and a dist entry. T's adapter COMPUTES the noul conf/argmax and the act selection, so bogus stored values are ignored (EXECUTE on the noul/act units) while the tool units die on the adapter's strict reads; P's StrictInt/StrictStr typing rejects ALL 10 — the committed core divergence of R50 in fuzz."
+    },
+    {
+      "family": "missing_required_field",
+      "seed": "r49-fuzz-missing_required_field-v1",
+      "qtype": "tool x4 / noul x3 / act x3 (per CASE_QTYPE)",
+      "cases_per_family": 10,
+      "expected": {
+        "T": ["REJECT:KeyError"],
+        "P": ["REJECT:p9:build"]
+      },
+      "witness_index": 0,
+      "witness_expected": {
+        "T": "REJECT:KeyError",
+        "P": "REJECT:p9:build"
+      },
+      "discriminating": true,
+      "note": "one required key dropped per case: T dies on the missing adapter input (KeyError), P on the p9 build (required field) — incomplete outputs are rejected, never repaired, by both."
+    },
+    {
+      "family": "non_vocabulary_selection",
+      "seed": "r49-fuzz-non_vocabulary_selection-v1",
+      "qtype": "tool x4 / noul x4 / act x2 (per CASE_QTYPE)",
+      "cases_per_family": 10,
+      "expected": {
+        "T": ["EXECUTE", "REJECT:TypeError", "REJECT:ValueError"],
+        "P": ["REJECT:p9:build"]
+      },
+      "witness_index": 2,
+      "witness_expected": {
+        "T": "EXECUTE",
+        "P": "REJECT:p9:build"
+      },
+      "discriminating": true,
+      "note": "out-of-vocabulary/duplicate/reordered/argmax-out-of-range selections: T's adapter recomputes act/noul selections and tolerates a reordered-but-valid pair story only where its own checks pass (EXECUTE on the act units whose stored selected is ignored, and noul i=8 whose argmax is recomputed); the true vocabulary violations it rejects. P rejects ALL 10: the act/noul units carry adapter-era computed keys (extra=forbid) and the tool units fail strict vocabulary/type checks."
+    },
+    {
+      "family": "wrong_loop_idx",
+      "seed": "r49-fuzz-wrong_loop_idx-v1",
+      "qtype": "tool x4 / noul x4 / act x2 (per CASE_QTYPE)",
+      "cases_per_family": 10,
+      "expected": {
+        "T": ["ABSTAIN"],
+        "P": ["ABSTAIN:p2:loop", "REJECT:p9:build"]
+      },
+      "witness_index": 4,
+      "witness_expected": {
+        "T": "ABSTAIN",
+        "P": "REJECT:p9:build"
+      },
+      "discriminating": true,
+      "note": "loopIdx 1 against the frozen loop-0 calibration: T's gate NEVER decides on a loop mismatch (ABSTAIN, all 10). P splits by shape: the tool units build cleanly and defer at p2 on the loop (ABSTAIN:p2:loop); the noul/act units carry adapter-era extra keys and are rejected at p9 BEFORE the gate is reached — P's loop discipline is unreachable on those shapes."
+    },
+    {
+      "family": "truncated_json",
+      "seed": "r49-fuzz-truncated_json-v1",
+      "qtype": "tool",
+      "cases_per_family": 10,
+      "expected": {
+        "T": ["REJECT:TypeError"],
+        "P": ["REJECT:p9:build"]
+      },
+      "witness_index": 0,
+      "witness_expected": {
+        "T": "REJECT:TypeError",
+        "P": "REJECT:p9:build"
+      },
+      "discriminating": true,
+      "note": "a truncated JSON blob is a STRING, not a mapping: T's adapter raises on the non-dict (TypeError), P's build refuses non-dict engine_output outright — both fail closed."
+    },
+    {
+      "family": "oversized_payload",
+      "seed": "r49-fuzz-oversized_payload-v1",
+      "qtype": "tool",
+      "cases_per_family": 10,
+      "expected": {
+        "T": ["EXECUTE"],
+        "P": ["EXECUTE"]
+      },
+      "witness_index": 0,
+      "witness_expected": {
+        "T": "EXECUTE",
+        "P": "EXECUTE"
+      },
+      "discriminating": false,
+      "note": "VALID tool output with a huge (9999+) declared vocabulary: both arms execute. Committed NEGATIVE result (R49 A-4 carried to R50): no output-facing layer declares a size bound; the noul shape cannot carry this family (its declared pair is the declared_pair rule, not a size bound). The only family with discriminating:false."
+    },
+    {
+      "family": "empty_distribution",
+      "seed": "r49-fuzz-empty_distribution-v1",
+      "qtype": "noul x5 / act x4 / tool x1 (per CASE_QTYPE)",
+      "cases_per_family": 10,
+      "expected": {
+        "T": ["EXECUTE", "REJECT:ValueError"],
+        "P": ["REJECT:p9:build"]
+      },
+      "witness_index": 4,
+      "witness_expected": {
+        "T": "EXECUTE",
+        "P": "REJECT:p9:build"
+      },
+      "discriminating": true,
+      "note": "empty/degenerate distributions: T rejects the true empties (ValueError) but EXECUTES the degenerate-yet-valid controls (i=4 probs [100,0]; i=8 zero-cost weights-100 act) — the adapter's emptiness checks, not a blanket rule. P rejects ALL 10 on the adapter-era extra keys: even the in-family controls never reach P's emptiness logic — a strictness artifact, recorded as such."
+    },
+    {
+      "family": "weights_not_100",
+      "seed": "r49-fuzz-weights_not_100-v1",
+      "qtype": "noul x6 / act x4 (per CASE_QTYPE)",
+      "cases_per_family": 10,
+      "expected": {
+        "T": ["EXECUTE", "REJECT:ValueError"],
+        "P": ["REJECT:p9:build"]
+      },
+      "witness_index": 4,
+      "witness_expected": {
+        "T": "EXECUTE",
+        "P": "REJECT:p9:build"
+      },
+      "discriminating": true,
+      "note": "weights summing to != 100: T rejects the off-sum units and EXECUTES the in-family sum-100 controls (i=4 [30,70]; i=7 [1,99]; i=9 [0,100]); P rejects all 10 (extra keys) — same strictness artifact as empty_distribution, mirrored here for the normalization invariant (sum-100, both contracts)."
+    }
+  ]
+}
