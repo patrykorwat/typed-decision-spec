@@ -847,6 +847,32 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.72** (2026-12-04, #59 slice 1 — arm P): NEW
+  `conformance/eval_r50/baseline_pydantic.py` — the strong Pydantic +
+  middleware baseline (arm P) of the R50 comparison: separate Pydantic v2
+  implementation of the six documented response shapes (strict validation —
+  `bool` is not `int`, [0,100] both directions, sum-100, K ≥ 2, unique
+  declared options, the noul YES/NO pair, extra fields forbidden), computed
+  conf/argmax/selection/value never engine-supplied, explicit request/
+  response pairing rejected in BOTH directions, a tagged middleware chain
+  (p1 allowlist, p2 calibrated gate with the frozen-R4 binding + the
+  τ_mw = 75 alternative anchor, p3 budget headroom, p4 retry guard with the
+  single explicit confirm recovery, p5 permission, p6/p7 state invariants —
+  transition legality + ledger conservation, p8 iteration limit) and
+  fail-closed malformed handling (REJECT-with-reason, never a crash, never a
+  repair). NO TDS imports (static scan tooth), NOT generated from the TDS
+  JSON Schema. NEW `conformance/eval_r50/check_delta.md` — the committed
+  check-delta table (every check beyond the R49 rule list cites one of the
+  four §4 specification sources; committed BEFORE the module per the
+  ordering discipline) with the pre-registered arm-P eligibility sanity
+  battery (judge P2-2). Teeth in `test_eval_r50.py` (+15, 246 → 261): the
+  no-TDS-import scan, the registry↔table consistency, the pairing battery,
+  the fail-closed battery, the eligibility battery (+ a discriminating
+  negative control), first-match ordering, the alternative-anchor
+  discrimination, state-invariant and bounded-termination checks, and
+  computed-never-supplied. CI: the conformance job installs
+  `pydantic==2.14.1` (the arm-P dependency; the job structure is unchanged).
+
 * **v2.71** (2026-12-04, R50 design note v2 — judge-audited, docs-only):
   new experiment track **R50** — TypedDecision vs a strong Pydantic +
   middleware baseline (`docs/r50-baseline-comparison-design.md`, v2 after a
@@ -3072,6 +3098,19 @@ longer holds fails the build loudly instead of silently drifting.
     Fractions (R6 machinery verbatim), the MDD table, the τ-sensitivity
     row, LIMITATIONS, Lean/Python sections separate, provenance sha256
   * `test_eval_r49.py` — the teeth registered in the suite (slices 1–4)
+* `conformance/eval_r50/` — the R50 baseline-comparison harness (issue
+  #59, `docs/r50-baseline-comparison-design.md`; growing per slice):
+  * `check_delta.md` — the committed arm-P check-delta table (slice 1):
+    every check beyond the R49 rule list cites one of the four
+    specification sources (judge P2-3); committed BEFORE the arm-P module
+    per the ordering discipline; carries the pre-registered eligibility
+    sanity battery (judge P2-2) and the declared non-independence
+    limitation
+  * `baseline_pydantic.py` — arm P (slice 1): the separate Pydantic v2
+    implementation of the six response shapes with strict validation,
+    both-direction pairing, the tagged p1–p10 middleware chain and
+    fail-closed handling; NO TDS imports (scan tooth)
+  * `test_eval_r50.py` — the teeth registered in the suite (slice 1)
 * `docs/reports/r49-comparison-2026-12-04/` — the committed R49
   four-arm comparison report (`comparison-report.{md,json}`,
   slice 4), byte-identically regenerable (`--check`, pinned in-suite)

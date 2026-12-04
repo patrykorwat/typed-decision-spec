@@ -57,6 +57,9 @@ import test_eval_r6 as _eval_r6_tests  # R6 pre-registration teeth (issue #57)
 sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r49"))
 import test_eval_r49 as _eval_r49_tests  # R49 four-arm teeth (issue #58)
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r50"))
+import test_eval_r50 as _eval_r50_tests  # R50 arm-P baseline teeth (issue #59)
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VECTORS_PATH = REPO_ROOT / "test-vectors" / "tier1.json"
 EXPORT_PATH = REPO_ROOT / "conformance" / "ExportVectors.lean"
@@ -4068,7 +4071,7 @@ def main() -> int:
     ] + list(_capture_tests._ALL_TESTS) + list(_dataset_tests._ALL_TESTS) \
         + list(_eval_r3_tests._ALL_TESTS) + list(_eval_r4_tests._ALL_TESTS) \
         + list(_eval_r5_tests._ALL_TESTS) + list(_eval_r6_tests._ALL_TESTS) \
-        + list(_eval_r49_tests._ALL_TESTS)
+        + list(_eval_r49_tests._ALL_TESTS) + list(_eval_r50_tests._ALL_TESTS)
     if args.only:
         tests = [t for t in tests if args.only in t.__name__]
         if not tests:
