@@ -173,7 +173,7 @@ Shape: two-engines — the arms' confidence bases differ: declared-distribution-
 
 ## Provenance
 
-- harness sha256: eval_r3/build_report.py=31c24d0fbc07; eval_r3/metrics.py=b09731050b59; eval_r4/certify.py=674af792fb1f; eval_r6/build_comparison_report.py=98180d83a60a; eval_r6/per_arm_calibration.py=30df9ba1673e; eval_r6/per_arm_cards.py=85fb4618bbe4
+- harness sha256: eval_r3/build_report.py=31c24d0fbc07; eval_r3/metrics.py=b09731050b59; eval_r4/certify.py=674af792fb1f; eval_r6/build_comparison_report.py=98180d83a60a; eval_r6/per_arm_calibration.py=30df9ba1673e; eval_r6/per_arm_cards.py=418ec84a492d
 - dev split unexecuted (D-R3-10); arm-A never re-run inside R6 (D-R6-1); R5 per-engine evaluation optional, attaches after the paired runner as a third view over the same schedule (D-R6-9)
 - Two-reports convention (D-R3-15): this file belongs to the Real Model Evaluation Report family, computed by conformance/eval_r6 from committed capture artifacts; the Formal Conformance Report is a different artifact.  Conformance green says NOTHING about real-model quality, and vice versa.
 

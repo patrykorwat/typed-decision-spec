@@ -973,7 +973,7 @@
       "eval_r4/certify.py": "674af792fb1f060c981bab8ef29c1f08de28e5bfc9c3b59a54222fedf5439218",
       "eval_r6/build_comparison_report.py": "98180d83a60ad77df9df44454e48cb2150266893814ff9a0240d3586b2254b59",
       "eval_r6/per_arm_calibration.py": "30df9ba1673e8f482bda95f8984321794315e94c2b8db538eca16a0f21b572cd",
-      "eval_r6/per_arm_cards.py": "85fb4618bbe4c46834094ddbcfaf59f8a90da5272638d8758a33474ce9e3675f"
+      "eval_r6/per_arm_cards.py": "418ec84a492d783cf6bee6329cd630f0957a270ad9ee2bc02dcc8aadca5cf48e"
     },
     "scope": "dev split unexecuted (D-R3-10); arm-A never re-run inside R6 (D-R6-1); R5 per-engine evaluation optional, attaches after the paired runner as a third view over the same schedule (D-R6-9)"
   },

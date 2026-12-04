@@ -847,6 +847,46 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.63** (2026-12-04, #57 R6 slice 5 — judge review + AC amendment):
+  independent judge review (Mistral Vibe) on the R6 closure diff
+  (581003d^..9faa77c + the #48 acceptance criteria): verdict **FIX-FIRST**
+  with 1×P1 / 1×P2 / 4×P3. The judge's statistical audit found NO defects
+  (exact McNemar, Clopper–Pearson on b/(b+c), Holm–Bonferron over F1+F2,
+  decided-set intersection, rejection-vs-invalid separation all verified;
+  committed numbers reconcile with the raw records). Applied fixes:
+  **P1** — the #57 acceptance criterion "zero changes to the
+  eval_r3/eval_r4/eval_r5 modules" conflicted with slice 2a
+  (db26c65), which additively extended `eval_r3/run_eval.py` with the
+  `--labeling-json` manifest-disclosure plumbing (+ extracted
+  `build_run_manifest` + legacy-safety tests). The criterion is AMENDED
+  with rationale rather than refactored away: the change was
+  pre-registered by the audited design note v2 (fa990d1 — disclosure
+  "at run time", not report-only, requires a runner flag), is additive
+  and legacy-safe (tests assert `labeling: null` without the flag and
+  the untouched Jev decoding dict), and lives in `run_eval.py` because
+  that is where the runner CLI is; the protected-set claim is therefore
+  "zero changes to eval_r4/eval_r5; eval_r3 touched ONLY by the
+  pre-registered additive slice-2a disclosure plumbing". **P2** — the
+  version-history protected-set wording is corrected to the same
+  amendment (the per-slice claims were each accurate, but the record
+  read as inconsistent; v2.59 named the eval_r3 change honestly, this
+  entry makes the amendment explicit). **P3-1** — the unreachable
+  "committed but not rendered" branch in `per_arm_cards.check_card`
+  (iterated `fresh` against itself, could never fire) replaced with a
+  real stale-card scan (`arm_{arm}-card.*` glob against the fresh set —
+  fires only for stale files of the SAME arm's cards, so the comparison
+  report artifacts and the other arm's cards in the same directory are
+  not misflagged). Deferred
+  with rationale (explicitly open, next round): P3-2 — the cross-arm
+  table renders no token-cost display row (deliberate: cost modes are
+  not commensurable per D-R3-12 and the bridged native totals ARE
+  visible in the arm-B card; a display-only row is a report
+  enhancement, not a correctness fix); P3-3 — the O(n²) reason lookup
+  in `_decided_reason` (fine at n=600); P3-4 — suite-count prose is a
+  CI assertion, not a diff-verifiable fact (accepted as such). Suite
+  212/212 with the full Lean export exit 0; zero changes to Lean
+  modules, frozen vectors, adapter contracts, dataset, eval_r4/eval_r5,
+  and eval_r3 beyond the disclosed slice-2a plumbing.
 * **v2.62** (2026-12-04, #57 R6 slice 4 — cross-arm comparison report):
   the D-R6-6/D-R6-7 regression view. NEW
   `conformance/eval_r6/build_comparison_report.py` — consumes the two

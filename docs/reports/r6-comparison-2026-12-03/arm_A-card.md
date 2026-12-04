@@ -20,7 +20,7 @@ Card: r6-arm-card-v1 (docs/r6-multi-model-design.md section 4 (D-R6-4)); every m
 - calibration config: R4 canonical artifact, sha256=e9ca2553786b8ddbe5fab1301a966ad5c541094f44f86b58f0ffa055bf3ca6b6 (loader-validated)
 - run manifest sha256=9789075f7628b1f7568a7e5a2250c43ddb0e4f673ee500ebf780d3ce62a0b69b; records sha256=db036a194a9e0bf52fce04cc5323bbc0462e4d1e278921f49fa0086416966357
 - usage shape: jev (input_tokens/output_tokens); blocks present on 600/600 records
-- harness sha256: eval_r3/build_report.py=31c24d0fbc07; eval_r3/metrics.py=b09731050b59; eval_r6/per_arm_calibration.py=30df9ba1673e; eval_r6/per_arm_cards.py=85fb4618bbe4
+- harness sha256: eval_r3/build_report.py=31c24d0fbc07; eval_r3/metrics.py=b09731050b59; eval_r6/per_arm_calibration.py=30df9ba1673e; eval_r6/per_arm_cards.py=418ec84a492d
 
 ## Confidence basis statement
 
