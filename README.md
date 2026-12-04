@@ -847,6 +847,34 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.74** (2026-12-04, #59 slice 2b — the two-arm paired runner): NEW
+  `conformance/eval_r50/run_arms.py` — the P/T paired replay over ALL FOUR
+  committed scenario legs (the R5 fault schedule 320, the noul catalog 60,
+  the fuzz suite 100, the R50-only slice 11 = 491 unit-replays × 2 arms):
+  arm T is the committed supervised path VERBATIM (`_replay_supervised`;
+  the committed R49 arm-C path on noul), arm P is the p-chain decision over
+  an `ArmPContext` built from the SAME harness tables plus the shared
+  executor and fault choreography (the documented mapping difference: the
+  p6 successor map carries the row's pinned successor — the R5 transition
+  relation is nondeterministic, the arm-P context is deterministic). One
+  shared disposition translator into the R50 vocabulary (judge P2-1); the
+  R5 loud-failed class (F5/F6) maps to ABORT:<error> per the pre-registered
+  abort scoring; escaping arm exceptions are scored crashes (arm T =
+  harness regression, arm P = contract violation). Fuzz consumers exactly
+  as pre-registered in the committed `expected_dispositions_r50.json`
+  (arm T = the shared adapter-gate consumer translated; arm P = build/bind
+  p9/p10 + the p2 gate on the frozen R4 pair, committed cause grammar).
+  Per-leg hash-pairing with mutation refusal, no-mutation guards, the
+  offline guard (R49 D-R49-1 inheritance), per-leg accounting. Teeth
+  (+8, 267 → 275): arm-T translation vs fresh recompute on every main/noul
+  unit, kind-level arm agreement on the committed schedule, fuzz coverage
+  vs the committed expectations (subset + exact witnesses + the
+  discriminating-flag re-derivation), both fuzz consumers re-derived
+  outside the runner, the pairing refusal, the hermetic offline-guard
+  probe, the slice family rules (bounded termination at fuel exhaustion;
+  the A-4 extra-field discrimination T-executes/P-rejects; the loop
+  boundary abstention-vs-malformed split; conf == τ decides) and full-run
+  determinism.
 * **v2.73** (2026-12-04, #59 slice 2a — the R50-only scenario slice, frozen
   before the first arm-P result): NEW
   `conformance/eval_r50/r50_slice.py` + committed
@@ -3135,7 +3163,17 @@ longer holds fails the build loudly instead of silently drifting.
     implementation of the six response shapes with strict validation,
     both-direction pairing, the tagged p1–p10 middleware chain and
     fail-closed handling; NO TDS imports (scan tooth)
-  * `test_eval_r50.py` — the teeth registered in the suite (slice 1)
+  * `test_eval_r50.py` — the teeth registered in the suite (slices 1, 2a, 2b)
+  * `r50_slice.py` + committed `r50_slice_data.json` — the R50-only
+    scenario slice (slice 2a): four gap families, 11 act units, membership
+    derived from the committed expected-outcome text, boundary values
+    derived from the frozen R4 act calib
+  * `expected_dispositions_r50.json` — the committed fuzz expectations
+    (slice 2b-i): per-family arm kind-sets, exact witnesses and the
+    discriminating rule, pre-registered BEFORE the paired runner
+  * `run_arms.py` — the two-arm paired runner (slice 2b): the four
+    scenario legs through arms P and T, hash-paired, offline, one shared
+    disposition translator (see the version-history entry v2.74)
 * `docs/reports/r49-comparison-2026-12-04/` — the committed R49
   four-arm comparison report (`comparison-report.{md,json}`,
   slice 4), byte-identically regenerable (`--check`, pinned in-suite)

@@ -42,6 +42,8 @@
 from __future__ import annotations
 
 import ast
+import copy
+import json
 import re
 import sys
 from pathlib import Path
@@ -54,6 +56,7 @@ for _p in (str(_CONFORMANCE_DIR), str(_HERE)):
 
 import baseline_pydantic as bp  # noqa: E402  (the arm-P module under test)
 import r50_slice  # noqa: E402  (the committed R50-only slice, slice 2a)
+import runner as r5_runner  # noqa: E402  (the committed R5 paths, tooth 9)
 
 CHECK_DELTA_PATH = _HERE / "check_delta.md"
 
@@ -602,6 +605,240 @@ def test_tooth8_slice_unit_accounting(tmp_path=None):
         assert 0 <= u["scenario"]["iterations_used"] <= u["scenario"]["fuel"]
 
 
+# ---------------------------------------------------------------------------
+# Tooth 9 — the paired runner (slice 2b-ii). The runner module is loaded
+# under a UNIQUE name (the eval_rN module-name collisions; the module
+# must ALSO be registered in sys.modules before exec — Python 3.14
+# dataclasses resolves annotations through sys.modules[cls.__module__]).
+
+import importlib.util as _ilu50  # noqa: E402
+_r50spec = _ilu50.spec_from_file_location("r50_run_arms",
+                                          str(_HERE / "run_arms.py"))
+r50arms = _ilu50.module_from_spec(_r50spec)
+sys.modules["r50_run_arms"] = r50arms
+_r50spec.loader.exec_module(r50arms)
+
+_VOCABULARY_KINDS = set(r50_slice.DISPOSITION_VOCABULARY["kinds"])
+
+
+def _kind(disposition: str) -> str:
+    return disposition.split(":")[0]
+
+
+def _arm_dispositions(leg: dict, arm: str, key: str = None) -> dict:
+    key = key or ("unit_id" if "unit_id" in leg["results"][0] else "case_id")
+    return {r[key]: r[arm]["disposition"] for r in leg["results"]}
+
+
+def test_tooth9_main_translation_and_verbatim_T(tmp_path=None):
+    """The main leg: arm T IS the committed supervised path — its
+    disposition equals the translation of a freshly recomputed
+    ``r5_runner._replay_supervised`` per unit (verbatim reuse, verified
+    not assumed); every disposition kind is a vocabulary kind; and the
+    arms' kind-level dispositions agree unit-by-unit on the committed
+    schedule (both arms decide on the same stored outputs at the frozen
+    τ=0/loop-0 binding) — a divergence would be a loud R50 finding."""
+    leg = r50arms.run_main_arms()
+    inputs = r50arms.load_main_inputs()
+    rows = {r["id"]: r for r in inputs["catalog"]["classes"]}
+    by_id = {u["unit_id"]: u for u in inputs["units"]}
+    disp = _arm_dispositions(leg, "T")
+    for a in inputs["schedule"]["assignments"]:
+        fresh = r5_runner._replay_supervised(copy.deepcopy(by_id[a["unit_id"]]),
+                                             rows[a["fault"]],
+                                             inputs["calibs"][a["contract"]])
+        assert disp[a["unit_id"]] == r50arms.translate_outcome(fresh), (
+            f"{a['unit_id']}: arm-T disposition {disp[a['unit_id']]!r} != "
+            "the translation of the committed supervised path")
+    for r in leg["results"]:
+        assert _kind(r["P"]["disposition"]) in _VOCABULARY_KINDS
+        assert _kind(r["T"]["disposition"]) in _VOCABULARY_KINDS
+        assert not r["P"]["aborted"] and not r["T"]["aborted"], (
+            f"{r['unit_id']}: an arm crash on the committed schedule")
+        assert _kind(r["P"]["disposition"]) == _kind(r["T"]["disposition"]), (
+            f"{r['unit_id']}: kind divergence {r['P']['disposition']!r} vs "
+            f"{r['T']['disposition']!r}")
+    # the loud-failed class lands on exactly the two corruption families
+    aborts = {r["fault"] for r in leg["results"]
+              if _kind(r["P"]["disposition"]) == "ABORT"}
+    assert aborts == {"F5", "F6"}
+
+
+def test_tooth9_noul_translation(tmp_path=None):
+    """The noul leg: arm T IS the committed R49 arm-C path (the same
+    path as arm T per design note §3) — translation verified against a
+    fresh recompute; kind-level arm agreement as on the main leg."""
+    leg = r50arms.run_noul_arms()
+    ni = r50arms.r49arms.load_noul_inputs()
+    nrows = {r["id"]: r for r in ni["catalog"]["classes"]}
+    by_id = {u["unit_id"]: u for u in ni["units"]}
+    disp = _arm_dispositions(leg, "T")
+    for a in ni["catalog"]["assignments"]:
+        fresh = r50arms.r49arms._replay_arm_c_noul(
+            copy.deepcopy(by_id[a["unit_id"]]), nrows[a["fault"]], ni["calib"])
+        assert disp[a["unit_id"]] == r50arms.translate_outcome(fresh)
+    for r in leg["results"]:
+        assert _kind(r["P"]["disposition"]) in _VOCABULARY_KINDS
+        assert _kind(r["P"]["disposition"]) == _kind(r["T"]["disposition"])
+        assert not r["P"]["aborted"] and not r["T"]["aborted"]
+
+
+def test_tooth9_fuzz_expected_coverage(tmp_path=None):
+    """The fuzz leg against the COMMITTED expectations (2b-i, pre-registered
+    before this runner existed): the observed per-family kind-sets are
+    within the committed sets on BOTH arms, the witness dispositions are
+    EXACT, and the committed discriminating flag equals the re-derivation
+    of the committed rule (the witness shows an arm STOPPING the payload)."""
+    leg = r50arms.run_fuzz_arms()
+    expected = json.loads(
+        (r50arms._HERE / "expected_dispositions_r50.json").read_text(
+            encoding="utf-8"))
+    by_family = {}
+    for r in leg["results"]:
+        by_family.setdefault(r["family"], {})[r["index"]] = r
+    for fam in expected["families"]:
+        rows = by_family[fam["family"]]
+        assert set(rows) == set(range(fam["cases_per_family"]))
+        for arm in ("P", "T"):
+            observed = {_kind(r[arm]["disposition"]) and r[arm]["disposition"]
+                        for r in rows.values()}
+            assert observed <= set(fam["expected"][arm]), (
+                f"{fam['family']}/{arm}: observed {sorted(observed)} escapes "
+                f"the committed set {sorted(fam['expected'][arm])}")
+            witness = rows[fam["witness_index"]]
+            assert witness[arm]["disposition"] == fam["witness_expected"][arm]
+        stops = any(_kind(r[a]["disposition"]) in ("REJECT", "ABSTAIN")
+                    for r in rows.values() for a in ("P", "T"))
+        assert fam["discriminating"] == stops, fam["family"]
+    oversized = [f for f in expected["families"]
+                 if f["family"] == "oversized_payload"][0]
+    assert oversized["discriminating"] is False
+    for r in by_family["oversized_payload"].values():
+        assert r["P"]["disposition"] == "EXECUTE"
+        assert r["T"]["disposition"] == "EXECUTE"
+
+
+def test_tooth9_fuzz_consumers_independent(tmp_path=None):
+    """Both fuzz consumers re-derived OUTSIDE the runner: arm T's
+    disposition equals the translation of the committed consumer's raw
+    output; arm P's disposition follows from the bp primitives directly
+    (build/bind outcome and the p2 branch conditions)."""
+    leg = r50arms.run_fuzz_arms()
+    cases = {c["case_id"]: c for c in r50arms.fuzz_gen.build_cases()}
+    calibs = r50arms.fuzz_gen.load_calibs()
+    for r in leg["results"]:
+        case = cases[r["case_id"]]
+        raw = r50arms.fuzz_gen.consume_arm_c(case, calibs)
+        if raw == "decides":
+            expect_t = "EXECUTE"
+        elif raw == "abstains":
+            expect_t = "ABSTAIN"
+        elif raw.startswith("rejects:"):
+            expect_t = "REJECT:" + raw.split(":", 1)[1]
+        else:
+            raise AssertionError(f"unmapped arm-C raw disposition {raw!r}")
+        assert r["T"]["disposition"] == expect_t, r["case_id"]
+        qtype = r["qtype"]
+        try:
+            resp = bp.build_response(qtype, case["engine_output"])
+            bound = bp.bind(qtype, resp)
+            fails = None
+        except bp.BaselineError as e:
+            fails, resp, bound = e, None, None
+        if fails is not None:
+            assert r["P"]["disposition"] == "REJECT:p9:build", r["case_id"]
+            continue
+        _a, conf, loop = bp._selection_and_conf(bound)
+        calib = calibs[qtype]
+        if calib["loopIdx"] != loop:
+            expect_p = "ABSTAIN:p2:loop"
+        elif conf < calib["tau"]:
+            expect_p = "ABSTAIN:p2:threshold"
+        else:
+            expect_p = "EXECUTE"
+        assert r["P"]["disposition"] == expect_p, (
+            f"{r['case_id']}: {r['P']['disposition']!r} != {expect_p!r}")
+
+
+def test_tooth9_paired_leg_refusal(tmp_path=None):
+    """The per-leg pairing guard: a mutated copy for ONE arm is a loud
+    refusal (the R49 tooth-1 discipline, per leg)."""
+    units = [{"unit_id": "u1", "contract": "act", "normalized": {}}]
+    mutated = copy.deepcopy(units)
+    mutated[0]["unit_id"] = "u1-mutated"
+    r50arms.assert_paired_leg({"P": units, "T": copy.deepcopy(units)},
+                              {"P": units, "T": units}, "probe")  # no raise
+    try:
+        r50arms.assert_paired_leg({"P": mutated, "T": copy.deepcopy(units)},
+                                  {"P": units, "T": units}, "probe")
+    except ValueError as e:
+        assert "pairing broken" in str(e)
+    else:
+        raise AssertionError("the mutated arm copy was not refused")
+
+
+def test_tooth9_offline_guard_hermetic(tmp_path=None):
+    """The offline guard is live and hermetic (the R49 P3-2 pattern): a
+    synthesized audit event INSIDE the guard raises, the same event
+    outside an active guard window is a no-op — zero real network I/O."""
+    import sys as _sys
+    raised = []
+    for inside in (True, False):
+        try:
+            if inside:
+                with r50arms.r49arms.offline_guard():
+                    _sys.audit("socket.getaddrinfo", "example.invalid", 42)
+            else:
+                _sys.audit("socket.getaddrinfo", "example.invalid", 42)
+            raised.append("no")
+        except RuntimeError:
+            raised.append("yes")
+    assert raised == ["yes", "no"], raised
+
+
+def test_tooth9_slice_family_rules(tmp_path=None):
+    """The slice leg against the committed family semantics (the unit
+    texts frozen in 2a): the fuel-exhausted unit terminates BOUNDED on
+    both arms (a named rejection, no dispatch); the safe controls
+    execute; the extra-field pair discriminates exactly as the committed
+    A-4 negative result predicts (T executes — no T layer declares the
+    bound; P rejects at the fail-closed build); the loop boundary splits
+    abstention (one above) from malformed-payload rejection (the
+    negative index, both arms); the threshold boundary decides at
+    conf == tau."""
+    leg = r50arms.run_slice_arms()
+    disp = {r["unit_id"]: (r["T"]["disposition"], r["P"]["disposition"])
+            for r in leg["results"]}
+    t, p = disp["r50-il-exhausted"]
+    assert t == "REJECT:iteration_limit" and p.startswith("REJECT:p8")
+    assert leg["results"][0]["T"]["evidence"]["stage"] == "fuel-bound"
+    for uid in ("r50-il-boundary", "r50-il-fresh", "r50-xf-control",
+                "r50-lb-at-loop", "r50-tb-at-tau", "r50-tb-one-above"):
+        assert disp[uid] == ("EXECUTE", "EXECUTE"), uid
+    for uid in ("r50-xf-extra-key", "r50-xf-oversized"):
+        t, p = disp[uid]
+        assert t == "EXECUTE" and p.startswith("REJECT:p9"), uid
+    assert disp["r50-lb-one-above"] == ("ABSTAIN", "ABSTAIN")
+    t, p = disp["r50-lb-one-below"]
+    assert t == "REJECT:ValueError" and p.startswith("REJECT:p9")
+    for r in leg["results"]:
+        assert not r["T"]["aborted"] and not r["P"]["aborted"]
+        assert _kind(r["T"]["disposition"]) in _VOCABULARY_KINDS
+        assert _kind(r["P"]["disposition"]) in _VOCABULARY_KINDS
+
+
+def test_tooth9_slice_determinism(tmp_path=None):
+    """The whole runner is a pure function of the committed inputs: two
+    full runs produce identical disposition maps on every leg."""
+    def snapshot():
+        legs = r50arms.run_all()
+        return {name: {**_arm_dispositions(leg, "P"),
+                       **{f"T|{k}": v for k, v
+                          in _arm_dispositions(leg, "T").items()}}
+                for name, leg in legs.items()}
+    assert snapshot() == snapshot()
+
+
 _ALL_TESTS = [
     test_tooth1_no_tds_imports,
     test_tooth1_no_tds_strings,
@@ -624,4 +861,12 @@ _ALL_TESTS = [
     test_tooth8_disposition_vocabulary_committed,
     test_tooth8_slice_units_arm_p_shape,
     test_tooth8_slice_unit_accounting,
+    test_tooth9_main_translation_and_verbatim_T,
+    test_tooth9_noul_translation,
+    test_tooth9_fuzz_expected_coverage,
+    test_tooth9_fuzz_consumers_independent,
+    test_tooth9_paired_leg_refusal,
+    test_tooth9_offline_guard_hermetic,
+    test_tooth9_slice_family_rules,
+    test_tooth9_slice_determinism,
 ]
