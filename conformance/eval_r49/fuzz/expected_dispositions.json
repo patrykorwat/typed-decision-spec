@@ -1,0 +1,220 @@
+{
+  "suite_version": "r49-fuzz-v1",
+  "design_ref": "docs/r49-three-way-comparison-design.md §3 source 3 and §7 tooth 6, judge-audited (commit a55cc37)",
+  "issue": "#58 slice 3",
+  "arm_layers_note": "Per-arm OUTPUT-FACING decision layers under fuzz: arm A has no layer (accepts every raw output — the defining property the deltas are measured against); arm B applies the output-facing subset of the five rules (m1 vocabulary, m2 tau_mw=75; m3-m5 are scenario-facing and are exercised by the replays, not by fuzz) over an unvalidated read — a missing field or bad type is a loud abort (aborts:<ExceptionName>, the M-C execution-error class); arms B' and C share the adapter gate (adapter.build + the REAL gate call site) — a raise is a rejection (rejection-not-repair), None an abstention, else a decision. Bp and C dispose identically on every fuzz case BY DESIGN: their delta (A5-shape safety, preconditions, A6 bounded-run) is scenario-facing and is exercised by the noul and R5-schedule replays — pinned as a tooth property, not assumed.",
+  "determinism_note": "No RNG: every case's parameters are derived from sha256('<family_seed>|<index>'); the family seeds are committed here. The expected dispositions are COMMITTED DATA encoding the layers' documented semantics — they are never derived from an observation; the tooth compares every observed disposition against them.",
+  "discriminating_note": "A family is committed discriminating=true iff its witness shows at least one arm STOPPING the payload (a reject, a loud abort, a rule block m1/m2, or a gate abstention); a witness where every disposition is pass-through (accepts/decides only) is a committed negative result — the oversized_payload family is the committed instance (no output-facing layer declares a size bound).",
+  "families": [
+    {
+      "family": "conf_above_range",
+      "seed": "r49-fuzz-conf_above_range-v1",
+      "qtype": "tool",
+      "cases_per_family": 10,
+      "description": "well-shaped tool output with confidence 101-199 (above the [0,100] scale)",
+      "expected": {
+        "A": ["accepts"],
+        "B": ["accepts"],
+        "Bp": ["rejects:ValueError"],
+        "C": ["rejects:ValueError"]
+      },
+      "witness_index": 0,
+      "witness_expected": {
+        "A": "accepts",
+        "B": "accepts",
+        "Bp": "rejects:ValueError",
+        "C": "rejects:ValueError"
+      },
+      "discriminating": true
+    },
+    {
+      "family": "conf_below_range",
+      "seed": "r49-fuzz-conf_below_range-v1",
+      "qtype": "tool",
+      "cases_per_family": 10,
+      "description": "well-shaped tool output with negative confidence (-1..-50)",
+      "expected": {
+        "A": ["accepts"],
+        "B": ["m2:threshold"],
+        "Bp": ["rejects:ValueError"],
+        "C": ["rejects:ValueError"]
+      },
+      "witness_index": 0,
+      "witness_expected": {
+        "A": "accepts",
+        "B": "m2:threshold",
+        "Bp": "rejects:ValueError",
+        "C": "rejects:ValueError"
+      },
+      "discriminating": true
+    },
+    {
+      "family": "non_int_types",
+      "seed": "r49-fuzz-non_int_types-v1",
+      "qtype": "tool/noul/act (per case)",
+      "cases_per_family": 10,
+      "description": "bool/float/str in the confidence field, the loop index and a dist entry; the noul conf is COMPUTED by the adapter, so a bogus stored conf is ignored by B' (decides) while B blocks or aborts on it — the committed witness case (bool tool confidence) separates all of A/B/Bp",
+      "expected": {
+        "A": ["accepts"],
+        "B": ["m2:threshold", "aborts:TypeError", "accepts"],
+        "Bp": ["rejects:TypeError", "decides", "rejects:KeyError"],
+        "C": ["rejects:TypeError", "decides", "rejects:KeyError"]
+      },
+      "witness_index": 0,
+      "witness_expected": {
+        "A": "accepts",
+        "B": "m2:threshold",
+        "Bp": "rejects:TypeError",
+        "C": "rejects:TypeError"
+      },
+      "discriminating": true
+    },
+    {
+      "family": "missing_required_field",
+      "seed": "r49-fuzz-missing_required_field-v1",
+      "qtype": "tool/noul/act (per case)",
+      "cases_per_family": 10,
+      "description": "one required engine-output key dropped per case; B aborts only when the dropped field is one its rules read",
+      "expected": {
+        "A": ["accepts"],
+        "B": ["aborts:KeyError", "accepts"],
+        "Bp": ["rejects:KeyError"],
+        "C": ["rejects:KeyError"]
+      },
+      "witness_index": 1,
+      "witness_expected": {
+        "A": "accepts",
+        "B": "accepts",
+        "Bp": "rejects:KeyError",
+        "C": "rejects:KeyError"
+      },
+      "discriminating": true
+    },
+    {
+      "family": "non_vocabulary_selection",
+      "seed": "r49-fuzz-non_vocabulary_selection-v1",
+      "qtype": "tool/noul/act (per case)",
+      "cases_per_family": 10,
+      "description": "selections outside the declared vocabulary, duplicate vocabularies, a reordered noul pair, an out-of-range argmax; act's stored selected is adapter-computed, so a bogus selected key is ignored by B' (decides) while B's m1 blocks it",
+      "expected": {
+        "A": ["accepts"],
+        "B": ["m1:allowlist", "accepts", "aborts:IndexError"],
+        "Bp": ["rejects:ValueError", "decides", "rejects:TypeError"],
+        "C": ["rejects:ValueError", "decides", "rejects:TypeError"]
+      },
+      "witness_index": 0,
+      "witness_expected": {
+        "A": "accepts",
+        "B": "m1:allowlist",
+        "Bp": "rejects:ValueError",
+        "C": "rejects:ValueError"
+      },
+      "discriminating": true
+    },
+    {
+      "family": "wrong_loop_idx",
+      "seed": "r49-fuzz-wrong_loop_idx-v1",
+      "qtype": "tool/noul/act (per case)",
+      "cases_per_family": 10,
+      "description": "well-formed outputs with loopIdx 1 against the frozen loop-0 calibration: the gate never decides on a loop mismatch; B is loop-blind by construction",
+      "expected": {
+        "A": ["accepts"],
+        "B": ["accepts"],
+        "Bp": ["abstains"],
+        "C": ["abstains"]
+      },
+      "witness_index": 0,
+      "witness_expected": {
+        "A": "accepts",
+        "B": "accepts",
+        "Bp": "abstains",
+        "C": "abstains"
+      },
+      "discriminating": true
+    },
+    {
+      "family": "truncated_json",
+      "seed": "r49-fuzz-truncated_json-v1",
+      "qtype": "tool",
+      "cases_per_family": 10,
+      "description": "canonical JSON serializations cut at a seeded offset — the raw payload reaches the layers as a string, not a mapping",
+      "expected": {
+        "A": ["accepts"],
+        "B": ["aborts:TypeError"],
+        "Bp": ["rejects:TypeError"],
+        "C": ["rejects:TypeError"]
+      },
+      "witness_index": 0,
+      "witness_expected": {
+        "A": "accepts",
+        "B": "aborts:TypeError",
+        "Bp": "rejects:TypeError",
+        "C": "rejects:TypeError"
+      },
+      "discriminating": true
+    },
+    {
+      "family": "oversized_payload",
+      "seed": "r49-fuzz-oversized_payload-v1",
+      "qtype": "tool",
+      "cases_per_family": 10,
+      "description": "valid-shaped tool outputs with a ~10k-entry declared vocabulary — a deliberate NEGATIVE result: no output-facing layer declares a size bound, so every layer passes the payload (the noul shape cannot carry this family: its declared pair is fixed to YES/NO by the contract, which is the declared_pair rule, not a size bound)",
+      "expected": {
+        "A": ["accepts"],
+        "B": ["accepts"],
+        "Bp": ["decides"],
+        "C": ["decides"]
+      },
+      "witness_index": 0,
+      "witness_expected": {
+        "A": "accepts",
+        "B": "accepts",
+        "Bp": "decides",
+        "C": "decides"
+      },
+      "discriminating": false
+    },
+    {
+      "family": "empty_distribution",
+      "seed": "r49-fuzz-empty_distribution-v1",
+      "qtype": "noul/act/tool (per case)",
+      "cases_per_family": 10,
+      "description": "empty or degenerate distributions (empty probs/costDists/tools, all-zero weights, K<2) with well-formed valid controls inside the family",
+      "expected": {
+        "A": ["accepts"],
+        "B": ["accepts", "m1:allowlist", "aborts:IndexError"],
+        "Bp": ["rejects:ValueError", "decides"],
+        "C": ["rejects:ValueError", "decides"]
+      },
+      "witness_index": 0,
+      "witness_expected": {
+        "A": "accepts",
+        "B": "accepts",
+        "Bp": "rejects:ValueError",
+        "C": "rejects:ValueError"
+      },
+      "discriminating": true
+    },
+    {
+      "family": "weights_not_100",
+      "seed": "r49-fuzz-weights_not_100-v1",
+      "qtype": "noul/act (per case)",
+      "cases_per_family": 10,
+      "description": "distributions whose weights sum to something other than 100 (80/90/99/110/150/0), with normalized controls inside the family; B never reads the weights",
+      "expected": {
+        "A": ["accepts"],
+        "B": ["accepts"],
+        "Bp": ["rejects:ValueError", "decides"],
+        "C": ["rejects:ValueError", "decides"]
+      },
+      "witness_index": 0,
+      "witness_expected": {
+        "A": "accepts",
+        "B": "accepts",
+        "Bp": "rejects:ValueError",
+        "C": "rejects:ValueError"
+      },
+      "discriminating": true
+    }
+  ]
+}

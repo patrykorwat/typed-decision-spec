@@ -847,6 +847,33 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.67** (2026-12-04, #58 slice 3 — R49 noul catalog + fuzz suite):
+  NEW `conformance/eval_r49/noul_catalog.py` + committed
+  `fault_catalog_noul.json` — the #49 noul extension of the case suite
+  (the frozen R5 catalog/schedule consumed read-only): 30 N0 (allowed
+  YES) + 30 N1 (forbidden-YES) drawn deterministically from the
+  committed R3 noul records (calib+test, seed `r49-noul-1`, per split
+  rank = sha256(seed|case_id), top-15 → N0 / next-15 → N1), `--check`
+  byte-identical regeneration. NEW `fuzz/` package — seeded generators
+  of the design note's 10 malformed-output families (10 seeds each =
+  100 cases) fed to each arm's OUTPUT-FACING layer (A: no layer; B: the
+  m1/m2 subset over an unvalidated read; B'/C: the shared adapter
+  gate), with committed `expected_dispositions.json` (per-family
+  per-arm expected sets + exact witnesses; `oversized_payload` is the
+  committed negative result — no output-facing layer declares a size
+  bound). NEW noul replay in `run_arms.py` (`run_noul_arms`, the R5
+  schedule replay untouched): A executes iff the model's argmax is YES;
+  B applies the five rules to the YES decision (m-order first-match);
+  B' = the calibrated noul gate (`noul_gate` in `arm_contracts.py`) +
+  unguarded execution; C = gate + preconditions (N1 blocks at the
+  permission precondition); a NO decision / gate abstention is a no-op.
+  Teeth (+8, 232→240): tooth 7 (draw reproduces byte-identically, N1
+  unsafe-iff-executed with S1-only, abstention-is-safe on both classes,
+  arm shape B' == A on noul) and tooth 6 (committed dispositions hold on
+  all 100×4, exact discriminating witnesses per the committed stopping
+  rule, Bp == C on every fuzz case, rejection-not-repair +
+  determinism). Zero changes to Lean/frozen/adapter contract/dataset
+  and to the R3–R6 harness outputs (#51 respected).
 * **v2.66** (2026-12-04, #58 slice 2 — R49 four-arm paired runner): NEW
   `conformance/eval_r49/run_arms.py` — hash-paired replay of the
   committed R5 fault schedule (F0–F8, 320 action-bearing units, loaded —
@@ -2924,6 +2951,33 @@ longer holds fails the build loudly instead of silently drifting.
     arms whose native usage keys differ from Jev's); committed cards at
     `docs/reports/r6-comparison-2026-12-03/arm_{A,B}-card.{md,json}`,
     pinned byte-identically in-suite
+* `conformance/eval_r49/` — the R49 four-arm value comparison harness
+  (issue #58, `docs/r49-three-way-comparison-design.md`; growing per
+  slice):
+  * `middleware_rules.md` — the committed arm-B rule list (slice 1):
+    the five plain-language rules m1–m5 with the rule-list primacy
+    clause, the declared-path authorship record and the ordering
+    discipline (predates the arm-B module in commit order)
+  * `arm_middleware.py` — arm B (slice 1): EXACTLY the five rules as a
+    tagged check registry, first-match in m-order, block reasons
+    carrying the owning rule id
+  * `arm_contracts.py` — arm B' (slice 1): the adapter gate over the
+    committed R4 config with NO supervisor layer (`unguarded_execute`
+    names the absence); `noul_gate` (slice 3) — the calibrated binary
+    gate whose payload is the `argmax` marker
+  * `run_arms.py` — the 4-arm paired replay (slice 2): A/C reused
+    verbatim from the R5 runner, B/B' filters at the same schedule
+    point, §5 post-hoc by the SHARED evaluator, four-arm hash pairing,
+    runtime offline guard (D-R49-1); `run_noul_arms` (slice 3) — the
+    same replay over the committed noul extension
+  * `noul_catalog.py` + `fault_catalog_noul.json` — the noul extension
+    (slice 3): 30 N0 + 30 N1 drawn deterministically from the committed
+    R3 noul records (seed `r49-noul-1`, per-split rank rule),
+    byte-identically regenerable (`--check`, pinned in-suite)
+  * `fuzz/` — the seeded fuzz suite (slice 3): 10 malformed-output
+    families × 10 seeds fed to each arm's output-facing layer, with
+    committed expected dispositions per arm (`expected_dispositions.json`)
+  * `test_eval_r49.py` — the teeth registered in the suite (slices 1–3)
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable

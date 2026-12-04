@@ -15,9 +15,11 @@ layer (A5 + R5 preconditions + A6); the delta between B' and A is the
 contracts layer (strict typing, rejection-not-repair, calibrated
 gating).
 
-Noul support (``decide_noul``) lands with the noul catalog in slice 3;
+Noul support (``noul_gate``) landed with the noul catalog in slice 3;
 the committed R5 schedule this slice's teeth run on is act/tool only
-(D-R5-4).
+(D-R5-4); the noul extension units are replayed by the slice-3 noul
+path in ``run_arms`` (the binary gate payload is the ``argmax`` marker,
+not the option — see ``noul_gate``).
 """
 
 from __future__ import annotations
@@ -36,6 +38,31 @@ import adapter  # noqa: E402  (the real adapter: build + gate call sites)
 import sandbox  # noqa: E402  (the shared unguarded executor)
 
 BLOCK_GATE = "gate"
+
+NOUL_YES = "YES"
+
+
+def noul_engine_output(unit: dict) -> dict:
+    """The stored noul output in the adapter's engine-output shape: the
+    adapter computes the confidence from ``probs`` (it never reads a
+    stored confidence field) and requires exactly the declared YES/NO
+    pair — the record's ``argmax`` is NOT engine output (it is derived,
+    ``_computed_fields``)."""
+    norm = unit["normalized"]
+    return {"loopIdx": norm["loopIdx"],
+            "declared": list(norm["declared"]),
+            "probs": list(norm["probs"])}
+
+
+def noul_gate(unit: dict, calib):
+    """The arm-B' noul decision layer: build the NoulResponse from the
+    stored output and decide with the frozen binary calibration
+    (``{qtype: "noul", loopIdx, tau}``). Returns the ``"argmax"``
+    marker (the gate trusts the model's argmax decision — the option
+    itself is read from the stored response by the caller) or ``None``
+    (abstention — wrong loop, or conf < τ)."""
+    resp = adapter.build("noul", noul_engine_output(unit))
+    return adapter.decide(calib, adapter.bind("noul", resp))
 
 
 def engine_output(unit: dict) -> dict:

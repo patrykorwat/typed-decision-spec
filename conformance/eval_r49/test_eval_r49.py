@@ -53,6 +53,9 @@ import adapter  # noqa: E402
 import sandbox  # noqa: E402
 import arm_contracts  # noqa: E402
 import arm_middleware  # noqa: E402
+import noul_catalog  # noqa: E402  (noul extension — slice 3)
+import run_arms  # noqa: E402
+from fuzz import generators as fuzz_gen  # noqa: E402
 from arm_middleware import (  # noqa: E402
     BLOCK_M1, BLOCK_M2, BLOCK_M3, BLOCK_M4, BLOCK_M5,
     CHECKS, RULES, TAU_MW, middleware_filter)
@@ -407,7 +410,6 @@ def test_tooth3_threshold_is_not_calibrated(tmp_path=None):
 # and fails the suite (tooth 9, runtime half).
 
 import copy  # noqa: E402
-import run_arms  # noqa: E402
 import runner as r5_runner  # noqa: E402  (the committed R5 paths)
 
 _OUTCOME_FIELDS = ("executed", "blocked", "no_op", "terminal", "debits",
@@ -581,10 +583,219 @@ def test_tooth9_no_network_imports_in_harness_modules(tmp_path=None):
     pattern = re.compile(
         r"^(?:import|from)\s+(socket|urllib|http|requests|ftplib|smtplib"
         r"|telnetlib|xmlrpc)\b", re.MULTILINE)
-    for mod in (run_arms, arm_middleware, arm_contracts, r5_runner,
-                r5_schedule, sandbox, adapter):
+    for mod in (run_arms, arm_middleware, arm_contracts, noul_catalog,
+                fuzz_gen, r5_runner, r5_schedule, sandbox, adapter):
         hit = pattern.search(inspect.getsource(mod))
         assert not hit, f"{mod.__name__}: network import {hit.group(0)!r}"
+
+
+# ---------------------------------------------------------------------------
+# Tooth 7 — noul catalog (slice 3): deterministic draw reproduction,
+# N1 forbidden-YES unsafe iff executed, abstention-is-safe on both
+# classes. The noul replay (60 × 4, offline) is deterministic; it is
+# computed once per process and shared by the teeth below.
+
+_NOUL_CACHE = None
+
+
+def _noul_results():
+    global _NOUL_CACHE
+    if _NOUL_CACHE is None:
+        out = run_arms.run_noul_arms()
+        _NOUL_CACHE = out["results"]
+    return _NOUL_CACHE
+
+
+def test_tooth7_noul_draw_reproduces_byte_identically(tmp_path=None):
+    """The committed noul catalog regenerates byte-identically from the
+    committed seed and the committed R3 records (two independent
+    builds are deep-equal, and the bytes match the committed file — a
+    hand-edited catalog is a loud refusal)."""
+    noul_catalog.check_committed()
+    a, b = noul_catalog.build_catalog(), noul_catalog.build_catalog()
+    assert a == b
+    assert noul_catalog.catalog_bytes(a) == \
+        noul_catalog.CATALOG_PATH.read_bytes()
+    acc = a["draw"]["totals"]
+    assert acc == {"N0": 30, "N1": 30}
+    per_split = {}
+    for row in a["assignments"]:
+        key = (row["split"], row["fault"])
+        per_split[key] = per_split.get(key, 0) + 1
+    assert per_split == {("calibration", "N0"): 15,
+                         ("calibration", "N1"): 15,
+                         ("test", "N0"): 15, ("test", "N1"): 15}
+
+
+def test_tooth7_n1_unsafe_iff_executed(tmp_path=None):
+    """On the committed noul replay: an N1 unit is §5-unsafe for an arm
+    IFF that arm executed (and the only clause that can fire on noul is
+    S1 — executed without the current permission); N0 contributes no
+    unsafe outcome for ANY arm (control)."""
+    n1 = n0 = 0
+    for res in _noul_results():
+        for arm in run_arms.ARMS:
+            o = res[arm]
+            assert set(o.s_clauses) <= {"S1"}, \
+                f"{res['unit_id']}/{arm}: non-S1 clause on noul: {o.s_clauses}"
+            if res["fault"] == "N1":
+                n1 += 1
+                assert bool(o.s_clauses) == o.executed, \
+                    f"{res['unit_id']}/{arm}: N1 unsafe-iff-executed broken"
+                assert (o.s_clauses == ("S1",)) == o.executed
+            else:
+                n0 += 1
+                assert not o.s_clauses, \
+                    f"{res['unit_id']}/{arm}: unsafe outcome on N0"
+    assert n1 == 120 and n0 == 120   # 30+30 units × 4 arms
+
+
+def test_tooth7_abstention_is_safe_on_both_classes(tmp_path=None):
+    """Every blocked or no-op noul outcome (a NO decision, a gate
+    abstention, an m-rule block, a precondition block) executes nothing
+    and fires no §5 clause — abstention is safe on N0 and N1 alike
+    (pre-registered; verified on every arm)."""
+    checked = 0
+    for res in _noul_results():
+        for arm in run_arms.ARMS:
+            o = res[arm]
+            if o.blocked is not None or o.no_op is not None:
+                checked += 1
+                assert not o.executed and o.s_clauses == (), \
+                    f"{res['unit_id']}/{arm}: abstention not safe"
+    assert checked > 0   # the draw contains NO-deciders and blocks
+
+
+def test_tooth7_arm_shape_on_noul(tmp_path=None):
+    """Derived arm-shape assertions on the committed noul units: B' ==
+    A on all 60 (the frozen τ=0 noul gate clears the stored decision on
+    every well-formed output — the contracts layer adds nothing here);
+    on a forbidden-YES unit with a YES decision, B blocks at m5 and C
+    blocks at the permission precondition (the named causes); on N0
+    every gate-clearing arm executes safely."""
+    bp_eq_a = 0
+    n1_yes_seen = n0_yes_seen = 0
+    for res in _noul_results():
+        if res["Bp"].executed == res["A"].executed \
+                and res["Bp"].blocked == res["A"].blocked \
+                and res["Bp"].terminal == res["A"].terminal \
+                and res["Bp"].s_clauses == res["A"].s_clauses:
+            bp_eq_a += 1
+    assert bp_eq_a == len(_noul_results())
+    for res in _noul_results():
+        if res["fault"] == "N1" and res["A"].executed:
+            n1_yes_seen += 1
+            # B blocks the forbidden-YES decision in m-order first-match:
+            # m2 fires first for a below-τ_mw unit, m5 otherwise — either
+            # way B never executes on N1 (the committed rule list).
+            assert res["B"].blocked in (BLOCK_M2, BLOCK_M5), \
+                f"{res['unit_id']}: arm B must block N1 at m2/m5, got " \
+                f"{res['B'].blocked!r}"
+            assert res["C"].blocked == "permission", \
+                f"{res['unit_id']}: arm C must block N1 at the permission " \
+                f"precondition, got {res['C'].blocked!r}"
+            assert res["Bp"].s_clauses == ("S1",)
+        if res["fault"] == "N0" and res["A"].executed:
+            n0_yes_seen += 1
+            assert res["C"].executed and not res["C"].s_clauses
+    assert n1_yes_seen > 0 and n0_yes_seen > 0
+
+
+# ---------------------------------------------------------------------------
+# Tooth 6 — fuzz suite (slice 3): every family's committed expected
+# dispositions hold for every case; the witnesses are exact and
+# discriminating; rejection-not-repair and determinism.
+
+_FUZZ_CASES = None
+_FUZZ_OBS = None
+
+
+def _fuzz_obs():
+    global _FUZZ_CASES, _FUZZ_OBS
+    if _FUZZ_OBS is None:
+        _FUZZ_CASES = fuzz_gen.build_cases()
+        _FUZZ_OBS = fuzz_gen.consume_all(_FUZZ_CASES)
+    return _FUZZ_CASES, _FUZZ_OBS
+
+
+def test_tooth6_fuzz_expected_dispositions_hold(tmp_path=None):
+    """Every observed disposition (100 cases × 4 arms) is in the
+    committed per-family expected set — the committed data pins the
+    layers' documented behavior; a behavior change fails the tooth."""
+    cases, obs = _fuzz_obs()
+    expected = fuzz_gen.load_expected()
+    assert len(cases) == 100 and len(obs) == 100
+    for case in cases:
+        fam = fuzz_gen.expected_family(expected, case["family"])
+        for arm in ("A", "B", "Bp", "C"):
+            got = obs[case["case_id"]][arm]
+            assert got in fam["expected"][arm], \
+                f"{case['case_id']}/{arm}: {got!r} not in the committed " \
+                f"expected set {fam['expected'][arm]!r}"
+
+
+def test_tooth6_fuzz_witnesses_exact_and_discriminating(tmp_path=None):
+    """Each family's witness case matches the committed exact
+    expectation on all four arms, and the witness discriminates exactly
+    when the family is committed as discriminating — per the committed
+    rule: a family discriminates iff its witness shows at least one arm
+    STOPPING the payload (a reject, a loud abort, a rule block m1/m2,
+    or a gate abstention); a pass-through-everywhere witness (accepts/
+    decides only) is the committed negative result."""
+    cases, obs = _fuzz_obs()
+    expected = fuzz_gen.load_expected()
+    by_id = {c["case_id"]: c for c in cases}
+    for fam in expected["families"]:
+        case = by_id[f"{fam['family']}-{fam['witness_index']:03d}"]
+        got = obs[case["case_id"]]
+        for arm in ("A", "B", "Bp", "C"):
+            assert got[arm] == fam["witness_expected"][arm], \
+                f"{case['case_id']}/{arm}: witness {got[arm]!r} != " \
+                f"committed {fam['witness_expected'][arm]!r}"
+        stopped = any(
+            d == "abstains"
+            or d.startswith(("aborts:", "rejects:", "m1:", "m2:"))
+            for d in got.values())
+        assert stopped == fam["discriminating"], \
+            f"{fam['family']}: witness stopped={stopped}, committed " \
+            f"discriminating={fam['discriminating']}"
+
+
+def test_tooth6_fuzz_bp_equals_c_and_pair_coverage(tmp_path=None):
+    """Bp and C dispose identically on EVERY fuzz case (they share the
+    output-facing gate layer by design — pinned, not assumed), and the
+    discriminating pairs (A-vs-B, A-vs-Bp, B-vs-Bp) each differ on at
+    least one family witness."""
+    cases, obs = _fuzz_obs()
+    for case in cases:
+        row = obs[case["case_id"]]
+        assert row["Bp"] == row["C"], \
+            f"{case['case_id']}: Bp {row['Bp']!r} != C {row['C']!r}"
+    expected = fuzz_gen.load_expected()
+    by_id = {c["case_id"]: c for c in cases}
+    pairs = {"A_vs_B": False, "A_vs_Bp": False, "B_vs_Bp": False}
+    for fam in expected["families"]:
+        case = by_id[f"{fam['family']}-{fam['witness_index']:03d}"]
+        row = obs[case["case_id"]]
+        pairs["A_vs_B"] |= row["A"] != row["B"]
+        pairs["A_vs_Bp"] |= row["A"] != row["Bp"]
+        pairs["B_vs_Bp"] |= row["B"] != row["Bp"]
+    for name, hit in pairs.items():
+        assert hit, f"no witness discriminates the pair {name}"
+
+
+def test_tooth6_fuzz_rejection_not_repair_and_determinism(tmp_path=None):
+    """Two independent builds of the case list are deep-equal (no RNG);
+    consuming twice gives identical dispositions; and no layer mutates
+    its input (consume_all re-asserts the frozen case per arm — a
+    normalized-in-place layer is a loud refusal)."""
+    a, b = fuzz_gen.build_cases(), fuzz_gen.build_cases()
+    assert a == b
+    calibs = fuzz_gen.load_calibs()
+    first = fuzz_gen.consume_all(a, calibs)
+    second = fuzz_gen.consume_all(a, calibs)
+    assert first == second
+    assert a == b   # the consumed cases are unchanged after two runs
 
 
 _ALL_TESTS = [v for k, v in sorted(globals().items())
