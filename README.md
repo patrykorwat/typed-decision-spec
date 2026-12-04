@@ -847,6 +847,24 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.70** (2026-12-04, #49/#51 — milestone 9 closed, Lean-module freeze
+  lifted): the Value-proof milestone (A/B/C comparison) is complete and
+  closed — #58 (implementation) closed after the Mistral Vibe closure
+  audit (APPROVE, 0×P1), #49 (track) closed with the pre-registered
+  decision rule mapped to **CONTINUE (measurable edge)**: the typed
+  contracts + formal supervisor arm (C) catches violation classes the
+  competent classic-middleware arm (B) cannot (C-vs-B unsafe 44/9,
+  C-vs-B' 54/0, B'-vs-A 80/0, B over-blocks false rejections 14/0; both
+  deltas ≥ the pre-registered MDD 8, Holm-6 single-firing), so the
+  project claim stands and the Lean framework continues as formal
+  infrastructure. Consequence: #51 (Lean module freeze) is closed and
+  the freeze is LIFTED — new Lean modules are admissible again; the
+  `lean-freeze-gate` CI job (4b63394 + wiring 0ee0939) stays in place
+  and is now inert-pass (it fails only while the issue is open), kept
+  as the documented enforcement pattern should a freeze be reinstated.
+  The #51 closure comment carries the single-operator caveat (verdict
+  authored within the same workflow; owner veto reopens the freeze).
+  Zero code changes in this entry (README maintenance only).
 * **v2.69** (2026-12-04, #58 slice 5 — closure judge fixes): Mistral Vibe
   closure audit verdict APPROVE (0×P1 / 1×P2 / 3×P3; statistical headline
   independently re-derived by hand and confirmed). Applied: P2-1 flag
