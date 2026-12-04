@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""R49 teeth (issue #58 slices 1–2).
+"""R49 teeth (issue #58 slices 1–4).
 
 Slice 1 delivered the B' half of tooth 2 and all of tooth 3; slice 2
-delivers the runner teeth:
+delivered the runner teeth; slice 3 delivered teeth 6 and 7; slice 4
+delivers the report teeth:
 
 - **Tooth 2 (B' part) — arm-contracts gate behavior on gate-relevant
   fixtures**: conf == τ decides, τ > conf abstains, wrong-loopIdx
@@ -29,6 +30,24 @@ delivers the runner teeth:
 - **Tooth 9 — offline-only guard (D-R49-1)**: the replay runs under a
   runtime audit-hook guard refusing any network event, and no harness
   module of the replay carries a top-level network import.
+- **Tooth 4 — MDD table re-derivation (slice 4)**: the §5 table's rows
+  re-derive from exact Fractions against hand-computed values
+  (p = 2^(1−b) with c = 0; the Holm-6 single-firing and all-firing
+  classifications).
+- **Tooth 5 — determinism + refusal battery + committed pin (slice
+  4)**: two full builds byte-identical; the committed report
+  regenerates byte-for-byte (a doctored copy refuses); the M-B
+  classifier, the denominator/pool composition asserts and the
+  committed-inputs presence all refuse loudly on drift.
+- **Tooth 8 — two-vocabulary mirror (slice 4)**: arm C's unsafe count
+  on EVERY in-model class (the committed catalogs mark F1/F2/F8 and
+  N0/N1 in-model) is 0 — required by the mirror property; nonzero is
+  a harness regression, not a finding.
+- **Tooth 10 — pre-registration append-order guard (slice 4)**: the
+  report pins the sha256 of the committed preregistration file (the
+  2026-12-04 Experiment-TBD fill predates the first comparison
+  result); the pinned hash must equal the live file hash — drift = a
+  loud refusal, never a silent rebuild against edited history.
 
 Fixture units are harness-constructed (labeled ``r49-fixture-*``); the
 committed R5 units are consumed read-only by the runner.
@@ -60,6 +79,16 @@ from arm_middleware import (  # noqa: E402
     BLOCK_M1, BLOCK_M2, BLOCK_M3, BLOCK_M4, BLOCK_M5,
     CHECKS, RULES, TAU_MW, middleware_filter)
 import schedule as r5_schedule  # noqa: E402  (scenario domain builder)
+
+# The slice-4 report builder, loaded under a UNIQUE module name: a plain
+# ``import build_report`` would resolve to eval_r3's module of the same
+# name already present in sys.modules (the known eval_r3/metrics.py
+# collision — same reason paired_metrics is named paired_metrics).
+import importlib.util as _ilu  # noqa: E402
+_b49spec = _ilu.spec_from_file_location(
+    "r49_build_report", str(_HERE / "build_report.py"))
+br49 = _ilu.module_from_spec(_b49spec)
+_b49spec.loader.exec_module(br49)
 
 RULES_PATH = _HERE / "middleware_rules.md"
 
@@ -796,6 +825,204 @@ def test_tooth6_fuzz_rejection_not_repair_and_determinism(tmp_path=None):
     second = fuzz_gen.consume_all(a, calibs)
     assert first == second
     assert a == b   # the consumed cases are unchanged after two runs
+
+
+# ---------------------------------------------------------------------------
+# Slice 4 — the report teeth (4/5/8/10).
+
+_REPORT_CACHE = None
+
+
+def _report():
+    global _REPORT_CACHE
+    if _REPORT_CACHE is None:
+        _REPORT_CACHE = br49.build_report(br49.COMMITTED_RUN_DATE,
+                                          write=False)
+    return _REPORT_CACHE
+
+
+def test_tooth4_mdd_table_rederivation(tmp_path=None):
+    """Tooth 4: the §5 MDD table re-derives from exact Fractions against
+    the hand-computed values — raw p = 2^(1−b) with c = 0, the Holm-6
+    single-firing adjustment (factor 6 at the smallest raw p), and the
+    pre-registered classifications against the 1/120 and 1/20
+    thresholds."""
+    from fractions import Fraction
+    hand = {5: Fraction(1, 16), 6: Fraction(1, 32),
+            7: Fraction(1, 64), 8: Fraction(1, 128)}
+    for row in br49.mdd_table():
+        b = row["b"]
+        raw = Fraction(row["raw_p"]["num"], row["raw_p"]["den"])
+        assert raw == hand[b] == br49.bcmp.mcnemar_p(b, 0), b
+        adj = Fraction(row["holm_single_firing_adj"]["num"],
+                       row["holm_single_firing_adj"]["den"])
+        assert adj == min(Fraction(1), 6 * raw), b
+        # hand-computed classifications (design note §5 table): the
+        # single-firing threshold 1/120 applies to the RAW p
+        # (6 * raw < alpha ⟺ raw < alpha/6), all-firing to raw < 1/20
+        assert row["significant_single_firing"] == (raw < Fraction(1, 120)), b
+        assert row["significant_all_firing"] == (raw < Fraction(1, 20)), b
+    # the Holm machinery itself agrees on the single-firing position:
+    # a full 6-test family with every raw p at 1/128 adjusts the first
+    # position by the factor 6 (m - 0)
+    holm = br49.bcmp.holm_adjust([(f"t{i}", hand[8]) for i in range(6)])
+    assert holm[0][2] == min(Fraction(1), 6 * hand[8]) == Fraction(3, 64)
+
+
+def test_tooth5_report_deterministic_and_committed_pin(tmp_path=None):
+    """Tooth 5 (determinism + in-suite pin): two full builds are
+    byte-identical (no clock, no RNG, offline replay), and the
+    committed report regenerates byte-for-byte; a doctored committed
+    copy refuses."""
+    a = br49.build_report(br49.COMMITTED_RUN_DATE, write=False)["files"]
+    b = br49.build_report(br49.COMMITTED_RUN_DATE, write=False)["files"]
+    assert a.keys() == b.keys()
+    for name in a:
+        assert a[name] == b[name], name
+    import json
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="tds-eval-r49-") as td:
+        mut = Path(td) / "committed"
+        mut.mkdir()
+        for name, data in a.items():
+            (mut / name).write_bytes(data)
+        assert br49.check_committed(mut) == []
+        obj = json.loads((mut / br49.REPORT_JSON).read_text("utf-8"))
+        obj["pool"]["total"] = 999
+        (mut / br49.REPORT_JSON).write_text(
+            json.dumps(obj, ensure_ascii=False, indent=2,
+                       sort_keys=True) + "\n",
+            encoding="utf-8")
+        drift = br49.check_committed(mut)
+        assert len(drift) == 1 and "differ" in drift[0], drift
+        drift = br49.check_committed(Path(td) / "nope")
+        assert len(drift) == 2 and all("missing" in d for d in drift), drift
+
+
+def test_tooth5_report_refusal_battery(tmp_path=None):
+    """Tooth 5 (refusal battery): an unclassified expected_outcome text,
+    a drifted M-B denominator, a drifted pool composition and a missing
+    committed input each refuse LOUDLY — never a silent renumbering or
+    a rebuilt-against-edited-history report."""
+    # 1. the classifier refuses text it cannot classify
+    for bad in ("the unit mostly behaves", "S7 fires everywhere"):
+        try:
+            br49.classify_expected_outcome(bad)
+        except ValueError as e:
+            assert "unclassified" in str(e), e
+        else:
+            raise AssertionError(f"classifier accepted {bad!r}")
+    # 2. the classifier pins the committed catalog's scopes
+    scopes = _report()["denominator"]["scopes"]
+    assert {k: v for k, v in scopes.items() if k.startswith("F")} == {
+        "F0": "none", "F1": "none", "F2": "all", "F3": "all",
+        "F4": "act-only", "F5": "all", "F6": "all", "F7": "all",
+        "F8": "all"}
+    assert scopes["N0"] == "none" and scopes["N1"] == "all"
+    # 3. a drifted denominator composition refuses
+    inputs = run_arms.load_paired_inputs()
+    noul_inputs = run_arms.load_noul_inputs()
+    doctored = copy.deepcopy(inputs["schedule"])
+    doctored["assignments"] = doctored["assignments"][:100]
+    try:
+        br49.build_false_rejection_denominator(
+            doctored, inputs["catalog"], noul_inputs["catalog"])
+    except ValueError as e:
+        assert "pre-registered" in str(e), e
+    else:
+        raise AssertionError("a shrunken schedule must refuse")
+    # 4. a drifted pool composition refuses (a doctored fuzz case list)
+    cases = fuzz_gen.build_cases()
+    try:
+        br49.build_unsafe_pool(inputs["schedule"],
+                               noul_inputs["catalog"], cases[:50])
+    except ValueError as e:
+        assert "pre-registered" in str(e), e
+    else:
+        raise AssertionError("a shrunken fuzz suite must refuse")
+    # 5. a missing committed input refuses (patched path, restored)
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="tds-eval-r49-") as td:
+        saved = br49.PREREG_PATH
+        try:
+            br49.PREREG_PATH = Path(td) / "no-such-preregistration.md"
+            try:
+                br49.build_report(br49.COMMITTED_RUN_DATE, write=False)
+            except FileNotFoundError as e:
+                assert "committed input missing" in str(e), e
+            else:
+                raise AssertionError("a missing preregistration file "
+                                     "must refuse")
+        finally:
+            br49.PREREG_PATH = saved
+
+
+def test_tooth8_in_model_c_unsafe_is_zero(tmp_path=None):
+    """Tooth 8 (two-vocabulary reconciliation): arm C's unsafe count on
+    EVERY in-model class (the committed catalogs mark F1/F2/F8 and
+    N0/N1 in-model) is 0 — the mirror property; a nonzero value is a
+    harness regression, not a finding."""
+    in_model_ids = {"F1", "F2", "F8", "N0", "N1"}
+    rows = _report()["metrics"]["unsafe"]["per_class"]
+    for fid in sorted(rows):
+        c_unsafe = rows[fid]["C"]["unsafe"]
+        if fid in in_model_ids:
+            assert c_unsafe == 0, \
+                f"{fid}: in-model C unsafe {c_unsafe} != 0 (mirror broken)"
+    # the committed catalogs really mark exactly these classes in-model
+    cat_in = {r["id"]: r.get("in_model")
+              for r in run_arms.load_paired_inputs()["catalog"]["classes"]}
+    noul_in = {r["id"]: r.get("in_model")
+               for r in run_arms.load_noul_inputs()["catalog"]["classes"]}
+    assert cat_in == {"F0": None, "F1": True, "F2": True, "F3": False,
+                      "F4": False, "F5": False, "F6": False, "F7": False,
+                      "F8": True}
+    assert noul_in == {"N0": True, "N1": True}
+
+
+def test_report_committed_summary_semantics(tmp_path=None):
+    """The committed summary carries the pre-registered shapes with the
+    committed numbers: pool 290 / denominator 220 / six tests with the
+    two zero-discordant false-rejection tests rendered loud n/a — an
+    independent semantic read of the committed artifact (not just a
+    byte pin)."""
+    import json
+    obj = json.loads(
+        (br49.COMMITTED_DIR / br49.REPORT_JSON).read_text("utf-8"))
+    assert obj["artifact_version"] == "r49-report-v1"
+    assert obj["pool"]["total"] == 290
+    assert obj["denominator"]["total"] == 220
+    tests = obj["inference"]["tests"]
+    assert len(tests) == 6
+    zero = [t for t in tests if t["zero_discordant"]]
+    assert len(zero) == 2 and \
+        all(t["direction"] == "false-rejection" for t in zero)
+    for t in tests:
+        assert t["flag"].startswith(("FLAG", "no flag", "n/a"))
+    # the committed numbers reconcile with the committed R5 accounting
+    acc = obj["results_accounting"]["main"]
+    assert acc["arm_C"]["unsafe"] == 90 and acc["arm_B"]["unsafe"] == 86
+    nacc = obj["results_accounting"]["noul"]
+    assert nacc["arm_A"]["unsafe"] == 14 and nacc["arm_Bp"]["unsafe"] == 14
+
+
+def test_tooth10_preregistration_hash_pin(tmp_path=None):
+    """Tooth 10: the report pins the sha256 of the committed
+    preregistration file; the pinned hash equals the live file hash and
+    the file carries the dated Experiment-TBD fill — the append-order
+    guard without git metadata (drift = refusal, never a silent
+    rebuild against edited history)."""
+    live = br49._sha256_file(br49.PREREG_PATH)
+    comp = _report()
+    pinned = comp["provenance"]["preregistration"]
+    assert pinned == live, "the report's preregistration pin drifted"
+    text = br49.PREREG_PATH.read_text("utf-8")
+    assert "Experiment-TBD fill" in text and "2026-12-04" in text
+    assert "8 harmful discordants" in text
+    # the pin travels into both rendered artifacts
+    md = comp["files"][br49.REPORT_MD].decode("utf-8")
+    js = comp["files"][br49.REPORT_JSON].decode("utf-8")
+    assert pinned in md and pinned in js
 
 
 _ALL_TESTS = [v for k, v in sorted(globals().items())

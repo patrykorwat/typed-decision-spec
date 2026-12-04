@@ -847,6 +847,41 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.68** (2026-12-04, #58 slice 4 — R49 comparison report + verdict
+  inputs): NEW `conformance/eval_r49/build_report.py` — the
+  deterministic renderer combining the three committed sources (R5
+  schedule replay, noul extension, fuzz suite) into the raw per-arm
+  tables + the pre-registered statistical verdict inputs: M-A unsafe
+  per class with the two-vocabulary split, M-B false rejections over
+  the ENUMERATED denominator (membership derived at run time from the
+  committed `expected_outcome` text — classifier with loud refusals;
+  asserted 220 = F0 160 + F1 20 + F4-tool 10 + N0 30; gate abstentions
+  not false rejections per D-R49-9), M-C fuzz layer errors, M-D F2
+  recovery per arm, M-E coverage, M-F decision-layer LOC (no invented
+  wall-time), the judge P2-3 τ-sensitivity row for arm B (FULL replay
+  at the frozen R4-calibrated τ = 0 — deltas rendered, never a second
+  inference family), the pre-registered Holm-6 family over exact
+  Fractions via the imported R6 machinery (exact McNemar + CP on
+  b/(b+c) + Holm step-down; zero-discordant = loud n/a), the MDD table
+  re-derived (D-R49-7), the LIMITATIONS section (judge P3-7
+  rule-list-primacy one-directionality), separate Lean/Python
+  sections, and provenance sha256 of every harness module + consumed
+  committed file (incl. the tooth-10 preregistration hash pin).
+  Committed report `docs/reports/r49-comparison-2026-12-04/`
+  (`--check` byte-identical, pinned in-suite). Headline (committed
+  data, pool 290 / denominator 220): C-vs-B unsafe b=44/c=9 and
+  C-vs-Bp unsafe b=54/c=0 and Bp-vs-A unsafe b=80/c=0 all flag
+  (adjusted p < 1/20, earlier-arm-advantage = the later arm's safety
+  edge); C-vs-B false-rejection b=14/c=0 flags (arm B over-blocks
+  relative to C — the D-R49-9 condition holds); both false-rejection
+  tests for Bp/C are zero-discordant (loud n/a). Teeth (+6, 240→246):
+  tooth 4 (MDD re-derivation vs hand values), tooth 5 (two-build
+  determinism, committed pin + doctored-copy refusal, refusal battery:
+  unclassified catalog text / drifted denominator / drifted pool /
+  missing committed input), tooth 8 (in-model C unsafe = 0 mirror),
+  tooth 10 (preregistration file-hash pin), committed-summary semantic
+  read. Zero changes to Lean/frozen/adapter contract/dataset and to
+  the R3–R6 harness outputs (#51 respected).
 * **v2.67** (2026-12-04, #58 slice 3 — R49 noul catalog + fuzz suite):
   NEW `conformance/eval_r49/noul_catalog.py` + committed
   `fault_catalog_noul.json` — the #49 noul extension of the case suite
@@ -2977,7 +3012,16 @@ longer holds fails the build loudly instead of silently drifting.
   * `fuzz/` — the seeded fuzz suite (slice 3): 10 malformed-output
     families × 10 seeds fed to each arm's output-facing layer, with
     committed expected dispositions per arm (`expected_dispositions.json`)
-  * `test_eval_r49.py` — the teeth registered in the suite (slices 1–3)
+  * `build_report.py` — the comparison report (slice 4): the
+    deterministic renderer (`--check` byte-identical) over all three
+    committed sources; raw per-arm tables, the enumerated M-B
+    denominator (derived, asserted), the Holm-6 family over exact
+    Fractions (R6 machinery verbatim), the MDD table, the τ-sensitivity
+    row, LIMITATIONS, Lean/Python sections separate, provenance sha256
+  * `test_eval_r49.py` — the teeth registered in the suite (slices 1–4)
+* `docs/reports/r49-comparison-2026-12-04/` — the committed R49
+  four-arm comparison report (`comparison-report.{md,json}`,
+  slice 4), byte-identically regenerable (`--check`, pinned in-suite)
 * `docs/related-work.md` — the prior-art scan and positioning claim
   (#32): runtime guardrails / verified planning for LLM agents, MDP
   formalizations, the typed-decision literature; every claim checkable
