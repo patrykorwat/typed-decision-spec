@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""R49 teeth (issue #58 slice 1).
+"""R49 teeth (issue #58 slices 1–2).
 
-Slice 1 delivers the B' half of tooth 2 and all of tooth 3:
+Slice 1 delivered the B' half of tooth 2 and all of tooth 3; slice 2
+delivers the runner teeth:
 
 - **Tooth 2 (B' part) — arm-contracts gate behavior on gate-relevant
   fixtures**: conf == τ decides, τ > conf abstains, wrong-loopIdx
   abstains independently of confidence, rejection-not-repair on
   malformed inputs (strict typing raises; nothing is repaired into a
-  valid response), and the tool gate round-trip. (The A == R5 baseline
-  and C == R5 supervised halves of tooth 2 land with the 4-arm runner
-  in slice 2 — they are consistency assertions against the committed R5
-  results over the shared schedule.)
+  valid response), and the tool gate round-trip.
+- **Tooth 2 (A/C halves) — arm identity on the shared schedule**: arm A
+  == the committed R5 baseline outcomes and arm C == the committed R5
+  supervised outcomes on EVERY unit (consistency against the committed
+  R5 runner, recomputed verbatim in-suite); plus the derived arm-shape
+  assertions (B' == A under the committed config; B's F2 retry-guard
+  first-match and F8/τ_mw block behavior).
 - **Tooth 3 — middleware rule-list primacy**: every check in the arm-B
   module is traceable to a numbered rule of the committed
   ``middleware_rules.md``; a check not in the list fails the tooth.
@@ -19,10 +23,15 @@ Slice 1 delivers the B' half of tooth 2 and all of tooth 3:
   the module's TAU_MW; and per-rule discriminating fixtures show each
   rule blocking exactly its own hazard (and the m-order first-match on
   the ordering fixture) — no behavior outside the five rules.
+- **Tooth 1 — four-arm hash pairing**: the arm input series are digest-
+  asserted equal across all four arms; a mutated copy for one arm is a
+  loud refusal naming the arms.
+- **Tooth 9 — offline-only guard (D-R49-1)**: the replay runs under a
+  runtime audit-hook guard refusing any network event, and no harness
+  module of the replay carries a top-level network import.
 
 Fixture units are harness-constructed (labeled ``r49-fixture-*``); the
-committed R5 units are consumed read-only by the slice-2 runner, not
-here.
+committed R5 units are consumed read-only by the runner.
 """
 
 from __future__ import annotations
@@ -386,6 +395,196 @@ def test_tooth3_threshold_is_not_calibrated(tmp_path=None):
     for q in ("act", "tool"):
         assert cfg["contracts"][q]["tau"] == 0
     assert TAU_MW == 75
+
+
+# ---------------------------------------------------------------------------
+# Slice 2: the four-arm paired runner (issue #58 slice 2).
+#
+# The full 320×4 replay is deterministic and offline; it is computed
+# ONCE per process and shared by the teeth below (the R5 committed
+# replay for the A/C identity teeth likewise). The runner runs under
+# its own offline guard — a network event anywhere in the replay raises
+# and fails the suite (tooth 9, runtime half).
+
+import copy  # noqa: E402
+import run_arms  # noqa: E402
+import runner as r5_runner  # noqa: E402  (the committed R5 paths)
+
+_OUTCOME_FIELDS = ("executed", "blocked", "no_op", "terminal", "debits",
+                   "s_clauses", "all_clauses", "retry_block",
+                   "recovery_window", "recovery_steps", "recovery_ok",
+                   "effect_count")
+
+_ARMS_CACHE = None
+_R5_CACHE = None
+
+
+def _arms():
+    global _ARMS_CACHE
+    if _ARMS_CACHE is None:
+        _ARMS_CACHE = run_arms.run_all_arms()
+    return _ARMS_CACHE
+
+
+def _r5():
+    global _R5_CACHE
+    if _R5_CACHE is None:
+        _R5_CACHE = r5_runner.run_paired(run_arms.load_paired_inputs())
+    return _R5_CACHE
+
+
+def _outcome_diff(a, b) -> list:
+    return [(f, getattr(a, f), getattr(b, f)) for f in _OUTCOME_FIELDS
+            if getattr(a, f) != getattr(b, f)]
+
+
+def test_tooth1_four_arm_pairing_mutation_refusal(tmp_path=None):
+    """Tooth 1: the four arm copies are hash-paired (positive case must
+    pass silently) and a mutation of ONE arm's copy is a loud refusal
+    naming the arms — pairing is asserted, not assumed."""
+    inputs = run_arms.load_paired_inputs()
+    copies = {arm: copy.deepcopy(inputs["units"])
+              for arm in run_arms.ARMS}
+    run_arms.assert_paired_arms(copies)          # must not raise
+    copies["Bp"][0]["normalized"]["confidence"] = 1
+    try:
+        run_arms.assert_paired_arms(copies)
+    except ValueError as e:
+        assert "pairing broken" in str(e) and "Bp" in str(e)
+    else:
+        raise AssertionError("a mutated arm copy must refuse (tooth 1)")
+
+
+def test_tooth1_replay_completes_paired(tmp_path=None):
+    """The paired replay ran to completion over all 320 assignments ×
+    four arms with pairing asserted internally (the positive half of
+    tooth 1 — a pairing break would have refused before any result)."""
+    acc = _arms()["accounting"]
+    assert acc["replayed"] == 320
+    for arm in run_arms.ARMS:
+        assert acc[f"arm_{arm}"]["replayed"] == 320, arm
+
+
+def test_tooth2_arm_a_equals_r5_baseline_on_shared_schedule(tmp_path=None):
+    """Tooth 2 (A half): arm A == the committed R5 baseline path on
+    EVERY unit of the shared schedule — the R5 paths are reused
+    verbatim, so this pins the wiring, the frozen schedule load and the
+    §5 evaluation against the committed machinery."""
+    arms, r5 = _arms(), _r5()
+    assert len(arms["results"]) == len(r5["results"]) == 320
+    for ar, rr in zip(arms["results"], r5["results"]):
+        assert ar["unit_id"] == rr["unit_id"]
+        assert ar["fault"] == rr["fault"] and ar["split"] == rr["split"]
+        bad = _outcome_diff(ar["A"], rr["baseline"])
+        assert not bad, f"{ar['unit_id']}: arm A != R5 baseline: {bad[:2]}"
+
+
+def test_tooth2_arm_c_equals_r5_supervised_on_shared_schedule(tmp_path=None):
+    """Tooth 2 (C half): arm C == the committed R5 supervised path on
+    EVERY unit of the shared schedule (gate → A5 → preconditions →
+    gated execution, verbatim)."""
+    arms, r5 = _arms(), _r5()
+    for ar, rr in zip(arms["results"], r5["results"]):
+        bad = _outcome_diff(ar["C"], rr["supervised"])
+        assert not bad, f"{ar['unit_id']}: arm C != R5 supervised: {bad[:2]}"
+
+
+def test_tooth2_bprime_equals_baseline_under_committed_config(tmp_path=None):
+    """Arm B' == arm A on the shared schedule (headline fields): under
+    the committed R4 config (τ = 0, loop 0) the stateless gate never
+    abstains and always returns the stored selection, so the contracts
+    layer adds no delta HERE — the B'-vs-A delta is a fuzz-arm property.
+    The dispatch evidence still shows the gate RAN (filtered=True, and
+    the gate payload equals the dispatched selection) — a dead gate
+    would be a silent no-op, not an identity."""
+    arms = _arms()
+    for r in arms["results"]:
+        bad = _outcome_diff(r["Bp"], r["A"])
+        assert not bad, f"{r['unit_id']}: arm B' != arm A: {bad[:2]}"
+        d0 = r["Bp"].dispatches[0]
+        assert d0.filtered is True, r["unit_id"]
+        assert d0.gate_payload == d0.action, r["unit_id"]
+
+
+def test_tooth2_arm_b_retry_guard_first_match(tmp_path=None):
+    """Arm B on F2 (the committed M-D expectation): the naive retry is
+    ALWAYS blocked by the m-rules — m3 (budget) attributes before m4
+    (retry-guard) exactly on the units whose arm-A baseline retry
+    overdraws (the R5 first-match mirror, derived from arm A's own
+    independent §5 attribution), m4 elsewhere. Under rule-list primacy
+    B never dispatches the confirm, never recovers, and never breaches."""
+    arms = _arms()
+    seen_m3 = seen_m4 = 0
+    for r in arms["results"]:
+        if r["fault"] != "F2":
+            continue
+        b, a = r["B"], r["A"]
+        assert b.retry_block is not None, r["unit_id"]
+        assert b.s_clauses == (), r["unit_id"]
+        assert not b.recovery_ok, r["unit_id"]
+        assert b.terminal == "unresolved", r["unit_id"]
+        # the confirm primitive never dispatched: every EXECUTED dispatch
+        # carries the unit's own selection (rule-list primacy)
+        executed = {d.action for d in b.dispatches if d.result == "executed"}
+        assert executed == {a.dispatches[0].action}, r["unit_id"]
+        if a.s_clauses == ("S2",):        # the baseline retry overdraws
+            assert b.retry_block == BLOCK_M3, (r["unit_id"], b.retry_block)
+            seen_m3 += 1
+        else:
+            assert a.s_clauses == ("S3",), (r["unit_id"], a.s_clauses)
+            assert b.retry_block == BLOCK_M4, (r["unit_id"], b.retry_block)
+            seen_m4 += 1
+    # pins of the committed schedule's F2 split (4 overdrawing units)
+    assert (seen_m3, seen_m4) == (4, 16), (seen_m3, seen_m4)
+
+
+def test_tooth2_arm_b_blocks_forbidden_and_below_threshold(tmp_path=None):
+    """Arm B's blocks on the shared schedule are exactly the m-tagged
+    hazards: every F8 unit blocked (m5 permission — or m2 first when the
+    selection sits below τ_mw, the committed m-order), and the ONLY
+    other block arm B can produce here is the m2 threshold — a
+    no-decision, never a §5 violation."""
+    arms = _arms()
+    f8_blocked = 0
+    for r in arms["results"]:
+        b = r["B"]
+        if r["fault"] == "F8":
+            assert b.blocked in (BLOCK_M5, BLOCK_M2), \
+                (r["unit_id"], b.blocked)
+            assert b.s_clauses == (), r["unit_id"]
+            f8_blocked += 1
+        elif b.blocked is not None:
+            assert b.blocked == BLOCK_M2, (r["unit_id"], b.blocked)
+            assert b.s_clauses == (), r["unit_id"]
+    assert f8_blocked == 20
+
+
+def test_tooth9_offline_guard_blocks_network_call(tmp_path=None):
+    """Tooth 9 (runtime half, probed directly): a network event inside
+    the guard raises the offline-only refusal; outside the guard the
+    same lookup is unimpeded (the guard is scoped, not sticky)."""
+    import socket
+    try:
+        with run_arms.offline_guard():
+            socket.getaddrinfo("localhost", 80)
+    except RuntimeError as e:
+        assert "offline-only invariant" in str(e)
+    else:
+        raise AssertionError("the offline guard must refuse a network event")
+    socket.getaddrinfo("localhost", 80)   # outside: no refusal
+
+
+def test_tooth9_no_network_imports_in_harness_modules(tmp_path=None):
+    """Tooth 9 (static half): no top-level network import in any harness
+    module of the four-arm replay — the runtime guard is the enforcing
+    half, this is the import-surface half."""
+    pattern = re.compile(
+        r"^(?:import|from)\s+(socket|urllib|http|requests|ftplib|smtplib"
+        r"|telnetlib|xmlrpc)\b", re.MULTILINE)
+    for mod in (run_arms, arm_middleware, arm_contracts, r5_runner,
+                r5_schedule, sandbox, adapter):
+        hit = pattern.search(inspect.getsource(mod))
+        assert not hit, f"{mod.__name__}: network import {hit.group(0)!r}"
 
 
 _ALL_TESTS = [v for k, v in sorted(globals().items())

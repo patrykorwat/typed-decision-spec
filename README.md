@@ -847,6 +847,33 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.66** (2026-12-04, #58 slice 2 — R49 four-arm paired runner): NEW
+  `conformance/eval_r49/run_arms.py` — hash-paired replay of the
+  committed R5 fault schedule (F0–F8, 320 action-bearing units, loaded —
+  never re-derived) through ALL FOUR arms: A = the R5 baseline path and
+  C = the R5 supervised path reused VERBATIM from
+  `conformance/eval_r5/runner.py`; B = the slice-1 middleware filter and
+  B' = the slice-1 contracts filter at the same schedule point (D-R5-7
+  generalized); §5 evaluated POST-HOC per arm by the SHARED R5
+  evaluator, so per-arm deltas measure the arms, not the evaluator. The
+  per-fault replay reading (harness-level injections; F2's naive retry
+  attempted THROUGH the arm's decision layer — A breaches, B's m-order
+  blocks m3-before-m4 and never confirms, B' stateless gate lets it
+  breach like A, C's preconditions block + confirm) is pre-registered in
+  the module docstring. D-R49-1 offline-only enforced at runtime: the
+  whole replay runs under an audit-hook guard refusing any network
+  event. Teeth (+9, 223→232): tooth 1 (four-arm hash pairing + mutation
+  refusal naming the arms), tooth 2's A/C halves (arm A == committed R5
+  baseline and arm C == committed R5 supervised on EVERY of the 320
+  units, consistency against the committed R5 runner recomputed
+  verbatim) plus the derived arm-shape assertions (B' == A under the
+  committed τ=0 config with the gate evidence live in the dispatch
+  records; B's F2 retry always blocked with the m3/m4 first-match
+  derived from arm A's own §5 attribution — 4 overdrawing units map to
+  m3, 16 to m4; B's F8 always blocked, m5 or m2-first) and tooth 9's two
+  halves (guard probe + static no-network-import scan). Zero changes to
+  Lean/frozen/adapter contract/dataset and to the R3–R6 harness outputs
+  (#51 respected).
 * **v2.65** (2026-12-04, #58 slice 1 — R49 rule list + arm modules):
   `conformance/eval_r49/` opened. NEW `middleware_rules.md` — the
   arm-B competitor's five plain-language rules (m1 vocabulary allowlist,
