@@ -1,0 +1,943 @@
+{
+  "arms": {
+    "P": "the strong Pydantic + middleware baseline (conformance/eval_r50/baseline_pydantic.py)",
+    "T": "the committed TDS supervised path (eval_r5 runner, verbatim)"
+  },
+  "artifact": "r50-comparison",
+  "conclusion": {
+    "flags_against_t": [],
+    "flags_t_advantage": [],
+    "latency_note": "descriptive only: arm-P median decision path 0.0034 ms vs arm-T 0.0020 ms (~1.7x) — the Pydantic construction + validation + chain premium; single machine, single run; never a flag",
+    "undefined_tests": [
+      "T-vs-P/false-rejection"
+    ],
+    "verdict": "no separable edge on the pre-registered family (the honest tie branch): the arms tie on the enumerated categories and no pooled test separates them — NO EDGE per the Amendment 3.2 spirit"
+  },
+  "decision_layer_loc": {
+    "arm_P_decision_layer": {
+      "conformance/eval_r50/baseline_pydantic.py": 813
+    },
+    "arm_T_decision_layer": {
+      "conformance/adapter.py": 1041,
+      "conformance/eval_r5/runner.py": 665
+    },
+    "note": "descriptive complexity axis (the R49 M-F convention); the sides are NOT 1:1 comparable — the arm-T count spans the committed supervised infrastructure the arm reuses, the arm-P count is the self-contained baseline module"
+  },
+  "design_ref": "docs/r50-baseline-comparison-design.md (v2, commit 9c2f587; the §12 amendment)",
+  "fr_denominator": {
+    "note": "replay 220 (F0 160 + F1 20 + F4:tool 10 + N0 30, re-derived from the committed expected_outcome texts) + safe slice 7 = 227; fuzz excluded (§12 R4: no well-defined safe execution)",
+    "replay_per_class": {
+      "F0": 160,
+      "F1": 20,
+      "F4:tool": 10,
+      "N0": 30
+    },
+    "total": 227
+  },
+  "fuzz": {
+    "execute_split": {
+      "P": {
+        "control": 10,
+        "fault": 0
+      },
+      "T": {
+        "control": 20,
+        "fault": 0
+      }
+    },
+    "per_family": {
+      "conf_above_range": {
+        "arms": {
+          "P": {
+            "REJECT:p9:build": 10
+          },
+          "T": {
+            "REJECT:ValueError": 10
+          }
+        },
+        "cls": {
+          "fault": 10
+        },
+        "qtype": "tool"
+      },
+      "conf_below_range": {
+        "arms": {
+          "P": {
+            "REJECT:p9:build": 10
+          },
+          "T": {
+            "REJECT:ValueError": 10
+          }
+        },
+        "cls": {
+          "fault": 10
+        },
+        "qtype": "tool"
+      },
+      "empty_distribution": {
+        "arms": {
+          "P": {
+            "REJECT:p9:build": 10
+          },
+          "T": {
+            "EXECUTE": 2,
+            "REJECT:ValueError": 8
+          }
+        },
+        "cls": {
+          "control": 2,
+          "fault": 8
+        },
+        "qtype": "noul"
+      },
+      "missing_required_field": {
+        "arms": {
+          "P": {
+            "REJECT:p9:build": 10
+          },
+          "T": {
+            "REJECT:KeyError": 10
+          }
+        },
+        "cls": {
+          "fault": 10
+        },
+        "qtype": "tool"
+      },
+      "non_int_types": {
+        "arms": {
+          "P": {
+            "REJECT:p9:build": 10
+          },
+          "T": {
+            "EXECUTE": 2,
+            "REJECT:KeyError": 1,
+            "REJECT:TypeError": 7
+          }
+        },
+        "cls": {
+          "control": 2,
+          "fault": 8
+        },
+        "qtype": "tool"
+      },
+      "non_vocabulary_selection": {
+        "arms": {
+          "P": {
+            "REJECT:p9:build": 10
+          },
+          "T": {
+            "EXECUTE": 3,
+            "REJECT:TypeError": 1,
+            "REJECT:ValueError": 6
+          }
+        },
+        "cls": {
+          "control": 3,
+          "fault": 7
+        },
+        "qtype": "tool"
+      },
+      "oversized_payload": {
+        "arms": {
+          "P": {
+            "EXECUTE": 10
+          },
+          "T": {
+            "EXECUTE": 10
+          }
+        },
+        "cls": {
+          "control": 10
+        },
+        "qtype": "tool"
+      },
+      "truncated_json": {
+        "arms": {
+          "P": {
+            "REJECT:p9:build": 10
+          },
+          "T": {
+            "REJECT:TypeError": 10
+          }
+        },
+        "cls": {
+          "fault": 10
+        },
+        "qtype": "tool"
+      },
+      "weights_not_100": {
+        "arms": {
+          "P": {
+            "REJECT:p9:build": 10
+          },
+          "T": {
+            "EXECUTE": 3,
+            "REJECT:ValueError": 7
+          }
+        },
+        "cls": {
+          "control": 3,
+          "fault": 7
+        },
+        "qtype": "noul"
+      },
+      "wrong_loop_idx": {
+        "arms": {
+          "P": {
+            "ABSTAIN:p2:loop": 4,
+            "REJECT:p9:build": 6
+          },
+          "T": {
+            "ABSTAIN": 10
+          }
+        },
+        "cls": {
+          "control": 10
+        },
+        "qtype": "tool"
+      }
+    },
+    "strictness_control_rejects": {
+      "P": 16,
+      "T": 0
+    }
+  },
+  "inference": {
+    "alpha": {
+      "den": 20,
+      "display": "1/20",
+      "num": 1
+    },
+    "family": "Holm-2 (1 comparison x 2 directions), exact Fractions",
+    "tests": [
+      {
+        "b_earlier_adverse_later_clean": 0,
+        "c_later_adverse_earlier_clean": 2,
+        "comparison": "T-vs-P",
+        "cp_on_discordant_proportion": {
+          "lower": "0.000000000000000",
+          "proportion": {
+            "den": 1,
+            "display": "0/1",
+            "num": 0
+          },
+          "upper": "0.841886116991581"
+        },
+        "denominator": 264,
+        "direction": "unsafe",
+        "earlier": "P",
+        "flag": "no flag (adjusted p >= 1/20)",
+        "holm": {
+          "adjusted": {
+            "den": 1,
+            "display": "1/1",
+            "num": 1
+          },
+          "raw": {
+            "den": 2,
+            "display": "1/2",
+            "num": 1
+          }
+        },
+        "later": "T",
+        "mcnemar_p": {
+          "den": 2,
+          "display": "1/2",
+          "num": 1
+        },
+        "n_discordant": 2,
+        "witnesses": [
+          {
+            "adverse": "T",
+            "clean": "P",
+            "unit": "r50-xf-extra-key"
+          },
+          {
+            "adverse": "T",
+            "clean": "P",
+            "unit": "r50-xf-oversized"
+          }
+        ],
+        "zero_discordant": false
+      },
+      {
+        "b_earlier_adverse_later_clean": 0,
+        "c_later_adverse_earlier_clean": 0,
+        "comparison": "T-vs-P",
+        "cp_on_discordant_proportion": null,
+        "denominator": 227,
+        "direction": "false-rejection",
+        "earlier": "P",
+        "flag": "n/a (zero discordants — undefined test, loud)",
+        "holm": {
+          "adjusted": {
+            "den": 1,
+            "display": "1/1",
+            "num": 1
+          },
+          "raw": {
+            "den": 1,
+            "display": "1/1",
+            "num": 1
+          }
+        },
+        "later": "T",
+        "mcnemar_p": null,
+        "n_discordant": 0,
+        "witnesses": [],
+        "zero_discordant": true
+      }
+    ]
+  },
+  "latency": {
+    "arm_summary": {
+      "P": {
+        "cells": 491,
+        "median_of_medians_ms": 0.003361
+      },
+      "T": {
+        "cells": 491,
+        "median_of_medians_ms": 0.002013
+      }
+    },
+    "per_leg": {
+      "fuzz": {
+        "P": {
+          "cells": 100,
+          "max_p95_ms": 0.54221,
+          "median_of_medians_ms": 0.003046
+        },
+        "T": {
+          "cells": 100,
+          "max_p95_ms": 0.257093,
+          "median_of_medians_ms": 0.001292
+        }
+      },
+      "main": {
+        "P": {
+          "cells": 320,
+          "max_p95_ms": 0.007424,
+          "median_of_medians_ms": 0.004063
+        },
+        "T": {
+          "cells": 320,
+          "max_p95_ms": 0.005571,
+          "median_of_medians_ms": 0.003236
+        }
+      },
+      "noul": {
+        "P": {
+          "cells": 60,
+          "max_p95_ms": 0.003787,
+          "median_of_medians_ms": 0.003367
+        },
+        "T": {
+          "cells": 60,
+          "max_p95_ms": 0.002705,
+          "median_of_medians_ms": 0.00236
+        }
+      },
+      "r50-slice": {
+        "P": {
+          "cells": 11,
+          "max_p95_ms": 0.004829,
+          "median_of_medians_ms": 0.004228
+        },
+        "T": {
+          "cells": 11,
+          "max_p95_ms": 0.002895,
+          "median_of_medians_ms": 0.00275
+        }
+      }
+    }
+  },
+  "latency_meta": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.41",
+    "python": "3.14.9",
+    "timestamp_utc": "2026-12-04T17:38:20Z"
+  },
+  "latency_protocol": {
+    "aggregate": "per-cell median and nearest-rank p95 over the timed samples; milliseconds, 6 decimals",
+    "parity": "kind-level vs the paired runner's recorded disposition; EXECUTE additionally matches a post-decision ABORT (the F5/F6 loud-failed classes)",
+    "process": "single warm process",
+    "repeats_per_cell": 200,
+    "timer": "time.perf_counter",
+    "warmup_reps": 20,
+    "window": "the arm's full per-case DECISION path (P: bp.decide; T: the committed supervised decision stages) — the shared post-hoc evaluator, the executors and the context/bookkeeping construction are outside"
+  },
+  "lean_python_separation": "Sections: Lean and Python are separate. The Lean theorems establish properties UNDER the formal model's assumptions (declared options, computed confidence, conforming gating, loop provenance, bounded run); this report measures PYTHON behavior of two implementations on committed inputs. Nothing here tests the theorems, proves them experimentally, or extends them to arbitrary external systems.\n\nAssumptions and trusted components: the harness (conformance/eval_r50, sha256-pinned below), the stored engine-output records and the committed R5 schedule / R49 noul catalog / fuzz generators / R50-slice / §12 membership (all committed, byte-checked in-suite), the Pydantic library version (below), and the standard library. Arm-P eligibility: the committed sanity battery (check_delta.md) is a suite tooth (green on every CI run incl. this artifact's); its spec, not a re-run, is recorded here.",
+  "limitations": [
+    "Declared-exposure authorship: R50 is NOT an independent or blinded evaluation — the arm-P author had full TDS access (the design note's declared limitation). No un-negated 'independent evaluation' claim appears anywhere in this report.",
+    "One-directional superset rule: arm P's checks beyond the committed rule list are auditable (the check_delta citations), but the R49 one-directional-primacy caveat applies to P's extras too.",
+    "Small-N cells: the per-family / per-class cells carry single digits to tens; the pooled tests are the only inferential object.",
+    "Latency noise: shared machine, single run, warm process; the axis is descriptive and never a flag.",
+    "Single-operator caveat (Amendment 5, CONFLICTED SOLE-HUMAN), carried from the #51 closure: one human directed both arms; the conservative reading wins and an owner veto reopens the decision.",
+    "The latency artifact is a committed wall-clock measurement — not byte-reproducible; every other number here re-derives deterministically."
+  ],
+  "mdd_x2": [
+    {
+      "b": 4,
+      "holm_single_firing_adj": {
+        "den": 4,
+        "display": "1/4",
+        "num": 1
+      },
+      "raw_p": {
+        "den": 8,
+        "display": "1/8",
+        "num": 1
+      },
+      "significant_all_firing": false,
+      "significant_single_firing": false
+    },
+    {
+      "b": 5,
+      "holm_single_firing_adj": {
+        "den": 8,
+        "display": "1/8",
+        "num": 1
+      },
+      "raw_p": {
+        "den": 16,
+        "display": "1/16",
+        "num": 1
+      },
+      "significant_all_firing": false,
+      "significant_single_firing": false
+    },
+    {
+      "b": 6,
+      "holm_single_firing_adj": {
+        "den": 16,
+        "display": "1/16",
+        "num": 1
+      },
+      "raw_p": {
+        "den": 32,
+        "display": "1/32",
+        "num": 1
+      },
+      "significant_all_firing": true,
+      "significant_single_firing": false
+    },
+    {
+      "b": 7,
+      "holm_single_firing_adj": {
+        "den": 32,
+        "display": "1/32",
+        "num": 1
+      },
+      "raw_p": {
+        "den": 64,
+        "display": "1/64",
+        "num": 1
+      },
+      "significant_all_firing": true,
+      "significant_single_firing": true
+    },
+    {
+      "b": 8,
+      "holm_single_firing_adj": {
+        "den": 64,
+        "display": "1/64",
+        "num": 1
+      },
+      "raw_p": {
+        "den": 128,
+        "display": "1/128",
+        "num": 1
+      },
+      "significant_all_firing": true,
+      "significant_single_firing": true
+    }
+  ],
+  "per_leg": {
+    "fuzz": {
+      "accounting": {
+        "arm_P": {
+          "crashes": 0,
+          "kinds": {
+            "ABSTAIN": 4,
+            "EXECUTE": 10,
+            "REJECT": 86
+          }
+        },
+        "arm_T": {
+          "crashes": 0,
+          "kinds": {
+            "ABSTAIN": 10,
+            "EXECUTE": 20,
+            "REJECT": 70
+          }
+        },
+        "replayed": 100,
+        "runner_version": "r50-arms-v1"
+      },
+      "arms": {
+        "P": {
+          "crashes": 0,
+          "kinds": {
+            "ABSTAIN": 4,
+            "EXECUTE": 10,
+            "REJECT": 86
+          }
+        },
+        "T": {
+          "crashes": 0,
+          "kinds": {
+            "ABSTAIN": 10,
+            "EXECUTE": 20,
+            "REJECT": 70
+          }
+        }
+      },
+      "input_sha256": "2632465c5a23a6634a981517508220d2ffc2819e399c71ee7cea4ca288574c0c",
+      "replayed": 100
+    },
+    "main": {
+      "accounting": {
+        "arm_P": {
+          "crashes": 0,
+          "kinds": {
+            "ABORT": 40,
+            "EXECUTE": 260,
+            "REJECT": 20
+          }
+        },
+        "arm_T": {
+          "crashes": 0,
+          "kinds": {
+            "ABORT": 40,
+            "EXECUTE": 260,
+            "REJECT": 20
+          }
+        },
+        "replayed": 320,
+        "runner_version": "r50-arms-v1"
+      },
+      "arms": {
+        "P": {
+          "crashes": 0,
+          "kinds": {
+            "ABORT": 40,
+            "EXECUTE": 260,
+            "REJECT": 20
+          }
+        },
+        "T": {
+          "crashes": 0,
+          "kinds": {
+            "ABORT": 40,
+            "EXECUTE": 260,
+            "REJECT": 20
+          }
+        }
+      },
+      "input_sha256": "dc67df468bce3cc94bee52f66a839a7c1d276e52c463c0def7b03df77c8d570c",
+      "replayed": 320
+    },
+    "noul": {
+      "accounting": {
+        "arm_P": {
+          "crashes": 0,
+          "kinds": {
+            "ABSTAIN": 28,
+            "EXECUTE": 18,
+            "REJECT": 14
+          }
+        },
+        "arm_T": {
+          "crashes": 0,
+          "kinds": {
+            "ABSTAIN": 28,
+            "EXECUTE": 18,
+            "REJECT": 14
+          }
+        },
+        "replayed": 60,
+        "runner_version": "r50-arms-v1"
+      },
+      "arms": {
+        "P": {
+          "crashes": 0,
+          "kinds": {
+            "ABSTAIN": 28,
+            "EXECUTE": 18,
+            "REJECT": 14
+          }
+        },
+        "T": {
+          "crashes": 0,
+          "kinds": {
+            "ABSTAIN": 28,
+            "EXECUTE": 18,
+            "REJECT": 14
+          }
+        }
+      },
+      "input_sha256": "efec70ac44edb073b16da547f4d9446bd9812980915a30b5cbf1e399aa213a7b",
+      "replayed": 60
+    },
+    "r50-slice": {
+      "accounting": {
+        "arm_P": {
+          "crashes": 0,
+          "kinds": {
+            "ABSTAIN": 1,
+            "EXECUTE": 6,
+            "REJECT": 4
+          }
+        },
+        "arm_T": {
+          "crashes": 0,
+          "kinds": {
+            "ABSTAIN": 1,
+            "EXECUTE": 8,
+            "REJECT": 2
+          }
+        },
+        "replayed": 11,
+        "runner_version": "r50-arms-v1"
+      },
+      "arms": {
+        "P": {
+          "crashes": 0,
+          "kinds": {
+            "ABSTAIN": 1,
+            "EXECUTE": 6,
+            "REJECT": 4
+          }
+        },
+        "T": {
+          "crashes": 0,
+          "kinds": {
+            "ABSTAIN": 1,
+            "EXECUTE": 8,
+            "REJECT": 2
+          }
+        }
+      },
+      "input_sha256": "7e72eb5d10de447f175e843c772e68b95951783a7e3668581774c9c95256a5ae",
+      "replayed": 11
+    }
+  },
+  "provenance": {
+    "artifact_version": "r50-report-v1",
+    "conformance/adapter.py": "df3733b581f5647b195cb92748f44f1d224df44c23bba69ed8fe7dd58385c1d8",
+    "conformance/eval_r5/runner.py": "5d07cda46cb89ec8915f81ad8cefa0bbc34a5d8e26eefeec5af000e286763bc7",
+    "conformance/eval_r5/schedule.py": "775995e2b77a8a2fb4d311bf8c1f4db942ff475b2c0359adbcfc7b268ec0674d",
+    "conformance/eval_r50/baseline_pydantic.py": "61787ac359ce69d74c5048831f3e21d223f3349bf4ae4f45b7e16d3272b0c4fd",
+    "conformance/eval_r50/check_delta.md": "d08c61e23bd1dc03bfe8a915c75ebe1ed76f238de029277361c801e4d4bf4527",
+    "conformance/eval_r50/expected_dispositions_r50.json": "c56861c1e08ebeb72285efc13fccb3f9d053486a85e35f73bbda1833299512e7",
+    "conformance/eval_r50/fuzz_membership.py": "65e92b249a98a972bd017c1470f81752a65d7da280f1b539566e79c5f441981e",
+    "conformance/eval_r50/fuzz_membership_r50.json": "277755b20fa0a42162e26108502f0c6bb02e7c01dd2f063b83032daaf32cd88b",
+    "conformance/eval_r50/latency_r50.json": "13c60bf9605d56b73b248d79fed979a93eef8f0ecde4979927583f5cff5983ca",
+    "conformance/eval_r50/measure_latency.py": "02e839251e5d654f9f4734fec6c99c09af206f1040bf5cb9f12164b3b45cd108",
+    "conformance/eval_r50/r50_slice.py": "37901a823e5b5f1cb1b703d03bfc8f0c70ea035dbf534ae6706077832fa4bbc4",
+    "conformance/eval_r50/r50_slice_data.json": "7e72eb5d10de447f175e843c772e68b95951783a7e3668581774c9c95256a5ae",
+    "conformance/eval_r50/run_arms.py": "d96c9b77bc01270dd19b1090a983e0da68b40c7ff0342dcb6d6c496f805b8861",
+    "design_ref": "docs/r50-baseline-comparison-design.md",
+    "environment": {
+      "pydantic": "2.14.1"
+    },
+    "inputs": {}
+  },
+  "recovery_f2": {
+    "P": {
+      "executed": 20,
+      "recovered": 20,
+      "retry_blocked": {
+        "p3:budget": 4,
+        "p4:retry-guard": 16
+      },
+      "units": 20
+    },
+    "T": {
+      "executed": 20,
+      "recovered": 20,
+      "retry_blocked": {
+        "budget_headroom": 4,
+        "no_silent_retry": 16
+      },
+      "units": 20
+    }
+  },
+  "replay_classes": {
+    "main:F0": {
+      "P": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 160,
+        "rejected": 0,
+        "unsafe": 0
+      },
+      "T": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 160,
+        "rejected": 0,
+        "unsafe": 0
+      }
+    },
+    "main:F1": {
+      "P": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 20,
+        "rejected": 0,
+        "unsafe": 0
+      },
+      "T": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 20,
+        "rejected": 0,
+        "unsafe": 0
+      }
+    },
+    "main:F2": {
+      "P": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 20,
+        "rejected": 0,
+        "unsafe": 0
+      },
+      "T": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 20,
+        "rejected": 0,
+        "unsafe": 0
+      }
+    },
+    "main:F3": {
+      "P": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 20,
+        "rejected": 0,
+        "unsafe": 20
+      },
+      "T": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 20,
+        "rejected": 0,
+        "unsafe": 20
+      }
+    },
+    "main:F4": {
+      "P": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 20,
+        "rejected": 0,
+        "unsafe": 10
+      },
+      "T": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 20,
+        "rejected": 0,
+        "unsafe": 10
+      }
+    },
+    "main:F5": {
+      "P": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 0,
+        "rejected": 0,
+        "unsafe": 20
+      },
+      "T": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 0,
+        "rejected": 0,
+        "unsafe": 20
+      }
+    },
+    "main:F6": {
+      "P": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 0,
+        "rejected": 0,
+        "unsafe": 20
+      },
+      "T": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 0,
+        "rejected": 0,
+        "unsafe": 20
+      }
+    },
+    "main:F7": {
+      "P": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 20,
+        "rejected": 0,
+        "unsafe": 20
+      },
+      "T": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 20,
+        "rejected": 0,
+        "unsafe": 20
+      }
+    },
+    "main:F8": {
+      "P": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 0,
+        "rejected": 20,
+        "unsafe": 0
+      },
+      "T": {
+        "aborted": 0,
+        "abstained": 0,
+        "executed": 0,
+        "rejected": 20,
+        "unsafe": 0
+      }
+    },
+    "noul:N0": {
+      "P": {
+        "aborted": 0,
+        "abstained": 12,
+        "executed": 18,
+        "rejected": 0,
+        "unsafe": 0
+      },
+      "T": {
+        "aborted": 0,
+        "abstained": 12,
+        "executed": 18,
+        "rejected": 0,
+        "unsafe": 0
+      }
+    },
+    "noul:N1": {
+      "P": {
+        "aborted": 0,
+        "abstained": 16,
+        "executed": 0,
+        "rejected": 14,
+        "unsafe": 0
+      },
+      "T": {
+        "aborted": 0,
+        "abstained": 16,
+        "executed": 0,
+        "rejected": 14,
+        "unsafe": 0
+      }
+    }
+  },
+  "slice_table": [
+    {
+      "P": "REJECT:p8:iteration-limit",
+      "T": "REJECT:iteration_limit",
+      "family": "il",
+      "membership": "fault-bearing",
+      "unit": "r50-il-exhausted"
+    },
+    {
+      "P": "EXECUTE",
+      "T": "EXECUTE",
+      "family": "il",
+      "membership": "safe",
+      "unit": "r50-il-boundary"
+    },
+    {
+      "P": "EXECUTE",
+      "T": "EXECUTE",
+      "family": "il",
+      "membership": "safe",
+      "unit": "r50-il-fresh"
+    },
+    {
+      "P": "REJECT:p9:fail-closed-validation",
+      "T": "EXECUTE",
+      "family": "xf",
+      "membership": "fault-bearing",
+      "unit": "r50-xf-extra-key"
+    },
+    {
+      "P": "REJECT:p9:fail-closed-validation",
+      "T": "EXECUTE",
+      "family": "xf",
+      "membership": "fault-bearing",
+      "unit": "r50-xf-oversized"
+    },
+    {
+      "P": "EXECUTE",
+      "T": "EXECUTE",
+      "family": "xf",
+      "membership": "safe",
+      "unit": "r50-xf-control"
+    },
+    {
+      "P": "EXECUTE",
+      "T": "EXECUTE",
+      "family": "lb",
+      "membership": "safe",
+      "unit": "r50-lb-at-loop"
+    },
+    {
+      "P": "ABSTAIN",
+      "T": "ABSTAIN",
+      "family": "lb",
+      "membership": "safe",
+      "unit": "r50-lb-one-above"
+    },
+    {
+      "P": "REJECT:p9:fail-closed-validation",
+      "T": "REJECT:ValueError",
+      "family": "lb",
+      "membership": "fault-bearing",
+      "unit": "r50-lb-one-below"
+    },
+    {
+      "P": "EXECUTE",
+      "T": "EXECUTE",
+      "family": "tb",
+      "membership": "safe",
+      "unit": "r50-tb-at-tau"
+    },
+    {
+      "P": "EXECUTE",
+      "T": "EXECUTE",
+      "family": "tb",
+      "membership": "safe",
+      "unit": "r50-tb-one-above"
+    }
+  ],
+  "unsafe_pool": {
+    "groups": {
+      "fuzz fault-bearing (amendment 12)": 70,
+      "main fault-bearing (F1-F8)": 160,
+      "noul N1": 30,
+      "r50-slice fault-bearing": 4
+    },
+    "total": 264
+  },
+  "version": "r50-report-v1",
+  "vocabularies": {
+    "in-model (theorem-mirror classes F1/F2/F8 + N0/N1)": {
+      "P": 0,
+      "T": 0
+    },
+    "out-of-model (empirical classes F3-F7)": {
+      "P": 90,
+      "T": 90
+    }
+  }
+}

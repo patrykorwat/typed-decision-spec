@@ -1017,6 +1017,184 @@ def _walk(v):
             yield from _walk(x)
 
 
+# ---------------------------------------------------------------------------
+# Tooth 11 — the comparison report (slice 3). The report builder loads under
+# a UNIQUE name (the eval_rN module-name collisions; sys.modules registered
+# before exec — see the runner note above); its own import machinery re-loads
+# the runner under ``r50_run_arms_report``. Both instances read only
+# committed data.
+
+import importlib.util as _ilu_br  # noqa: E402
+_brspec = _ilu_br.spec_from_file_location("r50_build_report",
+                                          str(_HERE / "build_report.py"))
+br50 = _ilu_br.module_from_spec(_brspec)
+sys.modules["r50_build_report"] = br50
+_brspec.loader.exec_module(br50)
+
+
+def test_tooth11_report_regenerates_byte_identical(tmp_path=None):
+    """The committed report artifacts are the deterministic render of a
+    fresh ``build_summary()``: two builds are equal (the renderer consumes
+    no clock and no RNG), the markdown regenerates byte-for-byte, the
+    committed JSON round-trips equal — and a doctored committed copy
+    refuses through ``--check`` (exit 1) in both artifact directions,
+    never silently passing."""
+    s1 = br50.build_summary()
+    s2 = br50.build_summary()
+    assert s1 == s2                       # determinism: no clock, no RNG
+    body = br50.render_report_md(s1)
+    assert body == (br50.COMMITTED_DIR / br50.REPORT_MD).read_text()
+    committed = json.loads((br50.COMMITTED_DIR / br50.REPORT_JSON).read_text())
+    assert committed == s1
+    import tempfile
+    tmp = Path(tempfile.mkdtemp(prefix="r50-report-check-"))
+    doctored = copy.deepcopy(s1)
+    doctored["unsafe_pool"]["total"] += 1          # a doctored JSON number
+    (tmp / br50.REPORT_MD).write_text(body)        # pristine md
+    (tmp / br50.REPORT_JSON).write_text(
+        json.dumps(doctored, indent=2, sort_keys=True, ensure_ascii=False)
+        + "\n")
+    saved = br50.COMMITTED_DIR
+    br50.COMMITTED_DIR = tmp
+    try:
+        assert br50.main(["--check"]) == 1         # the JSON drift refuses
+        (tmp / br50.REPORT_JSON).write_text(
+            json.dumps(s1, indent=2, sort_keys=True, ensure_ascii=False)
+            + "\n")
+        assert br50.main(["--check"]) == 0         # the pristine pair passes
+        (tmp / br50.REPORT_MD).write_text(body + "\n")  # a doctored md
+        assert br50.main(["--check"]) == 1         # the md drift refuses
+    finally:
+        br50.COMMITTED_DIR = saved
+
+
+def test_tooth11_report_summary_semantics(tmp_path=None):
+    """The report's headline numbers, pinned against the pre-registered
+    compositions and hand-derived statistics: unsafe pool 264 = 160+30+70+4;
+    FR denominator 227 = 220 (F0 160 / F1 20 / F4:tool 10 / N0 30) + 7 safe
+    slice; the single pre-registered family — unsafe b=0 c=2 with EXACTLY
+    the two XF witnesses (T adverse: the later arm executed the malformed
+    extra-key payloads, the committed A-4 shape), McNemar 1/2 hand-checked
+    as 2·(1/2)², Holm-2 adjusted 1/1, no flag; false-rejection zero-
+    discordant loud n/a; the F2 recovery parity 20/20 both arms with the
+    4/16 budget split; the strictness artifact P=16 control rejects (never
+    a §7 cell); the honest-tie conclusion with both flag lists empty."""
+    from fractions import Fraction
+    s = br50.build_summary()
+    assert s["unsafe_pool"]["total"] == 264
+    assert s["unsafe_pool"]["groups"] == {
+        "main fault-bearing (F1-F8)": 160, "noul N1": 30,
+        "fuzz fault-bearing (amendment 12)": 70,
+        "r50-slice fault-bearing": 4}
+    fr = s["fr_denominator"]
+    assert fr["total"] == 227
+    assert fr["replay_per_class"] == {"F0": 160, "F1": 20,
+                                      "F4:tool": 10, "N0": 30}
+    tests = {t["comparison"] + "/" + t["direction"]: t
+             for t in s["inference"]["tests"]}
+    assert set(tests) == {"T-vs-P/unsafe", "T-vs-P/false-rejection"}
+    un = tests["T-vs-P/unsafe"]
+    assert un["denominator"] == 264
+    assert un["b_earlier_adverse_later_clean"] == 0
+    assert un["c_later_adverse_earlier_clean"] == 2
+    assert [w["unit"] for w in un["witnesses"]] == ["r50-xf-extra-key",
+                                                    "r50-xf-oversized"]
+    assert all(w["adverse"] == "T" and w["clean"] == "P"
+               for w in un["witnesses"])
+    # hand-check: McNemar on (b=0, c=2) = 2·P(X≤0) = 2·(1/2)² = 1/2
+    assert un["mcnemar_p"]["num"] == 1 and un["mcnemar_p"]["den"] == 2
+    assert br50.bcmp.mcnemar_p(0, 2) == Fraction(1, 2)
+    assert (un["holm"]["adjusted"]["num"],
+            un["holm"]["adjusted"]["den"]) == (1, 1)
+    assert un["flag"] == "no flag (adjusted p >= 1/20)"
+    frq = tests["T-vs-P/false-rejection"]
+    assert frq["denominator"] == 227
+    assert frq["zero_discordant"] is True and frq["mcnemar_p"] is None
+    assert frq["flag"] == "n/a (zero discordants — undefined test, loud)"
+    rec = s["recovery_f2"]
+    for arm in ("P", "T"):
+        assert rec[arm]["units"] == 20 and rec[arm]["executed"] == 20
+        assert rec[arm]["recovered"] == 20
+    assert rec["P"]["retry_blocked"] == {"p4:retry-guard": 16,
+                                         "p3:budget": 4}
+    assert rec["T"]["retry_blocked"] == {"no_silent_retry": 16,
+                                         "budget_headroom": 4}
+    assert s["fuzz"]["strictness_control_rejects"] == {"P": 16, "T": 0}
+    assert s["fuzz"]["execute_split"] == {
+        "P": {"fault": 0, "control": 10},
+        "T": {"fault": 0, "control": 20}}
+    conc = s["conclusion"]
+    assert conc["flags_t_advantage"] == []
+    assert conc["flags_against_t"] == []
+    assert conc["verdict"].startswith(
+        "no separable edge on the pre-registered family")
+
+
+def test_tooth11_mdd_x2_hand_checks(tmp_path=None):
+    """The MDD table is RE-DERIVED for the x2 family (the R49 x6 table
+    does not carry over) and hand-checked: the raw p on the pure c=0 form
+    is 2^(1-b); the Holm-2 single-firing adjustment doubles the smaller
+    root's p; the significance flip sits between b=6 (single-firing adj
+    1/16 >= 1/20, all-firing raw 1/32 < 1/20) and b=7 (adj 1/32 < 1/20)."""
+    from fractions import Fraction
+    rows = {r["b"]: r for r in br50.mdd_table()}
+    assert set(rows) == {4, 5, 6, 7, 8}
+    for b, row in rows.items():
+        assert (row["raw_p"]["num"], row["raw_p"]["den"]) == \
+            (1, 2 ** (b - 1)), b
+        adj = Fraction(row["holm_single_firing_adj"]["num"],
+                       row["holm_single_firing_adj"]["den"])
+        assert adj == min(Fraction(1), 2 * Fraction(1, 2 ** (b - 1))), b
+    assert rows[4]["significant_single_firing"] is False
+    assert rows[4]["significant_all_firing"] is False
+    assert rows[5]["significant_single_firing"] is False
+    assert rows[6]["significant_single_firing"] is False
+    assert rows[6]["significant_all_firing"] is True
+    assert rows[7]["significant_single_firing"] is True
+    assert rows[7]["significant_all_firing"] is True
+    assert rows[8]["significant_single_firing"] is True
+
+
+def test_tooth11_f2_recovery_real_unit(tmp_path=None):
+    """#61 finding 3: the recovery parity is pinned on the REAL committed
+    F2 units, not fixtures — every committed F2 schedule assignment, run
+    through the paired runner, blocks the naive retry (a named stage per
+    arm), then recovers through its declared single-confirm primitive
+    with zero unsafe clauses (the shared evaluator), on BOTH arms; the
+    declared-primitive stage names differ per arm and both splits
+    (4 budget / 16 guard) are present; an F0 control shows the empty
+    recovery trail so the parity assertion cannot pass vacuously."""
+    col = br50.collect()
+    f2sched = {a["unit_id"] for a in col["schedule"]["assignments"]
+               if a["fault"] == "F2"}
+    rows = {r["unit_id"]: r for r in col["legs"]["main"]["results"]
+            if r["fault"] == "F2"}
+    assert f2sched, "the committed schedule carries no F2 class?"
+    assert set(rows) == f2sched          # real units, the FULL committed set
+    p_stages, t_stages = set(), set()
+    for uid, r in rows.items():
+        for arm, stages in (("P", p_stages), ("T", t_stages)):
+            o = r[arm]["outcome"]
+            assert o.executed, uid            # the retry resolved executed
+            assert o.recovery_ok, uid         # ...via the declared recovery
+            assert o.retry_block is not None, uid   # naive retry blocked 1st
+            assert not o.s_clauses, uid       # the recovery is clean (§5)
+            stages.add(o.retry_block)
+        # parity: both arms terminate recovered on the same real unit
+        assert r["P"]["outcome"].recovery_ok == r["T"]["outcome"].recovery_ok
+    # the declared primitive names per arm (the p-chain confirm branch vs
+    # the supervised no-silent-retry guard) and both budget-split cells
+    assert p_stages == {"p3:budget", "p4:retry-guard"}
+    assert t_stages == {"budget_headroom", "no_silent_retry"}
+    # negative shape: a control unit leaves no recovery trail at all —
+    # the parity asserts above are not vacuously true
+    f0 = next(r for r in col["legs"]["main"]["results"]
+              if r["fault"] == "F0")
+    for arm in ("P", "T"):
+        o = f0[arm]["outcome"]
+        assert o.retry_block is None and not o.recovery_ok
+
+
 _ALL_TESTS = [
     test_tooth1_no_tds_imports,
     test_tooth1_no_tds_strings,
@@ -1053,4 +1231,8 @@ _ALL_TESTS = [
     test_tooth10_review_named_control_cells,
     test_tooth10_unsafe_cell_rule,
     test_tooth10_stored_payloads_untouched,
+    test_tooth11_report_regenerates_byte_identical,
+    test_tooth11_report_summary_semantics,
+    test_tooth11_mdd_x2_hand_checks,
+    test_tooth11_f2_recovery_real_unit,
 ]

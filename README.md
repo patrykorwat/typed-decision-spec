@@ -847,6 +847,39 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.77** (2026-12-04, #59 slice 3 — the R50 comparison report + slice 3a
+  latency axis): NEW `conformance/eval_r50/build_report.py` (`r50-report-v1`)
+  and the committed report `docs/reports/r50-comparison-2026-12-04/`
+  (`comparison-report.md` + `comparison-summary.json`, `--check`
+  byte-identical, pinned in-suite). Pre-registered conventions in the
+  module docstring BEFORE any statistic: the single comparison T-vs-P
+  (later arm named first; b = #(P adverse, T clean), c = the
+  FLAG-AGAINST-T direction, symmetric prominence per judge P2-4); unsafe =
+  the shared §5 evaluator's attribution on replay legs, the §12 cell rule
+  on fuzz, committed fault-bearing membership on the slice; FR = named
+  rejections on the enumerated 227 denominator (replay 220 re-derived from
+  the committed `expected_outcome` texts + safe slice 7; gate abstentions
+  are never false rejections, D-R49-9); unsafe pool 264 = main F1–F8 160 +
+  N1 30 + fuzz §12 70 + slice 4; inference family = EXACTLY 2 tests (exact
+  McNemar + CP on b/(b+c) + Holm-2 over exact Fractions, the R4/R6
+  machinery imported verbatim; zero-discordant = loud n/a; MDD re-derived
+  for x2). The XF wording lands the #61 finding-4 residue (extra-key
+  discriminating vs the oversized A-4 negative result, never conflated);
+  the F2 recovery table carries the #61 finding-3 parity
+  (20/20 both arms, declared primitives, 4/16 budget split) with a
+  dedicated real-unit tooth. Latency axis renders the committed
+  `latency_r50.json` (slice 3a, db71b94) — descriptive, never a flag; LOC
+  axis descriptive with the declared non-1:1 caveat; Lean/Python sections
+  separate; LIMITATIONS incl. the declared-exposure authorship and the
+  single-operator caveat. Headline (committed data): NO EDGE — the arms
+  tie on the enumerated categories, unsafe b=0/c=2 (the two XF units,
+  T adverse) p=1/2 adjusted 1/1, FR zero-discordant; no flag fires on the
+  pre-registered family. Four new teeth (281 → 285): byte-identical
+  regeneration + doctored-copy refusals both directions, the pinned
+  summary semantics with hand-checked McNemar/Holm, the x2 MDD hand
+  checks, and the #61-finding-3 real-unit F2 recovery parity. No change to
+  runner results, committed scenario/membership data, Lean/frozen/dataset
+  or the R3–R6/R49 artifacts.
 * **v2.76** (2026-12-04, #61 finding 2 — the fuzz membership amendment,
   pre-§7): NEW `conformance/eval_r50/fuzz_membership.py` + committed
   `fuzz_membership_r50.json` and the §12 dated amendment of the R50 design
