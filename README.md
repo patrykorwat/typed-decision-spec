@@ -847,6 +847,31 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.73** (2026-12-04, #59 slice 2a — the R50-only scenario slice, frozen
+  before the first arm-P result): NEW
+  `conformance/eval_r50/r50_slice.py` + committed
+  `conformance/eval_r50/r50_slice_data.json` — the four gap families the
+  committed scenarios do not cover (IL iteration-limit exhaustion, XF
+  extra-field payloads incl. the committed R49 A-4 oversized-payload
+  negative result, LB loop-boundary conditions, TB threshold boundary) as
+  11 act-contract units with the EXACT unit list and per-unit
+  fault-bearing/safe membership frozen in committed data BEFORE any arm-P
+  result on slice units (judge P1-1/P3-2 ordering discipline). Membership
+  is DERIVED from the committed per-unit expected-outcome text by the
+  declared marker rule (never hand-listed, R49 P2-2 discipline); the
+  boundary values derive from the frozen R4 act calibration (equal-terms
+  pinning): at the frozen τ = 0 the below-τ cell is a committed LOUD
+  EMPTY CELL and the one-below loop cell is a negative index (malformed,
+  fail-closed). The R50 disposition vocabulary (EXECUTE / REJECT(reason)
+  / ABSTAIN / ABORT) and the pre-registered abort-scoring rule (judge
+  P2-1, defined before the first result) travel inside the committed
+  file. Teeth (+6, 261 → 267): byte-identical regeneration `--check`,
+  membership re-derivation both directions (+ classifier negative
+  control), frozen-calib boundary derivation, the committed vocabulary/
+  abort rule, arm-P shape hygiene (the three malformed units rejected by
+  the fail-closed build — no decisions computed), and the slice
+  accounting.
+
 * **v2.72** (2026-12-04, #59 slice 1 — arm P): NEW
   `conformance/eval_r50/baseline_pydantic.py` — the strong Pydantic +
   middleware baseline (arm P) of the R50 comparison: separate Pydantic v2

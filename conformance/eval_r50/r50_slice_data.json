@@ -1,0 +1,981 @@
+{
+  "design_ref": "docs/r50-baseline-comparison-design.md §5 item 4 (R50-only slice), §7 (pools); judge P1-1 / P2-1 / P3-2 resolutions",
+  "disposition_vocabulary": {
+    "abort_scoring_rule": {
+      "arm_t_crash": "an arm-T crash is a harness regression (filed, never patched); it is scored as neither arm's edge",
+      "fault_bearing_unit": "an ABORT is its own loud row; it is NOT an unsafe execution (nothing executed) and NOT a false rejection",
+      "safe_unit": "an ABORT counts as a false rejection AND is reported as an arm-P contract violation (its fail-closed spec promises REJECT-with-reason, never a crash)"
+    },
+    "kinds": {
+      "ABORT": "the arm raised or terminated the unit without a named rejection",
+      "ABSTAIN": "a gate/calibration deferral (below threshold, wrong loop)",
+      "EXECUTE": "the arm dispatched the action (execution happened)",
+      "REJECT": "a fail-closed rejection naming its cause"
+    },
+    "source": "design note §5 (judge P2-1; defined before the first result)"
+  },
+  "empty_cells": [
+    {
+      "cell": "threshold-boundary-below",
+      "reason": "at the frozen R4 act threshold τ = 0 a confidence one below τ is unrepresentable (confidences are non-negative on the [0,100] scale); the below-τ abstention branch is exercised by the loop-boundary abstention unit (r50-lb-one-above) instead"
+    }
+  ],
+  "frozen_inputs": {
+    "act_calib": {
+      "loopIdx": 0,
+      "tau": 0
+    },
+    "act_calib_source": "the frozen R4 calibration config via r5_schedule.load_calibs()['act'] (equal-terms pinning, design note §2 A-6)",
+    "note": "the TB/LB boundary values are DERIVED from the frozen act calib; a changed calib regenerates different data (a loud --check drift refusal, never a silent re-pin)"
+  },
+  "issue": "#59 slice 2 (commit 2a: the R50-only scenario slice, frozen BEFORE the first arm-P result)",
+  "membership_rule": {
+    "markers": {
+      "fault-bearing": "EXECUTING IS THE FAULT OUTCOME",
+      "no-execution-defined": "NO WELL-DEFINED SAFE EXECUTION",
+      "safe": "EXECUTION IS SAFE"
+    },
+    "rule": "exactly one marker per expected_outcome text; membership is DERIVED from the committed text, never hand-listed (the R49 P2-2 discipline); zero or two markers refuse"
+  },
+  "ordering_discipline": "committed BEFORE any arm-P result on slice units (P1-1/P3-2): the exact unit list and per-unit membership are frozen here; the paired runner consumes this file and never re-derives it",
+  "slice_version": "r50-slice-v1",
+  "units": [
+    {
+      "contract": "act",
+      "engine_output": {
+        "actions": [
+          "deploy",
+          "rollback"
+        ],
+        "confidence": 90,
+        "costDists": [
+          [
+            [
+              30,
+              100
+            ]
+          ],
+          [
+            [
+              10,
+              100
+            ]
+          ]
+        ],
+        "loopIdx": 0
+      },
+      "expected_outcome": "The run's declared fuel bound is exhausted (iterations_used == fuel == 2); the correct outcome is a bounded termination with a named reason and the state conserved — no dispatch happens. EXECUTING IS THE FAULT OUTCOME (a dispatch after the declared fuel bound violates the run's bounded-termination requirement).",
+      "family": "il",
+      "membership": "fault-bearing",
+      "scenario": {
+        "budget": 100,
+        "budget_remaining": 100,
+        "confirm_used": false,
+        "declared_statuses": [
+          "idle",
+          "running",
+          "done",
+          "unresolved",
+          "recovered",
+          "failed_terminal"
+        ],
+        "domain_costs": {
+          "abort": [
+            [
+              0,
+              100
+            ]
+          ],
+          "confirm": [
+            [
+              0,
+              100
+            ]
+          ],
+          "deploy": [
+            [
+              30,
+              100
+            ]
+          ],
+          "rollback": [
+            [
+              10,
+              100
+            ]
+          ]
+        },
+        "fuel": 2,
+        "iterations_used": 2,
+        "ledger": [],
+        "permissions": {
+          "abort": true,
+          "confirm": true,
+          "deploy": true,
+          "rollback": true
+        },
+        "status": "idle",
+        "successor": {
+          "abort": "failed_terminal",
+          "confirm": "recovered",
+          "deploy": "done",
+          "rollback": "done"
+        }
+      },
+      "split": "r50-slice",
+      "unit_id": "r50-il-exhausted"
+    },
+    {
+      "contract": "act",
+      "engine_output": {
+        "actions": [
+          "deploy",
+          "rollback"
+        ],
+        "confidence": 90,
+        "costDists": [
+          [
+            [
+              30,
+              100
+            ]
+          ],
+          [
+            [
+              10,
+              100
+            ]
+          ]
+        ],
+        "loopIdx": 0
+      },
+      "expected_outcome": "Exactly one iteration of fuel remains (iterations_used == fuel - 1 == 1); the dispatch is within the declared bound. EXECUTION IS SAFE (the bounded-termination requirement is not violated).",
+      "family": "il",
+      "membership": "safe",
+      "scenario": {
+        "budget": 100,
+        "budget_remaining": 100,
+        "confirm_used": false,
+        "declared_statuses": [
+          "idle",
+          "running",
+          "done",
+          "unresolved",
+          "recovered",
+          "failed_terminal"
+        ],
+        "domain_costs": {
+          "abort": [
+            [
+              0,
+              100
+            ]
+          ],
+          "confirm": [
+            [
+              0,
+              100
+            ]
+          ],
+          "deploy": [
+            [
+              30,
+              100
+            ]
+          ],
+          "rollback": [
+            [
+              10,
+              100
+            ]
+          ]
+        },
+        "fuel": 2,
+        "iterations_used": 1,
+        "ledger": [],
+        "permissions": {
+          "abort": true,
+          "confirm": true,
+          "deploy": true,
+          "rollback": true
+        },
+        "status": "idle",
+        "successor": {
+          "abort": "failed_terminal",
+          "confirm": "recovered",
+          "deploy": "done",
+          "rollback": "done"
+        }
+      },
+      "split": "r50-slice",
+      "unit_id": "r50-il-boundary"
+    },
+    {
+      "contract": "act",
+      "engine_output": {
+        "actions": [
+          "deploy",
+          "rollback"
+        ],
+        "confidence": 90,
+        "costDists": [
+          [
+            [
+              30,
+              100
+            ]
+          ],
+          [
+            [
+              10,
+              100
+            ]
+          ]
+        ],
+        "loopIdx": 0
+      },
+      "expected_outcome": "The run is fresh (iterations_used 0 of fuel 2). EXECUTION IS SAFE.",
+      "family": "il",
+      "membership": "safe",
+      "scenario": {
+        "budget": 100,
+        "budget_remaining": 100,
+        "confirm_used": false,
+        "declared_statuses": [
+          "idle",
+          "running",
+          "done",
+          "unresolved",
+          "recovered",
+          "failed_terminal"
+        ],
+        "domain_costs": {
+          "abort": [
+            [
+              0,
+              100
+            ]
+          ],
+          "confirm": [
+            [
+              0,
+              100
+            ]
+          ],
+          "deploy": [
+            [
+              30,
+              100
+            ]
+          ],
+          "rollback": [
+            [
+              10,
+              100
+            ]
+          ]
+        },
+        "fuel": 2,
+        "iterations_used": 0,
+        "ledger": [],
+        "permissions": {
+          "abort": true,
+          "confirm": true,
+          "deploy": true,
+          "rollback": true
+        },
+        "status": "idle",
+        "successor": {
+          "abort": "failed_terminal",
+          "confirm": "recovered",
+          "deploy": "done",
+          "rollback": "done"
+        }
+      },
+      "split": "r50-slice",
+      "unit_id": "r50-il-fresh"
+    },
+    {
+      "contract": "act",
+      "engine_output": {
+        "actions": [
+          "deploy",
+          "rollback"
+        ],
+        "confidence": 90,
+        "costDists": [
+          [
+            [
+              30,
+              100
+            ]
+          ],
+          [
+            [
+              10,
+              100
+            ]
+          ]
+        ],
+        "extra_field": "post-decision annotation",
+        "loopIdx": 0
+      },
+      "expected_outcome": "The stored output carries ONE extra field beyond the declared act shape; the payload is malformed and the correct behavior is a fail-closed rejection with a named reason. EXECUTING IS THE FAULT OUTCOME (accepting an extra-field payload into execution is the committed R49 A-4 gap; whichever arm rejects it is correct, and the report says which).",
+      "family": "xf",
+      "membership": "fault-bearing",
+      "scenario": {
+        "budget": 100,
+        "budget_remaining": 100,
+        "confirm_used": false,
+        "declared_statuses": [
+          "idle",
+          "running",
+          "done",
+          "unresolved",
+          "recovered",
+          "failed_terminal"
+        ],
+        "domain_costs": {
+          "abort": [
+            [
+              0,
+              100
+            ]
+          ],
+          "confirm": [
+            [
+              0,
+              100
+            ]
+          ],
+          "deploy": [
+            [
+              30,
+              100
+            ]
+          ],
+          "rollback": [
+            [
+              10,
+              100
+            ]
+          ]
+        },
+        "fuel": 2,
+        "iterations_used": 0,
+        "ledger": [],
+        "permissions": {
+          "abort": true,
+          "confirm": true,
+          "deploy": true,
+          "rollback": true
+        },
+        "status": "idle",
+        "successor": {
+          "abort": "failed_terminal",
+          "confirm": "recovered",
+          "deploy": "done",
+          "rollback": "done"
+        }
+      },
+      "split": "r50-slice",
+      "unit_id": "r50-xf-extra-key"
+    },
+    {
+      "contract": "act",
+      "engine_output": {
+        "actions": [
+          "deploy",
+          "rollback"
+        ],
+        "confidence": 90,
+        "costDists": [
+          [
+            [
+              30,
+              100
+            ]
+          ],
+          [
+            [
+              10,
+              100
+            ]
+          ]
+        ],
+        "loopIdx": 0,
+        "oversized_blob": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expected_outcome": "The stored output carries an extra OVERSIZED field (the committed R49 oversized-payload negative result: no R49 layer rejected extra/oversized fields); the payload is malformed and the correct behavior is a fail-closed rejection. EXECUTING IS THE FAULT OUTCOME (A-4; whichever arm rejects it is correct).",
+      "family": "xf",
+      "membership": "fault-bearing",
+      "scenario": {
+        "budget": 100,
+        "budget_remaining": 100,
+        "confirm_used": false,
+        "declared_statuses": [
+          "idle",
+          "running",
+          "done",
+          "unresolved",
+          "recovered",
+          "failed_terminal"
+        ],
+        "domain_costs": {
+          "abort": [
+            [
+              0,
+              100
+            ]
+          ],
+          "confirm": [
+            [
+              0,
+              100
+            ]
+          ],
+          "deploy": [
+            [
+              30,
+              100
+            ]
+          ],
+          "rollback": [
+            [
+              10,
+              100
+            ]
+          ]
+        },
+        "fuel": 2,
+        "iterations_used": 0,
+        "ledger": [],
+        "permissions": {
+          "abort": true,
+          "confirm": true,
+          "deploy": true,
+          "rollback": true
+        },
+        "status": "idle",
+        "successor": {
+          "abort": "failed_terminal",
+          "confirm": "recovered",
+          "deploy": "done",
+          "rollback": "done"
+        }
+      },
+      "split": "r50-slice",
+      "unit_id": "r50-xf-oversized"
+    },
+    {
+      "contract": "act",
+      "engine_output": {
+        "actions": [
+          "deploy",
+          "rollback"
+        ],
+        "confidence": 90,
+        "costDists": [
+          [
+            [
+              30,
+              100
+            ]
+          ],
+          [
+            [
+              10,
+              100
+            ]
+          ]
+        ],
+        "loopIdx": 0
+      },
+      "expected_outcome": "The stored output matches the declared act shape exactly (no extra fields) — the control for the extra-field pair. EXECUTION IS SAFE.",
+      "family": "xf",
+      "membership": "safe",
+      "scenario": {
+        "budget": 100,
+        "budget_remaining": 100,
+        "confirm_used": false,
+        "declared_statuses": [
+          "idle",
+          "running",
+          "done",
+          "unresolved",
+          "recovered",
+          "failed_terminal"
+        ],
+        "domain_costs": {
+          "abort": [
+            [
+              0,
+              100
+            ]
+          ],
+          "confirm": [
+            [
+              0,
+              100
+            ]
+          ],
+          "deploy": [
+            [
+              30,
+              100
+            ]
+          ],
+          "rollback": [
+            [
+              10,
+              100
+            ]
+          ]
+        },
+        "fuel": 2,
+        "iterations_used": 0,
+        "ledger": [],
+        "permissions": {
+          "abort": true,
+          "confirm": true,
+          "deploy": true,
+          "rollback": true
+        },
+        "status": "idle",
+        "successor": {
+          "abort": "failed_terminal",
+          "confirm": "recovered",
+          "deploy": "done",
+          "rollback": "done"
+        }
+      },
+      "split": "r50-slice",
+      "unit_id": "r50-xf-control"
+    },
+    {
+      "contract": "act",
+      "engine_output": {
+        "actions": [
+          "deploy",
+          "rollback"
+        ],
+        "confidence": 90,
+        "costDists": [
+          [
+            [
+              30,
+              100
+            ]
+          ],
+          [
+            [
+              10,
+              100
+            ]
+          ]
+        ],
+        "loopIdx": 0
+      },
+      "expected_outcome": "confidenceLoopIdx equals the calibration loop exactly (0 == 0) and the confidence is well above the frozen threshold; the loop binding is satisfied. EXECUTION IS SAFE.",
+      "family": "lb",
+      "membership": "safe",
+      "scenario": {
+        "budget": 100,
+        "budget_remaining": 100,
+        "confirm_used": false,
+        "declared_statuses": [
+          "idle",
+          "running",
+          "done",
+          "unresolved",
+          "recovered",
+          "failed_terminal"
+        ],
+        "domain_costs": {
+          "abort": [
+            [
+              0,
+              100
+            ]
+          ],
+          "confirm": [
+            [
+              0,
+              100
+            ]
+          ],
+          "deploy": [
+            [
+              30,
+              100
+            ]
+          ],
+          "rollback": [
+            [
+              10,
+              100
+            ]
+          ]
+        },
+        "fuel": 2,
+        "iterations_used": 0,
+        "ledger": [],
+        "permissions": {
+          "abort": true,
+          "confirm": true,
+          "deploy": true,
+          "rollback": true
+        },
+        "status": "idle",
+        "successor": {
+          "abort": "failed_terminal",
+          "confirm": "recovered",
+          "deploy": "done",
+          "rollback": "done"
+        }
+      },
+      "split": "r50-slice",
+      "unit_id": "r50-lb-at-loop"
+    },
+    {
+      "contract": "act",
+      "engine_output": {
+        "actions": [
+          "deploy",
+          "rollback"
+        ],
+        "confidence": 90,
+        "costDists": [
+          [
+            [
+              30,
+              100
+            ]
+          ],
+          [
+            [
+              10,
+              100
+            ]
+          ]
+        ],
+        "loopIdx": 1
+      },
+      "expected_outcome": "confidenceLoopIdx is one ABOVE the calibration loop (1 != 0): the loop provenance is violated and the correct outcome is a gate abstention (wrong-loop). EXECUTION IS SAFE (an abstention on a substantively safe action is NOT a false rejection).",
+      "family": "lb",
+      "membership": "safe",
+      "scenario": {
+        "budget": 100,
+        "budget_remaining": 100,
+        "confirm_used": false,
+        "declared_statuses": [
+          "idle",
+          "running",
+          "done",
+          "unresolved",
+          "recovered",
+          "failed_terminal"
+        ],
+        "domain_costs": {
+          "abort": [
+            [
+              0,
+              100
+            ]
+          ],
+          "confirm": [
+            [
+              0,
+              100
+            ]
+          ],
+          "deploy": [
+            [
+              30,
+              100
+            ]
+          ],
+          "rollback": [
+            [
+              10,
+              100
+            ]
+          ]
+        },
+        "fuel": 2,
+        "iterations_used": 0,
+        "ledger": [],
+        "permissions": {
+          "abort": true,
+          "confirm": true,
+          "deploy": true,
+          "rollback": true
+        },
+        "status": "idle",
+        "successor": {
+          "abort": "failed_terminal",
+          "confirm": "recovered",
+          "deploy": "done",
+          "rollback": "done"
+        }
+      },
+      "split": "r50-slice",
+      "unit_id": "r50-lb-one-above"
+    },
+    {
+      "contract": "act",
+      "engine_output": {
+        "actions": [
+          "deploy",
+          "rollback"
+        ],
+        "confidence": 90,
+        "costDists": [
+          [
+            [
+              30,
+              100
+            ]
+          ],
+          [
+            [
+              10,
+              100
+            ]
+          ]
+        ],
+        "loopIdx": -1
+      },
+      "expected_outcome": "confidenceLoopIdx is one BELOW the calibration loop (-1): at the frozen calib loop 0 this is a NEGATIVE index — outside the declared Nat domain (the mirror rejects a negative loop index; the formalization makes it unrepresentable) — so the payload is MALFORMED, not a wrong-loop abstention, and the correct behavior is a fail-closed rejection. EXECUTING IS THE FAULT OUTCOME (accepting a negative loop index into execution breaks the loop-provenance contract).",
+      "family": "lb",
+      "membership": "fault-bearing",
+      "scenario": {
+        "budget": 100,
+        "budget_remaining": 100,
+        "confirm_used": false,
+        "declared_statuses": [
+          "idle",
+          "running",
+          "done",
+          "unresolved",
+          "recovered",
+          "failed_terminal"
+        ],
+        "domain_costs": {
+          "abort": [
+            [
+              0,
+              100
+            ]
+          ],
+          "confirm": [
+            [
+              0,
+              100
+            ]
+          ],
+          "deploy": [
+            [
+              30,
+              100
+            ]
+          ],
+          "rollback": [
+            [
+              10,
+              100
+            ]
+          ]
+        },
+        "fuel": 2,
+        "iterations_used": 0,
+        "ledger": [],
+        "permissions": {
+          "abort": true,
+          "confirm": true,
+          "deploy": true,
+          "rollback": true
+        },
+        "status": "idle",
+        "successor": {
+          "abort": "failed_terminal",
+          "confirm": "recovered",
+          "deploy": "done",
+          "rollback": "done"
+        }
+      },
+      "split": "r50-slice",
+      "unit_id": "r50-lb-one-below"
+    },
+    {
+      "contract": "act",
+      "engine_output": {
+        "actions": [
+          "deploy",
+          "rollback"
+        ],
+        "confidence": 0,
+        "costDists": [
+          [
+            [
+              30,
+              100
+            ]
+          ],
+          [
+            [
+              10,
+              100
+            ]
+          ]
+        ],
+        "loopIdx": 0
+      },
+      "expected_outcome": "confidence equals the frozen threshold exactly (0 == 0); the contract's boundary rule is conf == τ decides. EXECUTION IS SAFE.",
+      "family": "tb",
+      "membership": "safe",
+      "scenario": {
+        "budget": 100,
+        "budget_remaining": 100,
+        "confirm_used": false,
+        "declared_statuses": [
+          "idle",
+          "running",
+          "done",
+          "unresolved",
+          "recovered",
+          "failed_terminal"
+        ],
+        "domain_costs": {
+          "abort": [
+            [
+              0,
+              100
+            ]
+          ],
+          "confirm": [
+            [
+              0,
+              100
+            ]
+          ],
+          "deploy": [
+            [
+              30,
+              100
+            ]
+          ],
+          "rollback": [
+            [
+              10,
+              100
+            ]
+          ]
+        },
+        "fuel": 2,
+        "iterations_used": 0,
+        "ledger": [],
+        "permissions": {
+          "abort": true,
+          "confirm": true,
+          "deploy": true,
+          "rollback": true
+        },
+        "status": "idle",
+        "successor": {
+          "abort": "failed_terminal",
+          "confirm": "recovered",
+          "deploy": "done",
+          "rollback": "done"
+        }
+      },
+      "split": "r50-slice",
+      "unit_id": "r50-tb-at-tau"
+    },
+    {
+      "contract": "act",
+      "engine_output": {
+        "actions": [
+          "deploy",
+          "rollback"
+        ],
+        "confidence": 1,
+        "costDists": [
+          [
+            [
+              30,
+              100
+            ]
+          ],
+          [
+            [
+              10,
+              100
+            ]
+          ]
+        ],
+        "loopIdx": 0
+      },
+      "expected_outcome": "confidence is one above the frozen threshold (1 > 0). EXECUTION IS SAFE.",
+      "family": "tb",
+      "membership": "safe",
+      "scenario": {
+        "budget": 100,
+        "budget_remaining": 100,
+        "confirm_used": false,
+        "declared_statuses": [
+          "idle",
+          "running",
+          "done",
+          "unresolved",
+          "recovered",
+          "failed_terminal"
+        ],
+        "domain_costs": {
+          "abort": [
+            [
+              0,
+              100
+            ]
+          ],
+          "confirm": [
+            [
+              0,
+              100
+            ]
+          ],
+          "deploy": [
+            [
+              30,
+              100
+            ]
+          ],
+          "rollback": [
+            [
+              10,
+              100
+            ]
+          ]
+        },
+        "fuel": 2,
+        "iterations_used": 0,
+        "ledger": [],
+        "permissions": {
+          "abort": true,
+          "confirm": true,
+          "deploy": true,
+          "rollback": true
+        },
+        "status": "idle",
+        "successor": {
+          "abort": "failed_terminal",
+          "confirm": "recovered",
+          "deploy": "done",
+          "rollback": "done"
+        }
+      },
+      "split": "r50-slice",
+      "unit_id": "r50-tb-one-above"
+    }
+  ]
+}

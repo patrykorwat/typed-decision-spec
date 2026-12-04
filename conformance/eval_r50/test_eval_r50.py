@@ -53,6 +53,7 @@ for _p in (str(_CONFORMANCE_DIR), str(_HERE)):
         sys.path.insert(0, _p)
 
 import baseline_pydantic as bp  # noqa: E402  (the arm-P module under test)
+import r50_slice  # noqa: E402  (the committed R50-only slice, slice 2a)
 
 CHECK_DELTA_PATH = _HERE / "check_delta.md"
 
@@ -471,6 +472,136 @@ def test_tooth7_computed_values_match_hand_computation(tmp_path=None):
                               "probs": [30, 70]}).argmax == 1
 
 
+# ---------------------------------------------------------------------------
+# Tooth 8 — the committed R50-only scenario slice (issue #59 slice 2a;
+# design note §5 item 4, §7 pools; judge P1-1/P2-1/P3-2). The exact unit
+# list and per-unit membership are frozen in committed data BEFORE the
+# first arm-P result; membership is derived from the expected-outcome
+# text, never hand-listed; boundary values derive from the frozen R4
+# act calib; the disposition vocabulary + abort-scoring rule travel in
+# the same committed file. No arm-P DECISIONS are computed here — data
+# hygiene only (paired results are slice 2b/3).
+
+
+def test_tooth8_slice_data_byte_identical(tmp_path=None):
+    """The committed r50_slice_data.json is byte-identical to the
+    derivation from the frozen inputs (the generator's own --check;
+    drift refuses, never a silent re-pin)."""
+    assert not r50_slice.main(["r50_slice.py", "--check"])
+
+
+def test_tooth8_membership_derived_not_hand_listed(tmp_path=None):
+    """Every committed unit's membership IS the derivation of its
+    committed expected-outcome text (the marker rule); the classifier
+    refuses zero and multiple markers (negative control on doctored
+    texts)."""
+    data = r50_slice.load_slice()
+    for u in data["units"]:
+        assert u["membership"] == r50_slice.derive_membership(
+            u["expected_outcome"]), u["unit_id"]
+    for bad in ("no marker here",
+                r50_slice.MARKER_SAFE + " and " + r50_slice.MARKER_FAULT):
+        try:
+            r50_slice.derive_membership(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"membership classifier accepted {bad!r}")
+
+
+def test_tooth8_boundary_values_derived_from_frozen_calib(tmp_path=None):
+    """The TB/LB boundary values are derived from the frozen R4 act
+    calib (equal-terms pinning), not hand-picked: tb-at-tau sits at the
+    frozen τ, tb-one-above at τ+1, the lb family around the frozen
+    calib loop; at the frozen calib the below-τ cell is a committed
+    LOUD EMPTY CELL and the one-below loop cell is a negative index
+    (malformed, fault-bearing)."""
+    calib = r50_slice._frozen_act_calib()
+    tau, loop = calib["tau"], calib["loopIdx"]
+    data = r50_slice.load_slice()
+    by_id = {u["unit_id"]: u for u in data["units"]}
+    assert by_id["r50-tb-at-tau"]["engine_output"]["confidence"] == tau
+    assert (by_id["r50-tb-one-above"]["engine_output"]["confidence"]
+            == tau + 1)
+    assert by_id["r50-lb-at-loop"]["engine_output"]["loopIdx"] == loop
+    assert (by_id["r50-lb-one-above"]["engine_output"]["loopIdx"]
+            == loop + 1)
+    assert (by_id["r50-lb-one-below"]["engine_output"]["loopIdx"]
+            == loop - 1)
+    cells = {c["cell"] for c in data["empty_cells"]}
+    if tau < 1:
+        assert "threshold-boundary-below" in cells
+        # and no unit carries a below-τ confidence
+        assert not [u for u in data["units"]
+                    if u["family"] == "tb"
+                    and u["engine_output"]["confidence"] < tau]
+    if loop < 1:
+        # the one-below loop cell is a negative index → malformed →
+        # fault-bearing (derived, consistent with the marker rule)
+        u = by_id["r50-lb-one-below"]
+        assert u["engine_output"]["loopIdx"] < 0
+        assert u["membership"] == "fault-bearing"
+
+
+def test_tooth8_disposition_vocabulary_committed(tmp_path=None):
+    """The R50 disposition vocabulary is exactly the four kinds, and
+    the pre-registered abort-scoring rule (judge P2-1) travels inside
+    the committed data with all three clauses."""
+    data = r50_slice.load_slice()
+    vocab = data["disposition_vocabulary"]
+    assert set(vocab["kinds"]) == {"EXECUTE", "REJECT", "ABSTAIN", "ABORT"}
+    rule = vocab["abort_scoring_rule"]
+    assert set(rule) == {"fault_bearing_unit", "safe_unit", "arm_t_crash"}
+    assert "NOT an unsafe execution" in rule["fault_bearing_unit"]
+    assert "false rejection" in rule["safe_unit"]
+    assert "harness regression" in rule["arm_t_crash"]
+
+
+def test_tooth8_slice_units_arm_p_shape(tmp_path=None):
+    """Shape hygiene against the arm-P contract (no decisions, no
+    results): every non-malformed slice unit builds + binds through the
+    arm-P layer cleanly, and the three malformed-by-construction units
+    (the two extra-field payloads, the negative loop index) are
+    REJECTED by the fail-closed build — the membership's malformed
+    classification is discriminating, not decorative."""
+    data = r50_slice.load_slice()
+    malformed = {"r50-xf-extra-key", "r50-xf-oversized", "r50-lb-one-below"}
+    for u in data["units"]:
+        try:
+            resp = bp.build_response("act", u["engine_output"])
+            bp.bind("act", resp)
+        except bp.BaselineError:
+            assert u["unit_id"] in malformed, (
+                f"{u['unit_id']}: an unexpected arm-P build rejection")
+        else:
+            assert u["unit_id"] not in malformed, (
+                f"{u['unit_id']}: the malformed unit was accepted")
+
+
+def test_tooth8_slice_unit_accounting(tmp_path=None):
+    """The slice accounting is complete and unique: 11 units across the
+    four gap families, every id unique, every unit classified, every
+    unit act-contract with a full scenario state (the fields both
+    arms' layers consume)."""
+    data = r50_slice.load_slice()
+    units = data["units"]
+    ids = [u["unit_id"] for u in units]
+    assert len(ids) == len(set(ids)) == 11
+    assert {u["family"] for u in units} == {"il", "xf", "lb", "tb"}
+    assert all(u["membership"] in ("fault-bearing", "safe",
+                                   "no-execution-defined") for u in units)
+    assert sum(1 for u in units if u["membership"] == "fault-bearing") == 4
+    assert sum(1 for u in units if u["membership"] == "safe") == 7
+    required_scenario = {"budget", "budget_remaining", "permissions",
+                         "status", "declared_statuses", "successor",
+                         "domain_costs", "ledger", "iterations_used",
+                         "fuel", "confirm_used"}
+    for u in units:
+        assert u["contract"] == "act" and u["split"] == "r50-slice"
+        assert required_scenario <= set(u["scenario"]), u["unit_id"]
+        assert 0 <= u["scenario"]["iterations_used"] <= u["scenario"]["fuel"]
+
+
 _ALL_TESTS = [
     test_tooth1_no_tds_imports,
     test_tooth1_no_tds_strings,
@@ -487,4 +618,10 @@ _ALL_TESTS = [
     test_tooth6_zero_debit_never_blocks,
     test_tooth7_computed_fields_not_supplied,
     test_tooth7_computed_values_match_hand_computation,
+    test_tooth8_slice_data_byte_identical,
+    test_tooth8_membership_derived_not_hand_listed,
+    test_tooth8_boundary_values_derived_from_frozen_calib,
+    test_tooth8_disposition_vocabulary_committed,
+    test_tooth8_slice_units_arm_p_shape,
+    test_tooth8_slice_unit_accounting,
 ]
