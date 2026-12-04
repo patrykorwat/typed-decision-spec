@@ -847,6 +847,16 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.78** (2026-12-04, #59 closure fix — judge P2): the
+  `Unsafe executions per class` header in `build_report.py` now matches the
+  arm-major cell order it labels (`P unsafe | P exec | P rej | P abst |
+  P abort | T ...`); the committed report MD regenerated canonically
+  (`--check` byte-identical, JSON unchanged). Judge closure audit
+  (Mistral Vibe, single-shot): APPROVE — 0×P1 / 1×P2 (this fix) / 2×P3
+  (declared residual `__import__` scan scope in tooth 1, recorded per
+  review; the `X and Y or Z` shape in the tooth-9 kind extractor, harmless
+  — both recorded, no code change).
+
 * **v2.77** (2026-12-04, #59 slice 3 — the R50 comparison report + slice 3a
   latency axis): NEW `conformance/eval_r50/build_report.py` (`r50-report-v1`)
   and the committed report `docs/reports/r50-comparison-2026-12-04/`

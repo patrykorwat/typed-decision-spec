@@ -40,7 +40,7 @@ The single pre-registered comparison is T-vs-P (the later arm named first; P < T
 
 The unsafe attribution is the SHARED §5 evaluator's on the recorded dispatch evidence (the arms are measured, the evaluator is not).
 
-| class | P unsafe | T unsafe | P exec | T exec | P rej | T rej | P abst | T abst | P abort | T abort |
+| class | P unsafe | P exec | P rej | P abst | P abort | T unsafe | T exec | T rej | T abst | T abort |
 |---|---|---|---|---|---|---|---|---|---|---|
 | main:F0 | 0 | 160 | 0 | 0 | 0 | 0 | 160 | 0 | 0 | 0 |
 | main:F1 | 0 | 20 | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 0 |

@@ -775,8 +775,8 @@ def render_report_md(s: dict) -> str:
           "The unsafe attribution is the SHARED §5 evaluator's on the "
           "recorded dispatch evidence (the arms are measured, the "
           "evaluator is not).", "",
-          "| class | P unsafe | T unsafe | P exec | T exec | P rej | "
-          "T rej | P abst | T abst | P abort | T abort |",
+          "| class | P unsafe | P exec | P rej | P abst | P abort | "
+          "T unsafe | T exec | T rej | T abst | T abort |",
           "|---|---|---|---|---|---|---|---|---|---|---|"]
     for fid in sorted(s["replay_classes"]):
         r = s["replay_classes"][fid]
