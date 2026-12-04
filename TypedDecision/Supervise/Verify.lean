@@ -13,10 +13,14 @@ trap). `verifyPolicy` returns `.ok`, or `.err` with a CONCRETE reachable
 `WitnessTrace` (defect class, step-by-step path from `s0`, trapped
 state).
 
-Slice 1 (this commit): the declared surface, the kernel mirrors, the
-path-carrying frontier, checks V1–V4 and the witness-carrying result —
-definitions only; the theorems are slice 2, the conformance bridge
-slice 3.
+Slice 1: the declared surface, the kernel mirrors, the
+path-carrying frontier, checks V1–V4 and the witness-carrying result.
+Slice 2 (theorems): the D-V-3 pointwise ties to the deployed kernel at
+the demo config, the frontier invariant, the observation-path
+equivalence for V2, the supervised-run predicate `cfgSupRun`, and the
+non-vacuity witnesses (one passing config, one failing config per
+class V1–V4, each verdict proved by `rfl` — the witnesses are real
+checker outputs, not staged). The conformance bridge is slice 3.
 
 Binding design decisions (D-V-1..D-V-8 in the design note):
 
@@ -334,5 +338,197 @@ def demoCfg : PolicyConfig :=
 
 /-- The pinned demo initial state (kernel `agS0`). -/
 def demoS0 : AgentState := ⟨100, 0, 100, true, true, false, .ok⟩
+
+/-! ## Slice 2 — theorems -/
+
+/-- First-witness dedup never invents pairs: everything the deduped
+frontier carries was a candidate (used for the frontier invariant and,
+in the ok-theorem, for run-membership bookkeeping). -/
+theorem cfgDedup_subset : ∀ (seen : List AgentState) l p, p ∈ cfgDedup seen l → p ∈ l := by
+  intro seen l
+  induction l generalizing seen with
+  | nil => intro p h; rw [cfgDedup] at h; exact absurd h (by simp)
+  | cons hd tl ih =>
+    intro p h
+    rw [cfgDedup] at h
+    split at h
+    · exact List.mem_cons_of_mem _ (ih _ p h)
+    · rcases List.mem_cons.mp h with rfl | h
+      · exact List.mem_cons_self
+      · exact List.mem_cons_of_mem _ (ih _ p h)
+
+/-! ### D-V-3 — pointwise ties to the deployed kernel at the demo config
+
+The certificate is issued for `PolicyConfig` mirrors; at the pinned demo
+config the mirrors ARE the `Agent.lean` kernel functions, so every
+conclusion about `demoCfg` covers the deployed kernel (judge P1-3). -/
+
+theorem cfgCoreOk_demo (s : AgentState) (a : AgentAction) :
+    cfgCoreOk demoCfg s a = agentCoreOk s a := by
+  cases a <;> rfl
+
+theorem cfgDebit_demo (s : AgentState) (a : AgentAction) (st : OpStatus) :
+    cfgDebit demoCfg s a st = agentDebit s a st := by
+  cases a <;> rfl
+
+theorem cfgHaltAdmissibleB_demo (s : AgentState) :
+    cfgHaltAdmissibleB demoCfg s = agentHaltAdmissibleB s := rfl
+
+theorem cfgTransition_demo (s : AgentState) (a : AgentAction) :
+    cfgTransition demoCfg s a = agentTransition s a := by
+  cases a <;> rfl
+
+theorem cfgAdmissibleB_demo (s : AgentState) (a : AgentAction) :
+    cfgAdmissibleB demoCfg s a = agentAdmissibleB s a := by
+  simp [cfgAdmissibleB, agentAdmissibleB, cfgCoreOk_demo, cfgTransition_demo]
+
+/-- Effective admissibility entails kernel-admissibility (the allowlist
+is a layer OVER the kernel, D-V-4). -/
+theorem cfgEffectiveB_adm (cfg : PolicyConfig) (s : AgentState) (a : AgentAction)
+    (h : cfgEffectiveB cfg s a = true) : cfgAdmissibleB cfg s a = true := by
+  have h2 : cfgEffectiveB cfg s a = true := h
+  simp only [cfgEffectiveB, Bool.and_eq_true] at h2
+  exact h2.1
+
+/-- Admissibility carries the invariant to every transition successor
+(the G5 conjunct of `cfgAdmissibleB`, verbatim). -/
+theorem cfgAdmissibleB_all (cfg : PolicyConfig) (s : AgentState) (a : AgentAction)
+    (h : cfgAdmissibleB cfg s a = true) :
+    (cfgTransition cfg s a).all agentInvariantB = true := by
+  have h2 : cfgAdmissibleB cfg s a = true := h
+  simp only [cfgAdmissibleB, Bool.and_eq_true] at h2
+  exact h2.2
+
+/-- One frontier expansion preserves the invariant. -/
+theorem cfgExpand_inv (cfg : PolicyConfig) (q : AgentState × List AgentState)
+    (_hq : agentInvariantB q.1 = true) (p : AgentState × List AgentState)
+    (hp : p ∈ cfgExpand cfg q) : agentInvariantB p.1 = true := by
+  unfold cfgExpand at hp
+  obtain ⟨a, -, hpa⟩ := List.mem_flatMap.mp hp
+  by_cases heff : cfgEffectiveB cfg q.1 a = true
+  · simp only [heff] at hpa
+    obtain ⟨t, htmem, heq⟩ := List.mem_map.mp hpa
+    have hall := cfgAdmissibleB_all cfg q.1 a (cfgEffectiveB_adm cfg q.1 a heff)
+    have hAll := List.all_eq_true.mp hall
+    subst heq
+    exact hAll t htmem
+  · simp only [heff] at hpa; cases hpa
+
+/-- P2-8: every frontier state of every level satisfies the budget
+conservation invariant (the `¬invariant` disjunct of the V2 antecedent
+is vacuous on the frontier — issue-letter fidelity per the design note). -/
+theorem frontier_invariant (cfg : PolicyConfig) (s0 : AgentState)
+    (h0 : agentInvariantB s0 = true) :
+    ∀ k p, p ∈ cfgReachableP cfg s0 k → agentInvariantB p.1 = true := by
+  intro k
+  induction k with
+  | zero =>
+    intro p h
+    have h1 : p = (s0, [s0]) := by
+      simp only [cfgReachableP, cfgReachAux, List.mem_singleton] at h
+      exact h
+    rw [h1]
+    exact h0
+  | succ k ih =>
+    intro p h
+    have h2 := cfgDedup_subset _ _ p h
+    obtain ⟨q, hq, hpq⟩ := List.mem_flatMap.mp h2
+    exact cfgExpand_inv cfg q (ih q hq) p hpq
+
+/-! ### P2-8 — the observation-path form of V2
+
+The issue states V2 through the observation path (a proposal the kernel
+interprets to the resolution action); the check as implemented is the
+direct per-state form. On the fixed vocabulary the two are equivalent —
+the priced-resolution arm, which is the R49 `m1`-blocks-confirm shape. -/
+
+theorem v2_obs_iff_direct (cfg : PolicyConfig) (s : AgentState) :
+    ((∃ o ∈ agentProposals s, agentInterpret s o = some AgentAction.confirm) ∧
+      decide (AgentAction.confirm ∈ cfg.allowlist) = true ∧
+      cfgCoreOk cfg s AgentAction.confirm = true) ↔
+    (decide (AgentAction.confirm ∈ cfg.allowlist) &&
+      cfgCoreOk cfg s AgentAction.confirm) = true := by
+  constructor
+  · rintro ⟨⟨o, -, hInt⟩, hLic, hCore⟩
+    simp [hLic, hCore]
+  · rintro h
+    have h1 : decide (AgentAction.confirm ∈ cfg.allowlist) = true ∧
+        cfgCoreOk cfg s AgentAction.confirm = true := by
+      simpa using h
+    refine ⟨?_, h1.1, h1.2⟩
+    · refine ⟨AgentObs.oConfirm, by simp [agentProposals], ?_⟩
+      have hCore := h1.2
+      rw [cfgCoreOk] at hCore
+      simp only [Bool.and_eq_true] at hCore
+      obtain ⟨hSt, -⟩ := hCore
+      have hEq : s.status = .unknown := by simpa using hSt
+      simp [agentInterpret, hEq]
+
+/-! ### P1-2 — supervised runs
+
+The run quantifier of the ok-theorem: a finite trace in which EVERY
+taken action is effectively admissible and every step's successor is a
+`cfgTransition` successor. BOTH nondeterminism axes live inside the
+predicate: which licensed action is taken, and which successor the
+transition yields (D3 — no probabilities). -/
+
+inductive cfgSupRun (cfg : PolicyConfig) : AgentState → Nat → Prop
+  /-- the empty run at `s` -/
+  | stop (s : AgentState) : cfgSupRun cfg s 0
+  /-- one supervised step, then continue from the successor -/
+  | step (s : AgentState) (a : AgentAction) (t : AgentState) (n : Nat)
+      (hE : cfgEffectiveB cfg s a = true)
+      (hT : t ∈ cfgTransition cfg s a)
+      (rest : cfgSupRun cfg t n) : cfgSupRun cfg s (n + 1)
+
+/-! ### Non-vacuity — the checker can pass and can fail, per class
+
+Concrete configs; every verdict is proved by `rfl`, so each witness is a
+real checker output on the pinned frontier, not a staged one (design
+note §5). `demoCfg` itself is the V3 witness: the 2-step solvency trap
+(`op2` at `remaining = 45` leaves the `unknown` strand `0 < cC`). -/
+
+/-- A passing policy: same shape as `demoCfg`, costs chosen so every
+frontier state keeps its ops affordable with priced-resolution headroom
+(`c1 = 20`, `c2 = 30`, `cC = 10`). -/
+def demoPassCfg : PolicyConfig :=
+  { c1 := 20, c2 := 30, cC := 10, perm1 := true, perm2 := true,
+    needApproval := false, allowlist := [.op1, .op2, .confirm, .halt],
+    requireResolution := true, initial := 100, fuel := 2 }
+
+/-- V1 witness: a free confirm (`cC = 0`) vacates the solvency analysis
+(P3-9). -/
+def demoV1Cfg : PolicyConfig := { demoCfg with cC := 0 }
+
+/-- V2 witness: the R49 `m1`-blocks-confirm shape — `confirm` licensed
+by the kernel but NOT on the allowlist, priced resolution demanded. -/
+def demoV2Cfg : PolicyConfig := { demoCfg with allowlist := [.op1, .op2, .halt] }
+
+/-- V4 witness: `perm1 = false` on the initial state and `c2 = 55` — the
+`op2`-successor at `remaining = 45` has no effective exit (`op1`
+unlicensed, `op2` unaffordable, halt inadmissible at `30 > 45`-false). -/
+def demoV4Cfg : PolicyConfig := { demoCfg with c2 := 55, fuel := 1 }
+
+/-- the V4 initial state (permission flag is a state field, G6). -/
+def demoV4S0 : AgentState := ⟨100, 0, 100, false, true, false, .ok⟩
+
+theorem verify_pass_demo : verifyPolicy demoPassCfg demoS0 = .ok := by rfl
+
+theorem verify_v1_demo : verifyPolicy demoV1Cfg demoS0 =
+    .err ⟨.v1, [], demoS0⟩ := by rfl
+
+theorem verify_v2_demo : verifyPolicy demoV2Cfg demoS0 =
+    .err ⟨.v2, [demoS0, ⟨100, 30, 70, true, true, false, .ok⟩,
+      ⟨100, 60, 40, true, true, false, .unknown⟩],
+      ⟨100, 60, 40, true, true, false, .unknown⟩⟩ := by rfl
+
+theorem verify_v3_demo : verifyPolicy demoCfg demoS0 =
+    .err ⟨.v3, [demoS0, ⟨100, 45, 55, true, true, false, .unknown⟩,
+      ⟨100, 55, 45, true, true, false, .ok⟩],
+      ⟨100, 55, 45, true, true, false, .ok⟩⟩ := by rfl
+
+theorem verify_v4_demo : verifyPolicy demoV4Cfg demoV4S0 =
+    .err ⟨.v4, [demoV4S0, ⟨100, 55, 45, false, true, false, .ok⟩],
+      ⟨100, 55, 45, false, true, false, .ok⟩⟩ := by rfl
 
 end TypedDecision

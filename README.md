@@ -847,6 +847,23 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.80** (2026-12-04, #62 slice 2 — the verifier theorems): the
+  D-V3 pointwise ties of the mirrors to the deployed kernel at the demo
+  config (`cfgCoreOk_demo`/`cfgDebit_demo`/`cfgTransition_demo`/
+  `cfgAdmissibleB_demo`), `cfgEffectiveB_adm` + `cfgAdmissibleB_all`
+  (the admissibility conjuncts, extracted), `cfgExpand_inv` and
+  `frontier_invariant` (every frontier state of every level preserves
+  budget conservation — the P2-8 vacuous-disjunct discharge), the
+  observation-path equivalence `v2_obs_iff_direct` (P2-8, priced
+  resolution arm), the supervised-run predicate `cfgSupRun` (P1-2, both
+  nondeterminism axes inside the predicate), first-witness-dedup
+  `cfgDedup_subset`, and the non-vacuity witnesses: a passing config
+  (`demoPassCfg`, `.ok`) and one failing config per class with the full
+  witness proved by `rfl` (`verify_v1_demo`..`verify_v4_demo`; `demoCfg`
+  itself is the V3 witness). Axiom sweep: all new declarations
+  ⊆ `[propext, Quot.sound]`, zero `sorryAx`. The ok/err theorems over
+  `cfgSupRun` and the conformance bridge are the next slices.
+
 * **v2.79** (2026-12-04, #62 slice 1 — the t=0 verifier definitions):
   NEW `TypedDecision/Supervise/Verify.lean` — `PolicyConfig` (computed
   `cfgCost`, never-supplied maxDebit), the kernel mirrors
