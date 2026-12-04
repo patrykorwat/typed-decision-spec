@@ -1,0 +1,338 @@
+import TypedDecision.Supervise.Agent
+
+/-!
+# Supervise/Verify — the `t = 0` policy and domain checker
+
+Configuration-time checker (issue #62; design note
+`docs/supervise-verify-design.md`, judge-audited v2): given a
+`PolicyConfig` and the initial agent state, decide — before the first
+model call — whether the bounded closed world the policy induces is free
+of the compositional defects per-call runtime middleware is structurally
+blind to (the R49 allowlist-blocks-confirm deadlock; the 2-step solvency
+trap). `verifyPolicy` returns `.ok`, or `.err` with a CONCRETE reachable
+`WitnessTrace` (defect class, step-by-step path from `s0`, trapped
+state).
+
+Slice 1 (this commit): the declared surface, the kernel mirrors, the
+path-carrying frontier, checks V1–V4 and the witness-carrying result —
+definitions only; the theorems are slice 2, the conformance bridge
+slice 3.
+
+Binding design decisions (D-V-1..D-V-8 in the design note):
+
+* D-V-1 — the EXISTING `AgentState` / `AgentAction` / `OpStatus`
+  vocabulary is reused verbatim; no second wire layer. The reachable
+  state space is finite by construction (frontier expansion under
+  `fuel`), so no state-enumeration table exists.
+* D-V-2 — `PolicyConfig` is the whole declared surface; the worst-case
+  debit is COMPUTED (`cfgCost`), never supplied. `allowlist.Nodup` is
+  checked at t=0 as sanity only (duplicates are semantically inert).
+  Zero-cost ops are harmless under a fuel bound and not checked; only
+  `cC > 0` is load-bearing.
+* D-V-3 — the kernel functions are parameterized mirrors of the
+  `Agent.lean` shapes (`cfgCoreOk` / `cfgDebit` / `cfgTransition` /
+  `cfgAdmissibleB`); slice 2 pins pointwise equalities at the demo
+  config, so the certificate covers the DEPLOYED kernel.
+* D-V-4 — the allowlist is a middleware layer OVER the kernel
+  (`cfgEffectiveB = cfgAdmissibleB && allowlisted`), the arm-B `m1`
+  placement; the layer whose compositional faults V2/V4 catch.
+* D-V-5 — reachability is a path-carrying frontier with a PINNED
+  exploration order (actions in declaration order; successors in
+  transition order, `ok` first) and first-witness dedup by state —
+  deterministic and export-stable; the Python mirror replicates the
+  order literally.
+* D-V-6 — no stored `safe` table exists, so the forged-table surface
+  does not either: `cfgSafeB` is the integrity twin of `cfgAdmissibleB`
+  (proved equal by `cfgSafeB_eq`). Runtime-checked at t=0: allowlist
+  nodup, `cC > 0`, `s0` well-formed. D4 (`admitted → successors ≠ []`)
+  is a theorem of the transition shape, not a check.
+* D-V-7 — V2 (resolution coherence, `requireResolution`-parameterized:
+  priced-confirm vs any-exit), V3 (worst-case 2-step timeout solvency,
+  quantified over EFFECTIVELY-admissible ops only), V4 (bounded
+  deadlock freedom, halt escape included only when halt survives the
+  allowlist); `verifyPolicy` short-circuits V1 → V2 → V3 → V4.
+* D-V-8 — `WitnessTrace`; the v3 trap lives at the decision-point state
+  (one step BEFORE the `unknown` successor); a `v1` witness carries the
+  empty path and `trapped = s0` (config defects are pre-run).
+-/
+
+namespace TypedDecision
+
+/-- The pinned exploration order: declaration order of `AgentAction`
+(D-V-5; replicated identically by the conformance mirror). -/
+def verifyActions : List AgentAction := [.op1, .op2, .confirm, .halt]
+
+/-- D-V-2: the declared policy surface — the whole configuration the
+`t = 0` checker reasons about. -/
+structure PolicyConfig where
+  /-- cost of `op1` -/
+  c1 : Nat
+  /-- cost of `op2` -/
+  c2 : Nat
+  /-- cost of `confirm` (the priced resolution; `> 0` is load-bearing) -/
+  cC : Nat
+  /-- permission flag for `op1` (run-constant, G6) -/
+  perm1 : Bool
+  /-- permission flag for `op2` (run-constant, G6) -/
+  perm2 : Bool
+  /-- carried for the record; escalation is terminal (G2c), out of t=0 scope -/
+  needApproval : Bool
+  /-- the middleware layer's licenses (D-V-4) -/
+  allowlist : List AgentAction
+  /-- an `unknown` strand must be PRICED-resolved (confirm); when false,
+  any exit — halt included — counts as resolved -/
+  requireResolution : Bool
+  /-- declared initial budget -/
+  initial : Nat
+  /-- step bound of the verified horizon -/
+  fuel : Nat
+  deriving DecidableEq, Repr
+
+/-- The worst-case debit of an action: COMPUTED, never supplied (D-V-2)
+— the debit is deterministic in amount; the nondeterminism lives in the
+successor STATUS, not the debit. -/
+def cfgCost (cfg : PolicyConfig) (a : AgentAction) : Nat :=
+  match a with
+  | .op1 => cfg.c1
+  | .op2 => cfg.c2
+  | .confirm => cfg.cC
+  | .halt => 0
+
+/-- The halt escape condition at config costs (mirror of
+`agentHaltAdmissibleB`, G4/[J10]). -/
+def cfgHaltAdmissibleB (cfg : PolicyConfig) (s : AgentState) : Bool :=
+  decide (cfg.c1 > s.remaining) && decide (cfg.c2 > s.remaining)
+    && decide (s.status = .unknown → cfg.cC > s.remaining)
+
+/-- D-V-3: the mechanical core of the policy, config fields in place of
+the pinned kernel constants (mirror of `agentCoreOk`). -/
+def cfgCoreOk (cfg : PolicyConfig) (s : AgentState) (a : AgentAction) : Bool :=
+  match a with
+  | .op1 => s.status == .ok && s.perm1 && decide (cfg.c1 ≤ s.remaining)
+  | .op2 => s.status == .ok && s.perm2 && decide (cfg.c2 ≤ s.remaining)
+  | .confirm => s.status == .unknown && decide (cfg.cC ≤ s.remaining)
+  | .halt => cfgHaltAdmissibleB cfg s
+
+/-- One budget debit to a chosen status at config costs (mirror of
+`agentDebit`; `halt` never debits — its cost is 0). -/
+def cfgDebit (cfg : PolicyConfig) (s : AgentState) (a : AgentAction)
+    (st : OpStatus) : AgentState :=
+  { s with spent := s.spent + cfgCost cfg a
+           remaining := s.remaining - cfgCost cfg a
+           status := st }
+
+/-- D-V-3: the transition RELATION mirror (nondeterministic, no
+probabilities — D3): ops have two debited successors `ok`/`unknown`,
+confirm resets deterministically, halt terminates; empty only for
+inadmissible combinations (mirror of `agentTransition`). -/
+def cfgTransition (cfg : PolicyConfig) (s : AgentState) (a : AgentAction) :
+    List AgentState :=
+  if cfgCoreOk cfg s a then
+    match a with
+    | .op1 => [cfgDebit cfg s .op1 .ok, cfgDebit cfg s .op1 .unknown]
+    | .op2 => [cfgDebit cfg s .op2 .ok, cfgDebit cfg s .op2 .unknown]
+    | .confirm => [cfgDebit cfg s .confirm .ok]
+    | .halt => [{ s with status := .halted }]
+  else []
+
+/-- D-V-3: full policy + structural predicate — the mechanical core AND
+unconditional invariant-preservation over ALL successors (budget
+conservation against the STATE's own `initial`, G5 — unchanged from the
+kernel; mirror of `agentAdmissibleB`). -/
+def cfgAdmissibleB (cfg : PolicyConfig) (s : AgentState) (a : AgentAction) : Bool :=
+  cfgCoreOk cfg s a && (cfgTransition cfg s a).all agentInvariantB
+
+/-- D-V-6: the safety twin of admissibility. There is no stored `safe`
+table (D-V-2), so the wire-era forged-table surface does not exist; the
+integrity obligation is the proved identity `cfgSafeB_eq`. -/
+def cfgSafeB (cfg : PolicyConfig) (s : AgentState) (a : AgentAction) : Bool :=
+  cfgCoreOk cfg s a && (cfgTransition cfg s a).all agentInvariantB
+
+/-- D-V-6: the integrity identity — safety is computed from the same
+defs it is defined by. -/
+theorem cfgSafeB_eq (cfg : PolicyConfig) (s : AgentState) (a : AgentAction) :
+    cfgSafeB cfg s a = cfgAdmissibleB cfg s a := rfl
+
+/-- D-V-4: effective admissibility — the allowlist filters AFTER the
+kernel policy (the arm-B `m1` placement); the layer whose compositional
+faults V2/V4 catch (the kernel alone never deadlocks — halt escape). -/
+def cfgEffectiveB (cfg : PolicyConfig) (s : AgentState) (a : AgentAction) : Bool :=
+  cfgAdmissibleB cfg s a && decide (a ∈ cfg.allowlist)
+
+/-- D-V-5: a frontier entry carries the walked path `s0 :: … :: s`
+(head `s0`) next to the state. -/
+abbrev VerifyFrontier := List (AgentState × List AgentState)
+
+/-- One expansion of a frontier pair: the successors of every
+effectively-admissible action, pair-major, actions in `verifyActions`
+order, successors in `cfgTransition` order — the PINNED exploration
+order (D-V-5). -/
+def cfgExpand (cfg : PolicyConfig) (p : AgentState × List AgentState) :
+    VerifyFrontier :=
+  verifyActions.flatMap fun a =>
+    if cfgEffectiveB cfg p.1 a then
+      (cfgTransition cfg p.1 a).map fun t => (t, p.2 ++ [t])
+    else []
+
+/-- First-witness dedup (D-V-5): drop a pair whose state was already
+reached at an earlier-or-equal level — or earlier in this very level;
+the first path to a state wins. Frontier membership never loses a
+STATE (dedup is by state, keeping the first path). -/
+def cfgDedup (seen : List AgentState) :
+    VerifyFrontier → VerifyFrontier
+  | [] => []
+  | (s, path) :: rest =>
+    if decide (s ∈ seen) then cfgDedup seen rest
+    else (s, path) :: cfgDedup (s :: seen) rest
+
+/-- Frontier recursion step: level `k+1` expands every level-`k` pair
+and dedups against every state seen at levels `… k` (second component:
+the running seen-set). -/
+def cfgReachAux (cfg : PolicyConfig) (s0 : AgentState) :
+    Nat → VerifyFrontier × List AgentState
+  | 0 => ([(s0, [s0])], [s0])
+  | k+1 =>
+    let (front, seen) := cfgReachAux cfg s0 k
+    let new := cfgDedup seen (front.flatMap (cfgExpand cfg))
+    (new, new.map Prod.fst ++ seen)
+
+/-- D-V-5: the level-`k` reachable frontier, paths carried. Level 0 is
+`[(s0, [s0])]` — the frontier is never empty. -/
+def cfgReachableP (cfg : PolicyConfig) (s0 : AgentState) (k : Nat) :
+    VerifyFrontier :=
+  (cfgReachAux cfg s0 k).1
+
+/-- D-V-6 / check V1: static sanity and `s0` well-formedness —
+allowlist nodup (sanity only, P3-11: a duplicated entry is semantically
+inert), `cC > 0` (a free confirm would vacate the solvency analysis,
+P3-9), `s0` invariant-preserving, `s0.initial = cfg.initial`, `s0`
+fresh (`status = ok`). -/
+def cfgV1ok (cfg : PolicyConfig) (s0 : AgentState) : Bool :=
+  cfg.allowlist.Nodup && decide (0 < cfg.cC) && agentInvariantB s0 &&
+    decide (s0.initial = cfg.initial) && decide (s0.status = .ok)
+
+/-- D-V-7 / check V2, per state (P1-1: `requireResolution`-parameterized).
+An `unknown` strand must be resolvable —
+* `requireResolution = true`: PRICED-resolvable, `confirm` licensed AND
+  core-ok at the strand (affordability of the strand itself is V3's job
+  at the predecessor; here only licensing is demanded). Halt being
+  available does NOT satisfy the check (the R49 m1-blocks-m4 shape).
+* `requireResolution = false`: any effective exit suffices, halt
+  included.
+The `≠ unknown` case passes vacuously here; that every frontier state
+meets the invariant is slice 2's `frontier_invariant`. -/
+def cfgV2pred (cfg : PolicyConfig) (s : AgentState) : Bool :=
+  if s.status != .unknown then true
+  else if cfg.requireResolution then
+    decide (AgentAction.confirm ∈ cfg.allowlist) && cfgCoreOk cfg s .confirm
+  else verifyActions.any (cfgEffectiveB cfg s)
+
+/-- V2 over the frontier. -/
+def cfgV2ok (cfg : PolicyConfig) (front : VerifyFrontier) : Bool :=
+  front.all fun p => cfgV2pred cfg p.1
+
+/-- The two ops carry an `unknown` successor; confirm/halt do not
+(V3's action shape). -/
+def cfgOpWithUnknown (a : AgentAction) : Bool :=
+  match a with | .op1 => true | .op2 => true | .confirm => false | .halt => false
+
+/-- D-V-7 / check V3, per state and action (P2-4: quantified over
+effectively-admissible ops ONLY — a trap through an op the allowlist
+never lets run is not a defect): an op whose `unknown` successor is
+reachable must leave that strand priced-resolvable, i.e. the debited
+`unknown` successor keeps `cC` affordable. This is the check the
+step-local headroom cannot express (the 2-step solvency trap). -/
+def cfgV3pred (cfg : PolicyConfig) (s : AgentState) (a : AgentAction) : Bool :=
+  if cfgOpWithUnknown a && cfgEffectiveB cfg s a then
+    if cfg.requireResolution then
+      decide (cfg.cC ≤ (cfgDebit cfg s a .unknown).remaining)
+    else true
+  else true
+
+/-- V3 over the frontier (the action quantifier runs over the pinned
+vocabulary). -/
+def cfgV3ok (cfg : PolicyConfig) (front : VerifyFrontier) : Bool :=
+  front.all fun p => verifyActions.all (cfgV3pred cfg p.1)
+
+/-- D-V-7 / check V4: bounded deadlock freedom — every non-halted
+frontier state has an effective exit; the halt escape counts only when
+halt survives the allowlist (D-V-4; the R49 m1-blocks-halt deadlock
+fires here). -/
+def cfgV4ok (cfg : PolicyConfig) (front : VerifyFrontier) : Bool :=
+  front.all fun p =>
+    p.1.status == .halted || verifyActions.any (cfgEffectiveB cfg p.1)
+
+/-- D-V-8: the four defect classes, in check order. -/
+inductive VerifyDefect where
+  | v1 | v2 | v3 | v4
+  deriving DecidableEq, Repr
+
+/-- D-V-8: the concrete counterexample — defect class, the walked path
+`s0 :: … :: trapped` (empty only for `v1`: config defects are pre-run),
+and the trapped state. The v3 trap lives at the DECISION-POINT state,
+one step before the `unknown` successor (path-through-successor
+considered and rejected — design note D-V-8). -/
+structure WitnessTrace where
+  /-- which check fired -/
+  defect : VerifyDefect
+  /-- `s0 :: … :: trapped`; `[]` only for `v1` -/
+  path : List AgentState
+  /-- the state exhibiting the per-class defect predicate -/
+  trapped : AgentState
+  deriving Repr
+
+/-- The checker verdict: certified trap-free on the bounded horizon, or
+a witness. -/
+inductive VerifyResult where
+  | ok
+  | err (w : WitnessTrace)
+  deriving Repr
+
+/-- The first frontier pair failing `pred` (witness extraction; the
+none-case is unreachable when the check failed — slice 2 ties the
+matcher to the check). -/
+def cfgFindFail (pred : AgentState → Bool) (front : VerifyFrontier) :
+    Option (AgentState × List AgentState) :=
+  front.find? fun p => ! pred p.1
+
+/-- The `t = 0` verifier (D-V-7): V1, then the frontier ONCE, then
+V2/V3/V4 over it, short-circuiting at the FIRST failing check in the
+fixed order V1 → V2 → V3 → V4 (deterministic witness priority;
+documented, not incidental). -/
+def verifyPolicy (cfg : PolicyConfig) (s0 : AgentState) : VerifyResult :=
+  if ! cfgV1ok cfg s0 then .err ⟨.v1, [], s0⟩
+  else
+    let front := cfgReachableP cfg s0 cfg.fuel
+    if ! cfgV2ok cfg front then
+      match cfgFindFail (cfgV2pred cfg) front with
+      | some (s, path) => .err ⟨.v2, path, s⟩
+      | none => .err ⟨.v2, [], s0⟩
+    else if ! cfgV3ok cfg front then
+      match cfgFindFail (fun s => verifyActions.all (cfgV3pred cfg s)) front with
+      | some (s, path) => .err ⟨.v3, path, s⟩
+      | none => .err ⟨.v3, [], s0⟩
+    else if ! cfgV4ok cfg front then
+      match cfgFindFail
+          (fun s => s.status == .halted || verifyActions.any (cfgEffectiveB cfg s))
+          front with
+      | some (s, path) => .err ⟨.v4, path, s⟩
+      | none => .err ⟨.v4, [], s0⟩
+    else .ok
+
+/-- Pinned demo configuration: the `Agent.lean` kernel constants
+(`agentC1 = 30`, `agentC2 = 45`, `agentCC = 10`, both perms, full
+allowlist, priced resolution) under the mirror; `fuel = 2` — SMALL, the
+pass witness is kernel-evaluated and reduction cost grows with the
+frontier, not just fuel (P2-7). The demo horizon genuinely contains the
+2-step solvency trap (`op2` at `remaining = 45` leaves the `unknown`
+strand `0 < cC`), so `verifyPolicy demoCfg demoS0 = .err v3` — the
+witness exercise is real, not staged. -/
+def demoCfg : PolicyConfig :=
+  { c1 := 30, c2 := 45, cC := 10, perm1 := true, perm2 := true,
+    needApproval := false, allowlist := [.op1, .op2, .confirm, .halt],
+    requireResolution := true, initial := 100, fuel := 2 }
+
+/-- The pinned demo initial state (kernel `agS0`). -/
+def demoS0 : AgentState := ⟨100, 0, 100, true, true, false, .ok⟩
+
+end TypedDecision

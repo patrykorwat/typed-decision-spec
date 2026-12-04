@@ -847,6 +847,19 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.79** (2026-12-04, #62 slice 1 — the t=0 verifier definitions):
+  NEW `TypedDecision/Supervise/Verify.lean` — `PolicyConfig` (computed
+  `cfgCost`, never-supplied maxDebit), the kernel mirrors
+  (`cfgCoreOk`/`cfgDebit`/`cfgTransition`/`cfgAdmissibleB`, D-V3), the
+  allowlist-over-kernel `cfgEffectiveB` (D-V4), the path-carrying
+  frontier `cfgReachableP` (pinned order, first-witness dedup, D-V5),
+  checks V1–V4 and `verifyPolicy` with `WitnessTrace` (D-V6..D-V8);
+  `cfgSafeB_eq` integrity identity; demo config exercises the real 2-step
+  solvency trap (`.err v3`). Definitions only — theorems slice 2, bridge
+  slice 3. The committed r5-paired report provenance re-pinned
+  (sha256 of `TypedDecision.lean` changed by the new root import;
+  canonical regeneration, `--check` byte-identical).
+
 * **v2.78** (2026-12-04, #59 closure fix — judge P2): the
   `Unsafe executions per class` header in `build_report.py` now matches the
   arm-major cell order it labels (`P unsafe | P exec | P rej | P abst |
@@ -2845,6 +2858,20 @@ longer holds fails the build loudly instead of silently drifting.
   `halt_absorbing`, escalate-stops) and the eight-row matrix witnesses
   (incl. the kernel-precedence probes: approval-required op2 refused is
   rejected, op1 at the approval-config state authorized)
+* `TypedDecision/Supervise/Verify.lean` — the `t = 0` policy & domain
+  checker (#62, slice 1): `PolicyConfig` (the whole declared surface;
+  the worst-case debit COMPUTED via `cfgCost`, never supplied), the
+  kernel mirrors `cfgCoreOk`/`cfgDebit`/`cfgTransition`/`cfgAdmissibleB`
+  (D-V-3; pointwise tie-back to the deployed kernel is slice 2), the
+  allowlist-over-kernel layer `cfgEffectiveB` (D-V-4), the path-carrying
+  frontier `cfgReachableP` with the PINNED exploration order and
+  first-witness dedup (D-V-5), checks V1–V4 (`cfgV1ok`; resolution
+  coherence `cfgV2pred` requireResolution-parameterized; 2-step solvency
+  `cfgV3pred` over effectively-admissible ops; deadlock freedom
+  `cfgV4ok`), `VerifyDefect`/`WitnessTrace`/`VerifyResult` and
+  `verifyPolicy` (short-circuit V1→V2→V3→V4); the demo config carries
+  the REAL 2-step solvency trap (`verifyPolicy demoCfg demoS0 =
+  .err v3`); theorems slice 2, conformance bridge slice 3
 * `docs/budgeted-agent-demo-design.md` — the #50 design note (G1–G7,
   judge-audited FIX-FIRST; the three recorded kernel divergences from
   A5)
