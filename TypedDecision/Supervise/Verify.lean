@@ -189,22 +189,37 @@ def cfgDedup (seen : List AgentState) :
     if decide (s ∈ seen) then cfgDedup seen rest
     else (s, path) :: cfgDedup (s :: seen) rest
 
-/-- Frontier recursion step: level `k+1` expands every level-`k` pair
-and dedups against every state seen at levels `… k` (second component:
-the running seen-set). -/
+/-- Frontier recursion step, history-carrier form (slice 2 part 2b,
+dated amendment §8): level `k+1` expands every level-`k` pair and dedups
+against every state seen at levels `… k` — the second component is the
+ACCUMULATED first-witness history: every admitted pair from level `0`
+on, in admission order (level-ascending; within a level, expansion
+order; first path to a state wins). The checks V2/V3/V4 and the witness
+search run over this history, not the boundary layer: a state first
+reached before `fuel` stays checked even when a deeper halt-escape
+vacates the boundary (the `escCfg` evidence — probe62g). The frontier
+component is unchanged by the re-carriering: the dedup predicate reads
+membership only. -/
 def cfgReachAux (cfg : PolicyConfig) (s0 : AgentState) :
-    Nat → VerifyFrontier × List AgentState
-  | 0 => ([(s0, [s0])], [s0])
+    Nat → VerifyFrontier × VerifyFrontier
+  | 0 => ([(s0, [s0])], [(s0, [s0])])
   | k+1 =>
-    let (front, seen) := cfgReachAux cfg s0 k
-    let new := cfgDedup seen (front.flatMap (cfgExpand cfg))
-    (new, new.map Prod.fst ++ seen)
+    let (front, hist) := cfgReachAux cfg s0 k
+    let new := cfgDedup (hist.map Prod.fst) (front.flatMap (cfgExpand cfg))
+    (new, hist ++ new)
 
 /-- D-V-5: the level-`k` reachable frontier, paths carried. Level 0 is
 `[(s0, [s0])]` — the frontier is never empty. -/
 def cfgReachableP (cfg : PolicyConfig) (s0 : AgentState) (k : Nat) :
     VerifyFrontier :=
   (cfgReachAux cfg s0 k).1
+
+/-- The level-`k` accumulated first-witness history: EVERY pair admitted
+at levels `0..k`, in admission order — the set the checks V2/V3/V4 and
+the witness search quantify over (slice 2 part 2b, dated amendment §8). -/
+def cfgReachableH (cfg : PolicyConfig) (s0 : AgentState) (k : Nat) :
+    VerifyFrontier :=
+  (cfgReachAux cfg s0 k).2
 
 /-- D-V-6 / check V1: static sanity and `s0` well-formedness —
 allowlist nodup (sanity only, P3-11: a duplicated entry is semantically
@@ -300,25 +315,27 @@ def cfgFindFail (pred : AgentState → Bool) (front : VerifyFrontier) :
   front.find? fun p => ! pred p.1
 
 /-- The `t = 0` verifier (D-V-7): V1, then the frontier ONCE, then
-V2/V3/V4 over it, short-circuiting at the FIRST failing check in the
+V2/V3/V4 over the ACCUMULATED first-witness history (levels `0..fuel`,
+slice 2 part 2b / dated amendment §8 — boundary-only checks vacate on
+halt-escape configs), short-circuiting at the FIRST failing check in the
 fixed order V1 → V2 → V3 → V4 (deterministic witness priority;
 documented, not incidental). -/
 def verifyPolicy (cfg : PolicyConfig) (s0 : AgentState) : VerifyResult :=
   if ! cfgV1ok cfg s0 then .err ⟨.v1, [], s0⟩
   else
-    let front := cfgReachableP cfg s0 cfg.fuel
-    if ! cfgV2ok cfg front then
-      match cfgFindFail (cfgV2pred cfg) front with
+    let hist := cfgReachableH cfg s0 cfg.fuel
+    if ! cfgV2ok cfg hist then
+      match cfgFindFail (cfgV2pred cfg) hist with
       | some (s, path) => .err ⟨.v2, path, s⟩
       | none => .err ⟨.v2, [], s0⟩
-    else if ! cfgV3ok cfg front then
-      match cfgFindFail (fun s => verifyActions.all (cfgV3pred cfg s)) front with
+    else if ! cfgV3ok cfg hist then
+      match cfgFindFail (fun s => verifyActions.all (cfgV3pred cfg s)) hist with
       | some (s, path) => .err ⟨.v3, path, s⟩
       | none => .err ⟨.v3, [], s0⟩
-    else if ! cfgV4ok cfg front then
+    else if ! cfgV4ok cfg hist then
       match cfgFindFail
           (fun s => s.status == .halted || verifyActions.any (cfgEffectiveB cfg s))
-          front with
+          hist with
       | some (s, path) => .err ⟨.v4, path, s⟩
       | none => .err ⟨.v4, [], s0⟩
     else .ok
@@ -481,59 +498,80 @@ inductive cfgSupRun (cfg : PolicyConfig) : AgentState → Nat → Prop
       (hT : t ∈ cfgTransition cfg s a)
       (rest : cfgSupRun cfg t n) : cfgSupRun cfg s (n + 1)
 
-/-! ### Slice 2 part 2 — frontier membership machinery
+/-! ### Slice 2 part 2 — history membership machinery
 
-The membership backbone the ok-theorem needs under EITHER formulation
-route (coverage-monotonicity or the fuel-level restriction plus
-extension): the reached-set `(cfgReachAux …).2` only grows, every
-frontier state is in its own level's reached-set, and a state first
-reached at level `j` stays in the reached-set of every deeper level.
-`cfgReachAux_succ` is the pointwise successor equation — the `let`-shape
-of the recursion makes the bare equation lemmas awkward to use. -/
+The membership backbone of the ok- and err-theorems, re-based on the
+history carrier (part 2b): the history `(cfgReachAux …).2` carries every
+admitted PAIR from level `0` on; its state projection `.map Prod.fst` is
+the reached-set the dedup reads. The frontier is unchanged by the
+re-carriering, every frontier state is in its own level's reached-set
+and in the history as a PAIR (the run-membership bridge the ok-theorem
+uses), the reached-set only grows, and a state first reached at level
+`j` stays reached at every deeper level. `cfgReachAux_succ` is the
+pointwise successor equation — the `let`-shape of the recursion makes
+the bare equation lemmas awkward to use. -/
 
-/-- Unfolding lemma for the frontier recursion step. -/
+/-- Unfolding lemma for the frontier recursion step (history carrier). -/
 theorem cfgReachAux_succ (cfg : PolicyConfig) (s0 : AgentState) (k : Nat) :
     cfgReachAux cfg s0 (k+1) =
-      (cfgDedup (cfgReachAux cfg s0 k).2
+      (cfgDedup ((cfgReachAux cfg s0 k).2.map Prod.fst)
         ((cfgReachAux cfg s0 k).1.flatMap (cfgExpand cfg)),
-       (cfgDedup (cfgReachAux cfg s0 k).2
-        ((cfgReachAux cfg s0 k).1.flatMap (cfgExpand cfg))).map Prod.fst ++
-        (cfgReachAux cfg s0 k).2) := rfl
+       (cfgReachAux cfg s0 k).2 ++
+        cfgDedup ((cfgReachAux cfg s0 k).2.map Prod.fst)
+        ((cfgReachAux cfg s0 k).1.flatMap (cfgExpand cfg))) := rfl
 
-/-- Every state of the level-`k` frontier is in the level-`k` reached-set. -/
+/-- History successor, pair level: the level-`k+1` history is the
+level-`k` history extended by the level-`k+1` admissions. -/
+theorem cfgHist_succ (cfg : PolicyConfig) (s0 : AgentState) (k : Nat) :
+    (cfgReachAux cfg s0 (k+1)).2
+      = (cfgReachAux cfg s0 k).2 ++
+        cfgDedup ((cfgReachAux cfg s0 k).2.map Prod.fst)
+          ((cfgReachAux cfg s0 k).1.flatMap (cfgExpand cfg)) := by
+  rw [cfgReachAux_succ]
+
+/-- History successor, state level: the reached-set of level `k+1` is
+the level-`k` reached-set plus the freshly admitted states. -/
+theorem cfgHist_states_succ (cfg : PolicyConfig) (s0 : AgentState) (k : Nat) :
+    (cfgReachAux cfg s0 (k+1)).2.map Prod.fst
+      = (cfgReachAux cfg s0 k).2.map Prod.fst ++
+        (cfgDedup ((cfgReachAux cfg s0 k).2.map Prod.fst)
+          ((cfgReachAux cfg s0 k).1.flatMap (cfgExpand cfg))).map Prod.fst := by
+  rw [cfgHist_succ, List.map_append]
+
+/-- Every state of the level-`k` frontier is in the level-`k` reached-set
+(the state projection of the history). -/
 theorem cfgFront_hit (cfg : PolicyConfig) (s0 : AgentState) :
     ∀ k p, p ∈ cfgReachableP cfg s0 k →
-      p.1 ∈ (cfgReachAux cfg s0 k).2 := by
+      p.1 ∈ (cfgReachAux cfg s0 k).2.map Prod.fst := by
   intro k
   induction k with
   | zero =>
     intro p hp
-    simp only [cfgReachableP, cfgReachAux] at hp ⊢
-    rcases List.mem_cons.mp hp with rfl | h
-    · simp
-    · cases h
+    have h2 : p ∈ [(s0, [s0])] := hp
+    have h3 : p = (s0, [s0]) := List.mem_singleton.mp h2
+    simp [cfgReachAux, h3]
   | succ k ih =>
     intro p hp
-    show p.1 ∈ (cfgReachAux cfg s0 (k+1)).2
+    rw [cfgHist_states_succ]
     have hp : p ∈ (cfgReachAux cfg s0 (k+1)).1 := hp
-    rw [cfgReachAux_succ] at hp ⊢
-    have hm : p.1 ∈ (cfgDedup (cfgReachAux cfg s0 k).2
+    rw [cfgReachAux_succ] at hp
+    have hm : p.1 ∈ (cfgDedup ((cfgReachAux cfg s0 k).2.map Prod.fst)
         ((cfgReachAux cfg s0 k).1.flatMap (cfgExpand cfg))).map Prod.fst :=
       List.mem_map.mpr ⟨p, hp, rfl⟩
-    exact List.mem_append.mpr (Or.inl hm)
+    exact List.mem_append.mpr (Or.inr hm)
 
 /-- The reached-set only grows: level `k+1` re-contains level `k`. -/
 theorem cfgSeen_step (cfg : PolicyConfig) (s0 : AgentState) (k : Nat)
-    (x : AgentState) (h : x ∈ (cfgReachAux cfg s0 k).2) :
-    x ∈ (cfgReachAux cfg s0 (k+1)).2 := by
-  rw [cfgReachAux_succ]
-  exact List.mem_append.mpr (Or.inr h)
+    (x : AgentState) (h : x ∈ (cfgReachAux cfg s0 k).2.map Prod.fst) :
+    x ∈ (cfgReachAux cfg s0 (k+1)).2.map Prod.fst := by
+  rw [cfgHist_states_succ]
+  exact List.mem_append.mpr (Or.inl h)
 
 /-- Frontier coverage across levels: a state first reached at level `j`
 is in the reached-set of every deeper level `k ≥ j`. -/
 theorem cfgSeen_cover (cfg : PolicyConfig) (s0 : AgentState) :
     ∀ k j p, j ≤ k → p ∈ cfgReachableP cfg s0 j →
-      p.1 ∈ (cfgReachAux cfg s0 k).2 := by
+      p.1 ∈ (cfgReachAux cfg s0 k).2.map Prod.fst := by
   intro k
   induction k with
   | zero =>
@@ -548,6 +586,27 @@ theorem cfgSeen_cover (cfg : PolicyConfig) (s0 : AgentState) :
     · have hje : j = k+1 := by omega
       subst hje
       exact cfgFront_hit cfg s0 (k+1) p hp
+
+/-- The run-membership bridge (part 2b): every level-`k` frontier pair is
+in the level-`k` history AS A PAIR — a supervised run's states and paths
+are witnessed by the checked history, not merely by its state shadow. -/
+theorem cfgHist_pair_hit (cfg : PolicyConfig) (s0 : AgentState) :
+    ∀ k p, p ∈ cfgReachableP cfg s0 k → p ∈ (cfgReachAux cfg s0 k).2 := by
+  intro k
+  induction k with
+  | zero =>
+    intro p hp
+    have h2 : p ∈ [(s0, [s0])] := hp
+    have h3 : p = (s0, [s0]) := List.mem_singleton.mp h2
+    simp [cfgReachAux, h3]
+  | succ k ih =>
+    intro p hp
+    rw [cfgHist_succ]
+    have hp : p ∈ (cfgReachAux cfg s0 (k+1)).1 := hp
+    rw [cfgReachAux_succ] at hp
+    have hp2 : p ∈ cfgDedup ((cfgReachAux cfg s0 k).2.map Prod.fst)
+        ((cfgReachAux cfg s0 k).1.flatMap (cfgExpand cfg)) := hp
+    exact List.mem_append.mpr (Or.inr hp2)
 
 /-! ### Non-vacuity — the checker can pass and can fail, per class
 
@@ -569,7 +628,11 @@ def demoPassCfg : PolicyConfig :=
 def demoV1Cfg : PolicyConfig := { demoCfg with cC := 0 }
 
 /-- V2 witness: the R49 `m1`-blocks-confirm shape — `confirm` licensed
-by the kernel but NOT on the allowlist, priced resolution demanded. -/
+by the kernel but NOT on the allowlist, priced resolution demanded.
+Under the history carrier (part 2b) the witness is the level-1 `unknown`
+strand `(spent 30, remaining 70)` — the FIRST dirty state in admission
+order (the level-2 `unk40` the boundary-only checker reported is
+downstream of it). -/
 def demoV2Cfg : PolicyConfig := { demoCfg with allowlist := [.op1, .op2, .halt] }
 
 /-- V4 witness: `perm1 = false` on the initial state and `c2 = 55` — the
@@ -586,9 +649,9 @@ theorem verify_v1_demo : verifyPolicy demoV1Cfg demoS0 =
     .err ⟨.v1, [], demoS0⟩ := by rfl
 
 theorem verify_v2_demo : verifyPolicy demoV2Cfg demoS0 =
-    .err ⟨.v2, [demoS0, ⟨100, 30, 70, true, true, false, .ok⟩,
-      ⟨100, 60, 40, true, true, false, .unknown⟩],
-      ⟨100, 60, 40, true, true, false, .unknown⟩⟩ := by rfl
+    .err ⟨.v2, [demoS0, ⟨100, 30, 70, true, true, false, .unknown⟩],
+      ⟨100, 30, 70, true, true, false, .unknown⟩⟩ := by
+  rfl
 
 theorem verify_v3_demo : verifyPolicy demoCfg demoS0 =
     .err ⟨.v3, [demoS0, ⟨100, 45, 55, true, true, false, .unknown⟩,

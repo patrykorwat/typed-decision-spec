@@ -847,6 +847,23 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.81** (2026-12-04, #62 slice 2 part 2b — the history carrier): the
+  frontier recursion re-carriered to `(frontier, history)` — the second
+  component now carries every admitted pair from level `0` on, in
+  admission order (level-ascending, first-witness dedup), and the checks
+  V2/V3/V4 plus the witness search run over this ACCUMULATED history
+  instead of the boundary layer (dated amendment §8 of
+  `docs/supervise-verify-design.md`; the boundary-only scope vacates on
+  halt-escape configs — the `escCfg` evidence). New `cfgReachableH`; the
+  frontier projection `cfgReachableP` is unchanged. Membership machinery
+  re-based (`cfgFront_hit`/`cfgSeen_step`/`cfgSeen_cover` over the state
+  projection of the history) plus the pair-level run-membership bridge
+  `cfgHist_pair_hit` and the successor equations `cfgHist_succ`/
+  `cfgHist_states_succ`. The V2 demo witness migrates to the level-1
+  `unknown` strand (spent 30 / remaining 70) — the first dirty state in
+  admission order; the pass/V1/V3/V4 witnesses are unchanged. Axioms of
+  all touched theorems ⊆ `[propext, Quot.sound]`.
+
 * **v2.80** (2026-12-04, #62 slice 2 — the verifier theorems): the
   D-V3 pointwise ties of the mirrors to the deployed kernel at the demo
   config (`cfgCoreOk_demo`/`cfgDebit_demo`/`cfgTransition_demo`/
