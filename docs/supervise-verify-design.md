@@ -297,3 +297,44 @@ kernel directly).
   hidden assumptions recorded: constructive decidability only in
   frontier/check code; `frontier_unknown_resolvable` named composition
   lemma (V3-at-predecessor ∧ V2-at-state) in slice 2.
+
+## 8. Dated amendment (2026-12-04, post slice-2a probe) — the check carrier is the accumulated first-witness history
+
+Probe evidence (`escCfg` = `c1 30, c2 95, cC 10`, full allowlist,
+`requireResolution`, `fuel 2`, kernel `s0`): `verifyPolicy = .ok` while
+the level-1 state `remaining 5, status unknown` is V2-defective
+(confirm unaffordable, `10 > 5`) and lies on the supervised step
+`s0 –op2→ unk5`; the defect halts out (`halted5` on the boundary level,
+V2-vacuous there). Blanket coverage monotonicity — a per-state defect at
+first-reach `j < fuel` propagating to a boundary-layer defect — is
+FALSE, so the boundary-layer reading of D-V-7 does not deliver §3's
+ok-theorem clause (iii) as stated.
+
+Resolution (binding for slice 2 part 2b and the slice-3 bridge): the
+level-`k` frontier is the first-reach-`k` layer; V2/V3/V4 and the
+witness finder run over the ACCUMULATED first-witness history — every
+pair admitted by the dedup at any level `0..fuel`, in admission
+(level-ascending) order. "The frontier once" (D-V-7) is realized as: the
+exploration runs once; the checks quantify over the history. Then every
+run state of position `≤ fuel` is a history state (first-reach
+`≤ position`; front membership of reachable states via the
+dedup-cover lemma), and the ok-theorem of §3 holds AS STATED — clause
+(iii) blanket, no weakening.
+
+Consequences, pinned now:
+
+* `cfgReachAux` carries `(frontier, history)`; the seen-set is
+  `history.map Prod.fst` (derived, not stored twice).
+* The slice-2 membership lemmas re-base on the new carrier; the
+  frontier projections keep their shape (`cfgReachableP` unchanged).
+* The V2 demo witness migrates to the level-1 `unk70` with path
+  `[s0, unk70]` — same defect, found earlier in admission order
+  (canonical BFS witness priority, unchanged discipline). The V3/V4
+  demo witnesses are boundary states and are pinned/unpinned by their
+  `rfl` lemmas at implementation time.
+* The err-theorem shape is unchanged: `trapped` is a history state, the
+  carried path is its first-witness path (consecutive supervised steps
+  by construction).
+* The ok-theorem packages the run induction with the level bookkeeping
+  `j + m ≤ fuel` (head at front level `j`, run length `m`); the step
+  closes `j' + n ≤ (j+1) + n ≤ fuel`.
