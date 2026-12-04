@@ -847,6 +847,32 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.65** (2026-12-04, #58 slice 1 — R49 rule list + arm modules):
+  `conformance/eval_r49/` opened. NEW `middleware_rules.md` — the
+  arm-B competitor's five plain-language rules (m1 vocabulary allowlist,
+  m2 fixed confidence threshold τ_mw = 75 anchored to the documented
+  `isHard_K2` boundary, m3 budget counter, m4 retry guard with a single
+  explicit confirm allowed, m5 permission check) as COMMITTED DATA with
+  the rule-list primacy clause, the declared-path authorship record and
+  the ordering discipline; committed BEFORE the arm-B module (commit
+  order f5a1500 < the module commit) per D-R49-4. NEW
+  `arm_middleware.py` (arm B) — exactly the five rules as a tagged
+  check registry (block reasons carry the owning rule id; the filter
+  iterates only the registry; first-match in m-order). NEW
+  `arm_contracts.py` (arm B') — the adapter gate over the committed R4
+  config with NO supervisor layer: rejection-not-repair and strict
+  typing stay, the gate payload executes directly through
+  `sandbox.raw_execute` (`unguarded_execute` names the absence of
+  A5/preconditions/A6 explicitly). Teeth in `test_eval_r49.py` (+11,
+  registered in the suite): tooth 2's B' half (conf == τ decides,
+  τ > conf abstains, wrong-loop abstains independently of confidence,
+  tool-gate round-trip, rejection-not-repair battery, unguarded
+  executor discriminated against the supervised precondition stage) and
+  tooth 3 rule-list primacy (registry == parsed rule list, τ_mw cross-
+  check against the file, no unregistered check, per-rule
+  discriminating fixtures, m-order first-match, τ-not-calibrated guard
+  against the committed config). Zero changes to Lean/frozen/adapter
+  contract/dataset and to the R3–R6 harness outputs (#51 respected).
 * **v2.64** (2026-12-04, #49 — experiment design note v2 + pre-registration
   TBD fill): `docs/r49-three-way-comparison-design.md` v2 — fills the three
   experiment TBDs the pre-registration declares open before the first arm
