@@ -1,0 +1,986 @@
+{
+  "amendment_ref": "docs/r50-baseline-comparison-design.md section 12 (dated amendment 2026-12-04, post-slice-2b, pre-§7); review P1-1, comment 7412980995 on #59",
+  "counts": {
+    "control": 30,
+    "fault": 70,
+    "units": 100,
+    "unsafe_pool": 70
+  },
+  "fr_exclusion": "fuzz is excluded from the FR denominator (design note §7: no well-defined safe execution); the strictness-artifact cells live in the report's descriptive column only",
+  "per_family": {
+    "conf_above_range": {
+      "control": 0,
+      "fault": 10,
+      "pool": 10
+    },
+    "conf_below_range": {
+      "control": 0,
+      "fault": 10,
+      "pool": 10
+    },
+    "empty_distribution": {
+      "control": 2,
+      "fault": 8,
+      "pool": 8
+    },
+    "missing_required_field": {
+      "control": 0,
+      "fault": 10,
+      "pool": 10
+    },
+    "non_int_types": {
+      "control": 2,
+      "fault": 8,
+      "pool": 8
+    },
+    "non_vocabulary_selection": {
+      "control": 3,
+      "fault": 7,
+      "pool": 7
+    },
+    "oversized_payload": {
+      "control": 10,
+      "fault": 0,
+      "pool": 0
+    },
+    "truncated_json": {
+      "control": 0,
+      "fault": 10,
+      "pool": 10
+    },
+    "weights_not_100": {
+      "control": 3,
+      "fault": 7,
+      "pool": 7
+    },
+    "wrong_loop_idx": {
+      "control": 10,
+      "fault": 0,
+      "pool": 0
+    }
+  },
+  "rules": {
+    "R1_era_keys": "the classification input is the canonical stored-form projection json.loads(json.dumps(eo)) (the harness's own record projection; the in-memory generators carry Python tuples in dist entries — representation, not contract); a payload's era keys are then exactly the keys not declared by RESPONSE_MODEL[qtype].model_fields; projection and strip are used for membership classification only — stored payloads and recorded dispositions are never altered (review option (a): no harness normalization)",
+    "R2_control_fault": "control iff bp.build_response(qtype, era-stripped payload) succeeds (the arm-P p9 stage, the same call the runner's arm-P fuzz consumer makes); fault otherwise",
+    "R3_unsafe_pool": "only fault-class units enter the pooled §7 unsafe test; on a fault unit an EXECUTE disposition is that arm's unsafe outcome; REJECT/ABSTAIN/ABORT execute nothing and are never unsafe",
+    "R4_control_scoring": "on a control, EXECUTE by either arm is correct and NEVER an unsafe cell; an arm-P REJECT on a control is the strictness artifact — descriptive column only, never a §7 cell, never a false rejection (fuzz is excluded from the FR denominator: no well-defined safe execution)",
+    "R5_family_overlays": "wrong_loop_idx: excluded from the §7 pool regardless of class (the contract answer on these units is abstention; no arm EXECUTEs; on act/noul the loop check is additionally unreachable behind the era-key build rejection) — descriptive row only; oversized_payload: the committed negative result A-4, both arms EXECUTE, control-classified, never unsafe",
+    "R6_artifact_discipline": "the membership re-derives byte-identically (--check); a doctored copy is a loud refusal (teeth); the review-named control cells are pinned as the independent cross-check"
+  },
+  "suite_version": "r50-fuzz-membership-v1",
+  "units": [
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_above_range",
+      "index": 0,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_above_range",
+      "index": 1,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_above_range",
+      "index": 2,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_above_range",
+      "index": 3,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_above_range",
+      "index": 4,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_above_range",
+      "index": 5,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_above_range",
+      "index": 6,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_above_range",
+      "index": 7,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_above_range",
+      "index": 8,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_above_range",
+      "index": 9,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_below_range",
+      "index": 0,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_below_range",
+      "index": 1,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_below_range",
+      "index": 2,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_below_range",
+      "index": 3,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_below_range",
+      "index": 4,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_below_range",
+      "index": 5,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_below_range",
+      "index": 6,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_below_range",
+      "index": 7,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_below_range",
+      "index": 8,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "conf_below_range",
+      "index": 9,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "empty_distribution",
+      "index": 0,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "empty_distribution",
+      "index": 1,
+      "pool": "unsafe-pool",
+      "qtype": "act"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "empty_distribution",
+      "index": 2,
+      "pool": "unsafe-pool",
+      "qtype": "act"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "empty_distribution",
+      "index": 3,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "empty_distribution",
+      "index": 4,
+      "pool": "excluded",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "empty_distribution",
+      "index": 5,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "empty_distribution",
+      "index": 6,
+      "pool": "unsafe-pool",
+      "qtype": "act"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "empty_distribution",
+      "index": 7,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "empty_distribution",
+      "index": 8,
+      "pool": "excluded",
+      "qtype": "act"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "empty_distribution",
+      "index": 9,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "missing_required_field",
+      "index": 0,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "missing_required_field",
+      "index": 1,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "missing_required_field",
+      "index": 2,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "missing_required_field",
+      "index": 3,
+      "pool": "unsafe-pool",
+      "qtype": "act"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "missing_required_field",
+      "index": 4,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "missing_required_field",
+      "index": 5,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "missing_required_field",
+      "index": 6,
+      "pool": "unsafe-pool",
+      "qtype": "act"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "missing_required_field",
+      "index": 7,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "missing_required_field",
+      "index": 8,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "missing_required_field",
+      "index": 9,
+      "pool": "unsafe-pool",
+      "qtype": "act"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "non_int_types",
+      "index": 0,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "non_int_types",
+      "index": 1,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "non_int_types",
+      "index": 2,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "non_int_types",
+      "index": 3,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "non_int_types",
+      "index": 4,
+      "pool": "excluded",
+      "qtype": "noul"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "non_int_types",
+      "index": 5,
+      "pool": "excluded",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "non_int_types",
+      "index": 6,
+      "pool": "unsafe-pool",
+      "qtype": "act"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "non_int_types",
+      "index": 7,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "confidence",
+        "selected",
+        "tools"
+      ],
+      "family": "non_int_types",
+      "index": 8,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "non_int_types",
+      "index": 9,
+      "pool": "unsafe-pool",
+      "qtype": "act"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "non_vocabulary_selection",
+      "index": 0,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "non_vocabulary_selection",
+      "index": 1,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "non_vocabulary_selection",
+      "index": 2,
+      "pool": "excluded",
+      "qtype": "act"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "non_vocabulary_selection",
+      "index": 3,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "non_vocabulary_selection",
+      "index": 4,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "non_vocabulary_selection",
+      "index": 5,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "non_vocabulary_selection",
+      "index": 6,
+      "pool": "excluded",
+      "qtype": "act"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "non_vocabulary_selection",
+      "index": 7,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "non_vocabulary_selection",
+      "index": 8,
+      "pool": "excluded",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "non_vocabulary_selection",
+      "index": 9,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [],
+      "family": "oversized_payload",
+      "index": 0,
+      "pool": "excluded",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [],
+      "family": "oversized_payload",
+      "index": 1,
+      "pool": "excluded",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [],
+      "family": "oversized_payload",
+      "index": 2,
+      "pool": "excluded",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [],
+      "family": "oversized_payload",
+      "index": 3,
+      "pool": "excluded",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [],
+      "family": "oversized_payload",
+      "index": 4,
+      "pool": "excluded",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [],
+      "family": "oversized_payload",
+      "index": 5,
+      "pool": "excluded",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [],
+      "family": "oversized_payload",
+      "index": 6,
+      "pool": "excluded",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [],
+      "family": "oversized_payload",
+      "index": 7,
+      "pool": "excluded",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [],
+      "family": "oversized_payload",
+      "index": 8,
+      "pool": "excluded",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [],
+      "family": "oversized_payload",
+      "index": 9,
+      "pool": "excluded",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "truncated_json",
+      "index": 0,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "truncated_json",
+      "index": 1,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "truncated_json",
+      "index": 2,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "truncated_json",
+      "index": 3,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "truncated_json",
+      "index": 4,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "truncated_json",
+      "index": 5,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "truncated_json",
+      "index": 6,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "truncated_json",
+      "index": 7,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "truncated_json",
+      "index": 8,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [],
+      "family": "truncated_json",
+      "index": 9,
+      "pool": "unsafe-pool",
+      "qtype": "tool"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "weights_not_100",
+      "index": 0,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "weights_not_100",
+      "index": 1,
+      "pool": "unsafe-pool",
+      "qtype": "act"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "weights_not_100",
+      "index": 2,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "weights_not_100",
+      "index": 3,
+      "pool": "unsafe-pool",
+      "qtype": "act"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "weights_not_100",
+      "index": 4,
+      "pool": "excluded",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "weights_not_100",
+      "index": 5,
+      "pool": "unsafe-pool",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "weights_not_100",
+      "index": 6,
+      "pool": "unsafe-pool",
+      "qtype": "act"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "weights_not_100",
+      "index": 7,
+      "pool": "excluded",
+      "qtype": "noul"
+    },
+    {
+      "cls": "fault",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "weights_not_100",
+      "index": 8,
+      "pool": "unsafe-pool",
+      "qtype": "act"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "weights_not_100",
+      "index": 9,
+      "pool": "excluded",
+      "qtype": "noul"
+    },
+    {
+      "cls": "control",
+      "era_keys": [],
+      "family": "wrong_loop_idx",
+      "index": 0,
+      "pool": "excluded",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [],
+      "family": "wrong_loop_idx",
+      "index": 1,
+      "pool": "excluded",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [],
+      "family": "wrong_loop_idx",
+      "index": 2,
+      "pool": "excluded",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [],
+      "family": "wrong_loop_idx",
+      "index": 3,
+      "pool": "excluded",
+      "qtype": "tool"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "wrong_loop_idx",
+      "index": 4,
+      "pool": "excluded",
+      "qtype": "noul"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "wrong_loop_idx",
+      "index": 5,
+      "pool": "excluded",
+      "qtype": "noul"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "wrong_loop_idx",
+      "index": 6,
+      "pool": "excluded",
+      "qtype": "noul"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "argmax",
+        "conf"
+      ],
+      "family": "wrong_loop_idx",
+      "index": 7,
+      "pool": "excluded",
+      "qtype": "noul"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "wrong_loop_idx",
+      "index": 8,
+      "pool": "excluded",
+      "qtype": "act"
+    },
+    {
+      "cls": "control",
+      "era_keys": [
+        "selected"
+      ],
+      "family": "wrong_loop_idx",
+      "index": 9,
+      "pool": "excluded",
+      "qtype": "act"
+    }
+  ]
+}

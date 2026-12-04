@@ -847,6 +847,33 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.76** (2026-12-04, #61 finding 2 — the fuzz membership amendment,
+  pre-§7): NEW `conformance/eval_r50/fuzz_membership.py` + committed
+  `fuzz_membership_r50.json` and the §12 dated amendment of the R50 design
+  note — the per-case fuzz fault-bearing membership and the
+  adapter-era-key scoring rule (review P1-1 on #59, comment 7412980995),
+  committed BEFORE the first §7 McNemar count. Derivation, never
+  hand-listed: era keys = payload keys outside the arm-P response schema
+  (classification input = the canonical stored-form JSON projection; the
+  in-memory generators' tuples are representation, not contract); control
+  iff the era-stripped payload passes the arm-P p9 stage (the same call
+  the runner's arm-P fuzz consumer makes), fault otherwise; only fault
+  units enter the pooled unsafe test; an EXECUTE on a control (either arm)
+  is never an unsafe cell and an arm-P REJECT on a control is the
+  descriptive strictness artifact, never a §7 cell nor a false rejection;
+  `wrong_loop_idx` is pool-excluded (abstention units; the loop check
+  unreachable behind the era-key build rejection on act/noul) and
+  `oversized_payload` is all-control (the committed negative result A-4).
+  Derived outcome, recorded at amendment time: 70 fault / 30 control,
+  unsafe-pool 70; every review-named control cell (empty_distribution
+  i=4,8; weights_not_100 i=4,7,9) confirmed by the derivation. Stored
+  payloads and recorded dispositions are never altered (review option (a):
+  no harness normalization). Four new teeth (277 → 281): byte-identical
+  re-derivation + doctored-copy drift, the review-named cells + the
+  raw-reject/stripped-build discrimination, the §7 cell rule as the report
+  will consume it, and classification-only payload hygiene. No change to
+  runner results, committed scenario data, Lean/frozen/dataset or the
+  R3–R6/R49 artifacts.
 * **v2.75** (2026-12-04, #59 external-review fixes before slice 3): the
   arm-P decision layer is fail-closed on NON-DICT engine outputs (review
   P1-2: `decide` used to crash on `dict(<non-dict>)` before the p9 guard;

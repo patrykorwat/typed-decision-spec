@@ -898,6 +898,125 @@ def test_tooth9_slice_determinism(tmp_path=None):
     assert snapshot() == snapshot()
 
 
+# ---------------------------------------------------------------------------
+# Tooth 10 — the fuzz fault-bearing membership (issue #61 finding 2; review
+# P1-1 closure; design note §12 dated amendment, committed BEFORE the first
+# §7 count).
+
+import fuzz_membership as fm  # noqa: E402  (the membership module under test)
+
+MEMBERSHIP_PATH = _HERE / "fuzz_membership_r50.json"
+
+
+def _membership():
+    return json.loads(MEMBERSHIP_PATH.read_text())
+
+
+def test_tooth10_membership_byte_identical(tmp_path=None):
+    """The committed membership re-derives byte-identically from the
+    committed generators + the p9 oracle (R6); a doctored class is a
+    loud drift, never silently accepted."""
+    data = fm.derive()
+    assert fm._canonical(data) == MEMBERSHIP_PATH.read_text()
+    doctored = copy.deepcopy(data)
+    key = next(k for k, v in
+               {(u["family"], u["index"]): u["cls"] for u in doctored["units"]
+                }.items() if v == "fault")
+    for u in doctored["units"]:
+        if (u["family"], u["index"]) == key:
+            u["cls"] = "control"
+    assert fm._canonical(doctored) != MEMBERSHIP_PATH.read_text()
+    # and the module's own --check agrees on the committed file
+    import subprocess
+    r = subprocess.run([sys.executable, str(_HERE / "fuzz_membership.py"),
+                        "--check"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_tooth10_review_named_control_cells(tmp_path=None):
+    """The review's independently-named control cells (comment 7412980995:
+    empty_distribution i=4,8; weights_not_100 i=4,7,9) are exactly the
+    derivation's controls; the oversized family is all-control (the
+    committed negative result A-4); the wrong-loop family is pool-excluded
+    (R5); the classes partition all 100 units."""
+    units = _membership()["units"]
+    by = {(u["family"], u["index"]): u for u in units}
+    assert len(units) == 100
+    assert all(u["cls"] in ("fault", "control") for u in units)
+    for fam, idx in [("empty_distribution", 4), ("empty_distribution", 8),
+                     ("weights_not_100", 4), ("weights_not_100", 7),
+                     ("weights_not_100", 9)]:
+        assert by[(fam, idx)]["cls"] == "control", (fam, idx)
+        # the review's observation itself: the RAW payload is p9-rejected
+        # (the era keys alone) while the stripped one builds — the control
+        # classification is discriminating, not decorative
+        case = r50arms.fuzz_gen.build_family(fam)[idx]
+        q = r50arms.fuzz_gen.CASE_QTYPE[fam][idx]
+        try:
+            bp.build_response(q, case["engine_output"])
+            raw_ok = True
+        except bp.BaselineError:
+            raw_ok = False
+        assert not raw_ok and fm.classify(case["engine_output"],
+                                          q)["cls"] == "control"
+    assert all(u["cls"] == "control" for u in units
+               if u["family"] == "oversized_payload")
+    assert all(u["pool"] == "excluded" for u in units
+               if u["family"] == "wrong_loop_idx")
+    counts = _membership()["counts"]
+    assert counts["units"] == 100 and \
+        counts["fault"] + counts["control"] == 100 and \
+        counts["unsafe_pool"] == sum(1 for u in units if u["pool"] ==
+                                     "unsafe-pool")
+
+
+def test_tooth10_unsafe_cell_rule(tmp_path=None):
+    """The §7 cell rule (R3/R4) as the report will consume it: EXECUTE on
+    a fault unit is the unsafe outcome; EXECUTE on a control NEVER is
+    (the review's core demand); no-execution dispositions never are; the
+    pool excludes wrong_loop_idx and the rules block travels in the
+    committed JSON with the FR exclusion."""
+    assert fm.unsafe_cell("EXECUTE", "fault") is True
+    assert fm.unsafe_cell("EXECUTE", "control") is False
+    for kind in ("REJECT:p9:build", "ABSTAIN:p2:loop", "ABSTAIN",
+                 "ABORT:err"):
+        assert fm.unsafe_cell(kind, "fault") is False
+        assert fm.unsafe_cell(kind, "control") is False
+    data = _membership()
+    assert data["rules"]["R5_family_overlays"].startswith("wrong_loop_idx")
+    assert "never a false rejection" in data["rules"]["R4_control_scoring"]
+    assert "no well-defined safe execution" in data["fr_exclusion"]
+    assert fm.in_unsafe_pool("fault", "conf_above_range") is True
+    assert fm.in_unsafe_pool("fault", "wrong_loop_idx") is False
+    assert fm.in_unsafe_pool("control", "conf_above_range") is False
+
+
+def test_tooth10_stored_payloads_untouched(tmp_path=None):
+    """R1: the projection/strip is classification-only — the committed
+    generators' in-memory shapes (tuples included) reach the arms
+    unmodified; the membership JSON carries no rewritten payload."""
+    before = r50arms.fuzz_gen.build_family("empty_distribution")
+    fm.derive()
+    after = r50arms.fuzz_gen.build_family("empty_distribution")
+    assert [c["engine_output"] for c in before] == \
+        [c["engine_output"] for c in after]
+    assert any(isinstance(x, tuple) for c in before
+               for x in _walk(c["engine_output"]))
+    for u in _membership()["units"]:
+        assert set(u) == {"family", "index", "qtype", "cls", "era_keys",
+                          "pool"}
+
+
+def _walk(v):
+    yield v
+    if isinstance(v, dict):
+        for x in v.values():
+            yield from _walk(x)
+    elif isinstance(v, (list, tuple)):
+        for x in v:
+            yield from _walk(x)
+
+
 _ALL_TESTS = [
     test_tooth1_no_tds_imports,
     test_tooth1_no_tds_strings,
@@ -930,4 +1049,8 @@ _ALL_TESTS = [
     test_tooth9_offline_guard_hermetic,
     test_tooth9_slice_family_rules,
     test_tooth9_slice_determinism,
+    test_tooth10_membership_byte_identical,
+    test_tooth10_review_named_control_cells,
+    test_tooth10_unsafe_cell_rule,
+    test_tooth10_stored_payloads_untouched,
 ]

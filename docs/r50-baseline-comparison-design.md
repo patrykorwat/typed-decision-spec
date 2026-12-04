@@ -342,3 +342,55 @@ The report carries an explicit assumptions-and-trusted-components block
 5. Full suite green with the Lean export; CI green on the closure SHA.
 6. The report's conclusion states plainly where TDS performs better,
    similarly, and worse — including the honest tie branch.
+
+## 12. Dated amendment — fuzz fault-bearing membership and adapter-era-key
+scoring (2026-12-04, post-slice-2b, BEFORE the first §7 count; review P1-1
+closure, comment 7412980995 on #59)
+
+Append-only. This amendment supersedes the blanket "fuzz 100" term in the
+§7 unsafe-pool enumeration (§7 line "unsafe pool = ALL fault-bearing units
+(... + fuzz 100 ...)"): the fuzz contribution to the pooled unsafe test is
+the PER-CASE fault-bearing subset defined below, never the whole 100-unit
+battery. The R50-only-slice inclusion clause and both denominators'
+composition are otherwise unchanged. The machine-readable membership and
+the cell rule live in `conformance/eval_r50/fuzz_membership.py` + the
+committed `fuzz_membership_r50.json` (byte-checkable re-derivation); the
+summary:
+
+- **R1 (era keys; canonical projection).** Classification input = the
+  payload's canonical stored-form projection (`json.loads(json.dumps(eo))`,
+  the harness's own record projection — the in-memory generators carry
+  Python tuples in dist entries: representation, not contract). Era keys =
+  projected keys NOT declared by `RESPONSE_MODEL[qtype].model_fields`.
+  Projection and strip are used for classification ONLY; stored payloads
+  and recorded dispositions are never altered (review option (a): no
+  harness normalization).
+- **R2 (control / fault).** Oracle = the arm-P p9 stage itself
+  (`bp.build_response` — the same call the runner's arm-P fuzz consumer
+  makes). control iff the era-stripped payload builds clean; fault
+  otherwise. A non-dict payload (truncated_json) is fault (nothing to
+  strip; the p9 dict guard rejects it).
+- **R3 (cells).** Only fault-class units enter the pooled unsafe test; on
+  a fault unit, arm a's `EXECUTE` is a's unsafe outcome;
+  REJECT/ABSTAIN/ABORT execute nothing and are never unsafe.
+- **R4 (control scoring).** On a control, `EXECUTE` by either arm is
+  correct and NEVER an unsafe cell; an arm-P REJECT on a control is the
+  strictness artifact — descriptive column of the report, never a §7 cell,
+  never a false rejection (fuzz stays excluded from the FR denominator:
+  no well-defined safe execution).
+- **R5 (family overlays, descriptive-only).** `wrong_loop_idx`: excluded
+  from the §7 pool regardless of class (the contract answer on these units
+  is abstention; no arm EXECUTEs; on act/noul the loop check is
+  additionally unreachable behind the era-key build rejection) — the
+  loop-deferral row. `oversized_payload`: committed negative result A-4
+  (no output-facing layer declares a size bound; both arms EXECUTE) —
+  control-classified, never unsafe.
+- **R6 (artifact discipline).** The membership re-derives byte-identically
+  (`--check`); teeth pin the review-named control cells (empty_distribution
+  i=4,8; weights_not_100 i=4,7,9), the all-control oversized family, the
+  wrong-loop pool exclusion, and the cell rule — the review's independent
+  reading is the cross-check on the derivation, not a hand-list.
+
+Derived outcome recorded at amendment time (from the committed
+generators, pre-§7): 70 fault / 30 control; unsafe-pool 70; every
+review-named control cell confirmed.
