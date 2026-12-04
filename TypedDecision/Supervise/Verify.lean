@@ -481,6 +481,74 @@ inductive cfgSupRun (cfg : PolicyConfig) : AgentState → Nat → Prop
       (hT : t ∈ cfgTransition cfg s a)
       (rest : cfgSupRun cfg t n) : cfgSupRun cfg s (n + 1)
 
+/-! ### Slice 2 part 2 — frontier membership machinery
+
+The membership backbone the ok-theorem needs under EITHER formulation
+route (coverage-monotonicity or the fuel-level restriction plus
+extension): the reached-set `(cfgReachAux …).2` only grows, every
+frontier state is in its own level's reached-set, and a state first
+reached at level `j` stays in the reached-set of every deeper level.
+`cfgReachAux_succ` is the pointwise successor equation — the `let`-shape
+of the recursion makes the bare equation lemmas awkward to use. -/
+
+/-- Unfolding lemma for the frontier recursion step. -/
+theorem cfgReachAux_succ (cfg : PolicyConfig) (s0 : AgentState) (k : Nat) :
+    cfgReachAux cfg s0 (k+1) =
+      (cfgDedup (cfgReachAux cfg s0 k).2
+        ((cfgReachAux cfg s0 k).1.flatMap (cfgExpand cfg)),
+       (cfgDedup (cfgReachAux cfg s0 k).2
+        ((cfgReachAux cfg s0 k).1.flatMap (cfgExpand cfg))).map Prod.fst ++
+        (cfgReachAux cfg s0 k).2) := rfl
+
+/-- Every state of the level-`k` frontier is in the level-`k` reached-set. -/
+theorem cfgFront_hit (cfg : PolicyConfig) (s0 : AgentState) :
+    ∀ k p, p ∈ cfgReachableP cfg s0 k →
+      p.1 ∈ (cfgReachAux cfg s0 k).2 := by
+  intro k
+  induction k with
+  | zero =>
+    intro p hp
+    simp only [cfgReachableP, cfgReachAux] at hp ⊢
+    rcases List.mem_cons.mp hp with rfl | h
+    · simp
+    · cases h
+  | succ k ih =>
+    intro p hp
+    show p.1 ∈ (cfgReachAux cfg s0 (k+1)).2
+    have hp : p ∈ (cfgReachAux cfg s0 (k+1)).1 := hp
+    rw [cfgReachAux_succ] at hp ⊢
+    have hm : p.1 ∈ (cfgDedup (cfgReachAux cfg s0 k).2
+        ((cfgReachAux cfg s0 k).1.flatMap (cfgExpand cfg))).map Prod.fst :=
+      List.mem_map.mpr ⟨p, hp, rfl⟩
+    exact List.mem_append.mpr (Or.inl hm)
+
+/-- The reached-set only grows: level `k+1` re-contains level `k`. -/
+theorem cfgSeen_step (cfg : PolicyConfig) (s0 : AgentState) (k : Nat)
+    (x : AgentState) (h : x ∈ (cfgReachAux cfg s0 k).2) :
+    x ∈ (cfgReachAux cfg s0 (k+1)).2 := by
+  rw [cfgReachAux_succ]
+  exact List.mem_append.mpr (Or.inr h)
+
+/-- Frontier coverage across levels: a state first reached at level `j`
+is in the reached-set of every deeper level `k ≥ j`. -/
+theorem cfgSeen_cover (cfg : PolicyConfig) (s0 : AgentState) :
+    ∀ k j p, j ≤ k → p ∈ cfgReachableP cfg s0 j →
+      p.1 ∈ (cfgReachAux cfg s0 k).2 := by
+  intro k
+  induction k with
+  | zero =>
+    intro j p hj hp
+    have hj0 : j = 0 := by omega
+    subst hj0
+    exact cfgFront_hit cfg s0 0 p hp
+  | succ k ih =>
+    intro j p hj hp
+    rcases Nat.lt_or_ge j (k+1) with hlt | hge
+    · exact cfgSeen_step cfg s0 k p.1 (ih (by omega) p (by omega) hp)
+    · have hje : j = k+1 := by omega
+      subst hje
+      exact cfgFront_hit cfg s0 (k+1) p hp
+
 /-! ### Non-vacuity — the checker can pass and can fail, per class
 
 Concrete configs; every verdict is proved by `rfl`, so each witness is a
