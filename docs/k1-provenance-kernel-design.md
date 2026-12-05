@@ -362,3 +362,35 @@ theorem gateProvenance_conforming (calib : ProvenanceCalib) (conf : Pct)
       calib.basis = .declaredDist ∧ calib.certified = true ∧
       model = calib.modelPin ∧ loop = calib.loopIdx ∧ calib.tau ≤ conf
 ```
+
+## 7. As-built notes
+
+### S2a (2026-12-05) — spike facts and deviations
+
+* **D-K-8 spike result (Lean 4.36.0)**: `Lean.Json.num` is Float-backed;
+  `Json.getNat?` accepts canonical integer literals (`7`) and REJECTS
+  decimal form (`2.0`), negatives and bools. This matches the Python
+  mirror's `type(x) is int` hygiene (`2.0` is a float there too), so the
+  strict-int contract survives the C parser without a hand-rolled
+  reader: decimal-form → `float_as_int`, negative int → `out_of_range`
+  (the `Nat` field domain; negative ints are outside the differential
+  corpus), bool ctor → `bool_as_int`, other shapes → `type_mismatch`.
+  The hand-rolled-parser fallback of D-K-8 was NOT needed.
+* **Canonical serializer**: keys are emitted in code-point order by
+  construction (fixed key sets, written sorted); smoke-verified
+  byte-identical to `json.dumps(sort_keys=True, separators=(",",":"))`
+  on the ok and err-v3 demo payloads. The differential corpus test
+  (slice 3) pins this for every emitted shape.
+* **Entry point**: the runtime `main` dispatch binds the TOP-LEVEL
+  `main` of the root module; a namespace-qualified `KernelMain.main`
+  is silently not picked up (the wrapper fell through to another
+  registered main — observed as a foreign tool's output on stdout).
+  `main` therefore lives at the top level of `KernelMain.lean`.
+* **`supportInterpreter := false`**: the compiled exe reduces
+  `verifyPolicy` correctly on all five frozen `ver_*` configs (demo /
+  pass / v1 / v2 / v4 witnesses byte-equal to the frozen composition);
+  the enable-the-interpreter contingency stayed unused. Latency effect:
+  recorded by the slice-3 measurement, not here.
+* **Wire envelope**: `verify` takes `{"cfg":<10-row>,"s0":<7-row>}` —
+  the frozen `ver_*` positional rows (the `s0` of the non-v4 configs is
+  `ver_demo_history[0]`, exactly what the Python mirror consumes).

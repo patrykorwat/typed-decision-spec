@@ -847,6 +847,28 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.85** (2026-12-05, #63 slice S2a — native `tds-kernel`, `verify` path):
+  `lean_exe «tds-kernel»` in the lakefile with `supportInterpreter := false`
+  (the smoke reduction of `verifyPolicy` in the compiled exe WORKS — the
+  fallback-to-interpreter contingency stayed unused; latency effect to be
+  recorded by the slice-3 measurement) plus `KernelMain.lean`: the proved
+  `verifyPolicy` behind a thin unproven shell (D-K-8/D-K-9/D-K-11). The
+  `verify --in FILE` subcommand consumes the frozen `ver_*` row schema
+  (envelope `{"cfg":…,"s0":…}`, extra/missing keys rejected fail-closed)
+  and emits the frozen `ver_*_result/_path/_trapped` shapes through a
+  canonical serializer (keys code-point-sorted — byte-identical to Python
+  `json.dumps(sort_keys=True, separators=(",",":"))` on the emitted domain,
+  smoke-verified on the ok and err-v3 demo payloads). D-K-8 spike facts
+  (Lean 4.36): `Json.num` is Float-backed and `Json.getNat?` accepts only
+  canonical integer literals — decimal form maps to `float_as_int`,
+  negative ints to `out_of_range`, bools to `bool_as_int`, mirroring the
+  Python mirror's `type(x) is int` hygiene; the full error taxonomy
+  exercises with named tags and exit 0 (domain verdicts) vs 2 (malformed
+  input). Entry-point pitfall recorded in `KernelMain.lean`: the runtime
+  `main` dispatch binds the TOP-LEVEL `main` only — a namespace-qualified
+  `KernelMain.main` is silently not picked up (the wrapper fell through
+  to another registered main).
+
 * **v2.84** (2026-12-05, #63 slice S1b — the provenance bridge `prov_*`):
   13 new keys appended to `test-vectors/tier1.json` via the canonical path
   (zero-drift assert on every pre-existing key, sha256 re-pinned;
