@@ -1517,5 +1517,54 @@
     false,
     0
   ],
-  "vectors_sha256": "5446987b3af96becbc33fcb178cf38fffaca186d7471fa7be30e82945dada9d8"
+  "prov_gate_declared_ok": "decide",
+  "prov_gate_elicited_conf100": "defer:ineligibleBasis",
+  "prov_gate_uncertified": "defer:uncertified",
+  "prov_gate_wrong_model": "defer:wrongModel",
+  "prov_gate_wrong_loop": "defer:wrongLoop",
+  "prov_gate_below_threshold": "defer:belowThreshold",
+  "prov_gate_precedence": "defer:wrongModel",
+  "prov_conforming_full": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "prov_conforming_elicited": [
+    false,
+    true,
+    true,
+    true,
+    true
+  ],
+  "prov_conforming_uncertified": [
+    true,
+    false,
+    true,
+    true,
+    true
+  ],
+  "prov_conforming_wrong_model": [
+    true,
+    true,
+    false,
+    true,
+    true
+  ],
+  "prov_conforming_wrong_loop": [
+    true,
+    true,
+    true,
+    false,
+    true
+  ],
+  "prov_conforming_below": [
+    true,
+    true,
+    true,
+    true,
+    false
+  ],
+  "vectors_sha256": "c025c8da115587be99e08e8eaef3af8777e697ae5332d6eaf6938f90c7076a90"
 }

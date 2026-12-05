@@ -4270,6 +4270,220 @@ def test_verify_teeth() -> None:
         "order tooth: reversed order changed the verdict anchor")
 
 
+# --- Provenance gate mirror (#63 slice 2) ---------------------------------
+# Independent re-derivation of TypedDecision/Provenance.lean `gateProvenance`
+# over the module's named fixtures (provConf 55 / provTau 54 = conf-1 /
+# provTauHi 80 / provLoop 3 / provModel 2). Strict-int hygiene on every
+# Nat-shaped field (`type(x) is int` — bool subclasses int and is REJECTED),
+# the certified flag must be a real bool, cause tags are the exact strings
+# the Lean serializer emits, and the cause precedence is the module's literal
+# order ineligibleBasis -> uncertified -> wrongModel -> wrongLoop ->
+# belowThreshold.
+
+_PROV_CONF = 55
+_PROV_TAU = 54     # == _PROV_CONF - 1: the standing negative-case rule
+_PROV_TAU_HI = 80  # > conf: isolates the below-threshold cause
+_PROV_LOOP = 3
+_PROV_MODEL = 2
+_PROV_CAUSES = ("ineligibleBasis", "uncertified", "wrongModel",
+                "wrongLoop", "belowThreshold")
+
+
+def _prov_uint(x: object, what: str) -> int:
+    if type(x) is not int:
+        raise TypeError(
+            f"provenance {what} must be int, got {type(x).__name__}")
+    if x < 0:
+        raise ValueError(f"provenance {what} must be >= 0, got {x}")
+    return x
+
+
+def _prov_calib(tau, basis="declaredDist", certified=True):
+    assert isinstance(basis, str) and basis in (
+        "declaredDist", "elicitedSelfReport"), f"bad basis {basis!r}"
+    assert type(certified) is bool, "certified must be a real bool"
+    return {"qtype": "choice", "tau": _prov_uint(tau, "tau"),
+            "loopIdx": _prov_uint(_PROV_LOOP, "loopIdx"),
+            "modelPin": _prov_uint(_PROV_MODEL, "modelPin"),
+            "basis": basis, "certified": certified}
+
+
+def _prov_conj(calib, conf, loop, model):
+    """The five conjuncts of `gateProvenance_conforming`, in order."""
+    return [calib["basis"] == "declaredDist",
+            calib["certified"] is True,
+            model == calib["modelPin"],
+            loop == calib["loopIdx"],
+            calib["tau"] <= conf]
+
+
+def _prov_gate(calib, conf, loop, model):
+    """Mirror of `gateProvenance`: the FIRST failing check wins."""
+    _prov_uint(loop, "respLoop")
+    _prov_uint(model, "respModel")
+    _prov_uint(conf, "conf")
+    if calib["basis"] == "elicitedSelfReport":
+        cause = "ineligibleBasis"
+    elif calib["certified"] is not True:
+        cause = "uncertified"
+    elif model != calib["modelPin"]:
+        cause = "wrongModel"
+    elif loop != calib["loopIdx"]:
+        cause = "wrongLoop"
+    elif calib["tau"] > conf:
+        cause = "belowThreshold"
+    else:
+        return "decide"
+    assert cause in _PROV_CAUSES
+    return "defer:" + cause
+
+
+def test_provenance_golden() -> None:
+    """The mirrored provenance gate reproduces EVERY frozen prov_* value:
+    the seven gate outcomes (one per cause + the deciding case + the
+    precedence pile-up + the laundering boundary) and the six conforming
+    conjunct vectors — the bridge three-way closes (Lean gateProvenance ->
+    frozen vector -> independent mirror), and the iff coherence
+    (decide <=> all five conjuncts) holds on every case."""
+    full = _prov_calib(_PROV_TAU)
+    hi = _prov_calib(_PROV_TAU_HI)
+    elicited_hi = _prov_calib(0, basis="elicitedSelfReport")
+    uncert = _prov_calib(_PROV_TAU, certified=False)
+    # setup: the standing negative-case rule (D-K-7) — tau = conf-1, so
+    # every non-threshold cause below is exported at a threshold that
+    # would decide on its own
+    assert _PROV_TAU == _PROV_CONF - 1 and _PROV_TAU_HI > _PROV_CONF
+    assert _prov_gate(full, _PROV_CONF, _PROV_LOOP, _PROV_MODEL) == "decide"
+
+    gate_cases = {
+        "prov_gate_declared_ok":
+            (full, _PROV_CONF, _PROV_LOOP, _PROV_MODEL),
+        "prov_gate_elicited_conf100":
+            (elicited_hi, 100, _PROV_LOOP, _PROV_MODEL),
+        "prov_gate_uncertified":
+            (uncert, _PROV_CONF, _PROV_LOOP, _PROV_MODEL),
+        "prov_gate_wrong_model": (full, _PROV_CONF, _PROV_LOOP, 7),
+        "prov_gate_wrong_loop": (full, _PROV_CONF, 9, _PROV_MODEL),
+        "prov_gate_below_threshold":
+            (hi, _PROV_CONF, _PROV_LOOP, _PROV_MODEL),
+        "prov_gate_precedence": (hi, _PROV_CONF, 9, 7),
+    }
+    mirror_outcomes = set()
+    for key, (calib, conf, loop, model) in gate_cases.items():
+        got = _prov_gate(calib, conf, loop, model)
+        assert got == V[key], f"mirror {key}: {got} != frozen {V[key]}"
+        mirror_outcomes.add(got)
+    # every cause reachable (and decide) across the frozen gate keys
+    assert mirror_outcomes == {"decide"} | {
+        "defer:" + c for c in _PROV_CAUSES}, (
+        "frozen prov_* gate keys must exercise decide and ALL five causes")
+    # laundering boundary setup: a DECLARED twin at conf 100 / tau 0 decides
+    assert _prov_gate(_prov_calib(0), 100, _PROV_LOOP, _PROV_MODEL) == "decide"
+
+    conj_cases = {
+        "prov_conforming_full":
+            (full, _PROV_CONF, _PROV_LOOP, _PROV_MODEL),
+        "prov_conforming_elicited":
+            (_prov_calib(_PROV_TAU, basis="elicitedSelfReport"),
+             _PROV_CONF, _PROV_LOOP, _PROV_MODEL),
+        "prov_conforming_uncertified":
+            (uncert, _PROV_CONF, _PROV_LOOP, _PROV_MODEL),
+        "prov_conforming_wrong_model":
+            (full, _PROV_CONF, _PROV_LOOP, 7),
+        "prov_conforming_wrong_loop": (full, _PROV_CONF, 9, _PROV_MODEL),
+        "prov_conforming_below":
+            (hi, _PROV_CONF, _PROV_LOOP, _PROV_MODEL),
+    }
+    for key, (calib, conf, loop, model) in conj_cases.items():
+        vec = _prov_conj(calib, conf, loop, model)
+        assert vec == V[key], f"mirror {key}: {vec} != frozen {V[key]}"
+        # iff coherence: the gate decides iff ALL five conjuncts hold —
+        # two independent mirror code paths (precedence chain vs vector)
+        assert (_prov_gate(calib, conf, loop, model) == "decide") \
+            == all(vec), f"iff broken at {key}"
+    # exactly one conjunct differs per single-deviation key, and the full
+    # vector is all-true
+    assert V["prov_conforming_full"] == [True] * 5
+    for key in ("prov_conforming_elicited", "prov_conforming_uncertified",
+                "prov_conforming_wrong_model", "prov_conforming_wrong_loop",
+                "prov_conforming_below"):
+        diffs = [i for i, (a, b) in
+                 enumerate(zip(V[key], V["prov_conforming_full"]))
+                 if a != b]
+        assert len(diffs) == 1, f"{key} must deviate in ONE conjunct"
+
+
+def test_provenance_teeth() -> None:
+    """Mutation teeth on the provenance mirror: the precedence order, the
+    certified flag and the threshold are each flipped ASSERTED against the
+    frozen anchor — detection, not exercise."""
+    full = _prov_calib(_PROV_TAU)
+    hi = _prov_calib(_PROV_TAU_HI)
+    frozen_ok = V["prov_gate_declared_ok"]
+    assert frozen_ok == "decide"
+
+    # precedence tooth: a mirror with wrongLoop checked BEFORE wrongModel
+    # agrees on single-defect cases but disagrees on the pile-up — the
+    # frozen prov_gate_precedence pins the module's order, not any order
+    def _prov_gate_swapped(calib, conf, loop, model):
+        if calib["basis"] == "elicitedSelfReport":
+            c = "ineligibleBasis"
+        elif calib["certified"] is not True:
+            c = "uncertified"
+        elif loop != calib["loopIdx"]:
+            c = "wrongLoop"
+        elif model != calib["modelPin"]:
+            c = "wrongModel"
+        elif calib["tau"] > conf:
+            c = "belowThreshold"
+        else:
+            return "decide"
+        return "defer:" + c
+
+    single = _prov_gate(full, _PROV_CONF, _PROV_LOOP, 7)
+    assert single == "defer:wrongModel"
+    assert _prov_gate_swapped(full, _PROV_CONF, _PROV_LOOP, 7) == single, (
+        "precedence tooth: single-defect case must be order-insensitive")
+    pile = _prov_gate(hi, _PROV_CONF, 9, 7)
+    assert pile == V["prov_gate_precedence"] == "defer:wrongModel"
+    swapped = _prov_gate_swapped(hi, _PROV_CONF, 9, 7)
+    assert swapped == "defer:wrongLoop" and swapped != pile, (
+        "precedence tooth: the swapped order was NOT detected on the pile-up")
+
+    # certified tooth: dropping certification flips the full-contract case
+    dropped = _prov_gate(_prov_calib(_PROV_TAU, certified=False),
+                         _PROV_CONF, _PROV_LOOP, _PROV_MODEL)
+    assert dropped == "defer:uncertified" and dropped != frozen_ok
+
+    # threshold tooth: tau above the fixture confidence flips the SAME
+    # provenance-clean call to belowThreshold
+    above = _prov_gate(_prov_calib(_PROV_TAU + 2),
+                       _PROV_CONF, _PROV_LOOP, _PROV_MODEL)
+    assert above == "defer:belowThreshold" and above != frozen_ok
+
+    # strict hygiene: bool is NOT int for the Nat-shaped inputs, and the
+    # certified flag must be a real bool
+    for bad in (True, 55.0, "55"):
+        try:
+            _prov_gate(full, bad, _PROV_LOOP, _PROV_MODEL)
+        except TypeError:
+            continue
+        raise AssertionError(f"conf {bad!r} ({type(bad).__name__}) "
+                             "was silently accepted")
+    try:
+        _prov_calib(_PROV_TAU, certified=1)  # type: ignore[arg-type]
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("certified=1 (int) was silently accepted")
+    try:
+        _prov_calib(-1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("negative tau was silently accepted")
+
+
 def test_reference_matches_frozen_trace() -> None:
     ref = ReferenceEngine(V["state"])
     got = [ref.conf_at(t) for t in range(1, SPEC_T + 1)]
@@ -4416,6 +4630,8 @@ def main() -> int:
         test_agent_golden,
         test_verify_bridge,
         test_verify_teeth,
+        test_provenance_golden,
+        test_provenance_teeth,
         test_reference_matches_frozen_trace,
         test_ishard_matches_frozen_and_boundary,
         test_gate_matches_frozen_and_boundary,

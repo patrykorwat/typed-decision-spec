@@ -42,6 +42,7 @@ eligibility semantics, hence a sum type and per-constructor lemmas. -/
 inductive ConfidenceBasis where
   | declaredDist        -- confidence derived from a declared distribution
   | elicitedSelfReport  -- confidence self-reported by the model (R6 arm-B)
+  deriving DecidableEq -- axiom-free; the frozen export decides on it
 
 /-- Provenance calibration: the threshold, loop and model pins a confidence
 claim must match to be eligible. `tau_le_100` is part of the STRUCTURE — a
@@ -223,5 +224,83 @@ theorem gateProvenance_conforming (calib : ProvenanceCalib) (conf : Pct)
       exact absurd h (by simp)
   · intro h
     exact gate_full calib conf loop model h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2
+
+/-! ### Frozen-vector fixtures (slice 2 of #63)
+
+Named calibrations shared verbatim by the frozen `prov_*` export and its
+Python mirror's drift targets. `provConf` is a NAMED response-side
+confidence fixture: the gate consumes `conf : Pct` directly (the payload
+decision stays with the per-contract `gate*` family, per the module
+docstring), so no response structure is constructed here.
+
+Standing negative-case rule (design note D-K-7), pinned by construction:
+`provTau = provConf - 1`, so every non-threshold cause below is exported
+at a threshold that WOULD decide on its own — the vectors test
+provenance, not the threshold. `provTauHi > provConf` isolates the
+below-threshold cause the same way. -/
+
+def provConf : Pct := 55
+
+def provTau : Nat := 54
+
+def provTauHi : Nat := 80
+
+def provLoop : Nat := 3
+
+def provModel : Nat := 2
+
+/-- The full-contract calibration: declared dist, certified, τ one below
+the fixture confidence, both pins at the fixture identity. -/
+def provCalib : ProvenanceCalib where
+  qtype := .choice
+  tau := provTau
+  loopIdx := provLoop
+  modelPin := provModel
+  basis := .declaredDist
+  certified := true
+  tau_le_100 := by decide
+
+/-- The elicited twin at the SAME pins — the basis defect in isolation. -/
+def provCalibElicited : ProvenanceCalib where
+  qtype := .choice
+  tau := provTau
+  loopIdx := provLoop
+  modelPin := provModel
+  basis := .elicitedSelfReport
+  certified := true
+  tau_le_100 := by decide
+
+/-- The laundering boundary (D-K-6): elicited basis, conf 100, τ 0 — a
+DECLARED claim with these numbers would decide; elicited never does. -/
+def provCalibElicitedHi : ProvenanceCalib where
+  qtype := .choice
+  tau := 0
+  loopIdx := provLoop
+  modelPin := provModel
+  basis := .elicitedSelfReport
+  certified := true
+  tau_le_100 := by decide
+
+/-- The uncertified twin — strict mode's only path for a declared claim
+whose certification is missing. -/
+def provCalibUncert : ProvenanceCalib where
+  qtype := .choice
+  tau := provTau
+  loopIdx := provLoop
+  modelPin := provModel
+  basis := .declaredDist
+  certified := false
+  tau_le_100 := by decide
+
+/-- The below-threshold twin: provenance-clean, τ above the fixture
+confidence, so the threshold cause is isolated. -/
+def provCalibHi : ProvenanceCalib where
+  qtype := .choice
+  tau := provTauHi
+  loopIdx := provLoop
+  modelPin := provModel
+  basis := .declaredDist
+  certified := true
+  tau_le_100 := by decide
 
 end TypedDecision

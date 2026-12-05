@@ -847,6 +847,29 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.84** (2026-12-05, #63 slice S1b — the provenance bridge `prov_*`):
+  13 new keys appended to `test-vectors/tier1.json` via the canonical path
+  (zero-drift assert on every pre-existing key, sha256 re-pinned;
+  `vectors_sha256` now `c025c8da…`). Seven `prov_gate_*` outcomes computed
+  by the PROVED `gateProvenance` on the named fixtures now in
+  `Provenance.lean` (`provConf` 55 / `provTau` 54 = conf−1 — the standing
+  negative-case rule: every non-threshold cause is exported at a threshold
+  that would decide on its own — / `provTauHi` 80): the deciding case, the
+  laundering boundary (elicited at conf 100 / τ 0 → `ineligibleBasis`),
+  one key per remaining cause, and the precedence pile-up (wrong model AND
+  wrong loop AND below → `wrongModel`, pinning D-K-4). Six
+  `prov_conforming_*` keys evaluate the iff's RIGHT side — the five
+  conjuncts of `gateProvenance_conforming` (full + one single-deviation per
+  conjunct) — so the bridge pins both directions of the characterization.
+  Python mirror in `conformance.py` (`test_provenance_golden`): strict-int
+  hygiene (`type(x) is int`, bool rejected; `certified` must be a real
+  bool), cause tags as the Lean serializer's exact strings, the same
+  precedence, iff coherence and the every-cause-reachable check.
+  `test_provenance_teeth`: swapped-precedence mirror (detectable only on
+  the pile-up), certified-drop and threshold mutations, bool-as-int and
+  negative-tau rejection. Fixtures are axiom-free; the derivation instance
+  on `ConfidenceBasis` (`deriving DecidableEq`) is axiom-free.
+
 * **v2.83** (2026-12-05, #63 slice S1a — the provenance gate): new module
   `TypedDecision/Provenance.lean` (K1 design note
   `docs/k1-provenance-kernel-design.md`, judge-audited v2): `ConfidenceBasis`

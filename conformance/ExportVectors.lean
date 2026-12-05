@@ -1,5 +1,6 @@
 import TypedDecision.Loop
 import TypedDecision.QTypes
+import TypedDecision.Provenance
 import TypedDecision.Supervise.Domain
 import TypedDecision.Supervise.Safety
 import TypedDecision.Supervise.Exec
@@ -408,6 +409,61 @@ def main (args : List String) : IO UInt32 := do
     let verV1 := verifyPolicy demoV1Cfg demoS0
     let verV2 := verifyPolicy demoV2Cfg demoS0
     let verV4 := verifyPolicy demoV4Cfg demoV4S0
+    -- the PROVENANCE gate (#63 slice 2): every outcome COMPUTED by the
+    -- proved `gateProvenance` on the named Provenance.lean fixtures —
+    -- zero literals. The seven gate keys cover one deciding case, the
+    -- laundering boundary (elicited at conf 100 / τ 0), one key per
+    -- remaining cause, and the precedence pile-up (wrong model AND wrong
+    -- loop AND below threshold → the FIRST tag, D-K-4). The wrong-model /
+    -- wrong-loop keys run at τ = conf−1 (the fixtures' provTau), so the
+    -- standing negative-case rule holds: the tag is provenance's, not the
+    -- threshold's. The conforming keys evaluate the iff's RIGHT side —
+    -- the five conjuncts of `gateProvenance_conforming` — for the full
+    -- case and one single-deviation case per conjunct, so the bridge
+    -- pins both directions of the characterization.
+    let provCauseStr : ProvenanceCause → String
+      | .ineligibleBasis => "ineligibleBasis"
+      | .uncertified => "uncertified"
+      | .wrongModel => "wrongModel"
+      | .wrongLoop => "wrongLoop"
+      | .belowThreshold => "belowThreshold"
+    let provOutStr (o : ProvenanceOutcome) : String :=
+      match o with
+      | .decide => "decide"
+      | .defer c => "defer:" ++ provCauseStr c
+    let provConj (calib : ProvenanceCalib) (conf : Pct) (loop model : Nat) :
+        List Bool :=
+      [decide (calib.basis = .declaredDist), decide (calib.certified = true),
+        decide (model = calib.modelPin), decide (loop = calib.loopIdx),
+        decide (calib.tau ≤ conf)]
+    let provKeys :=
+      ", \"prov_gate_declared_ok\": \""
+        ++ provOutStr (gateProvenance provCalib provConf provLoop provModel)
+        ++ "\", \"prov_gate_elicited_conf100\": \""
+        ++ provOutStr
+            (gateProvenance provCalibElicitedHi 100 provLoop provModel)
+        ++ "\", \"prov_gate_uncertified\": \""
+        ++ provOutStr (gateProvenance provCalibUncert provConf provLoop provModel)
+        ++ "\", \"prov_gate_wrong_model\": \""
+        ++ provOutStr (gateProvenance provCalib provConf provLoop 7)
+        ++ "\", \"prov_gate_wrong_loop\": \""
+        ++ provOutStr (gateProvenance provCalib provConf 9 provModel)
+        ++ "\", \"prov_gate_below_threshold\": \""
+        ++ provOutStr (gateProvenance provCalibHi provConf provLoop provModel)
+        ++ "\", \"prov_gate_precedence\": \""
+        ++ provOutStr (gateProvenance provCalibHi provConf 9 7)
+        ++ "\", \"prov_conforming_full\": "
+        ++ toString (provConj provCalib provConf provLoop provModel)
+        ++ ", \"prov_conforming_elicited\": "
+        ++ toString (provConj provCalibElicited provConf provLoop provModel)
+        ++ ", \"prov_conforming_uncertified\": "
+        ++ toString (provConj provCalibUncert provConf provLoop provModel)
+        ++ ", \"prov_conforming_wrong_model\": "
+        ++ toString (provConj provCalib provConf provLoop 7)
+        ++ ", \"prov_conforming_wrong_loop\": "
+        ++ toString (provConj provCalib provConf 9 provModel)
+        ++ ", \"prov_conforming_below\": "
+        ++ toString (provConj provCalibHi provConf provLoop provModel)
     let j := "{\"conf_trace\": " ++ toString trace
       ++ ", \"reinjected_raw_trace\": " ++ toString reinj
       ++ ", \"is_hard_K2\": " ++ toString hard
@@ -858,6 +914,8 @@ def main (args : List String) : IO UInt32 := do
       ++ ", \"ver_v4_result\": " ++ "\"" ++ verResStr verV4 ++ "\""
       ++ ", \"ver_v4_path\": " ++ verWitnessPath verV4
       ++ ", \"ver_v4_trapped\": " ++ verWitnessTrapped verV4
+      -- the PROVENANCE bridge (#63 slice 2), computed above
+      ++ provKeys
       ++ "}"
     IO.println j
     return 0
