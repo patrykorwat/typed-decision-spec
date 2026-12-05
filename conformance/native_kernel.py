@@ -104,6 +104,22 @@ def run_file(envelope: dict) -> list:
     return _parse_lines(p.stdout)
 
 
+def run_file_raw(envelope: dict) -> str:
+    """File-mode `run`, verbatim stdout — the determinism tooth compares
+    BYTES, not parsed values (two runs agreeing as parsed data could still
+    differ in serialization)."""
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+        json.dump(envelope, f, sort_keys=True, separators=(",", ":"))
+        path = f.name
+    try:
+        p = _run(["run", "--in", path])
+    finally:
+        Path(path).unlink(missing_ok=True)
+    assert p.returncode == EXIT_OK, (
+        f"run exit {p.returncode} (want {EXIT_OK}); stderr: {p.stderr!r}")
+    return p.stdout
+
+
 def stdio_lines(requests: list[dict]) -> list:
     """stdio batch: one canonical-JSON line per request (blank separators
     allowed — the loop skips them); returns ALL response lines flat, in order.

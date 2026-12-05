@@ -4396,6 +4396,189 @@ def test_native_kernel_verify() -> None:
             f"{name}: stdio verdict {line!r} != frozen (file mode agreed)")
 
 
+def _run_s0_of(cfg):
+    """The run path's DERIVED initial state (KernelMain: the wire carries no
+    s0 — a fresh, invariant-satisfying budget from the policy row)."""
+    return {"initial": cfg["initial"], "spent": 0,
+            "remaining": cfg["initial"], "perm1": cfg["perm1"],
+            "perm2": cfg["perm2"], "needApproval": cfg["needApproval"],
+            "status": 0}
+
+
+def _nk_run_mirror(policy_row, calib, steps):
+    """Independent replay expectation for the native run path (#63 S3).
+
+    Composed ONLY from the proved-core mirrors already above (`_ver_verify`,
+    `_prov_gate`, `_ag_kernel` + the transition HEAD as the executed
+    successor): gate defer -> the precedence-exact `deferred` line with the
+    state untouched; gate decide -> verdict `conf` into `agentKernel` (the
+    run-path composition — the payload IS the response confidence), whose
+    `authorized` arm executes the HEAD successor, `rejected`/
+    `escalated`/kernel-deferred leave the state.  A per-step shape violation
+    is one error line and the episode CONTINUES (D-K-10).  `steps` items:
+    well-formed `{"obs","conf","loop","model"}` dicts, or
+    `("err", tag, detail)` probes for deliberately malformed wires (the
+    probe's tag/detail pair IS the shell contract under test)."""
+    cfg = _ver_cfg(policy_row)
+    verdict = _ver_verify(cfg, _run_s0_of(cfg))
+    if verdict["result"] != "ok":
+        # the controlled reject: exactly the verify verdict object, one line
+        return [{"path": verdict["path"], "result": verdict["result"],
+                 "trapped": verdict["trapped"]}]
+    st = _run_s0_of(cfg)
+    au = de = re_ = es = er = 0
+    lines = []
+    for i, step in enumerate(steps):
+        if isinstance(step, tuple):
+            _, tag, detail = step
+            er += 1
+            lines.append({"detail": detail, "error": tag, "step": i})
+            continue
+        gate = _prov_gate(calib, step["conf"], step["loop"], step["model"])
+        if gate != "decide":
+            de += 1
+            lines.append({"cause": gate[len("defer:"):],
+                          "outcome": "deferred", "state": _ag_row(st),
+                          "step": i})
+            continue
+        tag, a = _ag_kernel(st, step["obs"], step["conf"])
+        if tag == "authorized":
+            st = _ag_transition(st, a)[0]  # the pinned HEAD successor
+            au += 1
+            lines.append({"action": a, "outcome": "authorized",
+                          "state": _ag_row(st), "step": i,
+                          "verdict": step["conf"]})
+        elif tag == "rejected":
+            re_ += 1
+            if a is None:
+                lines.append({"outcome": "rejected",
+                              "reason": "uninterpretable",
+                              "state": _ag_row(st), "step": i})
+            else:
+                lines.append({"action": a, "outcome": "rejected",
+                              "reason": "inadmissible",
+                              "state": _ag_row(st), "step": i})
+        else:
+            es += 1
+            lines.append({"action": a, "outcome": "escalated",
+                          "state": _ag_row(st), "step": i,
+                          "verdict": step["conf"]})
+    assert au + de + re_ + es + er == len(steps), (
+        "replay bookkeeping lost a step")
+    lines.append({"authorized": au, "deferred": de, "errors": er,
+                  "escalated": es, "final": _ag_row(st),
+                  "rejected": re_, "steps": len(steps)})
+    return lines
+
+
+def test_native_kernel_run() -> None:
+    """Native-kernel run teeth (#63 S3, three-way): the compiled episode
+    replay must equal the mirror composition (built from the proved-core
+    mirrors + the frozen ver_*/prov_* fixtures) on a mixed-outcome episode,
+    the escalation replay, and the controlled verify-reject; the two run
+    shapes are disambiguated by the first line's keys; the stdio mode
+    carries the SAME envelopes with the SAME blocks; and the binary is
+    byte-deterministic across runs."""
+    full = _prov_calib(_PROV_TAU)
+    # setup: the discriminating pattern — the pinned calibration decides
+    # the honest step and deflectes each mutated dimension with its own
+    # precedence-exact cause (a tooth over agreeing cases would be blind)
+    assert _prov_gate(full, _PROV_CONF, _PROV_LOOP, _PROV_MODEL) == "decide"
+    assert _prov_gate(full, _PROV_CONF, 9, _PROV_MODEL) == "defer:wrongLoop"
+    assert _prov_gate(full, _PROV_CONF, _PROV_LOOP, 7) == "defer:wrongModel"
+    assert _prov_gate(full, 30, _PROV_LOOP, _PROV_MODEL) == \
+        "defer:belowThreshold"
+
+    def S(obs, conf=_PROV_CONF, loop=_PROV_LOOP, model=_PROV_MODEL):
+        return {"obs": obs, "conf": conf, "loop": loop, "model": model}
+
+    # episode A over the frozen ok-policy: every outcome arm except
+    # escalation, in one replay — authorized debits (three op1 heads then
+    # the halt), gate-defers on each mutated dimension, uninterpretable and
+    # inadmissible rejections, the halted tail, and two per-step shape
+    # errors the episode must survive
+    ep_a = [
+        S("oOp1"),                          # authorized, 100 -> 70
+        S("oOp1", loop=9),                  # deferred wrongLoop
+        S("oOp1", model=7),                 # deferred wrongModel
+        S("oOp1", conf=30),                 # deferred belowThreshold
+        S("oOp1", loop=9, model=7),         # precedence: wrongModel first
+        S("oJunk"),                         # rejected uninterpretable
+        S("oOp1"),                          # authorized, -> 40
+        S("oOp2"),                          # rejected inadmissible (45 > 40)
+        S("oOp1"),                          # authorized, -> 10
+        S("oHalt"),                         # authorized halt -> halted
+        S("oOp1"),                          # halted: rejected uninterpretable
+        ("err", "out_of_range", "step.conf above 100"),
+        ("err", "missing_field", "step needs conf loop model obs"),
+    ]
+    wire_a = [dict(s) for s in ep_a[:11]]
+    wire_a.append({"conf": 101, "loop": _PROV_LOOP,
+                   "model": _PROV_MODEL, "obs": "oOp1"})
+    wire_a.append({"obs": "oOp1"})
+    env_a = {"calib": full, "policy": V["ver_pass_cfg"], "steps": wire_a}
+
+    want_a = _nk_run_mirror(V["ver_pass_cfg"], full, ep_a)
+    out_a = _nk.run_file(env_a)
+    assert len(out_a) == len(ep_a) + 1, (
+        f"run emitted {len(out_a)} lines for {len(ep_a)} steps + summary")
+    assert "result" not in out_a[0], "ok-run first line must not be a reject"
+    assert out_a == want_a, "episode A: binary != mirror composition"
+    # the summary counters agree with an independent tally of the lines
+    tally = {"authorized": 0, "deferred": 0, "rejected": 0, "escalated": 0}
+    for line in out_a[:-1]:
+        if "outcome" in line:
+            tally[line["outcome"]] += 1
+    for k, n in tally.items():
+        assert out_a[-1][k] == n, f"summary {k} != line tally {n}"
+    assert out_a[-1]["errors"] == 2 and out_a[-1]["steps"] == len(ep_a)
+    assert out_a[-1]["final"] == [100, 90, 10, True, True, False, 2], (
+        "episode A final state drifted")
+
+    # episode B: escalation is terminal for the AUTONOMOUS run, but the
+    # replay keeps evaluating — two escalated steps from the unchanged
+    # state, then an authorized one (needApproval flipped on the frozen
+    # ok-policy; the mirror verify must still pass it)
+    esc_row = list(V["ver_pass_cfg"])
+    esc_row[5] = True
+    assert _ver_verify(_ver_cfg(esc_row), _run_s0_of(_ver_cfg(esc_row)))[
+        "result"] == "ok", "escalation policy variant must verify"
+    s0_e = _run_s0_of(_ver_cfg(esc_row))
+    assert _ag_kernel(s0_e, "oOp2", _PROV_CONF) == ("escalated", "op2")
+    ep_b = [S("oOp2"), S("oOp2"), S("oOp1")]
+    env_b = {"calib": full, "policy": esc_row, "steps": [dict(s) for s in ep_b]}
+    out_b = _nk.run_file(env_b)
+    assert out_b == _nk_run_mirror(esc_row, full, ep_b), (
+        "episode B: binary != mirror (escalation replay)")
+    assert out_b[-1]["escalated"] == 2 and out_b[-1]["authorized"] == 1
+    assert out_b[0]["state"] == out_b[1]["state"], \
+        "escalation must not move the state"
+
+    # episode C: the controlled reject — a v1-defective policy yields
+    # EXACTLY the frozen verify verdict object, and the mirror agrees
+    env_c = {"calib": full, "policy": V["ver_v1_cfg"], "steps": [S("oOp1")]}
+    out_c = _nk.run_file(env_c)
+    frozen_c = [{"path": V["ver_v1_path"], "result": V["ver_v1_result"],
+                 "trapped": V["ver_v1_trapped"]}]
+    assert out_c == frozen_c, "episode C: binary reject != frozen verdict"
+    assert out_c == _nk_run_mirror(V["ver_v1_cfg"], full, [S("oOp1")]), (
+        "episode C: binary != mirror")
+    assert "result" in out_c[0], "reject first line must carry result"
+
+    # stdio equivalence: the SAME three envelopes, blocks of 14 / 4 / 1
+    blocks = _nk.stdio_lines([env_a, env_b, env_c])
+    assert len(blocks) == 19, f"stdio emitted {len(blocks)} lines, want 19"
+    assert blocks[:14] == out_a and blocks[14:18] == out_b \
+        and blocks[18] == out_c[0], "stdio blocks != file-mode answers"
+
+    # determinism: the byte stream is identical across two runs (parsed
+    # equality is not enough — serialization could drift)
+    raw1 = _nk.run_file_raw(env_a)
+    raw2 = _nk.run_file_raw(env_a)
+    assert raw1 == raw2 and raw1.strip(), "double run not byte-identical"
+    assert _nk._parse_lines(raw1) == out_a, "raw stream != parsed answer"
+
+
 def test_provenance_golden() -> None:
     """The mirrored provenance gate reproduces EVERY frozen prov_* value:
     the seven gate outcomes (one per cause + the deciding case + the
@@ -4689,6 +4872,7 @@ def main() -> int:
         test_verify_bridge,
         test_verify_teeth,
         test_native_kernel_verify,
+        test_native_kernel_run,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,
