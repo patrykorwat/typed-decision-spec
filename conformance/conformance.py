@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import adapter  # Phase B/B2 reference adapter (issue #19)
+import native_kernel as _nk  # native tds-kernel subprocess harness (#63 S3)
 sys.path.insert(0, str(Path(__file__).resolve().parent / "capture"))
 import test_capture as _capture_tests  # R1 fault-injection suite (issue #43 M1)
 
@@ -4338,6 +4339,63 @@ def _prov_gate(calib, conf, loop, model):
     return "defer:" + cause
 
 
+def test_native_kernel_verify() -> None:
+    """Native-kernel verify teeth (#63 S3, three-way): the compiled binary
+    consumes the SAME frozen 10-row cfg / 7-row s0 rows the mirror consumes
+    and must emit EXACTLY the frozen verdict object — frozen ⟷ binary ⟷
+    mirror on every fixture — plus file-vs-stdio mode equivalence (the stdio
+    envelope is byte-identical to the file-mode one, D-K-10)."""
+    # fixture coverage: the frozen set must reach ok AND every err class with
+    # DISTINCT verdicts — a tooth over two agreeing fixtures is blind
+    cases = [  # (fixture prefix, s0 row)
+        ("ver_demo", V["ver_demo_history"][0]),
+        ("ver_pass", V["ver_demo_history"][0]),
+        ("ver_v1", V["ver_demo_history"][0]),
+        ("ver_v2", V["ver_demo_history"][0]),
+        ("ver_v4", V["ver_v4_s0"]),
+    ]
+    verdicts = {V[f"{name}_result"] for name, _ in cases}
+    assert verdicts == {"ok", "err_v1", "err_v2", "err_v3", "err_v4"}, (
+        f"verify fixtures do not cover the verdict space: {sorted(verdicts)}")
+
+    stdio_reqs = []
+    for name, s0row in cases:
+        cfg_row = V[f"{name}_cfg"]
+        mirror = _ver_verify(_ver_cfg(cfg_row), _ver_state(s0row))
+        out = _nk.verify_file({"cfg": cfg_row, "s0": s0row})
+        # binary == frozen (the datum)
+        assert out["result"] == V[f"{name}_result"], (
+            f"{name}: binary verdict {out['result']!r} != frozen")
+        if name == "ver_pass":
+            # ok-verdict shape: exactly the result key, no witness payload
+            assert set(out) == {"result"}, f"{name}: ok keys {sorted(out)}"
+            assert mirror["path"] == [] and mirror["trapped"] is None
+        else:
+            if name == "ver_demo":
+                fpath = V["ver_demo_witness_path"]
+                ftrap = V["ver_demo_witness_trapped"]
+            else:
+                fpath = V[f"{name}_path"]
+                ftrap = V[f"{name}_trapped"]
+            assert out["path"] == fpath, f"{name}: binary path != frozen"
+            assert out["trapped"] == ftrap, f"{name}: binary trapped != frozen"
+            # binary == mirror (the independent third computation)
+            assert out["path"] == mirror["path"], f"{name}: binary != mirror path"
+            assert out["trapped"] == mirror["trapped"], (
+                f"{name}: binary != mirror trapped")
+        assert out["result"] == mirror["result"], f"{name}: binary != mirror verdict"
+        stdio_reqs.append({"cfg": cfg_row, "s0": s0row})
+
+    # mode equivalence: the SAME envelopes over stdio, one verdict line each,
+    # in request order — the two modes must not disagree on any fixture
+    stdio_out = _nk.stdio_lines(stdio_reqs)
+    assert len(stdio_out) == len(cases), (
+        f"stdio emitted {len(stdio_out)} lines for {len(cases)} verify requests")
+    for (name, _), line in zip(cases, stdio_out):
+        assert line["result"] == V[f"{name}_result"], (
+            f"{name}: stdio verdict {line!r} != frozen (file mode agreed)")
+
+
 def test_provenance_golden() -> None:
     """The mirrored provenance gate reproduces EVERY frozen prov_* value:
     the seven gate outcomes (one per cause + the deciding case + the
@@ -4630,6 +4688,7 @@ def main() -> int:
         test_agent_golden,
         test_verify_bridge,
         test_verify_teeth,
+        test_native_kernel_verify,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,

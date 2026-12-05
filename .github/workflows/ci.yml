@@ -27,6 +27,8 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Build the Lean project (needed by the export)
         run: lake build
+      - name: Build the native kernel executable (#63 S3)
+        run: lake build tds-kernel
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
