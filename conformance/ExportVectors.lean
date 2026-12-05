@@ -5,6 +5,7 @@ import TypedDecision.Supervise.Safety
 import TypedDecision.Supervise.Exec
 import TypedDecision.Supervise.Enforce
 import TypedDecision.Supervise.Agent
+import TypedDecision.Supervise.Verify
 import TypedDecision.Supervise.Wire
 
 open TypedDecision QTypes
@@ -376,6 +377,37 @@ def main (args : List String) : IO UInt32 := do
       { value := rd 2 (iter F 2 H0), confidence := rd 5 (iter F 5 H0),
         confidenceLoopIdx := 5,
         value_le_100 := hmod _, conf_le_100 := hmod _ }
+    -- the t=0 VERIFY layer (#62 slice 3): verdicts, per-check outcomes,
+    -- the admission-ordered history and the witnesses, all COMPUTED by
+    -- `verifyPolicy` / `cfgV*ok` / `cfgReachableH` on the pinned demo
+    -- configs — zero literals; the class configs are the slice-2
+    -- non-vacuity witnesses, so every defect class V1–V4 is exercised
+    -- on both sides of the bridge. States serialize through the SAME
+    -- `agStateRow` shape the agent golden uses (single row format).
+    let verCfgRow (c : PolicyConfig) : String :=
+      "[" ++ toString c.c1 ++ "," ++ toString c.c2 ++ "," ++ toString c.cC
+        ++ "," ++ toString c.perm1 ++ "," ++ toString c.perm2 ++ ","
+        ++ toString c.needApproval ++ ","
+        ++ "[" ++ String.intercalate ","
+            (c.allowlist.map (fun a => toString (agActIdx a))) ++ "]"
+        ++ "," ++ toString c.requireResolution ++ ","
+        ++ toString c.initial ++ "," ++ toString c.fuel ++ "]"
+    let verDefectStr : VerifyDefect → String
+      | .v1 => "v1" | .v2 => "v2" | .v3 => "v3" | .v4 => "v4"
+    let verResStr (r : VerifyResult) : String :=
+      match r with
+      | .ok => "ok"
+      | .err w => "err_" ++ verDefectStr w.defect
+    let verWitnessPath (r : VerifyResult) : String :=
+      match r with | .err w => agListOf w.path | .ok => "[]"
+    let verWitnessTrapped (r : VerifyResult) : String :=
+      match r with | .err w => agStateRow w.trapped | .ok => "null"
+    let verHist := cfgReachableH demoCfg demoS0 demoCfg.fuel
+    let verDemo := verifyPolicy demoCfg demoS0
+    let verPass := verifyPolicy demoPassCfg demoS0
+    let verV1 := verifyPolicy demoV1Cfg demoS0
+    let verV2 := verifyPolicy demoV2Cfg demoS0
+    let verV4 := verifyPolicy demoV4Cfg demoV4S0
     let j := "{\"conf_trace\": " ++ toString trace
       ++ ", \"reinjected_raw_trace\": " ++ toString reinj
       ++ ", \"is_hard_K2\": " ++ toString hard
@@ -798,6 +830,34 @@ def main (args : List String) : IO UInt32 := do
       ++ ", \"ag_flags_mixed\": " ++ toString
            [runAgMixed.state.perm1, runAgMixed.state.perm2,
              runAgMixed.state.needApproval]
+      -- the t=0 VERIFY bridge (#62 slice 3): configs first (the mirror's
+      -- inputs, never Python literals), then the demo checks/history/
+      -- verdict+witness, then the per-class verdicts and witnesses —
+      -- every value COMPUTED above
+      ++ ", \"ver_demo_cfg\": " ++ verCfgRow demoCfg
+      ++ ", \"ver_pass_cfg\": " ++ verCfgRow demoPassCfg
+      ++ ", \"ver_v1_cfg\": " ++ verCfgRow demoV1Cfg
+      ++ ", \"ver_v2_cfg\": " ++ verCfgRow demoV2Cfg
+      ++ ", \"ver_v4_cfg\": " ++ verCfgRow demoV4Cfg
+      ++ ", \"ver_v4_s0\": " ++ agStateRow demoV4S0
+      ++ ", \"ver_demo_checks\": " ++
+           toString [cfgV1ok demoCfg demoS0, cfgV2ok demoCfg verHist,
+             cfgV3ok demoCfg verHist, cfgV4ok demoCfg verHist]
+      ++ ", \"ver_demo_history\": " ++
+           agTable (verHist.map (fun p => agStateRow p.1))
+      ++ ", \"ver_demo_result\": " ++ "\"" ++ verResStr verDemo ++ "\""
+      ++ ", \"ver_demo_witness_path\": " ++ verWitnessPath verDemo
+      ++ ", \"ver_demo_witness_trapped\": " ++ verWitnessTrapped verDemo
+      ++ ", \"ver_pass_result\": " ++ "\"" ++ verResStr verPass ++ "\""
+      ++ ", \"ver_v1_result\": " ++ "\"" ++ verResStr verV1 ++ "\""
+      ++ ", \"ver_v1_path\": " ++ verWitnessPath verV1
+      ++ ", \"ver_v1_trapped\": " ++ verWitnessTrapped verV1
+      ++ ", \"ver_v2_result\": " ++ "\"" ++ verResStr verV2 ++ "\""
+      ++ ", \"ver_v2_path\": " ++ verWitnessPath verV2
+      ++ ", \"ver_v2_trapped\": " ++ verWitnessTrapped verV2
+      ++ ", \"ver_v4_result\": " ++ "\"" ++ verResStr verV4 ++ "\""
+      ++ ", \"ver_v4_path\": " ++ verWitnessPath verV4
+      ++ ", \"ver_v4_trapped\": " ++ verWitnessTrapped verV4
       ++ "}"
     IO.println j
     return 0

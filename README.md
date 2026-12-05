@@ -847,6 +847,27 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.82** (2026-12-05, #62 slice 3 — the conformance bridge `ver_*`): the
+  t=0 verifier crossed into the frozen vectors — 21 new `ver_*` keys
+  appended to `test-vectors/tier1.json` via the canonical path (zero-drift
+  assert on every pre-existing key, sha256 re-pinned; `vectors_sha256`
+  now `5446987b…`). Exported from the PROVED definitions only
+  (`ExportVectors.lean` computes `verifyPolicy`/`cfgV*ok`/`cfgReachableH`
+  on the pinned demo configs — zero literals): the five config rows
+  (demo/pass/V1/V2/V4 + the V4 initial state), the four per-check
+  outcomes on the demo history, the admission-ordered history itself
+  (the pinned exploration order D-V5 made observable data), the demo
+  verdict + witness (path and trapped state) and the per-class
+  verdicts/witnesses — every defect class V1–V4 exercised on both sides.
+  The Python mirror (`conformance.py`) re-implements the kernel +
+  verify layers independently over the frozen rows (strict shape hygiene,
+  costs parameterized) and `test_verify_bridge` asserts the full
+  three-way agreement; `test_verify_teeth` flips ONE ingredient per class
+  (cC→0, confirm-drop, c2→30, halt-drop, repaired V4 fixture) and asserts
+  the mirrored check/verdict moves off the frozen anchor, plus the
+  exploration-order tooth (reversed action order changes the history,
+  the verdict anchor stays).
+
 * **v2.81** (2026-12-04, #62 slice 2 part 2b — the history carrier): the
   frontier recursion re-carriered to `(frontier, history)` — the second
   component now carries every admitted pair from level `0` on, in

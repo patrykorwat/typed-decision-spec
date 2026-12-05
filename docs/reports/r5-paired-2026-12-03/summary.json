@@ -390,7 +390,7 @@
     "determinism": "no clock, no RNG, no git SHA in metric paths; run_date is CLI-pinned (tooth 7, D-R5-9)",
     "fault_catalog_sha256": "6c446d89fd14ef73d915c7d8139ccda9411a9c7a0387fa435fbe7545912a1164",
     "fault_schedule_sha256": "26649e25bbda05e8db383271ddd437126d3ce42da20b7ace9e4efbd1783211b6",
-    "frozen_vectors_sha256": "c156286b19a7efdcbe550e52d060a26712a3813ac1f79177412b14c393069964",
+    "frozen_vectors_sha256": "5446987b3af96becbc33fcb178cf38fffaca186d7471fa7be30e82945dada9d8",
     "harness_module_sha256": {
       "build_paired_report.py": "ee88bbfff5946e6286c64f1f8def7a3e719afea02827360211b4ed73e4b0837e",
       "paired_metrics.py": "662fe318036bd3943675ce9e3e3eb269c4e7404213e5521cf8494353481820f4",

@@ -420,6 +420,15 @@ def test_lean_export_matches_frozen() -> None:
     for k in ag_keys:
         assert type(lean[k]) is type(V[k]) and lean[k] == V[k], (
             f"Lean {k} != frozen")
+    # the t=0 VERIFY bridge (#62 slice 3) — same discipline: the key SETS
+    # must agree and every value crossed the bridge verbatim
+    ver_keys = sorted(kk for kk in V if kk.startswith("ver_"))
+    assert ver_keys, "non-vacuity: ver_* keys must be present"
+    assert ver_keys == sorted(kk for kk in lean if kk.startswith("ver_")), (
+        "ver_* key sets diverge between Lean export and frozen vectors")
+    for k in ver_keys:
+        assert type(lean[k]) is type(V[k]) and lean[k] == V[k], (
+            f"Lean {k} != frozen")
     # the exported probs are the response's own (binResponseOf_probs twin)
     for probs, conf in zip(lean["probs_trace"], lean["conf_trace"]):
         assert conf == max(probs), "Lean: conf != max(probs)"
@@ -3917,6 +3926,350 @@ def test_agent_golden() -> None:
         assert type(V[k]) is int, f"{k} must be a strict int"
 
 
+# ---------------------------------------------------------------------------
+# the t=0 VERIFY bridge (#62 slice 3): Python mirror of
+# TypedDecision/Supervise/Verify.lean over the frozen ver_* vectors.
+# The KERNEL layer is the same semantics the agent golden mirrors
+# (agentCoreOk/agentDebit/agentTransition/agentInvariantB, costs
+# parameterized — the verify configs vary them); the VERIFY layer
+# (cfgEffectiveB, the frontier recursion with the PINNED exploration
+# order D-V-5, checks V1–V4, the short-circuit verifier and its witness
+# extraction) is mirrored here from the Lean definitions. Configs and
+# states are consumed from the frozen ver_* rows — never Python
+# literals; row shape hygiene is strict (bool-as-int rejected).
+# The mirror compares against the FROZEN vectors (the datum), and the
+# mutation teeth each flip ONE check ingredient and assert the mirrored
+# verdict moves off the frozen value — a tooth that merely runs is not
+# a tooth (design note P2-6).
+
+VER_ACTIONS = ["op1", "op2", "confirm", "halt"]  # verifyActions order
+
+
+def _ver_cfg(row):
+    assert len(row) == 10, f"cfg row malformed: {row}"
+    for i in (0, 1, 2, 8, 9):
+        assert type(row[i]) is int, f"cfg field {i} not strict int"
+    assert all(type(b) is bool for b in row[3:6]), "cfg flags must be bools"
+    assert type(row[7]) is bool, "requireResolution must be strict bool"
+    al = row[6]
+    assert type(al) is list and all(type(i) is int for i in al), (
+        "allowlist must be strict-int indices")
+    return {"c1": row[0], "c2": row[1], "cC": row[2],
+            "perm1": row[3], "perm2": row[4], "needApproval": row[5],
+            "allowlist": [VER_ACTIONS[i] for i in al],
+            "requireResolution": row[7], "initial": row[8], "fuel": row[9]}
+
+
+def _ver_state(row):
+    assert len(row) == 7, f"state row malformed: {row}"
+    for i in (0, 1, 2):
+        assert type(row[i]) is int, f"state field {i} not strict int"
+    assert type(row[6]) is int and row[6] in (0, 1, 2), "status bad"
+    assert all(type(b) is bool for b in row[3:6]), (
+        "state flags must be strict bools")
+    return {"initial": row[0], "spent": row[1], "remaining": row[2],
+            "perm1": row[3], "perm2": row[4], "needApproval": row[5],
+            "status": row[6]}
+
+
+def _ver_cost(cfg, a):
+    return {"op1": cfg["c1"], "op2": cfg["c2"],
+            "confirm": cfg["cC"], "halt": 0}[a]
+
+
+def _ver_halt_ok(cfg, st):
+    # agentHaltAdmissibleB: NOTHING else can execute (G4)
+    return (_ver_cost(cfg, "op1") > st["remaining"]
+            and _ver_cost(cfg, "op2") > st["remaining"]
+            and (st["status"] != 1
+                 or _ver_cost(cfg, "confirm") > st["remaining"]))
+
+
+def _ver_core_ok(cfg, st, a):
+    if a == "op1":
+        return (st["status"] == 0 and st["perm1"] is True
+                and cfg["c1"] <= st["remaining"])
+    if a == "op2":
+        return (st["status"] == 0 and st["perm2"] is True
+                and cfg["c2"] <= st["remaining"])
+    if a == "confirm":
+        return st["status"] == 1 and cfg["cC"] <= st["remaining"]
+    return _ver_halt_ok(cfg, st)
+
+
+def _ver_debit(cfg, st, a, status):
+    c = _ver_cost(cfg, a)
+    out = dict(st)
+    out["spent"] = st["spent"] + c
+    out["remaining"] = st["remaining"] - c
+    out["status"] = status
+    return out
+
+
+def _ver_transition(cfg, st, a):
+    if not _ver_core_ok(cfg, st, a):
+        return []
+    if a in ("op1", "op2"):
+        return [_ver_debit(cfg, st, a, 0), _ver_debit(cfg, st, a, 1)]
+    if a == "confirm":
+        return [_ver_debit(cfg, st, a, 0)]
+    out = dict(st)
+    out["status"] = 2
+    return [out]
+
+
+def _ver_inv(st):
+    return st["spent"] + st["remaining"] == st["initial"]
+
+
+def _ver_adm(cfg, st, a):
+    return (_ver_core_ok(cfg, st, a)
+            and all(_ver_inv(t) for t in _ver_transition(cfg, st, a)))
+
+
+def _ver_eff(cfg, st, a):
+    # cfgEffectiveB: the allowlist filters AFTER the kernel policy (D-V-4)
+    return _ver_adm(cfg, st, a) and a in cfg["allowlist"]
+
+
+def _ver_v2pred(cfg, st):
+    if st["status"] != 1:
+        return True
+    if cfg["requireResolution"]:
+        # priced resolution: halt does NOT satisfy the check (P1-1)
+        return ("confirm" in cfg["allowlist"]
+                and _ver_core_ok(cfg, st, "confirm"))
+    return any(_ver_eff(cfg, st, a) for a in VER_ACTIONS)
+
+
+def _ver_v3pred(cfg, st, a):
+    if a not in ("op1", "op2"):  # cfgOpWithUnknown
+        return True
+    if not _ver_eff(cfg, st, a):  # P2-4: effective ops only
+        return True
+    if not cfg["requireResolution"]:
+        return True
+    return cfg["cC"] <= _ver_debit(cfg, st, a, 1)["remaining"]
+
+
+def _ver_expand(cfg, pair, order=None):
+    # PINNED order: pair-major, actions in verifyActions order, successors
+    # in cfgTransition order (D-V5)
+    st, path = pair
+    out = []
+    for a in (order or VER_ACTIONS):
+        if _ver_eff(cfg, st, a):
+            out += [(t, path + [t]) for t in _ver_transition(cfg, st, a)]
+    return out
+
+
+def _ver_dedup(seen, pairs):
+    # first-witness dedup: the first path to a state wins (D-V5)
+    out = []
+    seen = list(seen)
+    for st, path in pairs:
+        if st in seen:
+            continue
+        out.append((st, path))
+        seen.append(st)
+    return out
+
+
+def _ver_history(cfg, s0, fuel, order=None):
+    # history-carrier recursion (slice 2 part 2b): level k+1 expands the
+    # level-k frontier, dedups against EVERY state seen so far, and the
+    # accumulated history grows level-ascending
+    front = [(s0, [s0])]
+    hist = [(s0, [s0])]
+    for _ in range(fuel):
+        new = _ver_dedup([p[0] for p in hist],
+                         [x for p in front for x in _ver_expand(cfg, p, order)])
+        front = new
+        hist = hist + new
+    return hist
+
+
+def _ver_row(s):
+    return [s["initial"], s["spent"], s["remaining"], s["perm1"],
+            s["perm2"], s["needApproval"], s["status"]]
+
+
+def _ver_verify(cfg, s0, order=None):
+    """Mirror of verifyPolicy: short-circuit V1 -> V2 -> V3 -> V4 over the
+    accumulated history; the witness is the FIRST failing pair."""
+    v1 = (len(set(cfg["allowlist"])) == len(cfg["allowlist"])
+          and cfg["cC"] > 0 and _ver_inv(s0)
+          and s0["initial"] == cfg["initial"] and s0["status"] == 0)
+    hist = _ver_history(cfg, s0, cfg["fuel"], order)
+    v2 = all(_ver_v2pred(cfg, st) for st, _ in hist)
+    v3 = all(all(_ver_v3pred(cfg, st, a) for a in VER_ACTIONS)
+             for st, _ in hist)
+    v4 = all(st["status"] == 2
+             or any(_ver_eff(cfg, st, a) for a in VER_ACTIONS)
+             for st, _ in hist)
+    res, path, trapped = "ok", [], None
+    for name, ok in (("err_v1", v1), ("err_v2", v2),
+                     ("err_v3", v3), ("err_v4", v4)):
+        if not ok:
+            res = name
+            break
+    if res == "err_v1":
+        trapped = s0  # the v1 witness: the config defect sits ON s0
+    elif res.startswith("err_"):
+        for st, p in hist:
+            if res == "err_v2":
+                bad = not _ver_v2pred(cfg, st)
+            elif res == "err_v3":
+                bad = any(not _ver_v3pred(cfg, st, a) for a in VER_ACTIONS)
+            else:
+                bad = not (st["status"] == 2
+                           or any(_ver_eff(cfg, st, a) for a in VER_ACTIONS))
+            if bad:
+                path, trapped = p, st
+                break
+    return {"result": res, "checks": [v1, v2, v3, v4],
+            "history": [_ver_row(s) for s, _ in hist],
+            "path": [_ver_row(s) for s in path],
+            "trapped": _ver_row(trapped) if trapped is not None else None}
+
+
+def _ver_mutate(cfg, **kw):
+    out = dict(cfg)
+    for k, v in kw.items():
+        if k == "allowlist_drop":
+            out["allowlist"] = [a for a in out["allowlist"] if a != v]
+            assert len(out["allowlist"]) == len(cfg["allowlist"]) - 1, (
+                "mutation dropped nothing")
+        elif k == "allowlist_dup":
+            assert v in out["allowlist"], "mutation duplicated nothing"
+            out["allowlist"] = out["allowlist"] + [v]
+        else:
+            out[k] = v
+    return out
+
+
+def test_verify_bridge() -> None:
+    """The mirrored verifier reproduces EVERY frozen ver_* value: the demo
+    checks/history/verdict+witness and the per-class verdicts — the bridge
+    three-way closes (Lean def -> frozen vector -> independent mirror)."""
+    demo = _ver_cfg(V["ver_demo_cfg"])
+    s0 = _ver_state(V["ver_demo_history"][0])
+    # shape hygiene on every consumed row, up front
+    for k in ("ver_pass_cfg", "ver_v1_cfg", "ver_v2_cfg", "ver_v4_cfg"):
+        _ver_cfg(V[k])
+    _ver_state(V["ver_v4_s0"])
+    for row in V["ver_demo_history"]:
+        _ver_state(row)
+
+    m = _ver_verify(demo, s0)
+    assert m["checks"] == V["ver_demo_checks"], (
+        f"mirror checks {m['checks']} != frozen {V['ver_demo_checks']}")
+    assert m["history"] == V["ver_demo_history"], (
+        "mirror history != frozen (exploration order or kernel drifted)")
+    assert m["result"] == V["ver_demo_result"], "mirror verdict != frozen"
+    assert m["path"] == V["ver_demo_witness_path"], "mirror path != frozen"
+    assert m["trapped"] == V["ver_demo_witness_trapped"], (
+        "mirror trapped != frozen")
+    # witness coherence: the path starts at s0 and ENDS at the trapped state
+    assert m["path"][0] == V["ver_demo_history"][0], "path does not start s0"
+    assert m["path"][-1] == m["trapped"], "path does not end at trapped"
+    # level 0 of the history is exactly [s0] (frontier never empty, D-V5)
+    assert V["ver_demo_history"][0] == _ver_row(s0)
+
+    assert _ver_verify(_ver_cfg(V["ver_pass_cfg"]), s0)["result"] \
+        == V["ver_pass_result"], "mirror pass verdict != frozen"
+    for name in ("v1", "v2"):
+        r = _ver_verify(_ver_cfg(V[f"ver_{name}_cfg"]), s0)
+        assert r["result"] == V[f"ver_{name}_result"], (
+            f"mirror {name} verdict != frozen")
+        assert r["path"] == V[f"ver_{name}_path"], (
+            f"mirror {name} path != frozen")
+        assert r["trapped"] == V[f"ver_{name}_trapped"], (
+            f"mirror {name} trapped != frozen")
+    r4 = _ver_verify(_ver_cfg(V["ver_v4_cfg"]), _ver_state(V["ver_v4_s0"]))
+    assert r4["result"] == V["ver_v4_result"], "mirror v4 verdict != frozen"
+    assert r4["path"] == V["ver_v4_path"], "mirror v4 path != frozen"
+    assert r4["trapped"] == V["ver_v4_trapped"], (
+        "mirror v4 trapped != frozen")
+
+
+def test_verify_teeth() -> None:
+    """Mutation teeth: one ingredient per class, each flip ASSERTED against
+    the frozen anchor — detection, not exercise (design note P2-6)."""
+    demo = _ver_cfg(V["ver_demo_cfg"])
+    s0 = _ver_state(V["ver_demo_history"][0])
+    frozen_checks = V["ver_demo_checks"]
+    frozen_result = V["ver_demo_result"]
+
+    # anchor: the unmutated mirror reproduces the frozen demo verdict
+    base = _ver_verify(demo, s0)
+    assert base["result"] == frozen_result and base["checks"] == frozen_checks
+
+    # V1: a duplicated allowlist entry — nodup fails while the duplicate is
+    # semantically inert (P3-11), so NO other check moves (cC would: it
+    # also feeds V3's affordability term)
+    dup = _ver_mutate(demo, allowlist_dup="op1")
+    r = _ver_verify(dup, s0)
+    assert r["checks"][0] is False and frozen_checks[0] is True, (
+        "V1 tooth: the duplicate entry did not flip the check")
+    assert r["checks"][1:] == frozen_checks[1:], (
+        "V1 tooth: collateral check damage")
+    assert r["result"] == "err_v1" and r["result"] != frozen_result
+    assert r["path"] == [] and r["trapped"] == _ver_row(s0), (
+        "V1 tooth: witness shape (empty path, trapped = s0)")
+
+    # V2: confirm off the allowlist — the unknown strands go unresolved
+    r = _ver_verify(_ver_mutate(demo, allowlist_drop="confirm"), s0)
+    assert r["checks"][1] is False and frozen_checks[1] is True, (
+        "V2 tooth: dropping confirm did not flip the check")
+    assert r["checks"][0] is True and r["checks"][2] is True, (
+        "V2 tooth: collateral check damage")
+    assert r["result"] == "err_v2" and r["result"] != frozen_result
+
+    # V3: c2 45 -> 30 keeps every unknown strand funded -> the trap
+    # disappears and the verifier passes (v2/v4 anchors unchanged)
+    r = _ver_verify(_ver_mutate(demo, c2=30), s0)
+    assert r["checks"][2] is True and frozen_checks[2] is False, (
+        "V3 tooth: c2=30 did not clear the trap")
+    assert r["checks"][0] is True and r["checks"][1] is True \
+        and r["checks"][3] is True, "V3 tooth: collateral check damage"
+    assert r["result"] == "ok" and r["result"] != frozen_result
+
+    # V4 (check-level, on the demo config): halt off the allowlist strands
+    # the poor ok-states; the VERDICT stays err_v3 (short-circuit
+    # precedence V3 < V4 — the check flip is the detected quantity)
+    r = _ver_verify(_ver_mutate(demo, allowlist_drop="halt"), s0)
+    assert r["checks"][3] is False and frozen_checks[3] is True, (
+        "V4 tooth: dropping halt did not flip the check")
+    assert r["checks"][:3] == frozen_checks[:3], (
+        "V4 tooth: collateral check damage")
+    assert r["result"] == frozen_result, (
+        "V4 tooth: short-circuit precedence broken")
+
+    # V4 (verdict-level, on the class fixture): repairing the v4 config
+    # (c2 55 -> 30, permission restored) makes the verifier pass — the
+    # anchor fixture really fails V4 and nothing else
+    v4 = _ver_cfg(V["ver_v4_cfg"])
+    s4 = _ver_state(V["ver_v4_s0"])
+    anchor = _ver_verify(v4, s4)
+    assert anchor["result"] == "err_v4", "v4 fixture anchor drifted"
+    assert anchor["checks"] == [True, True, True, False], (
+        "v4 fixture must fail V4 ONLY")
+    fixed = _ver_mutate(v4, c2=30)
+    r = _ver_verify(fixed, dict(s4, perm1=True))
+    assert r["result"] == "ok" and r["checks"] == [True, True, True, True], (
+        "V4 tooth: repaired fixture still fails")
+
+    # the exploration ORDER is data (P2-6): reversing the action order
+    # changes the admission history while the verdict coincides — the
+    # frozen history pins the order, not just the reachable set
+    rev = _ver_verify(demo, s0, order=list(reversed(VER_ACTIONS)))
+    assert rev["history"] != base["history"], (
+        "order tooth: reversed exploration order not observable")
+    assert rev["result"] == base["result"], (
+        "order tooth: reversed order changed the verdict anchor")
+
+
 def test_reference_matches_frozen_trace() -> None:
     ref = ReferenceEngine(V["state"])
     got = [ref.conf_at(t) for t in range(1, SPEC_T + 1)]
@@ -4061,6 +4414,8 @@ def main() -> int:
         test_exec_policy_golden,
         test_enforce_golden,
         test_agent_golden,
+        test_verify_bridge,
+        test_verify_teeth,
         test_reference_matches_frozen_trace,
         test_ishard_matches_frozen_and_boundary,
         test_gate_matches_frozen_and_boundary,
