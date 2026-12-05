@@ -1106,4 +1106,426 @@ theorem demoTrapFree_inv : agentInvariantB demoS0 = true :=
     (by rfl) 2 demoSupRun (by exact Nat.le_refl 2) demoS0
     demoSupRun_vis_head).2.1
 
+/-! ### Slice 2 part 2f — the err-theorem
+
+The dual of the ok-theorem: a `v2`/`v3`/`v4` witness is REAL. The
+carried path of every history pair is a kernel-walk (`cfgPathRun`) from
+`s0` whose last state is the paired state (history soundness — the
+walk is built by one `cfgPathRun_snoc` step per expansion, over the
+dedup/level machinery of parts 2a–2b), and the state the checker
+reported satisfies the per-class defect predicate `cfgDefectAt` (D-V-8;
+v3 in the decision-point form — the under-funded op at `trapped`, one
+step BEFORE the `unknown` successor). The `none` arm of every witness
+finder is exercised as unreachable, not assumed: the failing check
+manufactures a qualifying pair (`all_false_ex`) that
+`List.find?_eq_none` would have to miss. The `v1` witness has no path
+semantics; its well-formedness is the separate `verify_err_v1_trap`. -/
+
+/-- a failing `all` produces a failing member (constructive; feeds the
+none-arm exclusion of every witness finder). -/
+theorem all_false_ex {α : Type} {f : α → Bool} :
+    ∀ l : List α, l.all f = false → ∃ x, x ∈ l ∧ f x = false := by
+  intro l
+  induction l with
+  | nil => intro h; simp at h
+  | cons a tl ih =>
+    intro h
+    have h6 : (a :: tl).all f = (f a && tl.all f) := rfl
+    rw [h6] at h
+    cases hfa : f a with
+    | true =>
+      rw [hfa, Bool.true_and] at h
+      obtain ⟨x, hx, hfx⟩ := ih h
+      exact ⟨x, List.mem_cons_of_mem _ hx, hfx⟩
+    | false => exact ⟨a, List.mem_cons_self, hfa⟩
+
+/-- path-walk validity: consecutive states joined by an effectively
+admissible kernel transition; the shape of every carried history path. -/
+inductive cfgPathRun (cfg : PolicyConfig) : List AgentState → Prop
+  | single (s : AgentState) : cfgPathRun cfg [s]
+  | cons (s : AgentState) (a : AgentAction) (t : AgentState) (ps : List AgentState)
+      (hE : cfgEffectiveB cfg s a = true) (hT : t ∈ cfgTransition cfg s a)
+      (hrest : cfgPathRun cfg (t :: ps)) : cfgPathRun cfg (s :: t :: ps)
+
+theorem cfgPathRun_snoc (cfg : PolicyConfig) :
+    ∀ {w : List AgentState}, cfgPathRun cfg w →
+      ∀ (u : AgentState) (a : AgentAction) (s : AgentState),
+        w.getLast? = some s → cfgEffectiveB cfg s a = true →
+        u ∈ cfgTransition cfg s a → cfgPathRun cfg (w ++ [u]) := by
+  intro w hw
+  induction hw with
+  | single s =>
+    intro u a s' hlast he ht
+    have hs : s = s' := by simpa using hlast
+    subst hs
+    exact cfgPathRun.cons s a u [] he ht (cfgPathRun.single u)
+  | cons x a' t ps hE' hT' rest ih =>
+    intro u a s hlast he ht
+    have hlast' : (t :: ps).getLast? = some s := by simpa using hlast
+    have hwalk : cfgPathRun cfg (t :: ps ++ [u]) := ih u a s hlast' he ht
+    exact cfgPathRun.cons x a' t (ps ++ [u]) hE' hT' hwalk
+
+/-- first-witness dedup keeps the pair: membership passes through to the
+pre-dedup list (the state-level `cfgDedup_subset` is not enough — the
+err-theorem needs the PAIR, path included). -/
+theorem cfgDedup_pair_hit : ∀ (seen : List AgentState) (l : VerifyFrontier)
+    (p : AgentState × List AgentState), p ∈ cfgDedup seen l → p ∈ l := by
+  intro seen l
+  revert seen
+  induction l with
+  | nil => intro seen p hp; simp only [cfgDedup] at hp; exact hp
+  | cons hd tl ih =>
+    rcases hd with ⟨s, path⟩
+    intro seen p hp
+    simp only [cfgDedup] at hp
+    split at hp
+    · exact List.mem_cons_of_mem _ (ih seen p hp)
+    · rcases List.mem_cons.mp hp with hx | hx
+      · rw [hx]; exact List.mem_cons_self
+      · exact List.mem_cons_of_mem _ (ih (s :: seen) p hx)
+
+/-- every frontier pair is a history pair (the expansion consumes level-`k`
+frontier pairs; the history accumulates them). -/
+theorem cfgFront_hist_hit (cfg : PolicyConfig) (s0 : AgentState) :
+    ∀ k (p : AgentState × List AgentState),
+      p ∈ (cfgReachAux cfg s0 k).1 → p ∈ (cfgReachAux cfg s0 k).2 := by
+  intro k
+  cases k with
+  | zero => intro p hp; exact hp
+  | succ k =>
+    intro p hp
+    rw [cfgReachAux_succ] at hp
+    have hp' : p ∈ cfgDedup ((cfgReachAux cfg s0 k).2.map Prod.fst)
+        ((cfgReachAux cfg s0 k).1.flatMap (cfgExpand cfg)) := hp
+    exact List.mem_append.mpr (Or.inr hp')
+
+theorem append_last (t : AgentState) :
+    ∀ w : List AgentState, (w ++ [t]).getLast? = some t := by
+  intro w
+  induction w with
+  | nil => rfl
+  | cons x r ih =>
+    rw [List.cons_append, List.getLast?_cons_of_ne_nil (by simp)]
+    exact ih
+
+/-- `head?` survives a one-state extension of a nonempty walk. -/
+theorem head?_snoc (s t : AgentState) :
+    ∀ w : List AgentState, w.head? = some s → (w ++ [t]).head? = some s := by
+  intro w
+  induction w with
+  | nil => intro h; simp at h
+  | cons u r ih =>
+    intro h
+    have hu : u = s := by simpa using h
+    subst hu
+    rfl
+
+/-- history soundness: every admitted pair carries a kernel-walk path
+from `s0` whose last state is the paired state — the expansion step
+extends the predecessor's walk by one admitted transition
+(`cfgPathRun_snoc`), head and last state tracked pointwise. -/
+theorem cfgHist_pair_sound (cfg : PolicyConfig) (s0 : AgentState) :
+    ∀ k (p : AgentState × List AgentState), p ∈ (cfgReachAux cfg s0 k).2 →
+      p.2.head? = some s0 ∧ cfgPathRun cfg p.2 ∧ p.2.getLast? = some p.1 := by
+  intro k
+  induction k with
+  | zero =>
+    intro p hp
+    have h1 : p ∈ [(s0, [s0])] := hp
+    have h2 : p = (s0, [s0]) := List.mem_singleton.mp h1
+    subst h2
+    exact ⟨rfl, cfgPathRun.single s0, rfl⟩
+  | succ k ih =>
+    intro p hp
+    rw [cfgHist_succ] at hp
+    rcases List.mem_append.mp hp with hL | hR
+    · exact ih p hL
+    · have hp' : p ∈ (cfgReachAux cfg s0 k).1.flatMap (cfgExpand cfg) :=
+        cfgDedup_pair_hit _ _ _ hR
+      obtain ⟨q, hq, hpE⟩ := List.mem_flatMap.mp hp'
+      have hpE2 : p ∈ verifyActions.flatMap
+          (fun a => if cfgEffectiveB cfg q.1 a then
+            (cfgTransition cfg q.1 a).map (fun t => (t, q.2 ++ [t]))
+          else []) := hpE
+      obtain ⟨a, -, hpA⟩ := List.mem_flatMap.mp hpE2
+      have hpA2 : p ∈ (if cfgEffectiveB cfg q.1 a then
+          (cfgTransition cfg q.1 a).map (fun t => (t, q.2 ++ [t]))
+        else []) := hpA
+      split at hpA2
+      · next hEff =>
+        obtain ⟨hH, hW, hLst⟩ := ih q (cfgFront_hist_hit cfg s0 k q hq)
+        obtain ⟨t, ht, hEq⟩ := List.mem_map.mp hpA2
+        have hEq2 : (t, q.2 ++ [t]) = p := hEq
+        subst hEq2
+        refine ⟨head?_snoc _ _ _ hH, ?_, append_last _ _⟩
+        exact cfgPathRun_snoc cfg hW t a q.1 hLst hEff ht
+      · simp at hpA2
+
+/-- per-class defect predicate at the witness state (D-V-8): the check
+that fired, read AT `trapped` — v2 the unresolved-unknown failure, v3 the
+under-funded unknown-strand op in the decision-point form (the trap lives
+at the op-state, one step BEFORE the `unknown` successor), v4 the
+exit-less non-halted state. v1 is vacuous here (config defects are
+pre-run; the v1 witness carries no path semantics). -/
+def cfgDefectAt (cfg : PolicyConfig) : VerifyDefect → AgentState → Prop
+  | .v1, _ => True
+  | .v2, s => cfgV2pred cfg s = false
+  | .v3, s => ∃ a, cfgOpWithUnknown a = true ∧ cfgEffectiveB cfg s a = true ∧
+      cfg.requireResolution = true ∧
+      decide (cfg.cC ≤ (cfgDebit cfg s a OpStatus.unknown).remaining) = false
+  | .v4, s => s.status ≠ OpStatus.halted ∧ ∀ a, cfgEffectiveB cfg s a = false
+
+/-- the v3 checker-failure unpacked: the failing action is an effective
+unknown-carrying op whose debited unknown strand dropped below `cC`
+under priced resolution — exactly the D-V-8 decision-point defect. -/
+theorem cfgV3fail_rich (cfg : PolicyConfig) (s : AgentState) (a : AgentAction)
+    (h : cfgV3pred cfg s a = false) :
+    cfgOpWithUnknown a = true ∧ cfgEffectiveB cfg s a = true ∧
+    cfg.requireResolution = true ∧
+    decide (cfg.cC ≤ (cfgDebit cfg s a OpStatus.unknown).remaining) = false := by
+  simp only [cfgV3pred] at h
+  split at h
+  · next hC =>
+    have hC2 : cfgOpWithUnknown a = true ∧ cfgEffectiveB cfg s a = true := by
+      simpa using hC
+    split at h
+    · next hR =>
+      have hR' : cfg.requireResolution = true := by simpa using hR
+      exact ⟨hC2.1, hC2.2, hR', h⟩
+    · simp at h
+  · simp at h
+
+/-- THE err-theorem (design note §3): a `v2`/`v3`/`v4` witness is REAL —
+its carried path is a kernel-walk from `s0` ending at `trapped`, and
+`trapped` satisfies the per-class defect predicate (zero false positives
+on the bounded horizon). The v1 witness is excluded (no path semantics;
+`verify_err_v1_trap` covers its well-formedness). -/
+theorem verifyPolicy_err_is_reachable_trap (cfg : PolicyConfig) (s0 : AgentState)
+    (w : WitnessTrace) (h : verifyPolicy cfg s0 = .err w)
+    (hv : w.defect ≠ VerifyDefect.v1) :
+    w.path.head? = some s0 ∧ cfgPathRun cfg w.path ∧
+    w.path.getLast? = some w.trapped ∧ cfgDefectAt cfg w.defect w.trapped := by
+  rcases w with ⟨d, path, trapped⟩
+  simp only [verifyPolicy] at h
+  split at h
+  · next _ =>
+    simp at h
+    obtain ⟨h1, h2, h3⟩ := h
+    subst h1
+    subst h2
+    subst h3
+    exfalso
+    simp at hv
+  · next _ =>
+    split at h
+    · next hV2n =>
+      -- V2 failed: the witness-finder cannot come up empty
+      have hV2f : cfgV2ok cfg (cfgReachableH cfg s0 cfg.fuel) = false := by
+        simpa using hV2n
+      have hAll : (cfgReachableH cfg s0 cfg.fuel).all
+          (fun p => cfgV2pred cfg p.1) = false := hV2f
+      obtain ⟨x, hx, hxf⟩ := all_false_ex _ hAll
+      have hq : (!cfgV2pred cfg x.1) = true := by simpa using hxf
+      cases hE : cfgFindFail (cfgV2pred cfg) (cfgReachableH cfg s0 cfg.fuel) with
+      | none =>
+        exfalso
+        have hNone : ∀ z ∈ cfgReachableH cfg s0 cfg.fuel,
+            ¬ ((!cfgV2pred cfg z.1) = true) := List.find?_eq_none.mp hE
+        exact absurd hq (by simpa using hNone x hx)
+      | some y =>
+        rw [hE] at h
+        simp at h
+        obtain ⟨h1, h2, h3⟩ := h
+        subst h1
+        subst h2
+        subst h3
+        have hmem : y ∈ cfgReachableH cfg s0 cfg.fuel :=
+          List.mem_of_find?_eq_some hE
+        obtain ⟨hH2, hW2, hL2⟩ := cfgHist_pair_sound cfg s0 cfg.fuel y hmem
+        have hpred : cfgV2pred cfg y.1 = false := by
+          simpa using List.find?_some hE
+        exact ⟨hH2, hW2, hL2, hpred⟩
+    · next hV2n =>
+      have hV2 : cfgV2ok cfg (cfgReachableH cfg s0 cfg.fuel) = true := by
+        simpa using hV2n
+      split at h
+      · next hV3n =>
+        have hV3f : cfgV3ok cfg (cfgReachableH cfg s0 cfg.fuel) = false := by
+          simpa using hV3n
+        have hAll : (cfgReachableH cfg s0 cfg.fuel).all
+            (fun p => verifyActions.all (cfgV3pred cfg p.1)) = false := hV3f
+        obtain ⟨x, hx, hxf⟩ := all_false_ex _ hAll
+        have hq : (!(verifyActions.all (cfgV3pred cfg x.1))) = true := by
+          simpa using hxf
+        cases hE : cfgFindFail
+            (fun s => verifyActions.all (cfgV3pred cfg s))
+            (cfgReachableH cfg s0 cfg.fuel) with
+        | none =>
+          exfalso
+          have hNone : ∀ z ∈ cfgReachableH cfg s0 cfg.fuel,
+              ¬ ((!(verifyActions.all (cfgV3pred cfg z.1))) = true) :=
+            List.find?_eq_none.mp hE
+          exact absurd hq (by simpa using hNone x hx)
+        | some y =>
+          rw [hE] at h
+          simp at h
+          obtain ⟨h1, h2, h3⟩ := h
+          subst h1
+          subst h2
+          subst h3
+          have hmem : y ∈ cfgReachableH cfg s0 cfg.fuel :=
+            List.mem_of_find?_eq_some hE
+          obtain ⟨hH2, hW2, hL2⟩ := cfgHist_pair_sound cfg s0 cfg.fuel y hmem
+          have hPP : verifyActions.all (cfgV3pred cfg y.1) = false := by
+            simpa using List.find?_some hE
+          obtain ⟨a, -, haf⟩ := all_false_ex _ hPP
+          exact ⟨hH2, hW2, hL2, a, cfgV3fail_rich cfg y.1 a haf⟩
+      · next hV3n =>
+        have hV3 : cfgV3ok cfg (cfgReachableH cfg s0 cfg.fuel) = true := by
+          simpa using hV3n
+        split at h
+        · next hV4n =>
+          have hV4f : cfgV4ok cfg (cfgReachableH cfg s0 cfg.fuel) = false := by
+            simpa using hV4n
+          have hAll : (cfgReachableH cfg s0 cfg.fuel).all
+              (fun p => (p.1.status == OpStatus.halted ||
+                verifyActions.any (cfgEffectiveB cfg p.1))) = false := hV4f
+          obtain ⟨x, hx, hxf⟩ := all_false_ex _ hAll
+          have hq : (!((x.1.status == OpStatus.halted) ||
+              verifyActions.any (cfgEffectiveB cfg x.1))) = true := by
+            simpa using hxf
+          cases hE : cfgFindFail
+              (fun s => s.status == OpStatus.halted ||
+                verifyActions.any (cfgEffectiveB cfg s))
+              (cfgReachableH cfg s0 cfg.fuel) with
+          | none =>
+            exfalso
+            have hNone : ∀ z ∈ cfgReachableH cfg s0 cfg.fuel,
+                ¬ ((!(z.1.status == OpStatus.halted ||
+                  verifyActions.any (cfgEffectiveB cfg z.1))) = true) :=
+              List.find?_eq_none.mp hE
+            exact absurd hq (by simpa using hNone x hx)
+          | some y =>
+            rw [hE] at h
+            simp at h
+            obtain ⟨h1, h2, h3⟩ := h
+            subst h1
+            subst h2
+            subst h3
+            have hmem : y ∈ cfgReachableH cfg s0 cfg.fuel :=
+              List.mem_of_find?_eq_some hE
+            obtain ⟨hH2, hW2, hL2⟩ := cfgHist_pair_sound cfg s0 cfg.fuel y hmem
+            have hAB : (y.1.status == OpStatus.halted ||
+                verifyActions.any (cfgEffectiveB cfg y.1)) = false := by
+              simpa using List.find?_some hE
+            refine ⟨hH2, hW2, hL2, ?_, ?_⟩
+            · intro hEq
+              rw [hEq] at hAB
+              simp at hAB
+            · intro a
+              have hmemA : a ∈ verifyActions := by
+                cases a <;> simp [verifyActions]
+              cases hf : cfgEffectiveB cfg y.1 a with
+              | false => rfl
+              | true =>
+                have hAny : verifyActions.any (cfgEffectiveB cfg y.1) = true :=
+                  List.any_eq_true.mpr ⟨a, hmemA, hf⟩
+                rw [hAny] at hAB
+                simp at hAB
+        · next _ => simp at h
+
+/-- v1 well-formedness (design note §3, the separate one-liner): a `v1`
+witness carries the empty path and `trapped = s0` — config defects are
+pre-run, no path semantics. -/
+theorem verify_err_v1_trap (cfg : PolicyConfig) (s0 : AgentState) (w : WitnessTrace)
+    (h : verifyPolicy cfg s0 = .err w) (hv : w.defect = VerifyDefect.v1) :
+    w.trapped = s0 ∧ w.path = [] := by
+  rcases w with ⟨d, path, trapped⟩
+  simp only [verifyPolicy] at h
+  split at h
+  · next _ =>
+    simp at h
+    obtain ⟨h1, h2, h3⟩ := h
+    subst h1
+    subst h2
+    subst h3
+    exact ⟨rfl, rfl⟩
+  · next _ =>
+    split at h
+    · next _ =>
+      cases hE : cfgFindFail (cfgV2pred cfg) (cfgReachableH cfg s0 cfg.fuel) with
+      | none =>
+        rw [hE] at h
+        simp at h
+        obtain ⟨h1, -, -⟩ := h
+        subst h1
+        exfalso
+        simp at hv
+      | some y =>
+        rw [hE] at h
+        simp at h
+        obtain ⟨h1, -, -⟩ := h
+        subst h1
+        exfalso
+        simp at hv
+    · next _ =>
+      split at h
+      · next _ =>
+        cases hE : cfgFindFail
+            (fun s => verifyActions.all (cfgV3pred cfg s))
+            (cfgReachableH cfg s0 cfg.fuel) with
+        | none =>
+          rw [hE] at h
+          simp at h
+          obtain ⟨h1, -, -⟩ := h
+          subst h1
+          exfalso
+          simp at hv
+        | some y =>
+          rw [hE] at h
+          simp at h
+          obtain ⟨h1, -, -⟩ := h
+          subst h1
+          exfalso
+          simp at hv
+      · next _ =>
+        split at h
+        · next _ =>
+          cases hE : cfgFindFail
+              (fun s => s.status == OpStatus.halted ||
+                verifyActions.any (cfgEffectiveB cfg s))
+              (cfgReachableH cfg s0 cfg.fuel) with
+          | none =>
+            rw [hE] at h
+            simp at h
+            obtain ⟨h1, -, -⟩ := h
+            subst h1
+            exfalso
+            simp at hv
+          | some y =>
+            rw [hE] at h
+            simp at h
+            obtain ⟨h1, -, -⟩ := h
+            subst h1
+            exfalso
+            simp at hv
+        · next _ => simp at h
+
+/-- the v2 demo witness, named for the end-to-end non-vacuity statement. -/
+def demoV2Witness : WitnessTrace :=
+  ⟨VerifyDefect.v2, [demoS0, ⟨100, 30, 70, true, true, false, OpStatus.unknown⟩],
+    ⟨100, 30, 70, true, true, false, OpStatus.unknown⟩⟩
+
+/-- non-vacuity, err side: the REAL v2 witness — emitted by the checker
+(`verify_v2_demo`, proved by `rfl`, no staging) — satisfies the
+err-theorem's conclusion: its path is a kernel-walk from `s0` ending at
+the dirty strand, and the strand is V2-dirty. -/
+theorem demoV2_err_reachable :
+    demoV2Witness.path.head? = some demoS0 ∧
+    cfgPathRun demoV2Cfg demoV2Witness.path ∧
+    demoV2Witness.path.getLast? = some demoV2Witness.trapped ∧
+    cfgDefectAt demoV2Cfg demoV2Witness.defect demoV2Witness.trapped :=
+  verifyPolicy_err_is_reachable_trap demoV2Cfg demoS0 demoV2Witness
+    verify_v2_demo (by decide)
+
 end TypedDecision
