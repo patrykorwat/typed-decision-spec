@@ -214,6 +214,17 @@ no `s0`): `{initial := policy.initial, spent := 0, remaining :=
 policy.initial, flags := policy's, status := ok}` — a fresh, invariant-
 satisfying budget.
 
+Verification binding (amended #63): `run` RE-VERIFIES the policy in the
+same invocation — `verifyPolicy` on `(policy, the derived s0)` — before
+the first step; there is no cross-invocation verdict token, so
+verify-one-run-another is unreachable by construction. A policy that
+fails verification yields the CONTROLLED REJECT: exactly the frozen
+`verify` verdict object (`{"path":...,"result":"err_vN","trapped":...}`)
+as the run's single output line — the run IS verify-then-execute on the
+identical canonical configuration, and the reject carries the verify
+witness. A consumer disambiguates the two run shapes by the first line's
+keys (`result` = reject; otherwise exactly `steps.length + 1` lines).
+
 Per step, in this order: strict step validation → `gateProvenance` →
 verdict → `agentKernel`:
 
@@ -396,6 +407,9 @@ def runOut (j : Json) : Except JsonError String := do
   let (cfg, calib, stepsJ) ← valRun j
   let s0 : AgentState :=
     ⟨cfg.initial, 0, cfg.initial, cfg.perm1, cfg.perm2, cfg.needApproval, .ok⟩
+  match verifyPolicy cfg s0 with
+  | .err w => pure (resJson (.err w))
+  | .ok => do
   let steps := stepsJ.toList
   let acc := (steps.zip (List.range steps.length)).foldl
     (fun acc p => runStep p.2 calib acc p.1)
@@ -413,7 +427,10 @@ def runOut (j : Json) : Except JsonError String := do
 
 One JSON request per stdin line, the response block per stdout line, in
 lockstep — a `verify` answer is one line, a `run` answer is exactly
-`steps.length + 1` lines (per-step lines, summary last). A malformed
+`steps.length + 1` lines (per-step lines, summary last) when the policy
+verifies, or the SINGLE verify-verdict line when the embedded re-verify
+rejects (see the run-path binding above; the first line's `result` key
+disambiguates). A malformed
 line yields a named-error line and the stream continues; blank lines are
 skipped; EOF ends cleanly with exit 0. The request flavor is dispatched
 by key set (`cfg` → verify, `policy` → run; the envelopes are disjoint),
