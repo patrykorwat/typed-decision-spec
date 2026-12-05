@@ -735,6 +735,170 @@ theorem cfgReach_step (cfg : PolicyConfig) (s0 : AgentState) :
   -- and hence (monotonicity) into the level-(k+1) history shadow
   exact cfgSeen_mono cfg s0 (k+1) (j+1) t (by omega) hAtJ1
 
+/-! ### Slice 2 part 2d — ok-theorem assembly, per-state safety bundle
+
+The `.ok` verdict unwrapped into the four green checks, the judge-pinned
+named composition (`frontier_unknown_resolvable`: V2 at the state, V3 at
+the predecessor), the per-state safety bundle for history states of a
+passing policy, and its pullback to supervised-run heads under the
+`j + m ≤ fuel` level bookkeeping (dated amendment §8). -/
+
+/-- The `.ok` verdict unpacked: V1 green on the config and V2/V3/V4 green
+on the level-`fuel` history. Every `err` branch is contradictory by the
+checker's own short-circuit shape (the witness finder cannot fail when
+its check failed — exercised here, not assumed). -/
+theorem verify_ok_bundle (cfg : PolicyConfig) (s0 : AgentState)
+    (h : verifyPolicy cfg s0 = .ok) :
+    cfgV1ok cfg s0 = true ∧
+    cfgV2ok cfg (cfgReachableH cfg s0 cfg.fuel) = true ∧
+    cfgV3ok cfg (cfgReachableH cfg s0 cfg.fuel) = true ∧
+    cfgV4ok cfg (cfgReachableH cfg s0 cfg.fuel) = true := by
+  simp only [verifyPolicy] at h
+  split at h
+  · next hV1n => simp at h
+  · next hV1n =>
+    have hV1 : cfgV1ok cfg s0 = true := by simpa using hV1n
+    split at h
+    · next hV2n =>
+      split at h
+      · simp at h
+      · simp at h
+    · next hV2n =>
+      have hV2 : cfgV2ok cfg (cfgReachableH cfg s0 cfg.fuel) = true := by
+        simpa using hV2n
+      split at h
+      · next hV3n =>
+        split at h
+        · simp at h
+        · simp at h
+      · next hV3n =>
+        have hV3 : cfgV3ok cfg (cfgReachableH cfg s0 cfg.fuel) = true := by
+          simpa using hV3n
+        split at h
+        · next hV4n =>
+          split at h
+          · simp at h
+          · simp at h
+        · next hV4n =>
+          exact ⟨hV1, hV2, hV3, by simpa using hV4n⟩
+
+/-- Named composition (judge hidden-assumptions note): on a `.ok` policy
+every history state is V2-resolvable when `unknown`, and every effective
+op-step to an `unknown` successor leaves that strand affordable — V3
+fired at the PREDECESSOR, so the priced headroom is a property of the
+edge, not of the successor alone. -/
+theorem frontier_unknown_resolvable (cfg : PolicyConfig) (s0 : AgentState)
+    (h : verifyPolicy cfg s0 = .ok)
+    (s : AgentState)
+    (hmem : s ∈ (cfgReachableH cfg s0 cfg.fuel).map Prod.fst) :
+    (s.status = .unknown → cfgV2pred cfg s = true) ∧
+    (∀ a t, cfgEffectiveB cfg s a = true → t ∈ cfgTransition cfg s a →
+      t.status = .unknown → cfg.requireResolution = true →
+        cfg.cC ≤ t.remaining) := by
+  obtain ⟨-, hV2, hV3, -⟩ := verify_ok_bundle cfg s0 h
+  obtain ⟨⟨u, path⟩, hp, hEq⟩ := List.mem_map.mp hmem
+  have hEqU : u = s := hEq
+  rw [← hEqU]
+  have hV2u : cfgV2pred cfg u = true := List.all_eq_true.mp hV2 ⟨u, path⟩ hp
+  have hA3u := List.all_eq_true.mp hV3 ⟨u, path⟩ hp
+  refine ⟨fun _ => hV2u, fun a t heff hT hunk hreq => ?_⟩
+  have hAdm := cfgEffectiveB_adm cfg u a heff
+  simp only [cfgAdmissibleB, Bool.and_eq_true] at hAdm
+  have hCore : cfgCoreOk cfg u a = true := hAdm.1
+  have hA : a ∈ verifyActions := by cases a <;> simp [verifyActions]
+  have hA3 := List.all_eq_true.mp hA3u a hA
+  cases a with
+  | op1 =>
+    have hT' : t ∈ [cfgDebit cfg u AgentAction.op1 OpStatus.ok,
+      cfgDebit cfg u AgentAction.op1 OpStatus.unknown] := by
+      simpa [cfgTransition, hCore] using hT
+    rcases List.mem_cons.mp hT' with ht | ht
+    · rw [ht] at hunk; simp [cfgDebit] at hunk
+    · rw [List.mem_singleton] at ht
+      rw [ht] at hunk ⊢
+      have hA3' : cfg.cC ≤
+          (cfgDebit cfg u AgentAction.op1 OpStatus.unknown).remaining := by
+        simpa [cfgV3pred, heff, hreq, cfgOpWithUnknown] using hA3
+      exact hA3'
+  | op2 =>
+    have hT' : t ∈ [cfgDebit cfg u AgentAction.op2 OpStatus.ok,
+      cfgDebit cfg u AgentAction.op2 OpStatus.unknown] := by
+      simpa [cfgTransition, hCore] using hT
+    rcases List.mem_cons.mp hT' with ht | ht
+    · rw [ht] at hunk; simp [cfgDebit] at hunk
+    · rw [List.mem_singleton] at ht
+      rw [ht] at hunk ⊢
+      have hA3' : cfg.cC ≤
+          (cfgDebit cfg u AgentAction.op2 OpStatus.unknown).remaining := by
+        simpa [cfgV3pred, heff, hreq, cfgOpWithUnknown] using hA3
+      exact hA3'
+  | confirm =>
+    have hT' : t ∈ [cfgDebit cfg u AgentAction.confirm OpStatus.ok] := by
+      simpa [cfgTransition, hCore] using hT
+    rcases List.mem_cons.mp hT' with ht | ht
+    · rw [ht] at hunk; simp [cfgDebit] at hunk
+    · exact absurd ht (by simp)
+  | halt =>
+    have hT' : t ∈ [{u with status := OpStatus.halted}] := by
+      simpa [cfgTransition, hCore] using hT
+    rw [List.mem_singleton] at hT'
+    rw [hT'] at hunk
+    simp at hunk
+
+/-- Every history state of a `.ok` policy is run-safe: budget invariant
+preserved, V2-resolvable when `unknown`, every effective op keeps the
+`unknown` strand affordable (V3, predecessor form), and a non-halted
+state has an effective exit (V4). This is the per-state shape the
+ok-theorem's clauses (ii)+(iii) need. -/
+theorem okHistStateSafe (cfg : PolicyConfig) (s0 : AgentState)
+    (h : verifyPolicy cfg s0 = .ok) (hinv : agentInvariantB s0 = true)
+    (s : AgentState)
+    (hmem : s ∈ (cfgReachableH cfg s0 cfg.fuel).map Prod.fst) :
+    agentInvariantB s = true ∧
+    cfgV2pred cfg s = true ∧
+    (∀ a, cfgV3pred cfg s a = true) ∧
+    (s.status = .halted ∨ ∃ a, cfgEffectiveB cfg s a = true) := by
+  obtain ⟨-, hV2, hV3, hV4⟩ := verify_ok_bundle cfg s0 h
+  obtain ⟨⟨u, path⟩, hp, hEq⟩ := List.mem_map.mp hmem
+  have hEqU : u = s := hEq
+  rw [← hEqU]
+  have hp' : (u, path) ∈ (cfgReachAux cfg s0 cfg.fuel).2 := hp
+  have hinvU : agentInvariantB u = true :=
+    cfgHist_invariant cfg s0 hinv cfg.fuel (u, path) hp'
+  have hA2 : cfgV2pred cfg u = true := List.all_eq_true.mp hV2 (u, path) hp
+  have hA3all := List.all_eq_true.mp hV3 (u, path) hp
+  have hA4 : (u.status == OpStatus.halted ||
+      verifyActions.any (cfgEffectiveB cfg u)) = true :=
+    List.all_eq_true.mp hV4 (u, path) hp
+  refine ⟨hinvU, hA2, fun a => List.all_eq_true.mp hA3all a
+    (by cases a <;> simp [verifyActions]), ?_⟩
+  have hOr : u.status = OpStatus.halted ∨
+      ∃ a ∈ verifyActions, cfgEffectiveB cfg u a = true := by
+    simpa using hA4
+  rcases hOr with hH | hEx
+  · exact Or.inl hH
+  · obtain ⟨a, -, hEx⟩ := hEx
+    exact Or.inr ⟨a, hEx⟩
+
+/-- Run-head form under the §8 level bookkeeping: the head of a supervised
+run (`cfgSupRun`) seated at history level `j` with remaining length `m`,
+`j + m ≤ fuel`, is run-safe — the head is a level-`fuel` history state by
+seen-monotonicity, and `okHistStateSafe` applies. Deeper run states are
+heads of suffix runs (`cfgSupRun` is closed under suffixes) whose
+membership the previous step's `cfgReach_step` provides; the full
+every-state packaging and the err-theorem land next. -/
+theorem okRunHead (cfg : PolicyConfig) (s0 : AgentState)
+    (h : verifyPolicy cfg s0 = .ok) (hinv : agentInvariantB s0 = true)
+    (m : Nat) (s : AgentState) (_hR : cfgSupRun cfg s m)
+    (j : Nat) (hj : s ∈ (cfgReachAux cfg s0 j).2.map Prod.fst)
+    (hjm : j + m ≤ cfg.fuel) :
+    agentInvariantB s = true ∧
+    cfgV2pred cfg s = true ∧
+    (∀ a, cfgV3pred cfg s a = true) ∧
+    (s.status = .halted ∨ ∃ a, cfgEffectiveB cfg s a = true) :=
+  okHistStateSafe cfg s0 h hinv s
+    (cfgSeen_mono cfg s0 cfg.fuel j s (by omega) hj)
+
 /-! ### Non-vacuity — the checker can pass and can fail, per class
 
 Concrete configs; every verdict is proved by `rfl`, so each witness is a
