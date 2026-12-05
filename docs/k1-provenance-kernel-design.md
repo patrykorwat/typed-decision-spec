@@ -1,7 +1,8 @@
 # K1 — Provenance-bound calibration gate + native executable Lean kernel (`tds-kernel`)
 
-Issue #63 ([K1], P0, milestone 10 Release 1.0). Design note v1 — judge audit (Mistral
-Vibe) BEFORE any implementation commit, per the standing process.
+Issue #63 ([K1], P0, milestone 10 Release 1.0). Design note v2 — v1 judge-audited
+(Mistral Vibe, FIX-FIRST 1×P1/4×P2/4×P3; all findings applied in this revision),
+per the standing process: judge BEFORE implementation.
 
 ## 0. Problem statement
 
@@ -155,7 +156,12 @@ calibrations/responses, zero literals):
 
 Python mirror: independent re-derivation in `conformance.py` (strict-int hygiene:
 `type(x) is int` for conf/loop/model/tau — bool-as-int rejected; cause tags as
-strings; same precedence literal). Bridge test `test_provenance_golden` +
+strings; same precedence literal). **Generator rule**: every `prov_*` EXPECTED
+value is produced by the LEAN side (the proved `gateProvenance` over constructed
+calibrations, via the ExportVectors path) — NEVER by the Python mirror; the mirror
+and the mutation teeth are independent CHECKS of the frozen datum, so the
+future binary-vs-frozen-vs-mirror triangle keeps three independent computations.
+Bridge test `test_provenance_golden` +
 negative/mutation teeth (swap precedence order in a copied calib → mirror must
 disagree with frozen; each cause reachable).
 
@@ -168,7 +174,7 @@ disagree with frozen; each cause reachable).
 ```lean
 @[default_target]
 lean_exe «tds-kernel» where
-  supportInterpreter := true   -- only if needed; decide at implementation
+  supportInterpreter := false   -- per the slice plan: false FIRST; enable only if the smoke reduction fails
 ```
 
 Output: `.lake/build/bin/tds-kernel`. Zero external deps: the Lean toolchain's own
@@ -187,12 +193,23 @@ validation layer rejects it explicitly. Result recorded in the as-built section.
   the mirror's `type(x) is int` strictness is a CONTRACT (mirror of structure
   fields); a C-level parser that silently coerces would break differential
   equality teeth.
+* **Fallback decision (spike-failure path)**: if the `Lean.Json` probe shows the
+  pinned toolchain's number model or strictness is inadequate, the DEFAULT
+  fallback is a hand-rolled minimal strict parser inside `KernelMain.lean` (still
+  core-only, TCB unchanged in kind); a Mathlib dependency for the shell is a
+  TCB-breaking LAST RESORT requiring an explicit re-approval in this note before
+  use.
 * **Out**: Lean.Json's default `toString` does NOT guarantee key order. The kernel
-  emits through a OWN canonical serializer: sorted keys, `,`/`:` separators, no
-  whitespace — byte-identical to Python `json.dumps(sort_keys=True,
-  separators=(",",":"), ensure_ascii=False)` on the emitted value domain (ASCII
-  identifiers + decimal digits only, so the ensure_ascii question is vacuous; pinned
-  by a differential test, not by assertion).
+  emits through a OWN canonical serializer, normatively specified: object keys in
+  code-point lexicographic order; integers as plain decimal (no `+`, no leading
+  zeros, no exponent); strings escaped with the minimal Python-compatible set
+  (`"` `\` control chars as `\n` `\t` `\r` `\b` `\f`, others `\uXXXX` lowercase
+  hex); `,`/`:` separators, no whitespace. On the v1 emitted domain (ASCII
+  identifiers + decimal digits) this is byte-identical to Python
+  `json.dumps(sort_keys=True, separators=(",",":"), ensure_ascii=False)` — pinned
+  by a differential byte-equality corpus test, not by assertion; if a future
+  payload domain introduces non-identifier strings, the corpus test extends to
+  them BEFORE the domain assumption is relied on.
 
 ### D-K-10 — Subcommands
 
@@ -203,8 +220,21 @@ validation layer rejects it explicitly. Result recorded in the as-built section.
   computational path) and emits
   `{"status":"ok"}` or `{"status":"err","defect":..., "path":[...],
   "trapped":...}` — the `ver_*` witness fields, canonical form.
-* `tds-kernel run --in file` — payload: policy + provenance calib + episode step
-  list (obs, response fields, conf/loop/model). Per step: strict response-invariant
+* `tds-kernel run --in file` — payload (field names mirror the existing
+  `sup_*`/`cfg_*`/`ag_*` schema surface; Wire.lean conventions):
+
+  ```json
+  {"policy": <PolicyConfig object>,
+   "calib": {"qtype": "...", "tau": N, "loopIdx": N, "modelPin": N,
+              "basis": "declaredDist"|"elicitedSelfReport", "certified": bool},
+   "steps": [{"obs": <AgentObs>, "conf": N, "loop": N, "model": N}, ...]}
+  ```
+
+  The wire carries `model`/`loop` as RAW NAT pins — there is NO registry argument
+  and NO string→index lookup inside the binary; the registry mapping stays entirely
+  in the caller (adapter/run manifest), matching D-K-3. A per-step unknown-obs
+  payload is a validation error of that step, not a stream kill. Per step: strict
+  response-invariant
   validation → `gateProvenance` → existing kernel decision → `agentKernel` →
   per-step outcome line (`authorized/deferred/rejected/escalated` + which cause /
   which arm) + budget counters (debit conservation per `Exec.lean` invariants).
@@ -216,6 +246,17 @@ validation layer rejects it explicitly. Result recorded in the as-built section.
 * Fail-closed rule (AC 2): ANY malformed input → named-cause JSON error +
   nonzero exit for file mode / error-line for stdio mode. No partial emission, no
   traceback leakage as user-facing protocol (stderr carries diagnostics).
+* **Error taxonomy and exit codes (pinned)** — shell-level error tags, enumerated,
+  emitted as `{"error": "<tag>", "detail": ...}`:
+  `malformed_json`, `missing_field`, `extra_field`, `unknown_enum`,
+  `type_mismatch`, `bool_as_int`, `float_as_int`, `out_of_range`, `empty_steps`.
+  Exit codes: **0** = well-formed request answered on the protocol, INCLUDING a
+  well-formed `{"status":"err",...}` verifier verdict or per-step rejection
+  (domain outcomes are answers, not failures); **2** = malformed input / unnamed
+  condition (file mode). stdio mode never exits nonzero for per-line domain
+  answers; a fatal stream-level condition (stdin closed mid-object) ends the
+  stream with the error line + exit 2. CI and `native_kernel.py` branch on these
+  codes; the teeth assert tag equality, not substring match.
 
 ### D-K-11 — What the binary trusts
 
@@ -224,7 +265,14 @@ response validators) plus a thin unproven shell (arg parsing, JSON decode→stru
 structure→JSON encode). The shell is exactly the surface the differential suite
 teeth-tests against frozen vectors; `docs` states the TCB boundary explicitly:
 proven theorems cover the decision core; serialization is covered by differential
-teeth, not theorems. No `@[export]`/ctypes C-ABI spike in v1 unless slice 1+2 land
+teeth, not theorems. **Trust scope of the gate theorems**: `respLoop`/`respModel`
+arrive as call-site metadata (D-K-4); the theorems prove the gate correct GIVEN
+truthful metadata — the honesty of the adapter supplying them is OUTSIDE the proved
+boundary and outside the binary's TCB (the machine-checked claim is scoped to the
+decision core given honest provenance inputs; the adapter layer is covered by
+conformance teeth only). This is the same scoping as the recorded
+`loops_are_metadata` decision for `ScoreResponse`. No `@[export]`/ctypes C-ABI
+spike in v1 unless slice 1+2 land
 clean with tick budget to spare — recorded as optional, non-blocking (matches issue
 "optional fast-path spike").
 
@@ -261,7 +309,11 @@ performance CLAIM is made — the number is recorded, comparable run-over-run.
 2. S1b: `prov_*` frozen keys (canonical regen) + Python mirror + teeth; suite full
    (no `--fast`); push; CI; comment.
 3. S2a: JSON spike probe (D-K-8/9 facts) + `lakefile` exe + `KernelMain.lean`
-   `verify` path; manual smoke.
+   `verify` path; smoke test runs the largest frozen `ver_*` payload with
+   `supportInterpreter := false` FIRST — the interpreter is enabled only if
+   reduction fails, and the choice + its latency effect are recorded in the
+   as-built section (computability of `verifyPolicy` in the compiled exe is
+   verified here, not assumed).
 4. S2b: `run` path + `--stdio`; determinism self-check.
 5. S3: `native_kernel.py` + differential/mutation teeth + latency artifact + CI
    wiring; full suite; README version bump + as-built section.
@@ -270,7 +322,43 @@ performance CLAIM is made — the number is recorded, comparable run-over-run.
 
 ## 5. Explicit non-goals (from the issue, honored)
 
-No modification of historical R3–R6/R49 runners or their pinned artifacts; no
-network I/O in the kernel; no replacement of the Python mirror as conformance
-partner (it stays as the independent third leg — the binary ADDS a leg, the mirror
-is not deleted).
+No modification of historical R3–R6/R49 Python runners (which remain pinned verbatim for reproducibility); no network I/O inside `tds-kernel`.
+
+**Artifact classification (disambiguating the two "no changes" clauses)**:
+`test-vectors/tier1.json` + its pinned sha256 are LIVING append-only artifacts —
+existing keys stay byte-frozen (verified by the no-drift assert and the untouched
+`lean-freeze-gate` CI job), new keys append at the end, sha re-pinned per canonical
+regeneration. "Historical artifacts" in the non-goals means ONLY the committed
+R3–R6/R49 runner code, reports and their pins — those are immutable. The two
+clauses are complementary, not contradictory. The Python mirror is NOT deleted or
+replaced by the binary: it remains the independent third leg of the conformance
+triangle (the binary ADDS a leg).
+
+## 6. Pinned theorem statements (slice 1, verbatim targets)
+
+```lean
+theorem elicited_never_decides (calib : ProvenanceCalib) (conf : Pct)
+    (loop model : Nat) (hB : calib.basis = .elicitedSelfReport) :
+    gateProvenance calib conf loop model ≠ .decide
+
+theorem uncertified_never_decides (calib : ProvenanceCalib) (conf : Pct)
+    (loop model : Nat) (hC : calib.certified = false) :
+    gateProvenance calib conf loop model ≠ .decide
+
+-- ∀-half: some cause, for ALL mismatching inputs; exact-cause half: when BOTH
+-- mismatch, the tag is wrongModel (D-K-4 precedence decides, the hypothesis
+-- alone does not).
+theorem wrong_model_or_loop_never_decides (calib : ProvenanceCalib) (conf : Pct)
+    (loop model : Nat)
+    (h : model ≠ calib.modelPin ∨ loop ≠ calib.loopIdx) :
+    ∃ c, gateProvenance calib conf loop model = .defer c
+theorem wrong_model_precedence (calib : ProvenanceCalib) (conf : Pct)
+    (loop model : Nat) (hM : model ≠ calib.modelPin) :
+    gateProvenance calib conf loop model = .defer .wrongModel
+
+theorem gateProvenance_conforming (calib : ProvenanceCalib) (conf : Pct)
+    (loop model : Nat) :
+    gateProvenance calib conf loop model = .decide ↔
+      calib.basis = .declaredDist ∧ calib.certified = true ∧
+      model = calib.modelPin ∧ loop = calib.loopIdx ∧ calib.tau ≤ conf
+```
