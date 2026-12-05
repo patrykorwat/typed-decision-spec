@@ -847,6 +847,24 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.83** (2026-12-05, #63 slice S1a — the provenance gate): new module
+  `TypedDecision/Provenance.lean` (K1 design note
+  `docs/k1-provenance-kernel-design.md`, judge-audited v2): `ConfidenceBasis`
+  (sum type, not a flag), `ProvenanceCalib` (proof-carrying `tau_le_100`;
+  `modelPin` is a registry index — the string mapping lives in the adapter),
+  `ProvenanceCause`/`ProvenanceOutcome` and `gateProvenance` with the FIXED
+  cause precedence ineligibleBasis → uncertified → wrongModel → wrongLoop →
+  belowThreshold; strict mode is the only mode. The five contract
+  theorems: `elicited_never_decides`, `uncertified_never_decides`,
+  `wrong_model_precedence` (guard hypotheses added — the precedence-exact tag
+  requires the earlier checks to pass; deviation from the design-note sketch,
+  recorded in the module docstring), `wrong_model_or_loop_never_decides` and
+  the iff characterization `gateProvenance_conforming`. Axiom footprint
+  `[propext]` only — zero `Classical.choice`, zero `sorryAx` (stricter than
+  the repo policy, per the issue). No frozen-value changes; the root import
+  re-pinned the r5-paired report provenance sha (canonical regeneration,
+  `--check` byte-identical).
+
 * **v2.82** (2026-12-05, #62 slice 3 — the conformance bridge `ver_*`): the
   t=0 verifier crossed into the frozen vectors — 21 new `ver_*` keys
   appended to `test-vectors/tier1.json` via the canonical path (zero-drift
