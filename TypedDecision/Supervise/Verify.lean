@@ -608,6 +608,133 @@ theorem cfgHist_pair_hit (cfg : PolicyConfig) (s0 : AgentState) :
         ((cfgReachAux cfg s0 k).1.flatMap (cfgExpand cfg)) := hp
     exact List.mem_append.mpr (Or.inr hp2)
 
+/-! ### Slice 2 part 2c — ok-theorem workhorses
+
+The run-safety backbone on the history carrier: the dedup never loses a
+STATE (a candidate's state survives the dedup or was already seen), every
+history pair was admitted at some level, the reached-set only grows, the
+history carries the budget invariant, and — the workhorse — one
+supervised step from a seen state lands in the next level's reached-set.
+Together these give the ok-theorem's clause (i): every state of a
+supervised run of length ≤ fuel is a history state at its position. -/
+
+/-- The dedup never loses a state: a candidate pair's state either
+survives the dedup or was already in `seen` (within-level first-witness
+drops still admit the state via the kept earlier pair). -/
+theorem cfgDedup_fst_hit : ∀ (seen : List AgentState)
+    (l : VerifyFrontier) (p : AgentState × List AgentState),
+    p ∈ l → p.1 ∈ (cfgDedup seen l).map Prod.fst ∨ p.1 ∈ seen := by
+  intro seen l
+  induction l generalizing seen with
+  | nil => intro p h; exact absurd h (by simp)
+  | cons hd tl ih =>
+    intro p h
+    rw [cfgDedup]
+    split
+    · next hdrop =>
+      rcases List.mem_cons.mp h with rfl | htl
+      · right; simpa using hdrop
+      · exact ih _ p htl
+    · next =>
+      rcases List.mem_cons.mp h with heq | htl
+      · subst heq
+        left; exact List.mem_map.mpr ⟨_, List.mem_cons_self, rfl⟩
+      · rcases ih (hd.1 :: seen) p htl with h1 | h2
+        · left
+          obtain ⟨r, hr, hEqR⟩ := List.mem_map.mp h1
+          exact List.mem_map.mpr ⟨r, List.mem_cons_of_mem _ hr, hEqR⟩
+        · rcases List.mem_cons.mp h2 with heq2 | hIn
+          · left; exact List.mem_map.mpr ⟨hd, List.mem_cons_self, by rw [heq2]⟩
+          · exact Or.inr hIn
+
+/-- Every history pair was admitted at SOME level ≤ `k` (the history is
+the level-ascending concatenation of the frontiers). -/
+theorem cfgHist_front_decomp (cfg : PolicyConfig) (s0 : AgentState) :
+    ∀ k p, p ∈ (cfgReachAux cfg s0 k).2 →
+      ∃ j, j ≤ k ∧ p ∈ cfgReachableP cfg s0 j := by
+  intro k
+  induction k with
+  | zero =>
+    intro p h
+    refine ⟨0, Nat.le_refl _, ?_⟩
+    have h2 : (cfgReachAux cfg s0 0).2 = [(s0, [s0])] := rfl
+    rw [h2] at h
+    have h3 : p = (s0, [s0]) := List.mem_singleton.mp h
+    simp [cfgReachableP, cfgReachAux, h3]
+  | succ k ih =>
+    intro p h
+    rw [cfgHist_succ] at h
+    rcases List.mem_append.mp h with h1 | h2
+    · obtain ⟨j, hj, hp⟩ := ih p h1
+      exact ⟨j, Nat.le_succ_of_le hj, hp⟩
+    · exact ⟨k+1, Nat.le_refl _, h2⟩
+
+/-- The reached-set of the history only grows across levels (generalized
+successor form of `cfgSeen_step`). -/
+theorem cfgSeen_mono (cfg : PolicyConfig) (s0 : AgentState) :
+    ∀ k i x, i ≤ k → x ∈ (cfgReachAux cfg s0 i).2.map Prod.fst →
+      x ∈ (cfgReachAux cfg s0 k).2.map Prod.fst := by
+  intro k
+  induction k with
+  | zero =>
+    intro i x hi h
+    have hi0 : i = 0 := by omega
+    subst hi0; exact h
+  | succ k ih =>
+    intro i x hi h
+    rcases Nat.lt_or_ge i (k+1) with hlt | hge
+    · exact cfgSeen_step cfg s0 k x (ih (by omega) x (by omega) h)
+    · have hke : i = k+1 := by omega
+      subst hke; exact h
+
+/-- The history carries the budget conservation invariant: every state of
+every admitted pair satisfies it (via the level decomposition and the
+frontier invariant). -/
+theorem cfgHist_invariant (cfg : PolicyConfig) (s0 : AgentState)
+    (h0 : agentInvariantB s0 = true) :
+    ∀ k p, p ∈ (cfgReachAux cfg s0 k).2 → agentInvariantB p.1 = true := by
+  intro k p h
+  obtain ⟨j, -, hp⟩ := cfgHist_front_decomp cfg s0 k p h
+  exact frontier_invariant cfg s0 h0 j p hp
+
+/-- The workhorse (frontier completeness over the history): one
+supervised step — effectively admissible action, `cfgTransition`
+successor — from a state seen by level `k` lands in the level-`k+1`
+reached-set. This is the run-induction step of the ok-theorem's
+clause (i). -/
+theorem cfgReach_step (cfg : PolicyConfig) (s0 : AgentState) :
+    ∀ k s a t, s ∈ (cfgReachAux cfg s0 k).2.map Prod.fst →
+      cfgEffectiveB cfg s a = true → t ∈ cfgTransition cfg s a →
+      t ∈ (cfgReachAux cfg s0 (k+1)).2.map Prod.fst := by
+  intro k s a t hs heff ht
+  have hA : a ∈ verifyActions := by cases a <;> simp [verifyActions]
+  -- pair-level: s carries SOME witnessed pair at some level j ≤ k
+  obtain ⟨p, hp, hEq⟩ := List.mem_map.mp hs
+  have hpair : (s, p.2) ∈ (cfgReachAux cfg s0 k).2 := by
+    rw [← hEq]; exact hp
+  obtain ⟨j, hj, hfront⟩ := cfgHist_front_decomp cfg s0 k (s, p.2) hpair
+  rw [cfgReachableP] at hfront
+  -- the successor is a level-(j+1) expansion candidate
+  have hcand : (t, p.2 ++ [t]) ∈ (cfgReachableP cfg s0 j).flatMap (cfgExpand cfg) := by
+    rw [List.mem_flatMap]
+    refine ⟨(s, p.2), hfront, ?_⟩
+    rw [cfgExpand, List.mem_flatMap]
+    refine ⟨a, hA, ?_⟩
+    simp only [heff]
+    exact List.mem_map.mpr ⟨t, ht, rfl⟩
+  -- dedup at level j+1: the state survives or was seen
+  have hstep := cfgDedup_fst_hit
+    ((cfgReachAux cfg s0 j).2.map Prod.fst)
+    ((cfgReachableP cfg s0 j).flatMap (cfgExpand cfg)) (t, p.2 ++ [t]) hcand
+  -- both disjuncts put t into the level-(j+1) history shadow
+  have hAtJ1 : t ∈ (cfgReachAux cfg s0 (j+1)).2.map Prod.fst := by
+    rw [cfgHist_states_succ]
+    rcases hstep with h1 | h2
+    · exact List.mem_append.mpr (Or.inr h1)
+    · exact List.mem_append.mpr (Or.inl h2)
+  -- and hence (monotonicity) into the level-(k+1) history shadow
+  exact cfgSeen_mono cfg s0 (k+1) (j+1) t (by omega) hAtJ1
+
 /-! ### Non-vacuity — the checker can pass and can fail, per class
 
 Concrete configs; every verdict is proved by `rfl`, so each witness is a
