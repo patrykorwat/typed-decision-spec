@@ -5104,6 +5104,107 @@ def test_r51_hidden_manifest() -> None:
         assert hashlib.sha256(builder_p.read_bytes()).hexdigest() == man["builder"]["sha256"]
 
 
+_IMPL_DIR = _PFULL_DIR / "implementation"
+_IMPL_PIN = {  # frozen hashes per FROZEN.md (REQ-DEL-4); #65 S4 landing
+    "pfull.py":
+        "7d2a81df311b1b4ac0b024ea47a62b12878fd9daf6bffad612b7fbf7ae8a7e79",
+    "run_battery.py":
+        "62073bac6f475c33d91095da2b2a69a8a9af67eaaa1b2bfdb09305920d321221",
+    "behavioral_tests.py":
+        "1fc3501e4aee847f682d239afd1ca01d905ae77603f156d11b5dd5465b17b168",
+}
+
+
+def test_r51_impl_freeze() -> None:
+    """The committed P-full implementation IS the frozen blind-protocol
+    deliverable (#65 S4, REQ-DEL-4): artifact hashes match the freeze
+    manifest values, the dependency footprint is stdlib-only with zero
+    reference-project identifiers, and the declared-check table covers
+    exactly the spec's requirement-id set (traceability level 1)."""
+    import ast
+    for name, pin in _IMPL_PIN.items():
+        p = _IMPL_DIR / name
+        assert p.is_file(), f"missing frozen artifact {name}"
+        got = hashlib.sha256(p.read_bytes()).hexdigest()
+        assert got == pin, f"{name}: sha {got} != frozen {pin}"
+    frozen = (_IMPL_DIR / "FROZEN.md").read_text(encoding="utf-8")
+    for name, pin in _IMPL_PIN.items():
+        assert pin in frozen, f"{name}: hash absent from FROZEN.md"
+
+    src = (_IMPL_DIR / "pfull.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    roots = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            roots |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            roots.add(node.module.split(".")[0])
+    assert roots <= {"json", "sys"}, f"unexpected imports: {sorted(roots)}"
+    for marker in ("TypedDecision", "KernelMain", "conformance"):
+        assert not re.search(r"\b%s\b" % marker, src), (
+            f"reference marker {marker!r} in the blinded deliverable")
+
+    spec_text = _SPEC_PATH.read_text(encoding="utf-8")
+    spec_body = spec_text[:spec_text.index("## 11. Requirement index")]
+    spec_ids = set(re.findall(r"`(REQ-[A-Z]+-\d+)` —", spec_body))
+    cov = (_IMPL_DIR / "coverage.md").read_text(encoding="utf-8")
+    cov_ids = set(re.findall(r"^\| (REQ-[A-Z]+-\d+) \|", cov, re.M))
+    assert cov_ids == spec_ids, (
+        f"coverage gap: missing {sorted(spec_ids - cov_ids)}, "
+        f"extra {sorted(cov_ids - spec_ids)}")
+
+
+def test_r51_impl_qualification() -> None:
+    """REQ-DEL-2/3 qualification re-run on the COMMITTED copies: the frozen
+    implementation passes 100% of the public eligibility battery and the
+    53/53 behavioral traceability suite, executed live from the repo tree
+    (the battery resolves through the committed ../ symlink)."""
+    for script, marker in (
+            ("run_battery.py", "battery: 42/42 passed"),
+            ("behavioral_tests.py",
+             "behavioral coverage: 53/53 REQ ids evidenced")):
+        p = subprocess.run([sys.executable, str(_IMPL_DIR / script)],
+                           capture_output=True, text=True, timeout=300,
+                           cwd=str(_IMPL_DIR))
+        assert p.returncode == 0, (script, p.returncode, p.stderr[-500:])
+        assert marker in p.stdout, (script, p.stdout[-500:])
+
+
+def test_r51_hidden_release() -> None:
+    """Hidden-battery release record (#65 S4): the held-out battery was run
+    against the frozen implementation AFTER the implementation freeze; the
+    record is complete (every released case classified, tallies consistent),
+    hash-bound to the committed custody manifest and to the frozen
+    implementation hash. The battery body itself stays outside the main tree
+    per REQ-DEL-2; this is the graded result, published with the run."""
+    rec = json.loads(
+        (_IMPL_DIR / "hidden_release.json").read_text(encoding="utf-8"))
+    assert rec["record"] == "pfull-hidden-release"
+    assert rec["version"] == 1
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z",
+                        rec["released_at"])
+    assert rec["implementation"]["sha256"] == _IMPL_PIN["pfull.py"], (
+        "release record pinned to a stale implementation hash")
+    man = json.loads(_HIDDEN_MANIFEST_PATH.read_text(encoding="utf-8"))
+    hb = rec["hidden_body"]
+    assert hb["sha256"] == man["body"]["sha256"], "hidden body drift"
+    assert hb["cases"] == man["body"]["cases"]
+    s = rec["summary"]
+    cases = rec["cases"]
+    assert len(cases) == hb["cases"]
+    assert s["exact"] + s["detail_differs"] + s["fail"] == len(cases)
+    names = [c["name"] for c in cases]
+    assert len(names) == len(set(names)), "duplicate release entries"
+    tally = {"exact": 0, "detail_differs": 0, "fail": 0}
+    for c in cases:
+        assert c["result"] in tally, c
+        tally[c["result"]] += 1
+        if c["result"] != "exact":
+            assert c["note"], c["name"]
+    assert s == tally, f"summary {s} != per-case tally {tally}"
+    assert s["fail"] == 0, "released implementation failed hidden cases"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -5150,6 +5251,9 @@ def main() -> int:
         test_native_latency_session,
         test_r51_public_battery,
         test_r51_hidden_manifest,
+        test_r51_impl_freeze,
+        test_r51_impl_qualification,
+        test_r51_hidden_release,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,

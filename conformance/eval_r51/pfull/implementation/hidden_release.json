@@ -1,0 +1,157 @@
+{
+  "record": "pfull-hidden-release",
+  "version": 1,
+  "released_at": "2026-12-06T12:42:42Z",
+  "implementation": {
+    "entry": "pfull.py",
+    "sha256": "7d2a81df311b1b4ac0b024ea47a62b12878fd9daf6bffad612b7fbf7ae8a7e79"
+  },
+  "hidden_body": {
+    "sha256": "0f79ebdb103e8914c6b04275675db15d584598ed8c6fbcb181689186abb25702",
+    "cases": 27,
+    "manifest": "../hidden_manifest.json"
+  },
+  "protocol": "one stdio session per case; responses compared as parsed JSON, key order free (REQ-WIRE-6); session exit 0 (REQ-ERR-3)",
+  "summary": {
+    "exact": 24,
+    "detail_differs": 3,
+    "fail": 0
+  },
+  "cases": [
+    {
+      "name": "h_verify_ok_min_costs",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_verify_ok_key_order_free",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_verify_err_v1_cc0_alt",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_verify_err_v1_dup_mid",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_verify_err_v1_two_defects",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_verify_row_long",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_verify_allow_neg",
+      "result": "detail_differs",
+      "note": "response 0 detail 'allowlist index out of range' vs 'negative int: cfg.allowlist[.]'"
+    },
+    {
+      "name": "h_verify_budget_bool",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_verify_cost_float",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_verify_flag_num",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_run_two_authorized",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_run_escalate_twice_then_ok",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_run_boundary_above",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_run_precedence_uncert",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_run_halt_first_poor",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_run_reject_v2",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_run_wrong_model_then_ok",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_run_conf100_tau100",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_run_empty_esc",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_run_wire_missing_policy",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_run_wire_policy_only",
+      "result": "detail_differs",
+      "note": "response 0 detail 'request needs policy, calib and steps' vs 'request needs calib policy steps'"
+    },
+    {
+      "name": "h_run_wire_extra_top",
+      "result": "detail_differs",
+      "note": "response 0 detail 'request allows only policy, calib and steps' vs 'request allows only calib policy steps'"
+    },
+    {
+      "name": "h_run_steps_not_array",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_run_calib_missing",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_run_obs_enum",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_session_malformed_first",
+      "result": "exact",
+      "note": ""
+    },
+    {
+      "name": "h_run_repeat_between_verifies",
+      "result": "exact",
+      "note": ""
+    }
+  ]
+}
