@@ -454,6 +454,7 @@ partial def stdioLoop (inS outS : IO.FS.Stream) : IO UInt32 := do
       | .error _ =>
         outS.putStrLn (errJson (JsonError.mk "malformed_json"
           "line is not valid JSON"))
+        outS.flush
       | .ok j =>
         let resp :=
           match j with
@@ -467,6 +468,11 @@ partial def stdioLoop (inS outS : IO.FS.Stream) : IO UInt32 := do
         match resp with
         | .ok s => outS.putStrLn s
         | .error e => outS.putStrLn (errJson e)
+        -- D-K-10 lockstep: a piped stdout is block-buffered, so the
+        -- response block must be flushed per request or a persistent
+        -- consumer waiting on the stream sees nothing until EOF
+        -- (observed on the pipe: the answer arrived only at exit).
+        outS.flush
     stdioLoop inS outS
 
 end KernelMain

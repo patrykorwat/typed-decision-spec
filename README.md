@@ -847,6 +847,25 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.86** (2026-12-06, #63 slice S3 part 3 — end-to-end latency artifact):
+  the D-K-12 closure of the native-kernel slice. `KernelMain.lean` gained an
+  explicit `outS.flush` per stdio response block (a piped stdout is
+  block-buffered — the documented lockstep protocol was silently
+  EOF-only-deferred without it; shell-only fix, zero decision logic).
+  `conformance/native_kernel.py` gained `StdioSession` (one persistent
+  `--stdio` process, caller-supplied block sizes). NEW
+  `conformance/measure_latency_native.py` + committed
+  `conformance/latency_native.json`: per-case end-to-end latency (JSON
+  serialize/parse + IPC + wrapper) for cold-start AND persistent steady-state
+  separately over the shared `_nk_cases()` set — cold ~19.2–19.6 ms median
+  (spawn-dominated), persistent 0.014–0.055 ms; the artifact is a committed
+  measurement (wall-clock, declared non-reproducible) with parity guards
+  against the frozen/mirror expectations. Two new teeth
+  (`test_native_latency_artifact` — internal coherence, exact case-set
+  coverage, parity-sha pin, persistent-beats-cold per case;
+  `test_native_latency_session` — live persistent transport equals the
+  expectations). The run/verify teeth now consume the single-source
+  `_nk_cases()` builder (no duplicated episode literals). Suite 293 PASS.
 * **v2.85** (2026-12-05, #63 slice S2a — native `tds-kernel`, `verify` path):
   `lean_exe «tds-kernel»` in the lakefile with `supportInterpreter := false`
   (the smoke reduction of `verifyPolicy` in the compiled exe WORKS — the

@@ -394,3 +394,22 @@ theorem gateProvenance_conforming (calib : ProvenanceCalib) (conf : Pct)
 * **Wire envelope**: `verify` takes `{"cfg":<10-row>,"s0":<7-row>}` —
   the frozen `ver_*` positional rows (the `s0` of the non-v4 configs is
   `ver_demo_history[0]`, exactly what the Python mirror consumes).
+
+### S3 part 3 (2026-12-06) — stdio flush and the latency artifact
+
+* **Piped-stdout buffering (observed, fixed in the shell)**: the `--stdio`
+  loop's `putStrLn` alone leaves the response in the block buffer when
+  stdout is a pipe — a persistent consumer waiting on the stream saw
+  NOTHING until EOF (observed: the answer arrived only at process exit).
+  The documented D-K-10 lockstep requires an explicit `outS.flush` after
+  every emitted block; the fix is shell-only (TCB), zero decision logic.
+  With it, the interactive per-request round-trip on pipes is ~0.02 ms.
+* **Latency artifact** (`conformance/latency_native.json`, committed
+  measurement — wall-clock, not byte-reproducible, as declared): end-to-end
+  per-case latency over the shared `_nk_cases()` set. Cold-start (file
+  mode, spawn + Lean runtime init included) median ~19.2–19.6 ms across
+  all eight cases — process startup dominates, case shape is noise.
+  Persistent `--stdio` steady-state median 0.014–0.055 ms — two to three
+  orders of magnitude below cold-start, the number #64 Gate 5 consumes.
+  Both modes parity-guarded against the frozen/mirror expectations on the
+  warmup reps and mid-run.

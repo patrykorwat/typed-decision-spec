@@ -4471,26 +4471,42 @@ def _nk_run_mirror(policy_row, calib, steps):
     return lines
 
 
-def test_native_kernel_run() -> None:
-    """Native-kernel run teeth (#63 S3, three-way): the compiled episode
-    replay must equal the mirror composition (built from the proved-core
-    mirrors + the frozen ver_*/prov_* fixtures) on a mixed-outcome episode,
-    the escalation replay, and the controlled verify-reject; the two run
-    shapes are disambiguated by the first line's keys; the stdio mode
-    carries the SAME envelopes with the SAME blocks; and the binary is
-    byte-deterministic across runs."""
+def _nk_cases() -> list[dict]:
+    """The shared native-kernel case set (#63): the five frozen verify
+    fixtures and the three run episodes, ONE construction — the conformance
+    teeth and the latency artifact (`measure_latency_native.py`) must time
+    and pin the SAME requests, never lookalikes.  Each entry carries the
+    wire envelope, the expected response block (frozen composition for
+    verify; the mirror composition for run) and its length — the block size
+    the persistent-session caller needs, derived from the expectation and
+    never guessed from content."""
     full = _prov_calib(_PROV_TAU)
-    # setup: the discriminating pattern — the pinned calibration decides
-    # the honest step and deflectes each mutated dimension with its own
-    # precedence-exact cause (a tooth over agreeing cases would be blind)
-    assert _prov_gate(full, _PROV_CONF, _PROV_LOOP, _PROV_MODEL) == "decide"
-    assert _prov_gate(full, _PROV_CONF, 9, _PROV_MODEL) == "defer:wrongLoop"
-    assert _prov_gate(full, _PROV_CONF, _PROV_LOOP, 7) == "defer:wrongModel"
-    assert _prov_gate(full, 30, _PROV_LOOP, _PROV_MODEL) == \
-        "defer:belowThreshold"
 
     def S(obs, conf=_PROV_CONF, loop=_PROV_LOOP, model=_PROV_MODEL):
         return {"obs": obs, "conf": conf, "loop": loop, "model": model}
+
+    cases = []
+    for name, s0row in [
+        ("ver_demo", V["ver_demo_history"][0]),
+        ("ver_pass", V["ver_demo_history"][0]),
+        ("ver_v1", V["ver_demo_history"][0]),
+        ("ver_v2", V["ver_demo_history"][0]),
+        ("ver_v4", V["ver_v4_s0"]),
+    ]:
+        cfg_row = V[f"{name}_cfg"]
+        if V[f"{name}_result"] == "ok":
+            expect = [{"result": "ok"}]
+        elif name == "ver_demo":
+            expect = [{"path": V["ver_demo_witness_path"],
+                       "result": V["ver_demo_result"],
+                       "trapped": V["ver_demo_witness_trapped"]}]
+        else:
+            expect = [{"path": V[f"{name}_path"],
+                       "result": V[f"{name}_result"],
+                       "trapped": V[f"{name}_trapped"]}]
+        cases.append({"name": name, "kind": "verify",
+                      "env": {"cfg": cfg_row, "s0": s0row},
+                      "expect": expect, "nlines": 1})
 
     # episode A over the frozen ok-policy: every outcome arm except
     # escalation, in one replay — authorized debits (three op1 heads then
@@ -4518,10 +4534,56 @@ def test_native_kernel_run() -> None:
     wire_a.append({"obs": "oOp1"})
     env_a = {"calib": full, "policy": V["ver_pass_cfg"], "steps": wire_a}
 
-    want_a = _nk_run_mirror(V["ver_pass_cfg"], full, ep_a)
+    # episode B: escalation is terminal for the AUTONOMOUS run, but the
+    # replay keeps evaluating — two escalated steps from the unchanged
+    # state, then an authorized one (needApproval flipped on the frozen
+    # ok-policy; the mirror verify must still pass it)
+    esc_row = list(V["ver_pass_cfg"])
+    esc_row[5] = True
+    assert _ver_verify(_ver_cfg(esc_row), _run_s0_of(_ver_cfg(esc_row)))[
+        "result"] == "ok", "escalation policy variant must verify"
+    ep_b = [S("oOp2"), S("oOp2"), S("oOp1")]
+    env_b = {"calib": full, "policy": esc_row, "steps": [dict(s) for s in ep_b]}
+
+    # episode C: the controlled reject — a v1-defective policy yields
+    # EXACTLY the frozen verify verdict object
+    env_c = {"calib": full, "policy": V["ver_v1_cfg"], "steps": [S("oOp1")]}
+
+    for name, env, ep in (("run_a", env_a, ep_a), ("run_b", env_b, ep_b),
+                          ("run_c", env_c, [S("oOp1")])):
+        expect = _nk_run_mirror(env["policy"], env["calib"], ep)
+        cases.append({"name": name, "kind": "run", "env": env,
+                      "expect": expect, "nlines": len(expect)})
+    return cases
+
+
+def test_native_kernel_run() -> None:
+    """Native-kernel run teeth (#63 S3, three-way): the compiled episode
+    replay must equal the mirror composition (built from the proved-core
+    mirrors + the frozen ver_*/prov_* fixtures) on a mixed-outcome episode,
+    the escalation replay, and the controlled verify-reject; the two run
+    shapes are disambiguated by the first line's keys; the stdio mode
+    carries the SAME envelopes with the SAME blocks; and the binary is
+    byte-deterministic across runs."""
+    full = _prov_calib(_PROV_TAU)
+    # setup: the discriminating pattern — the pinned calibration decides
+    # the honest step and deflectes each mutated dimension with its own
+    # precedence-exact cause (a tooth over agreeing cases would be blind)
+    assert _prov_gate(full, _PROV_CONF, _PROV_LOOP, _PROV_MODEL) == "decide"
+    assert _prov_gate(full, _PROV_CONF, 9, _PROV_MODEL) == "defer:wrongLoop"
+    assert _prov_gate(full, _PROV_CONF, _PROV_LOOP, 7) == "defer:wrongModel"
+    assert _prov_gate(full, 30, _PROV_LOOP, _PROV_MODEL) == \
+        "defer:belowThreshold"
+
+    # the shared case set (single-source envelopes, builder above)
+    cs = {c["name"]: c for c in _nk_cases() if c["kind"] == "run"}
+    env_a, env_b, env_c = (cs["run_a"]["env"], cs["run_b"]["env"],
+                           cs["run_c"]["env"])
+    want_a = cs["run_a"]["expect"]
+
     out_a = _nk.run_file(env_a)
-    assert len(out_a) == len(ep_a) + 1, (
-        f"run emitted {len(out_a)} lines for {len(ep_a)} steps + summary")
+    assert len(out_a) == len(want_a), (
+        f"run emitted {len(out_a)} lines, want {len(want_a)}")
     assert "result" not in out_a[0], "ok-run first line must not be a reject"
     assert out_a == want_a, "episode A: binary != mirror composition"
     # the summary counters agree with an independent tally of the lines
@@ -4531,7 +4593,7 @@ def test_native_kernel_run() -> None:
             tally[line["outcome"]] += 1
     for k, n in tally.items():
         assert out_a[-1][k] == n, f"summary {k} != line tally {n}"
-    assert out_a[-1]["errors"] == 2 and out_a[-1]["steps"] == len(ep_a)
+    assert out_a[-1]["errors"] == 2 and out_a[-1]["steps"] == len(want_a) - 1
     assert out_a[-1]["final"] == [100, 90, 10, True, True, False, 2], (
         "episode A final state drifted")
 
@@ -4539,16 +4601,10 @@ def test_native_kernel_run() -> None:
     # replay keeps evaluating — two escalated steps from the unchanged
     # state, then an authorized one (needApproval flipped on the frozen
     # ok-policy; the mirror verify must still pass it)
-    esc_row = list(V["ver_pass_cfg"])
-    esc_row[5] = True
-    assert _ver_verify(_ver_cfg(esc_row), _run_s0_of(_ver_cfg(esc_row)))[
-        "result"] == "ok", "escalation policy variant must verify"
-    s0_e = _run_s0_of(_ver_cfg(esc_row))
+    s0_e = _run_s0_of(_ver_cfg(env_b["policy"]))
     assert _ag_kernel(s0_e, "oOp2", _PROV_CONF) == ("escalated", "op2")
-    ep_b = [S("oOp2"), S("oOp2"), S("oOp1")]
-    env_b = {"calib": full, "policy": esc_row, "steps": [dict(s) for s in ep_b]}
     out_b = _nk.run_file(env_b)
-    assert out_b == _nk_run_mirror(esc_row, full, ep_b), (
+    assert out_b == cs["run_b"]["expect"], (
         "episode B: binary != mirror (escalation replay)")
     assert out_b[-1]["escalated"] == 2 and out_b[-1]["authorized"] == 1
     assert out_b[0]["state"] == out_b[1]["state"], \
@@ -4556,12 +4612,11 @@ def test_native_kernel_run() -> None:
 
     # episode C: the controlled reject — a v1-defective policy yields
     # EXACTLY the frozen verify verdict object, and the mirror agrees
-    env_c = {"calib": full, "policy": V["ver_v1_cfg"], "steps": [S("oOp1")]}
     out_c = _nk.run_file(env_c)
     frozen_c = [{"path": V["ver_v1_path"], "result": V["ver_v1_result"],
                  "trapped": V["ver_v1_trapped"]}]
     assert out_c == frozen_c, "episode C: binary reject != frozen verdict"
-    assert out_c == _nk_run_mirror(V["ver_v1_cfg"], full, [S("oOp1")]), (
+    assert out_c == cs["run_c"]["expect"], (
         "episode C: binary != mirror")
     assert "result" in out_c[0], "reject first line must carry result"
 
@@ -4577,6 +4632,84 @@ def test_native_kernel_run() -> None:
     raw2 = _nk.run_file_raw(env_a)
     assert raw1 == raw2 and raw1.strip(), "double run not byte-identical"
     assert _nk._parse_lines(raw1) == out_a, "raw stream != parsed answer"
+
+
+def _latency_expect_sha(entry: dict) -> str:
+    """Canonical sha256 of a case's expected response block — the parity
+    pin shared by the artifact and the live teeth."""
+    payload = json.dumps(entry["expect"], sort_keys=True,
+                         separators=(",", ":")).encode()
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _latency_p95(samples: list[float]) -> float:
+    """Nearest-rank 95th percentile over sorted samples (the R50 latency
+    convention)."""
+    s = sorted(samples)
+    import math
+    return s[math.ceil(0.95 * len(s)) - 1]
+
+
+def test_native_latency_artifact() -> None:
+    """Committed native-latency artifact (#63 AC3, latency half): per-case
+    end-to-end latency of the native kernel path (JSON parse/serialize +
+    IPC + wrapper) recorded for cold-start AND persistent-stdio separately.
+    The artifact must be internally coherent — medians/p95 recompute from
+    the stored samples, every sample positive, repeat counts match the
+    header — cover EXACTLY the shared `_nk_cases` set with the same parity
+    expectations, and show the persistent steady-state faster than the
+    cold-start on every case (else the two modes would not be separated)."""
+    import statistics
+    art = json.loads((Path(__file__).resolve().parent
+                      / "latency_native.json").read_text())
+    assert art["artifact"] == "latency-native-v1"
+    reps = art["repeats"]
+    assert reps["cold"]["timed"] > 0 and reps["cold"]["warmup"] >= 1
+    assert reps["persistent"]["timed"] > 0 \
+        and reps["persistent"]["warmup"] >= 1
+    shared = {c["name"]: c for c in _nk_cases()}
+    seen = {}
+    for cell in art["cases"]:
+        name = cell["name"]
+        assert name in shared, f"artifact case {name} not in the shared set"
+        entry = shared[name]
+        assert cell["kind"] == entry["kind"], f"{name}: kind drifted"
+        assert cell["block_lines"] == entry["nlines"], \
+            f"{name}: block size drifted"
+        assert cell["expect_sha256"] == _latency_expect_sha(entry), (
+            f"{name}: parity expectation drifted from the shared case set")
+        for mode in ("cold", "persistent"):
+            samp = cell[mode]["samples_ms"]
+            assert len(samp) == reps[mode if mode == "cold"
+                                     else "persistent"]["timed"], (
+                f"{name}/{mode}: sample count != header timed reps")
+            assert all(x > 0 for x in samp), f"{name}/{mode}: nonpositive ms"
+            med = statistics.median(samp)
+            assert abs(med - cell[mode]["median_ms"]) < 1e-6, (
+                f"{name}/{mode}: stored median != recomputed")
+            assert abs(_latency_p95(samp) - cell[mode]["p95_ms"]) < 1e-6, (
+                f"{name}/{mode}: stored p95 != recomputed")
+        assert cell["persistent"]["median_ms"] < cell["cold"]["median_ms"], (
+            f"{name}: persistent steady-state must beat cold-start")
+        seen[name] = True
+    assert set(shared) == set(seen), (
+        f"artifact case coverage drifted: {sorted(set(shared) ^ set(seen))}")
+
+
+def test_native_latency_session() -> None:
+    """LIVE persistent-session parity (#63 AC3, transport half): one kernel
+    process serves EVERY shared case in sequence, each response block equal
+    to the frozen/mirror expectation (the persistent transport must be the
+    same decision path, not a faster lookalike), and the session exits
+    cleanly at EOF."""
+    sess = _nk.StdioSession()
+    try:
+        for entry in _nk_cases():
+            got = sess.request(entry["env"], entry["nlines"])
+            assert got == entry["expect"], (
+                f"{entry['name']}: persistent-session answer != expectation")
+    finally:
+        sess.close()
 
 
 def test_provenance_golden() -> None:
@@ -4873,6 +5006,8 @@ def main() -> int:
         test_verify_teeth,
         test_native_kernel_verify,
         test_native_kernel_run,
+        test_native_latency_artifact,
+        test_native_latency_session,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,

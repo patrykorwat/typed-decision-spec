@@ -133,6 +133,48 @@ def stdio_lines(requests: list[dict]) -> list:
     return _parse_lines(p.stdout)
 
 
+class StdioSession:
+    """PERSISTENT stdio consumer (#63 latency artifact, AC3): ONE kernel
+    process held across many request/response rounds — the steady-state
+    mode a long-lived supervisor would run. `request` writes one canonical
+    JSON line, flushes, and reads EXACTLY `nlines` response lines (the
+    caller supplies the block size from the request shape — verify 1, run
+    steps+1 or the single reject line; the wrapper never guesses from
+    content, same discipline as `stdio_lines`). The kernel flushes per
+    response (KernelMain stdioLoop), so the round-trip is interactive over
+    pipes; a hang here is a loud timeout, never a partial block."""
+
+    def __init__(self) -> None:
+        if not KERNEL.exists():
+            raise AssertionError(
+                f"tds-kernel binary missing at {KERNEL} — "
+                "run `lake build tds-kernel`")
+        self._p = subprocess.Popen(
+            [str(KERNEL), "--stdio"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            text=True, bufsize=1)
+
+    def request(self, obj: dict, nlines: int) -> list:
+        assert self._p.poll() is None, "stdio session: kernel exited early"
+        assert self._p.stdin is not None and self._p.stdout is not None
+        self._p.stdin.write(
+            json.dumps(obj, sort_keys=True, separators=(",", ":")) + "\n")
+        self._p.stdin.flush()
+        out = []
+        for _ in range(nlines):
+            line = self._p.stdout.readline()
+            assert line != "", "stdio session: EOF inside a response block"
+            out.append(json.loads(line))
+        return out
+
+    def close(self) -> int:
+        assert self._p.stdin is not None
+        self._p.stdin.close()
+        rc = self._p.wait(timeout=60)
+        assert rc == EXIT_OK, f"stdio session exit {rc} (want {EXIT_OK})"
+        return rc
+
+
 def usage_probe() -> tuple[int, str, str]:
     """No-args invocation: usage on stderr, nothing on stdout, exit 2
     (D-K-10: CLI misusage is a malformed condition, not a domain answer)."""
