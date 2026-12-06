@@ -175,6 +175,24 @@ class StdioSession:
         return rc
 
 
+def file_call(mode: str, envelope: dict) -> tuple[int, list]:
+    """File-mode invocation returning the RAW exit code next to the parsed
+    lines — the Gate-1 negative teeth (#64) assert the exit taxonomy
+    (0 = domain answer, 2 = malformed) on the compiled binary itself, which
+    the OK-only helpers above cannot express. `mode` is the CLI subcommand
+    ("verify" / "run"); the wire envelope is byte-identical to the stdio
+    one (D-K-10), so a file/stdio disagreement is a kernel bug, never an
+    encoding artifact."""
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+        json.dump(envelope, f, sort_keys=True, separators=(",", ":"))
+        path = f.name
+    try:
+        p = _run([mode, "--in", path])
+    finally:
+        Path(path).unlink(missing_ok=True)
+    return p.returncode, _parse_lines(p.stdout)
+
+
 def usage_probe() -> tuple[int, str, str]:
     """No-args invocation: usage on stderr, nothing on stdout, exit 2
     (D-K-10: CLI misusage is a malformed condition, not a domain answer)."""

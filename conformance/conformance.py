@@ -4635,6 +4635,193 @@ def test_native_kernel_run() -> None:
     assert _nk._parse_lines(raw1) == out_a, "raw stream != parsed answer"
 
 
+def _nk_first_error(lines: list) -> dict:
+    """The single error line of an envelope-level failure (file rc 2 / the
+    one-line stdio block): exactly {detail, error}, no step key — the
+    per-step variant carries `step` and the episode continues instead."""
+    assert len(lines) == 1, f"want one error line, got {len(lines)}"
+    line = lines[0]
+    assert set(line) == {"detail", "error"}, f"error-line keys {sorted(line)}"
+    assert isinstance(line["detail"], str) and line["detail"], "empty detail"
+    return line
+
+
+def test_native_gate1_teeth() -> None:
+    """Gate-1 carry-over teeth (#64; the #63 closure-audit P2 items, dual
+    transport mode per review round 5): the COMPILED BINARY — not only the
+    parser-level mirrors — rejects malformed wires with the named D-K-10
+    taxonomy, the three provenance defer causes (elicited-conf100 laundering
+    boundary, uncertified, precedence) are exercised END-TO-END on the run
+    path against the mirror composition, and the verify/run hash binding
+    rejects every defect class with EXACTLY the frozen verify verdict —
+    every case asserted in BOTH transport modes (file and persistent
+    --stdio: the public kernel boundary, not a wrapper-level check)."""
+    full = _prov_calib(_PROV_TAU)
+    ok_s0 = V["ver_demo_history"][0]
+
+    def S(obs="oOp1", conf=_PROV_CONF, loop=_PROV_LOOP, model=_PROV_MODEL):
+        return {"conf": conf, "loop": loop, "model": model, "obs": obs}
+
+    # ---------- (a) binary-level negative wires --------------------------
+    # setup: the CLEAN twins succeed on the same binary — a mutation is
+    # evidence only if the unmutated wire answers on the very same mode
+    vbase = {"cfg": V["ver_pass_cfg"], "s0": ok_s0}
+    rc, lines = _nk.file_call("verify", vbase)
+    assert rc == 0 and lines == [{"result": "ok"}], "clean verify twin broke"
+    rbase = {"calib": full, "policy": V["ver_pass_cfg"], "steps": [S()]}
+    rc, lines = _nk.file_call("run", rbase)
+    assert rc == 0 and len(lines) == 2, "clean run twin broke"
+
+    vneg = []  # (expected tag, envelope)
+    row = list(V["ver_pass_cfg"]); row[0] = True   # bool in the c1 slot
+    vneg.append(("bool_as_int", {"cfg": row, "s0": ok_s0}))
+    row = list(V["ver_pass_cfg"]); row[0] = 20.0   # float in the c1 slot
+    vneg.append(("float_as_int", {"cfg": row, "s0": ok_s0}))
+    row = list(V["ver_pass_cfg"]); row[0] = -3     # negative Nat slot
+    vneg.append(("out_of_range", {"cfg": row, "s0": ok_s0}))
+    vneg.append(("extra_field",
+                 {"cfg": V["ver_pass_cfg"], "s0": ok_s0, "note": 1}))
+    rneg = []  # calib-level: the whole episode fails, one error line
+    cal = dict(full); cal["tau"] = True
+    rneg.append(("bool_as_int", dict(rbase, calib=cal)))
+    cal = dict(full); cal["tau"] = 54.0
+    rneg.append(("float_as_int", dict(rbase, calib=cal)))
+    cal = dict(full); cal["tau"] = -1
+    rneg.append(("out_of_range", dict(rbase, calib=cal)))
+    cal = dict(full); cal["zz"] = 1
+    rneg.append(("extra_field", dict(rbase, calib=cal)))
+    sneg = []  # per-step: ONE error line, the episode CONTINUES (D-K-10)
+    st = S(); st["conf"] = True
+    sneg.append(("bool_as_int", dict(rbase, steps=[st])))
+    st = S(); st["zz"] = 1
+    sneg.append(("extra_field", dict(rbase, steps=[st])))
+
+    for tag, env in vneg:
+        rc, lines = _nk.file_call("verify", env)
+        assert rc == 2, f"verify negative {tag}: exit {rc}, want 2"
+        assert _nk_first_error(lines)["error"] == tag, \
+            f"verify negative {tag}: tag {lines}"
+    for tag, env in rneg:
+        rc, lines = _nk.file_call("run", env)
+        assert rc == 2, f"run negative {tag}: exit {rc}, want 2"
+        assert _nk_first_error(lines)["error"] == tag, \
+            f"run negative {tag}: tag {lines}"
+    for tag, env in sneg:
+        rc, lines = _nk.file_call("run", env)
+        assert rc == 0, f"per-step negative {tag}: exit {rc}, want 0"
+        assert len(lines) == 2, f"per-step negative {tag}: {len(lines)} lines"
+        assert set(lines[0]) == {"detail", "error", "step"}, \
+            f"per-step {tag}: keys {sorted(lines[0])}"
+        assert lines[0]["error"] == tag and lines[0]["step"] == 0
+        assert lines[1]["errors"] == 1 and lines[1]["steps"] == 1, \
+            f"per-step {tag}: summary must count the error"
+
+    # dual mode: the SAME envelopes over one persistent stdio session —
+    # verify block = 1 line, run blocks 2 / 1 / 2 lines as above
+    std = _nk.stdio_lines([vbase] + [e for _, e in vneg]
+                          + [rbase] + [e for _, e in rneg]
+                          + [e for _, e in sneg])
+    k = 0
+    assert std[k] == {"result": "ok"}; k += 1
+    for tag, _ in vneg:
+        assert _nk_first_error(std[k:k + 1])["error"] == tag; k += 1
+    assert len(std[k]) == 5 and "authorized" in std[k + 1]; k += 2  # clean run
+    for tag, _ in rneg:
+        assert _nk_first_error(std[k:k + 1])["error"] == tag; k += 1
+    for tag, _ in sneg:
+        assert std[k]["error"] == tag and std[k]["step"] == 0
+        assert std[k + 1]["errors"] == 1; k += 2
+    assert k == len(std), "stdio block bookkeeping drifted"
+
+    # ---------- (b) provenance causes, end-to-end on the run path --------
+    # setup: the mirror gate agrees with the FROZEN tag for each case, so
+    # the episode expectation below is anchored, not self-referential
+    elic = _prov_calib(0, basis="elicitedSelfReport")
+    assert _prov_gate(elic, 100, _PROV_LOOP, _PROV_MODEL) == \
+        V["prov_gate_elicited_conf100"]
+    unc = _prov_calib(_PROV_TAU, certified=False)
+    assert _prov_gate(unc, _PROV_CONF, _PROV_LOOP, _PROV_MODEL) == \
+        V["prov_gate_uncertified"]
+    hi = _prov_calib(_PROV_TAU_HI)
+    assert _prov_gate(hi, _PROV_CONF, 9, 7) == V["prov_gate_precedence"]
+    assert _prov_gate(hi, _PROV_CONF, _PROV_LOOP, _PROV_MODEL) == \
+        "defer:belowThreshold"
+    dec = _prov_calib(0)  # declared twin at conf 100: the honest contrast
+    assert _prov_gate(dec, 100, _PROV_LOOP, _PROV_MODEL) == "decide"
+
+    prov_eps = [
+        ("elicited", elic, [S(conf=100), S()]),
+        ("uncertified", unc, [S(), S()]),
+        ("precedence", hi, [S(loop=9, model=7), S()]),
+        ("declared-conf100", dec, [S(conf=100)]),
+    ]
+    std = _nk.stdio_lines(
+        [{"calib": cal, "policy": V["ver_pass_cfg"], "steps": st}
+         for _, cal, st in prov_eps])
+    k = 0
+    for name, cal, steps in prov_eps:
+        env = {"calib": cal, "policy": V["ver_pass_cfg"], "steps": [
+            dict(s) for s in steps]}
+        want = _nk_run_mirror(env["policy"], cal, steps)
+        out = _nk.run_file(env)
+        assert out == want, f"prov episode {name}: binary != mirror"
+        assert std[k:k + len(want)] == out, \
+            f"prov episode {name}: stdio != file"
+        if name == "declared-conf100":
+            assert out[0]["outcome"] == "authorized", \
+                "declared conf100 must decide, not defer"
+        else:
+            assert out[0]["outcome"] == "deferred", \
+                f"prov episode {name}: first step must defer"
+            assert out[0]["cause"] == _prov_gate(
+                cal, steps[0]["conf"], steps[0]["loop"],
+                steps[0]["model"]).split(":", 1)[1]
+        assert out[-1]["deferred"] + out[-1]["authorized"] == len(steps)
+        k += len(want)
+    assert k == len(std), "prov stdio bookkeeping drifted"
+
+    # ---------- (c) hash binding: run re-verifies, reject == frozen ------
+    # v1/v2/v3 reject on the run-derived state == the frozen fixture state
+    # (setup-pinned); v4's fixture s0 differs from the derived one, so the
+    # run-reject is reached by flipping the POLICY perm1 — the mirror must
+    # then agree with the frozen v4 verdict, and the binary with both
+    rejects = []
+    for name in ("ver_v1", "ver_v2", "ver_demo"):
+        pol = V[f"{name}_cfg"]
+        derived = _ver_row(_run_s0_of(_ver_cfg(pol)))
+        fixture = V["ver_demo_history"][0]
+        assert derived == fixture, f"{name}: run-derived s0 != fixture"
+        rejects.append((name, {"calib": full, "policy": pol, "steps": [S()]}))
+    pol4 = list(V["ver_v4_cfg"]); pol4[3] = False  # perm1 off -> v4 trap lives
+    frozen4 = {"path": V["ver_v4_path"], "result": V["ver_v4_result"],
+               "trapped": V["ver_v4_trapped"]}
+    assert _nk_run_mirror(pol4, full, [S()]) == [frozen4], \
+        "perm1-flipped v4 policy must reject with the FROZEN verdict"
+    rejects.append(("ver_v4", {"calib": full, "policy": pol4,
+                               "steps": [S()]}))
+    std = _nk.stdio_lines([env for _, env in rejects])
+    k = 0
+    for name, env in rejects:
+        want = _nk_run_mirror(env["policy"], full, [dict(s) for s in env["steps"]])
+        out = _nk.run_file(env)
+        assert out == want, f"reject {name}: binary != mirror"
+        assert std[k:k + 1] == out, f"reject {name}: stdio != file"
+        assert len(out) == 1 and "result" in out[0], \
+            f"reject {name}: not a single verdict line"
+        if name == "ver_v4":
+            frozen = frozen4
+        elif name == "ver_demo":
+            frozen = {"path": V["ver_demo_witness_path"],
+                      "result": V["ver_demo_result"],
+                      "trapped": V["ver_demo_witness_trapped"]}
+        else:
+            frozen = {"path": V[f"{name}_path"], "result": V[f"{name}_result"],
+                      "trapped": V[f"{name}_trapped"]}
+        assert out[0] == frozen, f"reject {name}: != frozen verify verdict"
+        k += 1
+    assert k == len(std) == 4, "reject stdio bookkeeping drifted"
+
+
 def _latency_expect_sha(entry: dict) -> str:
     """Canonical sha256 of a case's expected response block — the parity
     pin shared by the artifact and the live teeth."""
@@ -5247,6 +5434,7 @@ def main() -> int:
         test_verify_teeth,
         test_native_kernel_verify,
         test_native_kernel_run,
+        test_native_gate1_teeth,
         test_native_latency_artifact,
         test_native_latency_session,
         test_r51_public_battery,
