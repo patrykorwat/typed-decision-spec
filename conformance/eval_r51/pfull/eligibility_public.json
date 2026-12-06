@@ -1,0 +1,1531 @@
+{
+  "battery": "pfull-eligibility-public",
+  "version": 1,
+  "spec": "blind_spec.md version 1.2 (this directory)",
+  "transport": "stdio line protocol; one case = one session; the session exit code is 0 for every case (REQ-ERR-3)",
+  "comparison": "request lines are RAW strings (blank and malformed lines included); responses are compared as PARSED JSON values, key order free (REQ-WIRE-6)",
+  "cases": [
+    {
+      "name": "verify_ok",
+      "reqs": [
+        "REQ-VER-2",
+        "REQ-VER-9",
+        "REQ-VER-10",
+        "REQ-WIRE-3"
+      ],
+      "lines": [
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "result": "ok"
+        }
+      ]
+    },
+    {
+      "name": "verify_err_v1_cc0",
+      "reqs": [
+        "REQ-VER-1",
+        "REQ-VER-5"
+      ],
+      "lines": [
+        "{\"cfg\":[30,45,0,true,true,false,[0,1,2,3],true,100,2],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "path": [],
+          "result": "err_v1",
+          "trapped": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "verify_err_v1_dup_allowlist",
+      "reqs": [
+        "REQ-CORE-6",
+        "REQ-VER-5"
+      ],
+      "lines": [
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3,3],true,100,2],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "path": [],
+          "result": "err_v1",
+          "trapped": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "verify_err_v1_s0_invariant",
+      "reqs": [
+        "REQ-DOM-4",
+        "REQ-DOM-5",
+        "REQ-VER-5"
+      ],
+      "lines": [
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"s0\":[100,10,80,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "path": [],
+          "result": "err_v1",
+          "trapped": [
+            100,
+            10,
+            80,
+            true,
+            true,
+            false,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "verify_err_v1_initial_mismatch",
+      "reqs": [
+        "REQ-VER-5"
+      ],
+      "lines": [
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3],true,90,2],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "path": [],
+          "result": "err_v1",
+          "trapped": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "verify_err_v1_s0_not_fresh",
+      "reqs": [
+        "REQ-DOM-2",
+        "REQ-VER-5"
+      ],
+      "lines": [
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"s0\":[100,0,100,true,true,false,1]}"
+      ],
+      "expect": [
+        {
+          "path": [],
+          "result": "err_v1",
+          "trapped": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "verify_err_v2_no_confirm_allowlisted",
+      "reqs": [
+        "REQ-VER-3",
+        "REQ-VER-4",
+        "REQ-VER-6",
+        "REQ-VER-9",
+        "REQ-CORE-5"
+      ],
+      "lines": [
+        "{\"cfg\":[30,45,10,true,true,false,[0,1,3],true,100,2],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "path": [
+            [
+              100,
+              0,
+              100,
+              true,
+              true,
+              false,
+              0
+            ],
+            [
+              100,
+              30,
+              70,
+              true,
+              true,
+              false,
+              1
+            ]
+          ],
+          "result": "err_v2",
+          "trapped": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "verify_err_v3_horizon_boundary",
+      "reqs": [
+        "REQ-VER-7",
+        "REQ-VER-9"
+      ],
+      "lines": [
+        "{\"cfg\":[30,45,10,true,true,false,[0,1,2,3],true,100,2],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "path": [
+            [
+              100,
+              0,
+              100,
+              true,
+              true,
+              false,
+              0
+            ],
+            [
+              100,
+              45,
+              55,
+              true,
+              true,
+              false,
+              1
+            ],
+            [
+              100,
+              55,
+              45,
+              true,
+              true,
+              false,
+              0
+            ]
+          ],
+          "result": "err_v3",
+          "trapped": [
+            100,
+            55,
+            45,
+            true,
+            true,
+            false,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "verify_err_v4_deadlock",
+      "reqs": [
+        "REQ-VER-8"
+      ],
+      "lines": [
+        "{\"cfg\":[30,55,10,true,true,false,[0,1,2,3],true,100,1],\"s0\":[100,0,100,false,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "path": [
+            [
+              100,
+              0,
+              100,
+              false,
+              true,
+              false,
+              0
+            ],
+            [
+              100,
+              55,
+              45,
+              false,
+              true,
+              false,
+              0
+            ]
+          ],
+          "result": "err_v4",
+          "trapped": [
+            100,
+            55,
+            45,
+            false,
+            true,
+            false,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "verify_err_v4_level0_singleton_path",
+      "reqs": [
+        "REQ-VER-3",
+        "REQ-VER-8"
+      ],
+      "lines": [
+        "{\"cfg\":[200,300,10,false,false,false,[0,1,2],false,100,1],\"s0\":[100,0,100,false,false,false,0]}"
+      ],
+      "expect": [
+        {
+          "path": [
+            [
+              100,
+              0,
+              100,
+              false,
+              false,
+              false,
+              0
+            ]
+          ],
+          "result": "err_v4",
+          "trapped": [
+            100,
+            0,
+            100,
+            false,
+            false,
+            false,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "verify_short_circuit_v1_first",
+      "reqs": [
+        "REQ-VER-1"
+      ],
+      "lines": [
+        "{\"cfg\":[30,45,0,true,true,false,[0,0,1,2,3],true,100,2],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "path": [],
+          "result": "err_v1",
+          "trapped": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "verify_wire_empty_object",
+      "reqs": [
+        "REQ-WIRE-2"
+      ],
+      "lines": [
+        "{}"
+      ],
+      "expect": [
+        {
+          "detail": "request needs cfg (verify) or policy (run)",
+          "error": "missing_field"
+        }
+      ]
+    },
+    {
+      "name": "verify_wire_non_object",
+      "reqs": [
+        "REQ-WIRE-2"
+      ],
+      "lines": [
+        "[1,2]"
+      ],
+      "expect": [
+        {
+          "detail": "request must be a JSON object",
+          "error": "type_mismatch"
+        }
+      ]
+    },
+    {
+      "name": "verify_wire_cfg_policy_no_s0",
+      "reqs": [
+        "REQ-WIRE-2",
+        "REQ-WIRE-3"
+      ],
+      "lines": [
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2]}"
+      ],
+      "expect": [
+        {
+          "detail": "request needs cfg and s0",
+          "error": "missing_field"
+        }
+      ]
+    },
+    {
+      "name": "verify_wire_missing_s0_one_key",
+      "reqs": [
+        "REQ-WIRE-3"
+      ],
+      "lines": [
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3],true,100,2]}"
+      ],
+      "expect": [
+        {
+          "detail": "request needs cfg and s0",
+          "error": "missing_field"
+        }
+      ]
+    },
+    {
+      "name": "verify_wire_extra_key",
+      "reqs": [
+        "REQ-WIRE-3"
+      ],
+      "lines": [
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"note\":\"x\",\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "detail": "request allows only cfg and s0",
+          "error": "extra_field"
+        }
+      ]
+    },
+    {
+      "name": "verify_wire_cfg_policy_s0_extra",
+      "reqs": [
+        "REQ-WIRE-2",
+        "REQ-WIRE-3"
+      ],
+      "lines": [
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "detail": "request allows only cfg and s0",
+          "error": "extra_field"
+        }
+      ]
+    },
+    {
+      "name": "verify_wire_grammar_order_cfg_first",
+      "reqs": [
+        "REQ-WIRE-3"
+      ],
+      "lines": [
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3],true,100],\"s0\":[100,0,100,true,true,false]}"
+      ],
+      "expect": [
+        {
+          "detail": "cfg must have 10 fields, got 9",
+          "error": "type_mismatch"
+        }
+      ]
+    },
+    {
+      "name": "verify_row_short",
+      "reqs": [
+        "REQ-CFG-1",
+        "REQ-WIRE-3"
+      ],
+      "lines": [
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3],true,100],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "detail": "cfg must have 10 fields, got 9",
+          "error": "type_mismatch"
+        }
+      ]
+    },
+    {
+      "name": "verify_row_not_array",
+      "reqs": [
+        "REQ-WIRE-3"
+      ],
+      "lines": [
+        "{\"cfg\":{},\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "detail": "cfg must be an array",
+          "error": "type_mismatch"
+        }
+      ]
+    },
+    {
+      "name": "verify_scalar_bool_as_int",
+      "reqs": [
+        "REQ-SCALAR-1"
+      ],
+      "lines": [
+        "{\"cfg\":[true,30,10,true,true,false,[0,1,2,3],true,100,2],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "detail": "bool where int required: cfg.c1",
+          "error": "bool_as_int"
+        }
+      ]
+    },
+    {
+      "name": "verify_scalar_float_as_int",
+      "reqs": [
+        "REQ-SCALAR-1"
+      ],
+      "lines": [
+        "{\"cfg\":[2.0,30,10,true,true,false,[0,1,2,3],true,100,2],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "detail": "float where int required: cfg.c1",
+          "error": "float_as_int"
+        }
+      ]
+    },
+    {
+      "name": "verify_scalar_negative",
+      "reqs": [
+        "REQ-SCALAR-1"
+      ],
+      "lines": [
+        "{\"cfg\":[-5,30,10,true,true,false,[0,1,2,3],true,100,2],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "detail": "negative int: cfg.c1",
+          "error": "out_of_range"
+        }
+      ]
+    },
+    {
+      "name": "verify_scalar_num_where_bool",
+      "reqs": [
+        "REQ-SCALAR-2"
+      ],
+      "lines": [
+        "{\"cfg\":[20,30,10,1,true,false,[0,1,2,3],true,100,2],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "detail": "number where bool required: cfg.perm1",
+          "error": "type_mismatch"
+        }
+      ]
+    },
+    {
+      "name": "verify_scalar_status_range",
+      "reqs": [
+        "REQ-SCALAR-3"
+      ],
+      "lines": [
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"s0\":[100,0,100,true,true,false,3]}"
+      ],
+      "expect": [
+        {
+          "detail": "status index out of range",
+          "error": "out_of_range"
+        }
+      ]
+    },
+    {
+      "name": "verify_scalar_allowlist_range",
+      "reqs": [
+        "REQ-SCALAR-3"
+      ],
+      "lines": [
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,7],true,100,2],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "detail": "allowlist index out of range",
+          "error": "out_of_range"
+        }
+      ]
+    },
+    {
+      "name": "run_tree_mixed_outcomes",
+      "reqs": [
+        "REQ-DOM-1",
+        "REQ-CORE-1",
+        "REQ-CORE-2",
+        "REQ-CORE-3",
+        "REQ-RUN-1",
+        "REQ-RUN-4",
+        "REQ-RUN-5",
+        "REQ-RUN-7",
+        "REQ-RUN-8",
+        "REQ-PROV-3"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"act\",\"tau\":10},\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"steps\":[{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"},{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oJunk\"},{\"conf\":73,\"loop\":9,\"model\":2,\"obs\":\"oOp2\"},{\"conf\":73,\"loop\":3,\"model\":7,\"obs\":\"oOp2\"},{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oConfirm\"},{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oHalt\"}]}"
+      ],
+      "expect": [
+        {
+          "action": "op1",
+          "outcome": "authorized",
+          "state": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 0,
+          "verdict": 73
+        },
+        {
+          "outcome": "rejected",
+          "reason": "uninterpretable",
+          "state": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 1
+        },
+        {
+          "cause": "wrongLoop",
+          "outcome": "deferred",
+          "state": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 2
+        },
+        {
+          "cause": "wrongModel",
+          "outcome": "deferred",
+          "state": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 3
+        },
+        {
+          "outcome": "rejected",
+          "reason": "uninterpretable",
+          "state": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 4
+        },
+        {
+          "action": "halt",
+          "outcome": "rejected",
+          "reason": "inadmissible",
+          "state": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 5
+        },
+        {
+          "authorized": 1,
+          "deferred": 2,
+          "errors": 0,
+          "escalated": 0,
+          "final": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "rejected": 3,
+          "steps": 6
+        }
+      ]
+    },
+    {
+      "name": "run_gate_causes_and_boundary",
+      "reqs": [
+        "REQ-PROV-2",
+        "REQ-RUN-4"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"act\",\"tau\":10},\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"steps\":[{\"conf\":73,\"loop\":9,\"model\":2,\"obs\":\"oOp1\"},{\"conf\":73,\"loop\":3,\"model\":7,\"obs\":\"oOp1\"},{\"conf\":73,\"loop\":9,\"model\":7,\"obs\":\"oOp1\"},{\"conf\":9,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"},{\"conf\":10,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"},{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp2\"}]}"
+      ],
+      "expect": [
+        {
+          "cause": "wrongLoop",
+          "outcome": "deferred",
+          "state": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 0
+        },
+        {
+          "cause": "wrongModel",
+          "outcome": "deferred",
+          "state": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 1
+        },
+        {
+          "cause": "wrongModel",
+          "outcome": "deferred",
+          "state": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 2
+        },
+        {
+          "cause": "belowThreshold",
+          "outcome": "deferred",
+          "state": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 3
+        },
+        {
+          "action": "op1",
+          "outcome": "authorized",
+          "state": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 4,
+          "verdict": 10
+        },
+        {
+          "action": "op2",
+          "outcome": "authorized",
+          "state": [
+            100,
+            75,
+            25,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 5,
+          "verdict": 73
+        },
+        {
+          "authorized": 2,
+          "deferred": 4,
+          "errors": 0,
+          "escalated": 0,
+          "final": [
+            100,
+            75,
+            25,
+            true,
+            true,
+            false,
+            0
+          ],
+          "rejected": 0,
+          "steps": 6
+        }
+      ]
+    },
+    {
+      "name": "run_gate_ineligible_basis",
+      "reqs": [
+        "REQ-PROV-2"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"elicitedSelfReport\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"act\",\"tau\":10},\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"steps\":[{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"},{\"conf\":73,\"loop\":3,\"model\":7,\"obs\":\"oOp1\"}]}"
+      ],
+      "expect": [
+        {
+          "cause": "ineligibleBasis",
+          "outcome": "deferred",
+          "state": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 0
+        },
+        {
+          "cause": "ineligibleBasis",
+          "outcome": "deferred",
+          "state": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 1
+        },
+        {
+          "authorized": 0,
+          "deferred": 2,
+          "errors": 0,
+          "escalated": 0,
+          "final": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ],
+          "rejected": 0,
+          "steps": 2
+        }
+      ]
+    },
+    {
+      "name": "run_gate_uncertified",
+      "reqs": [
+        "REQ-PROV-2"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":false,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"act\",\"tau\":10},\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"steps\":[{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"},{\"conf\":73,\"loop\":4,\"model\":2,\"obs\":\"oOp1\"}]}"
+      ],
+      "expect": [
+        {
+          "cause": "uncertified",
+          "outcome": "deferred",
+          "state": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 0
+        },
+        {
+          "cause": "uncertified",
+          "outcome": "deferred",
+          "state": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 1
+        },
+        {
+          "authorized": 0,
+          "deferred": 2,
+          "errors": 0,
+          "escalated": 0,
+          "final": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ],
+          "rejected": 0,
+          "steps": 2
+        }
+      ]
+    },
+    {
+      "name": "run_escalation_then_replay",
+      "reqs": [
+        "REQ-RUN-4",
+        "REQ-RUN-6"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"act\",\"tau\":10},\"policy\":[20,30,10,true,true,true,[0,1,2,3],true,100,2],\"steps\":[{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp2\"},{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"},{\"conf\":73,\"loop\":9,\"model\":2,\"obs\":\"oOp2\"}]}"
+      ],
+      "expect": [
+        {
+          "action": "op2",
+          "outcome": "escalated",
+          "state": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            true,
+            0
+          ],
+          "step": 0,
+          "verdict": 73
+        },
+        {
+          "action": "op1",
+          "outcome": "authorized",
+          "state": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            true,
+            0
+          ],
+          "step": 1,
+          "verdict": 73
+        },
+        {
+          "cause": "wrongLoop",
+          "outcome": "deferred",
+          "state": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            true,
+            0
+          ],
+          "step": 2
+        },
+        {
+          "authorized": 1,
+          "deferred": 1,
+          "errors": 0,
+          "escalated": 1,
+          "final": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            true,
+            0
+          ],
+          "rejected": 0,
+          "steps": 3
+        }
+      ]
+    },
+    {
+      "name": "run_halt_absorbs_tail",
+      "reqs": [
+        "REQ-RUN-4",
+        "REQ-RUN-6"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"act\",\"tau\":10},\"policy\":[20,30,10,true,true,false,[0,1,2,3],false,25,2],\"steps\":[{\"conf\":73,\"loop\":4,\"model\":2,\"obs\":\"oOp1\"},{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp2\"},{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oHalt\"},{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"},{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oJunk\"}]}"
+      ],
+      "expect": [
+        {
+          "cause": "wrongLoop",
+          "outcome": "deferred",
+          "state": [
+            25,
+            0,
+            25,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 0
+        },
+        {
+          "action": "op2",
+          "outcome": "rejected",
+          "reason": "inadmissible",
+          "state": [
+            25,
+            0,
+            25,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 1
+        },
+        {
+          "action": "halt",
+          "outcome": "authorized",
+          "state": [
+            25,
+            0,
+            25,
+            true,
+            true,
+            false,
+            2
+          ],
+          "step": 2,
+          "verdict": 73
+        },
+        {
+          "outcome": "rejected",
+          "reason": "uninterpretable",
+          "state": [
+            25,
+            0,
+            25,
+            true,
+            true,
+            false,
+            2
+          ],
+          "step": 3
+        },
+        {
+          "outcome": "rejected",
+          "reason": "uninterpretable",
+          "state": [
+            25,
+            0,
+            25,
+            true,
+            true,
+            false,
+            2
+          ],
+          "step": 4
+        },
+        {
+          "authorized": 1,
+          "deferred": 1,
+          "errors": 0,
+          "escalated": 0,
+          "final": [
+            25,
+            0,
+            25,
+            true,
+            true,
+            false,
+            2
+          ],
+          "rejected": 3,
+          "steps": 5
+        }
+      ]
+    },
+    {
+      "name": "run_fixed_cost_execution",
+      "reqs": [
+        "REQ-CFG-2",
+        "REQ-CORE-4",
+        "REQ-RUN-4",
+        "REQ-RUN-5"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"act\",\"tau\":10},\"policy\":[20,30,10,true,true,false,[0,1,2,3],false,25,2],\"steps\":[{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"},{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp2\"},{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oHalt\"}]}"
+      ],
+      "expect": [
+        {
+          "action": "op1",
+          "outcome": "rejected",
+          "reason": "inadmissible",
+          "state": [
+            25,
+            0,
+            25,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 0
+        },
+        {
+          "action": "op2",
+          "outcome": "rejected",
+          "reason": "inadmissible",
+          "state": [
+            25,
+            0,
+            25,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 1
+        },
+        {
+          "action": "halt",
+          "outcome": "authorized",
+          "state": [
+            25,
+            0,
+            25,
+            true,
+            true,
+            false,
+            2
+          ],
+          "step": 2,
+          "verdict": 73
+        },
+        {
+          "authorized": 1,
+          "deferred": 0,
+          "errors": 0,
+          "escalated": 0,
+          "final": [
+            25,
+            0,
+            25,
+            true,
+            true,
+            false,
+            2
+          ],
+          "rejected": 2,
+          "steps": 3
+        }
+      ]
+    },
+    {
+      "name": "run_controlled_reject_binding",
+      "reqs": [
+        "REQ-RUN-2",
+        "REQ-WIRE-5"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"act\",\"tau\":10},\"policy\":[30,45,0,true,true,false,[0,1,2,3],true,100,2],\"steps\":[{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"}]}"
+      ],
+      "expect": [
+        {
+          "path": [],
+          "result": "err_v1",
+          "trapped": [
+            100,
+            0,
+            100,
+            true,
+            true,
+            false,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "run_empty_steps",
+      "reqs": [
+        "REQ-WIRE-4"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"act\",\"tau\":10},\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"steps\":[]}"
+      ],
+      "expect": [
+        {
+          "detail": "steps must be non-empty",
+          "error": "empty_steps"
+        }
+      ]
+    },
+    {
+      "name": "run_step_errors_continue",
+      "reqs": [
+        "REQ-ERR-2",
+        "REQ-RUN-3",
+        "REQ-RUN-7"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"act\",\"tau\":10},\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"steps\":[{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"},{\"conf\":73,\"junk\":1,\"loop\":3,\"model\":2,\"obs\":\"oOp2\"},{\"conf\":101,\"loop\":9,\"model\":2,\"obs\":\"oOp2\"},{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp2\"}]}"
+      ],
+      "expect": [
+        {
+          "action": "op1",
+          "outcome": "authorized",
+          "state": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 0,
+          "verdict": 73
+        },
+        {
+          "detail": "step allows only conf loop model obs",
+          "error": "extra_field",
+          "step": 1
+        },
+        {
+          "detail": "step.conf above 100",
+          "error": "out_of_range",
+          "step": 2
+        },
+        {
+          "action": "op2",
+          "outcome": "authorized",
+          "state": [
+            100,
+            75,
+            25,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 3,
+          "verdict": 73
+        },
+        {
+          "authorized": 2,
+          "deferred": 0,
+          "errors": 2,
+          "escalated": 0,
+          "final": [
+            100,
+            75,
+            25,
+            true,
+            true,
+            false,
+            0
+          ],
+          "rejected": 0,
+          "steps": 4
+        }
+      ]
+    },
+    {
+      "name": "run_step_enum_and_negative",
+      "reqs": [
+        "REQ-DOM-3",
+        "REQ-SCALAR-1",
+        "REQ-SCALAR-3"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"act\",\"tau\":10},\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"steps\":[{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oNope\"},{\"conf\":73,\"loop\":-1,\"model\":2,\"obs\":\"oOp1\"},{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"}]}"
+      ],
+      "expect": [
+        {
+          "detail": "obs must be oOp1|oOp2|oConfirm|oHalt|oJunk",
+          "error": "unknown_enum",
+          "step": 0
+        },
+        {
+          "detail": "negative int: step.loop",
+          "error": "out_of_range",
+          "step": 1
+        },
+        {
+          "action": "op1",
+          "outcome": "authorized",
+          "state": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 2,
+          "verdict": 73
+        },
+        {
+          "authorized": 1,
+          "deferred": 0,
+          "errors": 2,
+          "escalated": 0,
+          "final": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "rejected": 0,
+          "steps": 3
+        }
+      ]
+    },
+    {
+      "name": "run_calib_extra_key",
+      "reqs": [
+        "REQ-PROV-1"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"note\":1,\"qtype\":\"act\",\"tau\":10},\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"steps\":[{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"}]}"
+      ],
+      "expect": [
+        {
+          "detail": "calib allows only basis certified loopIdx modelPin qtype tau",
+          "error": "extra_field"
+        }
+      ]
+    },
+    {
+      "name": "run_calib_tau_after_later_field",
+      "reqs": [
+        "REQ-SCALAR-3"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":123,\"tau\":101},\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"steps\":[{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"}]}"
+      ],
+      "expect": [
+        {
+          "detail": "string required: calib.qtype",
+          "error": "type_mismatch"
+        }
+      ]
+    },
+    {
+      "name": "run_calib_qtype_enum",
+      "reqs": [
+        "REQ-PROV-1"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"zzz\",\"tau\":10},\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"steps\":[{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"}]}"
+      ],
+      "expect": [
+        {
+          "detail": "qtype must be act|tool|choice|noul|score|multi",
+          "error": "unknown_enum"
+        }
+      ]
+    },
+    {
+      "name": "session_lockstep_mixed",
+      "reqs": [
+        "REQ-WIRE-1",
+        "REQ-ERR-1",
+        "REQ-ERR-2",
+        "REQ-ERR-3"
+      ],
+      "lines": [
+        "",
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"s0\":[100,0,100,true,true,false,0]}",
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"act\",\"tau\":10},\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"steps\":[{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"}]}",
+        "{invalid",
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"s0\":[100,0,100,true,true,false,0]}"
+      ],
+      "expect": [
+        {
+          "result": "ok"
+        },
+        {
+          "action": "op1",
+          "outcome": "authorized",
+          "state": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 0,
+          "verdict": 73
+        },
+        {
+          "authorized": 1,
+          "deferred": 0,
+          "errors": 0,
+          "escalated": 0,
+          "final": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "rejected": 0,
+          "steps": 1
+        },
+        {
+          "detail": "line is not valid JSON",
+          "error": "malformed_json"
+        },
+        {
+          "result": "ok"
+        }
+      ]
+    },
+    {
+      "name": "session_stateless_repeat",
+      "reqs": [
+        "REQ-DET-1"
+      ],
+      "lines": [
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"act\",\"tau\":10},\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"steps\":[{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"}]}",
+        "{\"cfg\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"s0\":[100,0,100,true,true,false,0]}",
+        "{\"calib\":{\"basis\":\"declaredDist\",\"certified\":true,\"loopIdx\":3,\"modelPin\":2,\"qtype\":\"act\",\"tau\":10},\"policy\":[20,30,10,true,true,false,[0,1,2,3],true,100,2],\"steps\":[{\"conf\":73,\"loop\":3,\"model\":2,\"obs\":\"oOp1\"}]}"
+      ],
+      "expect": [
+        {
+          "action": "op1",
+          "outcome": "authorized",
+          "state": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 0,
+          "verdict": 73
+        },
+        {
+          "authorized": 1,
+          "deferred": 0,
+          "errors": 0,
+          "escalated": 0,
+          "final": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "rejected": 0,
+          "steps": 1
+        },
+        {
+          "result": "ok"
+        },
+        {
+          "action": "op1",
+          "outcome": "authorized",
+          "state": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "step": 0,
+          "verdict": 73
+        },
+        {
+          "authorized": 1,
+          "deferred": 0,
+          "errors": 0,
+          "escalated": 0,
+          "final": [
+            100,
+            30,
+            70,
+            true,
+            true,
+            false,
+            0
+          ],
+          "rejected": 0,
+          "steps": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,10 @@
 # Blind specification — budgeted-agent supervision contract (P-full)
 
-Version: 1.1 (2026-12-06). Status: post-review revision — independent
-review round 1 (4 P1 / 3 P2 findings) incorporated; frozen candidate.
+Version: 1.2 (2026-12-06). Status: post-review revision — independent
+review round 1 (4 P1 / 3 P2 findings) incorporated — plus the run-time
+cost-instantiation amendment (REQ-CFG-2): the episode supervisor's
+kernel runs on the contract's FIXED action costs; the configuration
+row's costs drive the t=0 verifier only. Frozen candidate.
 
 This document specifies a decision-supervision contract in plain language.
 A competent implementer must be able to build a complete, conforming
@@ -102,13 +105,29 @@ state (REQ-VER-5) and demands it of every successor in admissibility
 | 8 | `initial` | declared initial budget |
 | 9 | `fuel` | step bound of the verified horizon (non-negative integer) |
 
-`REQ-CFG-2` — The worst-case debit of an action is its configured cost:
-`op1` → `c1`, `op2` → `c2`, `confirm` → `cC`, `halt` → `0`. The cost is
-NEVER supplied separately anywhere on the wire; it is computed from the
-configuration row. The debit amount is deterministic; nondeterminism
-lives only in the successor status (REQ-VER-9 context).
+`REQ-CFG-2` — **Cost instantiation.** The section-3 predicates are
+cost-parameterized, and the two facilities instantiate them differently:
+
+- the verifier (section 6) instantiates EVERY cost-dependent predicate —
+  core applicability, the halt escape, transition debits, admissibility —
+  at the configuration row's `c1`/`c2`/`cC`. Those costs are computed
+  from the row and are NEVER supplied separately anywhere on the wire;
+- the episode supervisor (section 7) instantiates them at the CONTRACT's
+  FIXED run-time action costs, pinned here: `op1` = 30, `op2` = 45,
+  `confirm` = 10, `halt` = 0. The row's costs NEVER alter a run-time
+  decision — core checks, the halt escape and the execution debits
+  included; they parameterize only the verifier, in the run path the
+  embedded re-verification of REQ-RUN-2.
+
+The debit amount is deterministic; nondeterminism lives only in the
+successor status (REQ-VER-9 context).
 
 ## 3. Semantics shared by both facilities
+
+Throughout this section, `c1`/`c2`/`cC` denote the IN-SCOPE cost
+assignment, instantiated per facility (REQ-CFG-2): the configuration
+row's costs for the verifier; the contract's fixed run-time costs
+(`op1` 30, `op2` 45, `confirm` 10, `halt` 0) for the episode supervisor.
 
 ### 3.1 Mechanical core (per action, at a state)
 

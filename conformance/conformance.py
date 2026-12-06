@@ -30,6 +30,7 @@ import argparse
 import dataclasses
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -4964,6 +4965,86 @@ def test_ungated_engine_violates_conformance() -> None:
             )
 
 
+# --- #65 S2a: public eligibility battery (conformance/eval_r51/pfull) ------
+
+_PFULL_DIR = Path(__file__).resolve().parent / "eval_r51" / "pfull"
+_BATTERY_PATH = _PFULL_DIR / "eligibility_public.json"
+_SPEC_PATH = _PFULL_DIR / "blind_spec.md"
+
+# Blinding markers for the battery DATA file: it must speak only the blind
+# spec's vocabulary (REQ ids, domain rows, error tags). Literal subset of the
+# spec checker's denylist, kept inline on purpose - this tooth stays
+# independent of check_spec_static (independent checks can diverge loudly).
+_BATTERY_DENY = [
+    r"Lean", r"lake", r"TypedDecision", r"agentKernel", r"verifyPolicy",
+    r"gateProvenance", r"KernelMain", r"AgentState", r"PolicyConfig",
+    r"pydantic", r"Pydantic", r"conformance", r"theorem",
+]
+_BATTERY_REQ = re.compile(r"REQ-(DOM|CFG|CORE|WIRE|SCALAR|VER|RUN|PROV|ERR|DET|DEL)-\d+$")
+_BATTERY_TAGS = {"missing_field", "extra_field", "type_mismatch", "out_of_range",
+                 "unknown_enum", "bool_as_int", "float_as_int", "empty_steps",
+                 "malformed_json"}
+_BATTERY_FAMILIES = {"DOM", "CFG", "CORE", "WIRE", "SCALAR", "VER", "RUN",
+                     "PROV", "ERR", "DET"}
+
+
+def test_r51_public_battery() -> None:
+    """The public eligibility battery (#65 REQ-DEL-2): well-formed, blinded,
+    and in live agreement with the reference kernel - a drift in either the
+    battery or the binary fails here instead of silently qualifying an arm
+    against stale expectations."""
+    doc = json.loads(_BATTERY_PATH.read_text(encoding="utf-8"))
+    assert doc["battery"] == "pfull-eligibility-public"
+    assert doc["version"] == 1
+    cases = doc["cases"]
+    assert len(cases) >= 40, f"battery shrank: {len(cases)} cases"
+    names = [c["name"] for c in cases]
+    assert len(names) == len(set(names)), "duplicate case names"
+
+    # every referenced REQ id must be DEFINED in the blind spec (typo guard)
+    spec_text = _SPEC_PATH.read_text(encoding="utf-8")
+    spec_body = spec_text[:spec_text.index("## 11. Requirement index")]
+    spec_ids = set(re.findall(r"`(REQ-[A-Z]+-\d+)` —", spec_body))
+    spec_version_m = re.search(r"Version: (\d+\.\d+)", spec_text)
+    assert spec_version_m is not None, "spec version line missing"
+    spec_version = spec_version_m.group(1)
+    assert f"version {spec_version}" in doc["spec"], (
+        f"battery pinned spec version drifted: {doc['spec']!r} vs {spec_version}")
+
+    seen_reqs: set = set()
+    seen_tags: set = set()
+    for c in cases:
+        assert c["name"] and isinstance(c["name"], str)
+        assert c["reqs"], f"{c['name']}: no REQ mapping"
+        for r in c["reqs"]:
+            assert _BATTERY_REQ.fullmatch(r), f"{c['name']}: bad id {r}"
+            assert r in spec_ids, f"{c['name']}: {r} not defined in the spec"
+            seen_reqs.add(r)
+        assert c["lines"] and all(isinstance(l, str) for l in c["lines"]), c["name"]
+        assert c["expect"] and all(isinstance(o, dict) for o in c["expect"]), c["name"]
+        for o in c["expect"]:
+            if "error" in o:
+                seen_tags.add(o["error"])
+
+    assert {r.split("-")[1] for r in seen_reqs} >= _BATTERY_FAMILIES
+    assert seen_tags == _BATTERY_TAGS, (
+        f"error-tag coverage drifted: {sorted(seen_tags)}")
+
+    # blinding: no reference identifiers anywhere in the battery data
+    raw = _BATTERY_PATH.read_text(encoding="utf-8")
+    for pat in _BATTERY_DENY:
+        assert not re.search(pat, raw), f"blinding marker {pat!r} in battery"
+
+    # LIVE drift guard: every case re-run against the reference kernel must
+    # reproduce the pinned expectation exactly (parsed-value comparison,
+    # REQ-WIRE-6); the session exit code is 0 for every case (REQ-ERR-3).
+    for c in cases:
+        p = _nk._run(["--stdio"], stdin="".join(l + "\n" for l in c["lines"]))
+        assert p.returncode == 0, (c["name"], p.returncode, p.stderr)
+        out = [json.loads(l) for l in p.stdout.splitlines() if l.strip()]
+        assert out == c["expect"], f"battery drift in {c['name']}"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -5008,6 +5089,7 @@ def main() -> int:
         test_native_kernel_run,
         test_native_latency_artifact,
         test_native_latency_session,
+        test_r51_public_battery,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,
