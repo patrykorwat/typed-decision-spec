@@ -1,0 +1,46 @@
+{
+  "battery": "pfull-eligibility-hidden",
+  "version": 1,
+  "status": "frozen-pre-implementation",
+  "frozen_at": "2026-12-06T06:20:46Z",
+  "spec": "blind_spec.md version 1.2 (this directory)",
+  "custody": "battery body + builder held OUTSIDE the public main tree (issue #65 S2b / REQ-DEL-2); published alongside the final report after the implementation freeze",
+  "body": {
+    "sha256": "0f79ebdb103e8914c6b04275675db15d584598ed8c6fbcb181689186abb25702",
+    "cases": 27,
+    "error_tags": [
+      "bool_as_int",
+      "empty_steps",
+      "extra_field",
+      "float_as_int",
+      "malformed_json",
+      "missing_field",
+      "out_of_range",
+      "type_mismatch",
+      "unknown_enum"
+    ],
+    "req_ids": 26,
+    "families": [
+      "CFG",
+      "CORE",
+      "DOM",
+      "DET",
+      "ERR",
+      "PROV",
+      "RUN",
+      "SCALAR",
+      "VER",
+      "WIRE"
+    ]
+  },
+  "builder": {
+    "sha256": "cfb752274ae3bba87992f2111ac5e883534188152ad3de100cbda3c7c3fc3579"
+  },
+  "public_pin": {
+    "eligibility_public.json sha256": "1cf7911e4a793b84c24231851ba01538f18ac925fd1655b15be888776cc915c7"
+  },
+  "paths": {
+    "body": "/opt/data/workspace/tds-cron/r51_hidden/battery_hidden.json",
+    "builder": "/opt/data/workspace/tds-cron/r51_hidden/build_hidden.py"
+  }
+}

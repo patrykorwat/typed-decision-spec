@@ -5045,6 +5045,65 @@ def test_r51_public_battery() -> None:
         assert out == c["expect"], f"battery drift in {c['name']}"
 
 
+_HIDDEN_MANIFEST_PATH = _PFULL_DIR / "hidden_manifest.json"
+
+
+def test_r51_hidden_manifest() -> None:
+    """Hidden-battery custody manifest (#65 S2b, REQ-DEL-2): well-formed,
+    locked to the spec version, and -- whenever the held-out body is
+    reachable on this machine -- hash-true and in live agreement with the
+    reference kernel. CI sees only the manifest (the body lives outside the
+    public main tree by design); the deep check runs where the body lives,
+    before every push, so a frozen-but-drifted hidden battery cannot
+    survive silently."""
+    man = json.loads(_HIDDEN_MANIFEST_PATH.read_text(encoding="utf-8"))
+    assert man["battery"] == "pfull-eligibility-hidden"
+    assert man["version"] == 1
+    assert man["status"] == "frozen-pre-implementation", (
+        "freeze state regressed - the body changed after implementation?")
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", man["frozen_at"])
+
+    # spec lockstep: the manifest pins the same version the spec declares
+    spec_text = _SPEC_PATH.read_text(encoding="utf-8")
+    spec_version_m = re.search(r"Version: (\d+\.\d+)", spec_text)
+    assert spec_version_m is not None, "spec version line missing"
+    assert man["spec"] == f"blind_spec.md version {spec_version_m.group(1)} (this directory)", (
+        f"manifest pins a stale spec: {man['spec']!r}")
+
+    body = man["body"]
+    assert re.fullmatch(r"[0-9a-f]{64}", body["sha256"])
+    assert re.fullmatch(r"[0-9a-f]{64}", man["builder"]["sha256"])
+    assert body["cases"] >= 20, f"hidden battery shrank: {body['cases']}"
+    assert set(body["error_tags"]) == _BATTERY_TAGS
+    fams = set(body["families"])
+    assert fams and fams <= _BATTERY_FAMILIES, f"bad families: {fams}"
+    assert body["req_ids"] >= 20
+
+    # deep machine-local check: hash + live drift, only where the body is
+    body_p = Path(man["paths"]["body"])
+    if not body_p.exists():
+        return
+    doc = json.loads(body_p.read_text(encoding="utf-8"))
+    canon = json.dumps(doc, sort_keys=True, ensure_ascii=False,
+                       separators=(",", ":"))
+    assert hashlib.sha256(canon.encode()).hexdigest() == body["sha256"], (
+        "hidden body hash drifted from the frozen manifest")
+    assert doc["battery"] == "pfull-eligibility-hidden"
+    cases = doc["cases"]
+    assert len(cases) == body["cases"]
+    names = [c["name"] for c in cases]
+    assert len(names) == len(set(names)), "duplicate hidden case names"
+    for c in cases:
+        assert c["reqs"] and c["lines"] and c["expect"], c["name"]
+        p = _nk._run(["--stdio"], stdin="".join(l + "\n" for l in c["lines"]))
+        assert p.returncode == 0, (c["name"], p.returncode, p.stderr)
+        out = [json.loads(l) for l in p.stdout.splitlines() if l.strip()]
+        assert out == c["expect"], f"hidden battery drift in {c['name']}"
+    builder_p = Path(man["paths"]["builder"])
+    if builder_p.exists():
+        assert hashlib.sha256(builder_p.read_bytes()).hexdigest() == man["builder"]["sha256"]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -5090,6 +5149,7 @@ def main() -> int:
         test_native_latency_artifact,
         test_native_latency_session,
         test_r51_public_battery,
+        test_r51_hidden_manifest,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,
