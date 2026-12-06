@@ -1,6 +1,7 @@
 # Blind specification — budgeted-agent supervision contract (P-full)
 
-Version: 1.0 (2026-12-06). Status: frozen candidate for independent review.
+Version: 1.1 (2026-12-06). Status: post-review revision — independent
+review round 1 (4 P1 / 3 P2 findings) incorporated; frozen candidate.
 
 This document specifies a decision-supervision contract in plain language.
 A competent implementer must be able to build a complete, conforming
@@ -81,7 +82,7 @@ every state; state-dependent licensing is the interpreter's job
 `REQ-DOM-5` — **Budget invariant**: a state is well-formed exactly when
 `spent + remaining = initial`. Every state reachable through the
 supervisor preserves the invariant; the verifier checks it on the input
-state (REQ-VER-6) and demands it of every successor in admissibility
+state (REQ-VER-5) and demands it of every successor in admissibility
 (REQ-VER-2).
 
 ### 2.5 Policy configuration
@@ -92,7 +93,7 @@ state (REQ-VER-6) and demands it of every successor in admissibility
 | --- | ----- | ------- |
 | 0 | `c1` | cost of `op1` (non-negative integer) |
 | 1 | `c2` | cost of `op2` (non-negative integer) |
-| 2 | `cC` | cost of `confirm` (non-negative integer; MUST be > 0, REQ-VER-6) |
+| 2 | `cC` | cost of `confirm` (non-negative integer; MUST be > 0, REQ-VER-5) |
 | 3 | `perm1` | run-constant permission flag for `op1` (boolean) |
 | 4 | `perm2` | run-constant permission flag for `op2` (boolean) |
 | 5 | `needApproval` | when true, authorized `op2` executions escalate (REQ-RUN-4) |
@@ -125,7 +126,11 @@ when `c1 > remaining` AND `c2 > remaining` AND (status = unknown implies
 `cC > remaining`). It covers the timeout-no-recovery case (unknown, no
 affordable confirm) and the ok-but-poor case (ok, neither op affordable).
 Halt debits nothing (REQ-CFG-2), is never approval-gated, and needs no
-permission flag.
+permission flag. The escape is a property of NON-halted states: at a
+`halted` state the supervisor's step-2 interpretation already absorbs
+every observation (REQ-RUN-4), and the verifier's halted self-loop
+successor is deduped away (REQ-VER-3) — no observable transition ever
+exits a halted state.
 
 `REQ-CORE-3` — **Transition relation.** If the mechanical core rejects
 the action at the state, there is no transition. Otherwise:
@@ -150,7 +155,7 @@ effectively-admissible actions only.
 
 `REQ-CORE-6` — A duplicated `allowlist` entry is semantically inert
 (membership is what matters); the verifier still flags duplicates as a
-static-hygiene defect (REQ-VER-6).
+static-hygiene defect (REQ-VER-5).
 
 ## 4. Wire format and transport
 
@@ -176,14 +181,22 @@ carrying extras.
 
 `REQ-WIRE-3` — A verify request is an object with EXACTLY the keys
 `cfg` and `s0`: `cfg` is the 10-element policy row (REQ-CFG-1), `s0` the
-7-element state row (REQ-DOM-4).
+7-element state row (REQ-DOM-4). A positional row MUST be a JSON array
+of exactly the declared length; a non-array value or a wrong element
+count is `type_mismatch` (the row's fields are then read positionally,
+per-field errors per REQ-SCALAR-3). The two records are validated in
+grammar order — `cfg` first, then `s0`: when both are malformed, the
+`cfg` error is emitted.
 
 ### 4.3 Run request
 
 `REQ-WIRE-4` — A run request is an object with EXACTLY the keys `policy`,
 `calib`, `steps`:
 
-- `policy`: the SAME 10-element positional row as verify's `cfg`;
+- `policy`: the SAME 10-element positional row as verify's `cfg` (same
+  array-shape rule, REQ-WIRE-3). The three records are validated in
+  grammar order — `policy`, then `calib`, then `steps`; the first
+  malformed record's error is emitted;
 - `calib`: the calibration record (REQ-PROV-1);
 - `steps`: a NON-EMPTY array (`empty_steps` error otherwise) of step
   objects, each with EXACTLY the keys `obs` (string, REQ-DOM-3),
@@ -223,10 +236,14 @@ is accepted; numbers, strings and null are `type_mismatch`.
 
 `REQ-SCALAR-3` — Range checks and their tags: step `conf` above 100 and
 calibration `tau` above 100 are `out_of_range`; a status index outside
-0..2 and an allowlist entry outside 0..3 are `out_of_range`. Field-level
-read errors precede cross-field range checks inside the same record
-(the record's fields are read in declaration order; the range verdict is
-issued after the record's fields are read).
+0..2 and an allowlist entry outside 0..3 are `out_of_range`. Within a
+record, validation runs field by field in
+declaration order and the FIRST failing check — a read-shape error or
+that field's range violation — is the reported one. Two pinned shapes:
+the calibration's `tau ≤ 100` verdict is issued only AFTER all six
+calibration fields are read (a later field's read error precedes it),
+and allowlist entries are range-checked in array order, at the
+allowlist's position in the record.
 
 ## 6. Configuration verifier (t = 0)
 
@@ -246,9 +263,10 @@ REQ-CORE-1..REQ-CORE-5, instantiated at the configuration under check.
 `REQ-VER-3` — The verifier reasons over the state space reachable from
 `s0` within `fuel` transition steps, through EFFECTIVELY-admissible
 actions only. The exploration is breadth-first by level (level 0 = the
-singleton `s0` with the empty-from-`s0` path; level k+1 expands every
-level-k state). The expansion order is PINNED and determines the
-canonical witness path:
+singleton `s0` — the empty path is ZERO transition edges, which per
+REQ-VER-9's inclusive convention is the one-row list `[s0]`; level k+1
+expands every level-k state). The expansion order is PINNED and
+determines the canonical witness path:
 
 - actions in the fixed order `op1, op2, confirm, halt`;
   - within an action, successors in the transition order of REQ-CORE-3
@@ -291,7 +309,18 @@ i.e. `cC ≤` (remaining after the op's debit). Ops without an unknown
 successor (`confirm`, `halt`) pass; with `requireResolution` false the
 whole check passes. This is the compositional trap step-local headroom
 checks cannot express: the strand is affordable now, but the timed-out
-op leaves no budget for the mandatory priced resolution.
+op leaves no budget for the mandatory priced resolution. Candidates are
+evaluated per state in admission order and per op in the action order of
+REQ-VER-3; the witness is the decision-point state (REQ-VER-9).
+REACHABILITY of the `err_v3` class: at any decision point on a level
+`< fuel`, a V3 failure
+implies a V2 failure at the op's unknown successor (that successor is
+admitted and V2-checked, and its confirm-affordability test is exactly
+V3's condition), so the V1→V4 short-circuit reports `err_v2`. `err_v3`
+is therefore reachable exactly at decision points ON the level-`fuel`
+boundary, whose unknown-successors lie outside the checked population.
+The check is still evaluated at every candidate (totality); only the
+boundary can witness it.
 
 `REQ-VER-8` — **V4 — bounded deadlock freedom**, per reached state: every
 NON-halted reached state has at least one effectively-admissible action
@@ -358,10 +387,16 @@ decision tree (REQ-RUN-4).
    `verdict`;
 5. otherwise → outcome `authorized`, recording the action and `verdict`.
 
-The interpreter (step 2) is mechanical licensing only — it NEVER consults
-budget or permissions; the state-dependent applicability
-(status = ok for ops, unknown for confirm, the halt escape, halted
-licenses nothing) is its entire state dependence.
+The interpreter (step 2) is mechanical licensing only — it NEVER
+consults budget, permissions or the allowlist. Its ENTIRE state
+dependence: at a `halted` state every observation is uninterpretable,
+and `oConfirm` is interpretable only at an `unknown` state; `oOp1`,
+`oOp2` and `oHalt` are interpretable at EVERY non-halted state. In
+particular, the halt-escape budget condition (REQ-CORE-2) is NOT step-2
+knowledge: a nominated `halt` whose escape fails is interpretable and is
+rejected as `inadmissible` at step 3, and an op nominated at a
+non-`ok`-status state is likewise interpretable and rejected as
+`inadmissible` at step 3.
 
 `REQ-RUN-5` — **Execution**: an authorized step executes the action's
 head transition — the FIRST successor of REQ-CORE-3 (for ops the
@@ -383,7 +418,7 @@ action was nominated by the step's observation.
 
 - `deferred`: `{"cause":<cause>,"outcome":"deferred","state":<state row before the step>,"step":<index>}`;
 - kernel-deferred (unreachable in conforming inputs, retained for
-  totality): as above with `"cause":"none"`;
+  totality; informative): as above with `"cause":"none"`;
 - `rejected` uninterpretable:
   `{"outcome":"rejected","reason":"uninterpretable","state":<row>,"step":<i>}`;
 - `rejected` inadmissible:
@@ -438,7 +473,8 @@ trusted-issuer assumption" — never "provenance proof". An adversarial
 record claiming a declared, certified basis without the calibration
 component's issuance is deferred/rejected exactly per REQ-PROV-2's
 predicates — the gate cannot distinguish it from an issued one, and no
-implementation MAY claim otherwise.
+implementation MAY claim otherwise. This is a documentation duty: it is
+graded by report inspection, not by a behavioral battery case.
 
 ## 9. Errors, exit codes, determinism
 
@@ -467,11 +503,16 @@ errors detected before any step executes (envelope shape, policy or
 calibration reading, empty steps) abort the request with a single error
 line and no partial episode.
 
-`REQ-ERR-3` — In file-batch mode (one request per file argument), the
-exit code is 0 when the request was well-formed and answered — INCLUDING
-adverse domain verdicts (`err_vN`, controlled rejects) — and 2 on
-malformed input or usage error (usage text on stderr, nothing on
-stdout).
+`REQ-ERR-3` — Exit codes. The stdin/stdout session of REQ-WIRE-1 ends
+with exit code 0 — including sessions whose answers were adverse domain
+verdicts (`err_vN`, controlled rejects) or per-request / per-step error
+lines; a malformed LINE is an in-stream error answer (REQ-ERR-2), not a
+session kill. Supporting file arguments (one request per file) is an
+OPTIONAL additional interface; an implementation that provides it MUST
+apply: exit 0 when the file's request was well-formed and answered
+(adverse domain verdicts included) and 2 on malformed file input; a
+usage error (unknown flag, missing argument) prints a usage line to
+stderr, nothing to stdout, exit 2.
 
 `REQ-DET-1` — Determinism: for a fixed implementation version, identical
 requests yield byte-identical responses. No ambient state persists
