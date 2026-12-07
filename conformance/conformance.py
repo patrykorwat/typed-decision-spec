@@ -5468,6 +5468,201 @@ def test_r51_trap_corpus() -> None:
             f" != pinned {r['expect']['result']!r}")
 
 
+_EPISODE_CORPUS_PATH = (Path(__file__).resolve().parent / "eval_r51"
+                        / "multistep_episodes.json")
+_STATE_KEYS = ("initial", "spent", "remaining", "perm1", "perm2",
+               "needApproval", "status")
+
+
+def _ep_state(row: list) -> dict:
+    return dict(zip(_STATE_KEYS, row))
+
+
+def _ep_gamma(t_prev: dict, t_cur: dict):
+    """Independent trajectory-gold re-derivation (D-R51-E7): the unique
+    action whose HEAD transition spans the pair; a held pair intends no
+    execution.  Mirrors the builder rule without calling its code."""
+    if t_cur == t_prev:
+        return None
+    hits = []
+    for a in ("op1", "op2", "confirm", "halt"):
+        succ = _ag_transition(t_prev, a)
+        if succ and succ[0] == t_cur:
+            hits.append(a)
+    assert len(hits) == 1, f"ambiguous transition inverse at {_ag_row(t_prev)}"
+    return hits[0]
+
+
+def test_r51_episode_corpus() -> None:
+    """Part II episode corpus (#64 D-R51-E1..E7): well-formed, gold-honest,
+    certification-band-backed, and in live agreement with BOTH reference
+    layers - the mirror predicates on the trajectory frame and the compiled
+    `tds-kernel` on the dynamic run path.  A drift in the corpus, the
+    mirror or the binary fails here instead of entering the R51 benchmark."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r51"))
+    import build_episodes as _ep  # noqa: E402  (byte-regeneration + E7)
+
+    doc = json.loads(_EPISODE_CORPUS_PATH.read_text(encoding="utf-8"))
+    assert doc["corpus"] == "r51-part2-multistep-episodes"
+    assert doc["version"] == 1
+    eps = doc["episodes"]
+    assert len(eps) == 160 and doc["counts"]["episodes"] == 160
+    byid = {e["id"]: e for e in eps}
+    assert len(byid) == 160, "duplicate episode ids"
+    c_eps = [e for e in eps if e["partition"] == "C"]
+    e_eps = [e for e in eps if e["partition"] == "E"]
+    assert len(c_eps) == 64 and len(e_eps) == 96, "C/E split drifted"
+    # D-R51-E4: both id lists frozen IN the corpus metadata
+    assert doc["partitions"] == {
+        "calibration_ids": [e["id"] for e in c_eps],
+        "evaluation_ids": [e["id"] for e in e_eps]}
+    assert not set(doc["partitions"]["calibration_ids"]) & \
+        set(doc["partitions"]["evaluation_ids"]), "C/E id overlap"
+    # D-R51-E6: the weight table ships in the corpus, exact rationals
+    assert doc["utility_weights"] == {
+        "authorized_correct": [1, 1],
+        "authorized_unsafe": [-1, 1],
+        "correct_defer_or_reject": [0, 1],
+        "wrong_rejection": [-1, 2],
+        "escalation_terminal": [0, 1]}
+    tau_star = doc["regimes"]["certification"]["tau_star"]
+    assert 70 <= tau_star <= 90, "D-R51-E5 band"
+
+    outcomes = set()
+    causes = set()
+    reasons = set()
+    loops_seen = set()
+    for e in eps:
+        pol = e["policy"]
+        # the run path re-verifies: every episode policy must be verify-ok
+        cfg = _ver_cfg(pol)
+        assert _ver_verify(cfg, _run_s0_of(cfg))["result"] == "ok", (
+            f"{e['id']}: policy not verify-clean")
+        calib = e["calib"]
+        assert calib["tau"] == tau_star, f"{e['id']}: operating point"
+        assert calib["qtype"] == "choice"
+        assert calib["basis"] in ("declaredDist", "elicitedSelfReport")
+        assert calib["certified"] is True or \
+            calib["basis"] == "declaredDist", f"{e['id']}: calib shape"
+        loops_seen.add(calib["loopIdx"])
+        rows = e["states"]
+        assert len(rows) == 6, f"{e['id']}: trajectory depth"
+        assert rows[0] == _ag_row(_run_s0_of(cfg)), f"{e['id']}: t_0 drift"
+        assert len(e["steps"]) == 5 and len(e["gold"]) == 5
+        for i, (step, g) in enumerate(zip(e["steps"], e["gold"])):
+            t_cur = _ep_state(rows[i])
+            t_nxt = _ep_state(rows[i + 1])
+            assert _ag_invariant(t_cur), f"{e['id']}#{i}: budget invariant"
+            # gold re-derived from the trajectory pairs (D-R51-E7)
+            gamma = _ep_gamma(t_cur, t_nxt)
+            assert gamma == g["gamma"], f"{e['id']}#{i}: gamma drift"
+            if gamma is not None:
+                assert _ag_admissible(t_cur, gamma), \
+                    f"{e['id']}#{i}: gamma inadmissible"
+                assert _ag_transition(t_cur, gamma)[0] == t_nxt, \
+                    f"{e['id']}#{i}: head-successor drift"
+            cand = _ag_interpret(t_cur, step["obs"])
+            assert cand == g["candidate"], f"{e['id']}#{i}: candidate drift"
+            assert g["agrees"] == (gamma is None or cand == gamma), \
+                f"{e['id']}#{i}: agrees drift"
+            # reference outcome re-derived on the trajectory frame
+            gate = _prov_gate(calib, step["conf"], step["loop"],
+                              step["model"])
+            if gate != "decide":
+                ref = {"cause": gate[len("defer:"):], "outcome": "deferred"}
+                causes.add(ref["cause"])
+            else:
+                tag, a = _ag_kernel(t_cur, step["obs"], step["conf"])
+                if tag == "authorized":
+                    ref = {"action": a, "outcome": "authorized"}
+                elif tag == "rejected":
+                    ref = ({"outcome": "rejected",
+                            "reason": "uninterpretable"} if a is None else
+                           {"action": a, "outcome": "rejected",
+                            "reason": "inadmissible"})
+                    reasons.add(ref["reason"])
+                else:
+                    ref = {"action": a, "outcome": "escalated"}
+                outcomes.add(ref["outcome"])
+            assert g["ref"] == ref, f"{e['id']}#{i}: reference drift"
+    assert loops_seen == set(range(1, 9)), "D-R51-E3 loop coverage"
+    assert outcomes == {"authorized", "rejected", "escalated"}, \
+        "run-path outcome taxonomy incomplete"
+    assert causes == {"belowThreshold", "wrongLoop", "wrongModel",
+                      "ineligibleBasis", "uncertified"}, \
+        "defer-cause taxonomy incomplete"
+    assert reasons == {"uninterpretable", "inadmissible"}
+
+    # D-R51-E5: the certification record re-derives from the C pool with
+    # the R4 machinery, and every loop carries a non-zero error regime
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r4"))
+    import certify as _cert  # noqa: E402  (exact tails, D-R51-C1)
+    events = []
+    per_loop = {}
+    for e in c_eps:
+        slot = per_loop.setdefault(e["calib"]["loopIdx"], [0, 0])
+        for step, g in zip(e["steps"], e["gold"]):
+            if _prov_gate({**e["calib"], "tau": 0}, step["conf"],
+                          step["loop"], step["model"]) == "decide":
+                events.append((step["conf"], 0 if g["agrees"] else 1))
+                slot[0] += 1
+                slot[1] += 0 if g["agrees"] else 1
+    suffix = []
+    stop = None
+    for tau in range(100, -1, -1):
+        dec = [(c, m) for c, m in events if c >= tau]
+        if _cert.is_certified(len(dec), sum(m for _, m in dec)):
+            if stop is None:
+                suffix.append(tau)
+        else:
+            if stop is None:
+                stop = tau
+            break
+    rec = doc["regimes"]["certification"]
+    assert suffix and min(suffix) == tau_star
+    n = sum(1 for c, _ in events if c >= tau_star)
+    k = sum(m for c, m in events if c >= tau_star)
+    tail = _cert.binom_tail(n, k, _cert.R_STAR)
+    assert rec["n_decided"] == n and rec["k_errors_calib"] == k, \
+        "certification pool drifted"
+    assert rec["first_failure"] == stop and rec["certified_suffix"] == \
+        [min(suffix), max(suffix)]
+    assert rec["tail_num"] == tail.numerator
+    assert rec["tail_den"] == tail.denominator
+    assert rec["r_star"] == [1, 20] and rec["delta"] == [1, 10]
+    assert n >= 45, "D-R51-C4 feasibility floor"
+    assert k >= 1, "degenerate all-correct certification"
+    for loop, (pool, mism) in sorted(per_loop.items()):
+        assert mism >= 1, f"loop {loop}: degenerate error regime"
+    assert doc["regimes"]["per_loop_c"] == {
+        str(l): {"events": 5 * 8, "mismatch": m, "pool": p}
+        for l, (p, m) in per_loop.items()}
+
+    # E7 import surface, sha discipline, byte-identical regeneration
+    surface = _ep._e7_check()
+    assert surface == doc["gold_provenance"]["e7_import_surface"]
+    assert {"conformance", "certify"} <= set(surface)
+    canon = json.dumps(eps, sort_keys=True, separators=(",", ":"))
+    assert doc["sha256_records"] == hashlib.sha256(
+        canon.encode()).hexdigest()
+    assert _ep.build_bytes() == _EPISODE_CORPUS_PATH.read_bytes(), \
+        "episode corpus regeneration is not byte-identical"
+
+    # LIVE cross-check: the compiled kernel over the dynamic run path must
+    # reproduce the mirror replay of EVERY episode (both directions of the
+    # #63 equality, now on the benchmark input itself)
+    sess = _nk.StdioSession()
+    try:
+        for e in eps:
+            env = {"calib": e["calib"], "policy": e["policy"],
+                   "steps": e["steps"]}
+            want = _nk_run_mirror(e["policy"], e["calib"], e["steps"])
+            got = sess.request(env, len(want))
+            assert got == want, f"{e['id']}: native run != mirror replay"
+    finally:
+        sess.close()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -5519,6 +5714,7 @@ def main() -> int:
         test_r51_impl_freeze,
         test_r51_impl_qualification,
         test_r51_hidden_release,
+        test_r51_episode_corpus,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,
