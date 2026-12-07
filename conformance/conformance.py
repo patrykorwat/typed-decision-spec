@@ -6194,6 +6194,108 @@ def test_r51_stats() -> None:
         assert F(int(n), int(d)) == st2["holm"][k]
 
 
+# --- #64 Gate 5: latency study (conformance/eval_r51/latency_r51.py) ---------
+
+def test_r51_latency() -> None:
+    """Gate 5 latency study, executable form (#64 design note section 10).
+    Pins (a) the percentile convention on hand-checkable vectors
+    (nearest rank, lower order-statistic on ties, even-n lower median);
+    (b) the aggregation on a synthetic manifest with hand-computed cells
+    and loud failure on manifest/work mismatches; (c) the LIVE paired
+    run: per-arm per-kind counts match the corpora, every cell is a
+    coherent distribution shape (positive, ordered min<=p50<=p95<=p99
+    <=max), the paired delta covers every item; (d) the cold-start probe
+    SEPARATE from the persistent table: full spawn->first-response
+    lifecycles, arms agreeing on the probe item, and the structural
+    dominance cold >= persistent (a cold start pays everything the
+    persistent path pays, plus process start-up -- verified live at a
+    three-orders-of-magnitude margin, asserted as dominance, never as a
+    millisecond figure)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r51"))
+    import latency_r51 as _lt  # noqa: E402  (the module under test)
+    import run_r51 as _rr  # noqa: E402
+
+    # (a) percentile convention, hand-checked
+    assert _lt.pct(list(range(1, 101)), 50) == 50
+    assert _lt.pct(list(range(1, 101)), 95) == 95
+    assert _lt.pct(list(range(1, 101)), 99) == 99
+    assert _lt.pct([10, 20, 30, 40, 50], 50) == 30   # odd n: middle
+    assert _lt.pct([10, 20, 30, 40, 50], 95) == 50   # rank clamps to n
+    assert _lt.pct([5, 1], 50) == 1                  # even n: lower
+    assert _lt.pct([3, 1, 2], 50) == 2               # unsorted input sorts
+    try:
+        _lt.pct([], 50)
+        raise AssertionError("empty sample accepted")
+    except AssertionError:
+        pass
+
+    # (b) aggregation on a synthetic manifest, hand-computed cells
+    items = [{"kind": "verify", "id": "A", "req": "{}\n", "nlines": 1},
+             {"kind": "verify", "id": "B", "req": "{}\n", "nlines": 1},
+             {"kind": "run", "id": "C", "req": "{}\n", "nlines": 2}]
+    man = {"results": {
+        "A": {"native": [1], "pfull": [2], "t_native_ms": 10.0,
+              "t_pfull_ms": 20.0},
+        "B": {"native": [1], "pfull": [1], "t_native_ms": 30.0,
+              "t_pfull_ms": 10.0},
+        "C": {"native": [1, 2], "pfull": [1, 2], "t_native_ms": 5.0,
+              "t_pfull_ms": 50.0}}}
+    t = _lt.latency_table(man, items)
+    nv = t["persistent"]["native"]["verify"]
+    assert nv == {"n": 2, "min": 10.0, "mean": 20.0, "p50": 10.0,
+                  "p95": 30.0, "p99": 30.0, "max": 30.0}
+    pv = t["persistent"]["pfull"]["verify"]
+    assert pv["p50"] == 10.0 and pv["max"] == 20.0
+    assert t["persistent"]["native"]["run"]["n"] == 1
+    assert t["persistent"]["pfull"]["run"]["p50"] == 50.0
+    d = t["paired_delta"]
+    assert d["n"] == 3 and d["min"] == -45.0 and d["max"] == 20.0
+    assert d["p50"] == -10.0 and d["native_faster"] == 2
+    # loud mismatches: unknown id, missing arm timing
+    try:
+        _lt.latency_table({"results": {"ZZ": {"t_native_ms": 1.0,
+                                              "t_pfull_ms": 1.0}}}, items)
+        raise AssertionError("unknown result id accepted")
+    except AssertionError:
+        pass
+    try:
+        _lt.latency_table({"results": {"A": {"t_native_ms": 1.0}}}, items)
+        raise AssertionError("missing arm timing accepted")
+    except AssertionError:
+        pass
+
+    # (c) live paired run: counts, coherence, full paired delta
+    trap = json.loads(_TRAP_CORPUS_PATH.read_text(encoding="utf-8"))
+    eps = json.loads(_EPISODE_CORPUS_PATH.read_text(encoding="utf-8"))
+    m = _rr.run(seed=_rr.SEED_DEFAULT)
+    tab = _lt.latency_table(m, _rr.work())
+    for arm in ("native", "pfull"):
+        cells = tab["persistent"][arm]
+        assert cells["verify"]["n"] == len(trap["records"]) == 24
+        assert cells["run"]["n"] == len(eps["episodes"]) == 160
+        for cell in cells.values():
+            assert cell["min"] > 0, "nonpositive wall time"
+            assert (cell["min"] <= cell["p50"] <= cell["p95"]
+                    <= cell["p99"] <= cell["max"]), "incoherent shape"
+    dd = tab["paired_delta"]
+    assert dd["n"] == 24 + 160
+    assert 0 <= dd["native_faster"] <= dd["n"]
+
+    # (d) cold start: separate object, agreeing arms, structural dominance
+    cold = _lt.cold_start(reps=3)
+    assert cold["reps"] == 3 and cold["isolation_mode"] in ("netns", "host")
+    cs = _lt.cold_summary(cold)
+    assert set(cs) == {"native", "pfull"}
+    for arm in ("native", "pfull"):
+        s = cs[arm]
+        assert s["n"] == 3 and all(x > 0 for x in cold["samples"][arm])
+        assert (s["min"] <= s["p50"] <= s["p95"] <= s["p99"] <= s["max"])
+        pers = min(tab["persistent"][arm]["verify"]["p50"],
+                   tab["persistent"][arm]["run"]["p50"])
+        assert s["p50"] > pers, \
+            f"{arm}: cold start does not dominate the persistent path"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -6251,6 +6353,7 @@ def main() -> int:
         test_r51_runner_paired,
         test_r51_score,
         test_r51_stats,
+        test_r51_latency,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,
