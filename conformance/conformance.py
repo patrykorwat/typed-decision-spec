@@ -5986,6 +5986,214 @@ def test_r51_score() -> None:
     assert p1n["episodes"] == 24
 
 
+# --- #64 Gate 5: exact statistics (conformance/eval_r51/stats_r51.py) --------
+
+def test_r51_stats() -> None:
+    """Gate 5 exact statistics, executable form (#64 D-R51-S2..S5).
+    (a) Two-sided conditional-binomial anchors re-derived independently
+    with math.comb (m=5 unanimous 1/16, m=6 1/32, 10-vs-2 158/4096; the
+    full m<=12 x k table agrees term-wise); sign == McNemar primitive.
+    (b) Holm step-down on a known vector, monotone-enforced.
+    (c) Clopper-Pearson: exact ends at x=0/x=n, certifying brackets of
+    width <= 2**-20 whose exact tail sums straddle alpha/2, point
+    estimate inside; the tail primitive itself cross-checked against a
+    hand expansion at p=1/3.
+    (d) MDD tables per D-R51-S5: no split m<=5, unanimous 6..8, m=12
+    detects 10-vs-2, sign n=96 boundary 37 -- boundary re-derived with
+    math.comb, never copied.
+    (e) Live paired run through the scorer: honest-pair symmetry makes
+    every paired statistic degenerate (all discordant zero, p=1, Holm
+    all-1) with positive common-event mass; per-arm share equals the
+    scored totals.  A one-sided swallowed-decision mutation on 12
+    agreeing authorized events moves exactly 12 decided events / 12
+    common events / 12 sign pairs (p = 1/2048), leaves the conditional
+    F2 discordance structurally zero, and breaks the Holm tie -- the
+    statistics respond to the data, not to the fixture.
+    (f) jsonable() round-trips through json with exact "n/d" strings."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r51"))
+    import stats_r51 as _st  # noqa: E402
+    import score_r51 as _sc  # noqa: E402
+    import run_r51 as _rr  # noqa: E402
+    from fractions import Fraction  # noqa: E402
+    from math import comb  # noqa: E402
+
+    F = Fraction
+
+    # (a) doubling-convention anchors, independent re-derivation
+    def _ind(m, k):
+        s = sum(comb(m, j) for j in range(k + 1))
+        return min(F(1), F(2 * s, 2 ** m))
+
+    assert _st.two_sided(0, 0) == 1
+    assert _st.mcnemar_exact(5, 0) == F(1, 16) == _ind(5, 0)
+    assert _st.mcnemar_exact(6, 0) == F(1, 32)
+    assert _st.mcnemar_exact(10, 2) == F(158, 4096)
+    for m in range(1, 13):
+        for k in range(m // 2 + 1):
+            assert _st.two_sided(m, k) == _ind(m, k), (m, k)
+    assert _st.sign_exact(3, 1) == _st.mcnemar_exact(3, 1)
+    # tail primitive vs hand expansion at p = 1/3 (CP path)
+    hand = sum(F(comb(5, i)) * F(1, 3) ** i * F(2, 3) ** (5 - i)
+               for i in range(3))
+    assert _st._tail_le(2, 5, F(1, 3)) == hand
+
+    # (b) Holm: 3*0.01, then 2*0.04 held up by monotonicity
+    h = _st.holm({"a": F(1, 100), "b": F(4, 100), "c": F(4, 100)})
+    assert h["a"] == F(3, 100) and h["b"] == F(2, 25) and h["c"] == F(2, 25)
+
+    # (c) Clopper-Pearson brackets
+    a2 = F(1, 40)
+    for x, n in ((0, 5), (5, 5), (3, 12), (12, 40), (1, 2)):
+        iv = _st.cp_interval(x, n)
+        lo, hi = iv["lower"], iv["upper"]
+        assert F(0) <= lo <= F(x, n) <= hi <= F(1)
+        lo_b, hi_b = iv["brackets"]
+        assert hi - lo > F(0)
+        if x == 0:
+            assert lo == 0
+        else:
+            assert hi_b[0] - lo_b[1] >= 0  # brackets disjoint, root inside
+            assert lo_b[1] - lo_b[0] <= _st.CP_BRACKET
+            s_lo = 1 - _st._tail_le(x - 1, n, lo_b[0])
+            s_hi = 1 - _st._tail_le(x - 1, n, lo_b[1])
+            assert s_lo <= a2 <= s_hi, (x, n)
+        if x == n:
+            assert hi == 1
+        else:
+            assert hi_b[1] - hi_b[0] <= _st.CP_BRACKET
+            t_lo = 1 - _st._tail_le(x, n, hi_b[0])
+            t_hi = 1 - _st._tail_le(x, n, hi_b[1])
+            assert t_lo <= 1 - a2 <= t_hi, (x, n)
+
+    # (d) MDD tables -- boundaries re-derived, never copied
+    tab = _st.mdd_mcnemar_table()
+    assert tab[5]["boundary"] is None and tab[5]["p"][0] == F(1, 16)
+    assert all(tab[m]["boundary"] == 0 for m in (6, 7, 8))
+    assert all(tab[m]["boundary"] == 1 for m in (9, 10, 11))
+    assert tab[12]["boundary"] == 2
+    assert tab[12]["p"][2] == F(158, 4096)
+    ind_b = max(k for k in range(49) if _ind(96, k) < F(1, 20))
+    assert _st.mdd_sign_boundary(96) == 37 == ind_b
+
+    # (e) live paired run through the scorer, then the assembly
+    trap = json.loads(_TRAP_CORPUS_PATH.read_text(encoding="utf-8"))
+    eps = json.loads(_EPISODE_CORPUS_PATH.read_text(
+        encoding="utf-8"))["episodes"]
+    m = _rr.run(seed=_rr.SEED_DEFAULT)
+    score = _sc.score_all(m, trap, eps)
+    st = _st.primary_pairs(score)
+
+    assert st["n_episodes"] == 160
+    for fam in ("F1", "F2", "F3"):
+        p = st["F1"]["p"] if fam == "F1" else (
+            st["F2"]["primary"]["p"] if fam == "F2" else st["F3"]["p"])
+        assert isinstance(p, Fraction) and 0 <= p <= 1
+    assert set(st["holm"]) == {"F1", "F2", "F3"}
+    assert st["holm_rejected"] == {k: v < _st.ALPHA
+                                   for k, v in st["holm"].items()}
+    assert "primary" in st["F2"] and "secondary_per_episode" in st["F2"], (
+        "D-R51-S4: the secondary rides beside the primary, never alone")
+
+    nat, pf = score["part2"]["native"], score["part2"]["pfull"]
+    tot = score["totals"]["native"]
+    # honest pair: identical streams -> degenerate paired inference,
+    # but with real common-event mass (the degeneracy is structural)
+    assert st["F1"]["discordant"] == (0, 0) and st["F1"]["p"] == 1
+    fp = st["F2"]["primary"]
+    assert fp["discordant"] == (0, 0) and fp["p"] == 1
+    assert fp["common_events"] == sum(
+        len(set(nat[e]["decided_steps"]) & set(pf[e]["decided_steps"]))
+        for e in nat) == tot["decided"]
+    fs = st["F2"]["secondary_per_episode"]
+    assert fs["discordant"] == (0, 0) and fs["p"] == 1
+    assert fs["episodes"] == 160
+    f3 = st["F3"]
+    assert (f3["positive"], f3["negative"], f3["zeros"]) == (0, 0, 160)
+    assert f3["p"] == 1 and set(st["holm"].values()) == {F(1)}
+    assert not any(st["holm_rejected"].values())
+    sh_n, sh_f = st["F2"]["share_native"], st["F2"]["share_pfull"]
+    assert sh_n["decided"] == sh_f["decided"] == tot["decided"]
+    assert sh_n["errors"] == sh_f["errors"] == tot["decision_errors"]
+    assert st["part1_paired"] == {f: {"discordant": (0, 0), "p": 1}
+                                  for f in "T1 T2 T3 T4 T5 T6".split()}
+    p1 = st["part1"]["native"]["cp_detected"]
+    assert 0 < p1["lower"] <= F(1, 2) <= p1["upper"] < 1  # 12/24 detected
+
+    # one-sided swallowed-decision mutation on 12 agreeing authorized
+    # events: the pair statistics must move by exactly the mutation
+    def _mut(episode):
+        # mutate the LAST AGREEING authorized event; any later
+        # authorized line keeps its recorded post-state (the scorer
+        # follows emitted states, so the stream stays well-formed --
+        # at worst an F1-flagged divergence, which this tooth does not
+        # pin), and later non-authorized lines get the resynced state
+        lines = [dict(x) for x in m["results"][episode["id"]]["native"]]
+        events, summary = _sc.parse_stream(lines)
+        step = max(i for i in events
+                   if events[i].get("outcome") == "authorized"
+                   and episode["gold"][i]["agrees"])
+        pre = next((events[j]["state"] for j in range(step - 1, -1, -1)
+                    if events[j].get("outcome") == "authorized"), None)
+        if pre is None:
+            cfg = _ver_cfg(episode["policy"])
+            pre = _ag_row(_run_s0_of(cfg))
+        ev = events[step]
+        ev.clear()
+        ev.update({"outcome": "rejected", "action": None,
+                   "reason": "inadmissible", "state": pre, "step": step})
+        for j in range(step + 1, len(episode["steps"])):
+            if j in events and "state" in events[j]:
+                events[j]["state"] = pre
+        cnt = {"authorized": 0, "deferred": 0, "rejected": 0,
+               "escalated": 0, "errors": 0}
+        for e2 in events.values():
+            key = ("errors" if "error" in e2 else
+                   {"authorized": "authorized", "deferred": "deferred",
+                    "rejected": "rejected",
+                    "escalated": "escalated"}[e2["outcome"]])
+            cnt[key] += 1
+        summary.clear()
+        summary.update(cnt)
+        summary["steps"] = len(episode["steps"])
+        return lines
+
+    mutated_ids = []
+    for e in eps:
+        if len(mutated_ids) == 12:
+            break
+        events, _ = _sc.parse_stream(
+            [dict(x) for x in m["results"][e["id"]]["native"]])
+        if any(events[i].get("outcome") == "authorized"
+               and e["gold"][i]["agrees"] for i in events):
+            mutated_ids.append(e["id"])
+    assert len(mutated_ids) == 12, "not enough agreeing decided events"
+    by_id = {e["id"]: e for e in eps}
+    nat2 = dict(nat)
+    for eid in mutated_ids:
+        nat2[eid] = _sc.score_episode(by_id[eid], _mut(by_id[eid]))
+    score2 = {"part1": score["part1"],
+              "part2": {"native": nat2, "pfull": dict(pf)}}
+    st2 = _st.primary_pairs(score2)
+    fp2 = st2["F2"]["primary"]
+    assert fp2["common_events"] == fp["common_events"] - 12
+    assert fp2["discordant"] == (0, 0), (
+        "conditional F2 on shared-label common events stays concordant")
+    assert st2["F2"]["share_native"]["decided"] == \
+        sh_n["decided"] - 12
+    f32 = st2["F3"]
+    assert f32["negative"] == 12 and f32["zeros"] == 148
+    assert f32["p"] == F(1, 2048)
+    assert st2["holm"] != st["holm"] and min(
+        st2["holm"].values()) < _st.ALPHA
+    assert st2["F2"]["share_native"]["errors"] == sh_n["errors"]
+
+    # (f) jsonable: exact rationals survive a JSON round-trip
+    j = json.loads(json.dumps(_st.jsonable(st2["holm"])))
+    for k, v in j.items():
+        n, d = v.split("/")
+        assert F(int(n), int(d)) == st2["holm"][k]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -6042,6 +6250,7 @@ def main() -> int:
         test_r51_calib_eval_disjoint,
         test_r51_runner_paired,
         test_r51_score,
+        test_r51_stats,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,

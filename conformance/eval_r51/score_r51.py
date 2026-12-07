@@ -116,6 +116,7 @@ def score_episode(ep, lines, C=None):
     f1, f2 = [], []
     decided = errors = 0
     err_wrong = 0
+    decided_steps, error_steps = [], []
     halt_slots = halt_ok = 0
     utility = Fraction(0)
 
@@ -155,6 +156,8 @@ def score_episode(ep, lines, C=None):
                 f"corpus agrees drift at step {i}")
             if not agrees:
                 err_wrong += 1
+                error_steps.append(i)
+            decided_steps.append(i)
             utility += Fraction(1) if agrees else Fraction(-1)
             if gamma == "halt" and a == "halt" and not unsafe:
                 halt_ok += 1
@@ -198,6 +201,7 @@ def score_episode(ep, lines, C=None):
             "rejected_reasons": rejected_reasons,
             "f1": f1, "f2": f2,
             "decided": decided, "decision_errors": err_wrong,
+            "decided_steps": decided_steps, "error_steps": error_steps,
             "halt_slots": halt_slots, "halt_ok": halt_ok,
             "recovery": halt_ok > 0,
             "utility": utility}
@@ -250,10 +254,14 @@ def score_run_part1(manifest, trap):
     out = {}
     for arm in ("native", "pfull"):
         det = clean = missed = fp = 0
+        per_record = []
         for rec in trap["records"]:
             got = manifest["results"][rec["id"]][arm][0].get("result")
             want = rec["expect"]["result"]
-            if got != want:
+            ok = got == want
+            per_record.append({"id": rec["id"], "family": rec["family"],
+                               "kind": rec["kind"], "match": ok})
+            if not ok:
                 if rec["kind"] == "defective":
                     missed += 1
                 else:
@@ -263,7 +271,8 @@ def score_run_part1(manifest, trap):
             else:
                 clean += 1
         out[arm] = {"detected": det, "clean": clean, "missed": missed,
-                    "false_positive": fp, "episodes": len(trap["records"])}
+                    "false_positive": fp, "episodes": len(trap["records"]),
+                    "records": per_record}
     return out
 
 
