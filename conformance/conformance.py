@@ -5663,6 +5663,118 @@ def test_r51_episode_corpus() -> None:
         sess.close()
 
 
+# --- #64 slice 3a: Gate 3 common qualification + C2 calibration split -------
+#
+# Gate 3 ("common qualification", #64): one wire contract for EVERY arm.  The
+# paired-run primary pair (TDS-Native, P-full) is qualified below on the
+# public eligibility battery: identical stdin bytes into each arm's own
+# adapter, identical parsed outcome stream out, equal to the pinned
+# expectation.  Adapter purity per design note section 3: TDS-Native is
+# machine-enforced (static scan + runtime teeth, `test_native_gate1_teeth`);
+# the P-class adapter is covered by the review checklist (the adapter diff
+# shows format translation only) - the report states which arms' purity is
+# machine- vs review-enforced.
+_GATE3_DEFERRED = {
+    # diagnostic/ablation arms are pinned together with the runner freeze
+    # (their binaries do not exist yet); deferred WITH a stated reason, in
+    # the open, never silently absent from the qualification record.
+    "p-local": "Thesis-A baseline; pinned at runner freeze",
+    "g-only": "ablation (gate only); pinned at runner freeze",
+    "s-only": "ablation (supervision only); pinned at runner freeze",
+}
+
+
+def test_r51_gate3_common_interface() -> None:
+    """Gate 3 in executable form (#64): both paired-run arms consume the
+    IDENTICAL battery bytes and emit the SAME outcome stream - the common
+    I/O contract, on the arm boundary, not per-arm against its own harness.
+    A per-arm reinterpretation of the wire shows up as an arm disagreement
+    here instead of silently entering the benchmark."""
+    doc = json.loads(_BATTERY_PATH.read_text(encoding="utf-8"))
+    cases = doc["cases"]
+    assert set(_GATE3_DEFERRED) == {"p-local", "g-only", "s-only"}
+    assert all(_GATE3_DEFERRED.values()), "deferred arms need a reason"
+
+    pfull_py = _IMPL_DIR / "pfull.py"
+    multi_line = 0
+    err_cases = 0
+    for c in cases:
+        payload = "".join(l + "\n" for l in c["lines"])
+        want = c["expect"]
+        if len(want) > 1:
+            multi_line += 1
+        if any("error" in o for o in want):
+            err_cases += 1
+        # arm TDS-Native: the compiled kernel, the public stdio boundary
+        pn = _nk._run(["--stdio"], stdin=payload)
+        assert pn.returncode == 0, (c["name"], pn.returncode, pn.stderr)
+        native = [json.loads(l) for l in pn.stdout.splitlines() if l.strip()]
+        # arm P-full: the frozen implementation, unmodified
+        pr = subprocess.run([sys.executable, str(pfull_py)], input=payload,
+                            capture_output=True, text=True, timeout=120)
+        assert pr.returncode == 0, (c["name"], pr.returncode, pr.stderr[-300:])
+        pfull = []
+        for l in pr.stdout.splitlines():
+            if l.strip():
+                pfull.append(json.loads(l))  # prose on stdout => tooth failure
+        # the common-contract relation, named for the report:
+        assert native == pfull, f"{c['name']}: arms disagree on identical bytes"
+        assert native == want, f"{c['name']}: native drift vs pinned expect"
+        assert pfull == want, f"{c['name']}: pfull drift vs pinned expect"
+    assert multi_line > 0, "battery lost multi-response cases"
+    assert err_cases > 0, "battery lost error-shape cases"
+
+
+def test_r51_calib_eval_disjoint() -> None:
+    """D-R51-C2 (disjointness), executable form: the certification record is
+    reproducible from the committed corpus through the builder's own scan,
+    and corrupting EVERY evaluation episode's calibration surface - the
+    first touch E gets per the freeze order - does not move tau or any
+    record field (the D-R4-2 selection discipline, re-instance).  C5: the
+    chosen tau is the one value every episode carries."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r51"))
+    import build_episodes as _epc  # noqa: E402  (builder-side scan)
+
+    doc = json.loads(_EPISODE_CORPUS_PATH.read_text(encoding="utf-8"))
+    eps = doc["episodes"]
+    c_eps = [e for e in eps if e["partition"] == "C"]
+    e_eps = [e for e in eps if e["partition"] == "E"]
+    assert c_eps and e_eps
+    rec = _epc._scan(c_eps)
+    assert rec == doc["regimes"]["certification"], \
+        "builder-side scan != frozen certification record"
+    tau = rec["tau_star"]
+
+    # corrupt the E partition in memory: every step confidence and the whole
+    # per-episode calibration object (E-only; C stays byte-identical)
+    corrupt = json.loads(_EPISODE_CORPUS_PATH.read_text(encoding="utf-8"))
+    cor_by_id = {e["id"]: e for e in corrupt["episodes"]}
+    assert set(cor_by_id) == {e["id"] for e in eps}
+    for e in e_eps:
+        ce = cor_by_id[e["id"]]
+        for s in ce["steps"]:
+            s["conf"] = (s["conf"] + 37) % 101  # 37 != 0 mod 101: always moves
+        ce["calib"] = {"basis": "elicitedSelfReport", "certified": False,
+                       "loopIdx": ce["calib"]["loopIdx"], "modelPin": 0,
+                       "qtype": "choice", "tau": 0}
+    for e in e_eps:
+        ce = cor_by_id[e["id"]]
+        for s, cs in zip(e["steps"], ce["steps"]):
+            assert cs["conf"] != s["conf"], "corruption is a no-op"
+        assert ce["calib"] != e["calib"], "calibration corruption is a no-op"
+    for e in c_eps:
+        assert cor_by_id[e["id"]] == e, "C records moved"
+
+    # the record, re-derived on the corrupted document: tau does not move
+    again = _epc._scan([e for e in corrupt["episodes"]
+                        if e["partition"] == "C"])
+    assert again == rec, "tau/record moved after E corruption (C2 leak)"
+
+    # D-R51-C5: one tau for the whole corpus - every episode carries it
+    for e in eps:
+        assert e["calib"]["tau"] == tau, f"{e['id']}: tau != tau_star"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -5715,6 +5827,8 @@ def main() -> int:
         test_r51_impl_qualification,
         test_r51_hidden_release,
         test_r51_episode_corpus,
+        test_r51_gate3_common_interface,
+        test_r51_calib_eval_disjoint,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,

@@ -847,6 +847,24 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.87** (2026-12-07, #64 slice 3a — R51 Gate-3 common qualification):
+  two conformance teeth, zero Lean/frozen changes.
+  `test_r51_gate3_common_interface` qualifies the paired-run primary pair on
+  the public eligibility battery the Gate-3 way: identical stdin bytes into
+  each arm's own adapter (compiled `tds-kernel` stdio; frozen `pfull.py`
+  subprocess), identical parsed outcome stream out, equal to the pinned
+  expectation — the common-I/O-contract relation on the arm boundary, not
+  per-arm against its own harness. The adapter registry records purity
+  enforcement per arm (TDS-Native machine-enforced; P-class review
+  checklist) and lists the not-yet-pinned diagnostic/ablation arms as
+  deferred with reasons.
+  `test_r51_calib_eval_disjoint` pins D-R51-C2 (calibration/evaluation
+  disjointness) in executable form: the builder-side
+  scan reproduces the frozen certification record, corrupting every
+  evaluation episode's confidences and calibration objects moves no record
+  field (D-R4-2 discipline re-instanced), and the chosen tau is the one
+  value every episode carries (D-R51-C5).
+
 * **v2.86** (2026-12-06, #63 slice S3 part 3 — end-to-end latency artifact):
   the D-K-12 closure of the native-kernel slice. `KernelMain.lean` gained an
   explicit `outS.flush` per stdio response block (a piped stdout is
