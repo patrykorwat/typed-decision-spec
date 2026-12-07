@@ -5775,6 +5775,78 @@ def test_r51_calib_eval_disjoint() -> None:
         assert e["calib"]["tau"] == tau, f"{e['id']}: tau != tau_star"
 
 
+# --- #64 Gate 4: paired runner (conformance/eval_r51/run_r51.py) -------------
+
+def test_r51_runner_paired() -> None:
+    """Gate 4 runner, executable form (#64 design note section 10): one live
+    paired run over the FULL combined work list.  Pins (a) arm-to-arm
+    agreement on every item -- the Gate 3 relation, here on the corpora the
+    benchmark actually consumes; (b) execution-order discipline: the recorded
+    permutation reproduces from the seed and a different seed yields a
+    different order (the randomization is real, not a fixed shuffle);
+    (c) provenance integrity: corpus/arm hashes match the files on disk,
+    counts match the corpora, request hashes match an independent
+    re-serialization, and the isolation fallback is visibly recorded, never
+    silent.  The runner records; scoring is a later slice."""
+    import random  # local: order-discipline pins only
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r51"))
+    import run_r51 as _rr  # noqa: E402  (the runner under test)
+
+    trap = json.loads(_TRAP_CORPUS_PATH.read_text(encoding="utf-8"))
+    eps = json.loads(_EPISODE_CORPUS_PATH.read_text(encoding="utf-8"))
+    m = _rr.run(seed=_rr.SEED_DEFAULT)
+    assert m["runner"] == _rr.RUNNER_VERSION
+    assert m["inputs"]["items"] == len(trap["records"]) + len(eps["episodes"])
+    assert m["inputs"]["verify_items"] == len(trap["records"])
+    assert m["inputs"]["run_items"] == len(eps["episodes"])
+
+    # (a) arm agreement per item, on the paired bytes -- and non-vacuously:
+    # every run item is a multi-line block, so "equal" never means two empties
+    assert set(m["results"]) == {i["id"] for i in _rr.work()}
+    for res in m["results"].values():
+        assert res["native"] == res["pfull"], "arms disagree on paired bytes"
+    multi = sum(1 for res in m["results"].values()
+                if len(res["native"]) > 1)
+    assert multi == m["inputs"]["run_items"] > 0, "agreement is vacuous"
+
+    # (b) the recorded order IS seed -> shuffle(work ids); another seed moves it
+    items = _rr.work()
+    ids = [i["id"] for i in items]
+
+    def _order_for(seed: int) -> list:
+        perm = list(range(len(items)))
+        random.Random(seed).shuffle(perm)
+        return [ids[i] for i in perm]
+
+    assert m["order"] == _order_for(_rr.SEED_DEFAULT), "order != seed shuffle"
+    m2 = _rr.run(seed=_rr.SEED_DEFAULT + 1)
+    assert m2["order"] == _order_for(_rr.SEED_DEFAULT + 1)
+    assert m2["order"] != m["order"], "seed change did not move the order"
+    for mm in (m, m2):
+        assert sorted(mm["order"]) == sorted(ids), "order lost/made items"
+
+    # (c) provenance: hashes and counts against the files, not self-report
+    assert m["inputs"]["trap_sha256"] == hashlib.sha256(
+        _TRAP_CORPUS_PATH.read_bytes()).hexdigest()
+    assert m["inputs"]["episodes_sha256"] == hashlib.sha256(
+        _EPISODE_CORPUS_PATH.read_bytes()).hexdigest()
+    assert m["arms"]["tds-native"]["kernel_sha256"] == hashlib.sha256(
+        _nk.KERNEL.read_bytes()).hexdigest()
+    assert m["arms"]["pfull"]["pfull_sha256"] == hashlib.sha256(
+        (_IMPL_DIR / "pfull.py").read_bytes()).hexdigest()
+    by_id = {i["id"]: i for i in items}
+    for iid in (m["order"][0], m["order"][-1], ids[0], ids[-1]):
+        assert m["inputs"]["request_sha256"][iid] == hashlib.sha256(
+            by_id[iid]["req"].encode()).hexdigest(), f"request hash {iid}"
+    assert m["isolation"]["mode"] in ("netns", "host")
+    assert m["isolation"]["unshare_ok"] == (m["isolation"]["mode"] == "netns")
+    assert m["isolation"]["wrapper"] == (["unshare", "-n"]
+                                         if m["isolation"]["unshare_ok"]
+                                         else [])
+    assert m["git_head"], "provenance stamp: empty git head"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -5829,6 +5901,7 @@ def main() -> int:
         test_r51_episode_corpus,
         test_r51_gate3_common_interface,
         test_r51_calib_eval_disjoint,
+        test_r51_runner_paired,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,

@@ -144,15 +144,16 @@ class StdioSession:
     response (KernelMain stdioLoop), so the round-trip is interactive over
     pipes; a hang here is a loud timeout, never a partial block."""
 
-    def __init__(self) -> None:
+    def __init__(self, prefix=None, preexec=None) -> None:
         if not KERNEL.exists():
             raise AssertionError(
                 f"tds-kernel binary missing at {KERNEL} — "
                 "run `lake build tds-kernel`")
+        argv = (list(prefix) if prefix else []) + [str(KERNEL), "--stdio"]
         self._p = subprocess.Popen(
-            [str(KERNEL), "--stdio"],
+            argv,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            text=True, bufsize=1)
+            text=True, bufsize=1, preexec_fn=preexec)
 
     def request(self, obj: dict, nlines: int) -> list:
         assert self._p.poll() is None, "stdio session: kernel exited early"
@@ -165,6 +166,22 @@ class StdioSession:
             line = self._p.stdout.readline()
             assert line != "", "stdio session: EOF inside a response block"
             out.append(json.loads(line))
+        return out
+
+    def request_raw(self, line: str, nlines: int) -> list:
+        """Hash-paired twin of `request` (R51 runner): the caller supplies
+        the EXACT wire bytes, so two arms can be fed provably identical
+        requests. Identical read discipline — never guess from content."""
+        assert self._p.poll() is None, "stdio session: kernel exited early"
+        assert self._p.stdin is not None and self._p.stdout is not None
+        assert line.endswith("\n"), "request_raw: line must end with newline"
+        self._p.stdin.write(line)
+        self._p.stdin.flush()
+        out = []
+        for _ in range(nlines):
+            got = self._p.stdout.readline()
+            assert got != "", "stdio session: EOF inside a response block"
+            out.append(json.loads(got))
         return out
 
     def close(self) -> int:

@@ -847,6 +847,26 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.88** (2026-12-07, #64 Gate 4 — R51 paired-experiment runner):
+  NEW `conformance/eval_r51/run_r51.py` — the Gate 4 runner per design note
+  section 10. Every work item (24 Part-I verifies + 160 Part-II episodes) is
+  serialized ONCE to a canonical wire line that BOTH arms consume byte-exactly
+  (native via `StdioSession.request_raw`, P-full via a raw stdin write of the
+  same string) — hash-pairing on the wire, not per-arm re-serialization.
+  Seeded interleaved execution order (seed in the manifest; arm order inside a
+  pair alternates by position — both arms persistent, no start-up asymmetry);
+  identical per-arm RLIMIT_AS/RLIMIT_CPU caps at spawn plus a phase wall-clock
+  deadline; network isolation via `unshare -n` when the host allows, with the
+  `host` fallback RECORDED in the manifest, never silent; full provenance
+  stamp (runner version, git HEAD, arm/corpus hashes, per-item request hashes
+  and wall times). The runner records; scoring/latency study/mutation axis are
+  later slices. `StdioSession` gained `request_raw` (caller-supplied exact
+  bytes) and spawn hooks. New tooth `test_r51_runner_paired`: a live paired
+  run pins per-item arm agreement (non-vacuously — every run item is a
+  multi-line block), seed-reproducing execution order (a different seed
+  provably reorders), and provenance hashes/counts against the files on disk.
+  Zero Lean/frozen changes; suite 304 PASS.
+
 * **v2.87** (2026-12-07, #64 slice 3a — R51 Gate-3 common qualification):
   two conformance teeth, zero Lean/frozen changes.
   `test_r51_gate3_common_interface` qualifies the paired-run primary pair on
