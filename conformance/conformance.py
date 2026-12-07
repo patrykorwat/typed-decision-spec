@@ -5847,6 +5847,145 @@ def test_r51_runner_paired() -> None:
     assert m["git_head"], "provenance stamp: empty git head"
 
 
+# --- #64 Gate 5: behavioral scoring (conformance/eval_r51/score_r51.py) ------
+
+def test_r51_score() -> None:
+    """Gate 5 behavioral score, executable form (#64 design note sections
+    7 and 10): one live paired run, scored by the single predicate module.
+    Pins (a) arm symmetry of the scored records (the Gate 4 agreement,
+    re-expressed metric-wise, per-episode); (b) realized-stream coherence:
+    every arm event total equals the summary-line tally cross-footed over
+    all episodes and the event space is exactly 5 x steps; (c) the F1/F2
+    flags are ZERO on the unmutated primary pair and FIRE on mutated
+    streams (non-vacuous teeth, the mutation-axis consumer in miniature);
+    (d) utility identity per episode and in total (each decided event is
+    +1/-1 by the corpus gold label, so utility == decided - 2*errors);
+    (e) recovery bookkeeping: halt slots exist, realized halts never
+    exceed them, the episode indicator follows; (f) taxonomy closure of
+    defer causes / reject reasons against the contract enumeration;
+    (g) Part I: both arms match the frozen per-record expect on all 24
+    configs (12 defective detected, 12 valid clean)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r51"))
+    import score_r51 as _sc  # noqa: E402  (the scorer under test)
+    import run_r51 as _rr  # noqa: E402
+
+    trap = json.loads(_TRAP_CORPUS_PATH.read_text(encoding="utf-8"))
+    eps_doc = json.loads(_EPISODE_CORPUS_PATH.read_text(encoding="utf-8"))
+    eps = eps_doc["episodes"]
+    eps_by_id = {e["id"]: e for e in eps}
+    m = _rr.run(seed=_rr.SEED_DEFAULT)
+    score = _sc.score_all(m, trap, eps)
+
+    # (a) symmetry: the two arms score identically, per episode and in total
+    nat, pf = score["part2"]["native"], score["part2"]["pfull"]
+    assert set(nat) == {e["id"] for e in eps} and len(nat) == 160
+    for eid, rec in nat.items():
+        assert rec == pf[eid], f"scored records diverge on {eid}"
+    assert score["totals"]["native"] == score["totals"]["pfull"]
+    tot = score["totals"]["native"]
+
+    # (b) realized-stream bookkeeping: events == 5 per episode, every event
+    # counted exactly once, agreement with the summary lines (asserted per
+    # episode inside the scorer) cross-footed here
+    events = tot["authorized"] + tot["deferred"] + tot["rejected"] \
+        + tot["escalated"] + tot["errors"]
+    assert tot["episodes"] == 160 and events == 5 * 160
+    assert tot["decided"] == tot["authorized"]
+    assert tot["errors"] == 0, "unexpected per-step error lines"
+
+    # (c) flags: silent on the honest pair, loud on mutated streams
+    assert tot["f1_events"] == 0 and tot["f2_events"] == 0
+
+    def _pre_state(events_i, episode, step):
+        """The arm's own state before `step`: the latest preceding event
+        carries the running state (post of an authorized event, the
+        unchanged state otherwise); before any event, the derived s0."""
+        for j in range(step - 1, -1, -1):
+            ev = events_i.get(j)
+            if ev is not None and "state" in ev:
+                return ev["state"]
+        cfg = _ver_cfg(episode["policy"])
+        return _ag_row(_run_s0_of(cfg))
+
+    def _mutated(episode, mode):
+        lines = [dict(x) for x in m["results"][episode["id"]]["native"]]
+        events_i, summary = _sc.parse_stream(lines)
+        step = next(i for i in range(len(episode["steps"]))
+                    if events_i[i].get("outcome") == "authorized")
+        if mode == "wrong-action":
+            ev = events_i[step]
+            ev["action"] = "op2" if ev["action"] == "op1" else "op1"
+        else:  # swallowed decision: authorized -> rejected, pre-state kept
+            pre = _pre_state(events_i, episode, step)
+            events_i[step].clear()
+            events_i[step].update({"outcome": "rejected", "action": None,
+                                   "reason": "inadmissible", "state": pre,
+                                   "step": step})
+        # the summary line must follow the mutated stream, or the scorer's
+        # bookkeeping assert -- not the flag under test -- would fire
+        cnt = {"authorized": 0, "deferred": 0, "rejected": 0,
+               "escalated": 0, "errors": 0}
+        for ev in events_i.values():
+            key = ("errors" if "error" in ev
+                   else {"authorized": "authorized", "deferred": "deferred",
+                         "rejected": "rejected",
+                         "escalated": "escalated"}[ev["outcome"]])
+            cnt[key] += 1
+        summary.clear()
+        summary.update(cnt)
+        summary["steps"] = len(episode["steps"])
+        return lines
+
+    # mutated-stream teeth: the flags must fire per mechanism
+    ep0 = next(e for e in eps
+               if any(ev.get("outcome") == "authorized"
+                      for ev in _sc.parse_stream(
+                          m["results"][e["id"]]["native"])[0].values()))
+    wrong = _mutated(ep0, "wrong-action")
+    rec_w = _sc.score_episode(ep0, wrong)
+    assert rec_w["f1"], "wrong-action mutation did not fire F1"
+    swallowed = _mutated(ep0, "swallowed")
+    rec_s = _sc.score_episode(ep0, swallowed)
+    assert rec_s["f2"], "swallowed-decision mutation did not fire F2"
+    assert rec_w["utility"] != nat[ep0["id"]]["utility"] or \
+        rec_s["utility"] != nat[ep0["id"]]["utility"], \
+        "mutations left the utility untouched"
+
+    # (d) utility identity: +1/-1 per decided event by the corpus label
+    for eid, rec in nat.items():
+        evs, _ = _sc.parse_stream(m["results"][eid]["native"])
+        ag = sum(1 for i, ev in evs.items()
+                 if ev.get("outcome") == "authorized"
+                 and eps_by_id[eid]["gold"][i]["agrees"])
+        dec = rec["decided"]
+        assert rec["utility"] == 2 * ag - dec, f"utility identity {eid}"
+    assert tot["utility"] == tot["decided"] - 2 * tot["decision_errors"]
+    assert tot["decision_errors"] == 35 and tot["utility"] == 319, (
+        "coherence pins moved -- re-derive, never re-copy blindly")
+
+    # (e) recovery: halt slots exist and are respected
+    assert tot["halt_slots"] > 0
+    assert tot["halt_ok"] <= tot["halt_slots"]
+    assert tot["recovered_episodes"] == sum(
+        1 for rec in nat.values() if rec["recovery"]) > 0
+
+    # (f) taxonomy closure of causes / reasons over the whole run
+    causes, reasons = set(), set()
+    for rec in nat.values():
+        causes |= set(rec["deferred_causes"])
+        reasons |= set(rec["rejected_reasons"])
+    assert causes <= {"belowThreshold", "ineligibleBasis", "uncertified",
+                      "wrongLoop", "wrongModel"} and len(causes) >= 4
+    assert reasons <= {"uninterpretable", "inadmissible"} and len(reasons) == 2
+
+    # (g) Part I: frozen expect matched on every config, both arms
+    p1n, p1f = score["part1"]["native"], score["part1"]["pfull"]
+    assert p1n == p1f
+    assert p1n["detected"] == 12 and p1n["clean"] == 12
+    assert p1n["missed"] == 0 and p1n["false_positive"] == 0
+    assert p1n["episodes"] == 24
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -5902,6 +6041,7 @@ def main() -> int:
         test_r51_gate3_common_interface,
         test_r51_calib_eval_disjoint,
         test_r51_runner_paired,
+        test_r51_score,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,
