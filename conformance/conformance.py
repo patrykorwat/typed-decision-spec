@@ -5392,6 +5392,82 @@ def test_r51_hidden_release() -> None:
     assert s["fail"] == 0, "released implementation failed hidden cases"
 
 
+# --- #64 slice 2a: R51 Part I trap corpus (conformance/eval_r51) ------------
+
+_TRAP_CORPUS_PATH = (Path(__file__).resolve().parent / "eval_r51"
+                     / "policy_trap_corpus.json")
+
+
+def test_r51_trap_corpus() -> None:
+    """Part I corpus (#64 D-R51-P1..P5): well-formed, marker-honest, and in
+    live agreement with BOTH reference semantics layers - the conformance
+    mirror predicates and the compiled `tds-kernel`. A drift in the corpus,
+    the mirror or the binary fails here instead of silently entering the
+    R51 benchmark."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r51"))
+    import build_trap_corpus as _tc  # noqa: E402  (mirror-deriving builder)
+
+    doc = json.loads(_TRAP_CORPUS_PATH.read_text(encoding="utf-8"))
+    assert doc["corpus"] == "r51-part1-policy-trap" and doc["version"] == 1
+    recs = doc["records"]
+    assert len(recs) == 24
+    ids = [r["id"] for r in recs]
+    assert len(set(ids)) == 24, "duplicate record ids"
+    fams = {}
+    for r in recs:
+        fams.setdefault(r["family"], []).append(r)
+    assert set(fams) == {"T1", "T2", "T3", "T4", "T5", "T6"}
+    for fam, rs in fams.items():
+        assert len(rs) == 4, f"{fam}: {len(rs)} records"
+        kinds = sorted(r["kind"] for r in rs)
+        assert kinds == ["defective", "defective", "valid", "valid"]
+        pairs = sorted(r["pair"] for r in rs)
+        assert pairs == ["A", "A", "B", "B"], f"{fam}: pair coverage"
+        for r in rs:
+            # partner links are bidirectional and id-honest
+            m = {x["id"]: x for x in recs}[r["partner"]]
+            assert m["partner"] == r["id"] and m["family"] == r["family"]
+            assert m["pair"] == r["pair"] and m["kind"] != r["kind"]
+            # declared sep matches the family registry; defective members
+            # carry a TRUE family predicate, valid members carry the
+            # value the predicate actually computes (D-R51-P4: markers are
+            # outputs, never labels)
+            assert r["sep_check"] == (
+                doc["families"][r["family"]]["sep"]
+                if r["kind"] == "defective" else "ok")
+            if r["kind"] == "defective":
+                assert r["family_pred"] is True
+            assert r["expect"]["result"] == (
+                "ok" if r["kind"] == "valid" else r["sep_check"])
+            # wire rows round-trip through the mirror decoders
+            c = _ver_cfg(r["cfg"])
+            s = _ver_state(r["s0"])
+            assert (c["perm1"], c["perm2"]) == (s["perm1"], s["perm2"])
+            # gold re-derived from the mirror must equal the pinned expect
+            assert _ver_verify(c, s)["result"] == r["expect"]["result"], (
+                f"{r['id']}: mirror drift")
+            # the family predicate re-evaluates to the recorded value
+            pred = _tc.FAMILIES[r["family"]]["pred"]
+            assert pred(c, s) == r["family_pred"], f"{r['id']}: pred drift"
+
+    # sha discipline: the embedded digest covers the canonical record set
+    canon = json.dumps(recs, sort_keys=True, separators=(",", ":"))
+    assert doc["sha256_records"] == hashlib.sha256(canon.encode()).hexdigest()
+
+    # byte-identical regeneration (F-R51-2b)
+    assert _tc.build_bytes() == _TRAP_CORPUS_PATH.read_bytes(), (
+        "corpus regeneration is not byte-identical")
+
+    # LIVE cross-check against the compiled kernel: the native verify verdict
+    # must reproduce every pinned expect (both directions guarded)
+    out = _nk.stdio_lines([{"cfg": r["cfg"], "s0": r["s0"]} for r in recs])
+    assert len(out) == 24
+    for r, got in zip(recs, out):
+        assert got.get("result") == r["expect"]["result"], (
+            f"{r['id']}: native verify {got.get('result')!r}"
+            f" != pinned {r['expect']['result']!r}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -5438,6 +5514,7 @@ def main() -> int:
         test_native_latency_artifact,
         test_native_latency_session,
         test_r51_public_battery,
+        test_r51_trap_corpus,
         test_r51_hidden_manifest,
         test_r51_impl_freeze,
         test_r51_impl_qualification,
