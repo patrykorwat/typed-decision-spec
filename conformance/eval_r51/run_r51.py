@@ -18,7 +18,10 @@ over the frozen R51 corpora under the pre-registered fairness machinery:
   cap (single constants) applied to BOTH arm processes at spawn, plus a
   phase wall-clock deadline that kills a lagging arm loudly;
 - environment isolation: `unshare -n` (network namespace) wraps BOTH arms
-  when the host allows it; otherwise arms inherit the host namespace and
+  when the host allows it; inside a container with loopback-only networking
+  (`docker run --network none`, verified by interface enumeration) the
+  container IS the boundary and the mode is recorded as
+  `container-net-none`; otherwise arms inherit the host namespace and
   the fallback is RECORDED in the manifest (`isolation.mode == "host"`) --
   a silent fallback would be an undisclosed fairness deviation;
 - per-run provenance stamp: runner version, git HEAD, arm binary hashes,
@@ -49,7 +52,7 @@ TRAP_PATH = EVAL_DIR / "policy_trap_corpus.json"
 EPISODES_PATH = EVAL_DIR / "multistep_episodes.json"
 PFULL_PATH = EVAL_DIR / "pfull" / "implementation" / "pfull.py"
 
-RUNNER_VERSION = "r51-runner-v1"
+RUNNER_VERSION = "r51-runner-v2"
 SEED_DEFAULT = 20261207
 MEM_LIMIT_BYTES = 4 * 1024 ** 3   # RLIMIT_AS, both arms (kernel needs >=2G
 # for its runtime threads; 4G verified live on a 14G host and CI runners)
@@ -67,16 +70,36 @@ def _limits() -> None:
     resource.setrlimit(resource.RLIMIT_CPU, (CPU_LIMIT_S, CPU_LIMIT_S))
 
 
+def _container_net_isolated() -> bool:
+    """True inside a container whose ONLY network interface is loopback
+    (`docker run --network none`): the environment-level boundary, checked
+    from inside without privileges — no cap, no trust in a label."""
+    if not Path("/.dockerenv").exists():
+        return False
+    try:
+        import socket
+        names = {name for _, name in socket.if_nameindex()}
+    except OSError:
+        return False
+    return names == {"lo"}
+
+
 def isolation() -> dict:
     """Probe network-namespace availability ONCE; the result is recorded,
     never assumed. mode "netns" = both arms wrapped in `unshare -n`;
-    "host" = fallback, visibly declared in the manifest."""
+    "container-net-none" = the process tree (arms and every subprocess)
+    lives in a container with loopback-only networking, verified by
+    interface enumeration; "host" = fallback, visibly declared in the
+    manifest. Precedence netns > container-net-none > host."""
     try:
         ok = subprocess.run(["unshare", "-n", "true"], timeout=30,
                             capture_output=True).returncode == 0
     except OSError:
         ok = False
-    return {"mode": "netns" if ok else "host", "unshare_ok": ok,
+    container = _container_net_isolated()
+    mode = ("netns" if ok
+            else "container-net-none" if container else "host")
+    return {"mode": mode, "unshare_ok": ok, "container_net_isolated": container,
             "wrapper": ["unshare", "-n"] if ok else []}
 
 

@@ -5839,8 +5839,10 @@ def test_r51_runner_paired() -> None:
     for iid in (m["order"][0], m["order"][-1], ids[0], ids[-1]):
         assert m["inputs"]["request_sha256"][iid] == hashlib.sha256(
             by_id[iid]["req"].encode()).hexdigest(), f"request hash {iid}"
-    assert m["isolation"]["mode"] in ("netns", "host")
+    assert m["isolation"]["mode"] in ("netns", "container-net-none", "host")
     assert m["isolation"]["unshare_ok"] == (m["isolation"]["mode"] == "netns")
+    assert m["isolation"]["container_net_isolated"] == (
+        m["isolation"]["mode"] == "container-net-none")
     assert m["isolation"]["wrapper"] == (["unshare", "-n"]
                                          if m["isolation"]["unshare_ok"]
                                          else [])
@@ -6271,7 +6273,7 @@ def test_r51_mutation_axis() -> None:
 _R51_RECORD_PATH = (Path(__file__).resolve().parent / "eval_r51"
                     / "run_record_r51.json")
 _R51_RECORD_SHA256 = (
-    "573bdd308e874a9247bacdc98f28b9a41afebabfcf6379bf469702ff09e16e94")
+    "f6ef8d2f0c8e6a5de1675c75fc7894d03ebb210bc429ce40fcc808ac292ebf97")
 
 
 def _r51_sha(p: Path) -> str:
@@ -6340,7 +6342,9 @@ def test_r51_report() -> None:
     # non-vacuous content: realized numbers and structural anchors
     for marker in ("389", "216", "142", "53", "1/2048", "37",
                    "native-conf-guard", "pfull-conf-guard",
-                   "qtype-run-noop", "N = 0", "Holm", "183/184"):
+                   "qtype-run-noop", "N = 0", "Holm",
+                   "native faster on", "/184 items.",
+                   "container-net-none", "Execution-gate ledger"):
         assert marker in md, f"report lost the {marker!r} anchor"
 
     # tamper path: the renderer reflects a changed record (no silent echo)
@@ -6438,7 +6442,8 @@ def test_r51_latency() -> None:
 
     # (d) cold start: separate object, agreeing arms, structural dominance
     cold = _lt.cold_start(reps=3)
-    assert cold["reps"] == 3 and cold["isolation_mode"] in ("netns", "host")
+    assert cold["reps"] == 3 and cold["isolation_mode"] in (
+        "netns", "container-net-none", "host")
     cs = _lt.cold_summary(cold)
     assert set(cs) == {"native", "pfull"}
     for arm in ("native", "pfull"):

@@ -847,6 +847,16 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.90** (2026-12-08, #64 closure audit fixes — judge FIX-FIRST addressed):
+  Runner `r51-runner-v2` adds `container-net-none` isolation detection
+  (loopback-only interface enumeration); the paired run RE-EXECUTED under
+  `docker run --network none` on a container host (amendment F-R51-5) —
+  outcome streams identical on all 184 items, only wall times differ; record
+  re-frozen (sha `f6ef8d2f…ebf97`), suite 309 PASS. Report: new §14 execution-gate
+  ledger (per-gate status + evidence), §13 records the completed clean-checkout
+  reproduction and the judge closure verdict, §6 reconciles run-window wall time
+  vs cold-start probes, §12 ledger updated. Addresses the two P1s (isolation
+  boundary, gate-6 evidence in-report) and three P2s of the closure audit.
 * **v2.89** (2026-12-08, #64 Gate 6 prep — deterministic experiment report):
   NEW `conformance/eval_r51/build_report_r51.py` + frozen raw layer
   `conformance/eval_r51/run_record_r51.json` (sha-pinned) + committed report
