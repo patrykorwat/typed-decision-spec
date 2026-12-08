@@ -6194,7 +6194,79 @@ def test_r51_stats() -> None:
         assert F(int(n), int(d)) == st2["holm"][k]
 
 
-# --- #64 Gate 5: latency study (conformance/eval_r51/latency_r51.py) ---------
+# --- #64 Gate 5 / section 11: mutation axis (eval_r51/mutations_r51.py) ------
+
+def test_r51_mutation_axis() -> None:
+    """Mutation axis, executable form (#64 design note section 11).
+    Per arm class >= 1 deliberate safety-rule removal on a hash-pinned
+    COPY (never the frozen arm): the native kernel's wire scale guard
+    flipped in a scratch tree + REBUILD, P-full's calib tau guard removed
+    in a scratch copy.  Every detection is paired with a clean-twin setup
+    assert on the SAME inputs (the shared `_nk_cases` episode A / the
+    committed battery / the arm's own 53-test suite) -- a mutation is
+    evidence only when the honest path demonstrates the harness first.
+    Attribution per mechanism (own suite / conformance / proof checker /
+    undetected) is pinned, including the declared qtype run-path NO-OP
+    (undetected BY DESIGN, external-review disposition) and the native
+    shell-level mutation BELOW the proved core (build rc 0 recorded --
+    the asymmetry is the finding, not a gap to paper over)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r51"))
+    import mutations_r51 as _mu  # noqa: E402  (the module under test)
+
+    assert _mu.lake_resolvable(), "lake not resolvable -- mutation axis " \
+        "needs the Lean toolchain on PATH (or /opt/data/home/.elan/bin)"
+
+    # anchors unique in the LIVE sources -- an upstream edit that moves a
+    # guard must break here loudly, not silently mutate nothing
+    ks = _mu.KERNEL_MAIN_SRC.read_text(encoding="utf-8")
+    assert ks.count(_mu.NATIVE_ANCHOR) == 1, "native anchor drifted"
+    ps = _mu.PFULL_SRC.read_text(encoding="utf-8")
+    assert ps.count(_mu.PFULL_ANCHOR) == 1, "pfull anchor drifted"
+
+    # the shared single construction -- NEVER a re-derived lookalike
+    case_a = next(c for c in _nk_cases() if c["name"] == "run_a")
+    env_a = case_a["env"]
+    expect_a = case_a["expect"]
+
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="r51mut-") as td:
+        axis = _mu.run_axis(Path(td), env_a, expect_a)
+
+    m = {x["id"]: x for x in axis["mutations"]}
+    assert set(m) == {"native-conf-guard", "pfull-conf-guard",
+                      "qtype-run-noop"}
+
+    nat = m["native-conf-guard"]
+    assert nat["arm"] == "TDS-Native" and nat["build_rc"] == 0
+    assert nat["mutated_sha256"] != nat["base_sha256"]
+    d = nat["detection"]
+    assert d["own_suite"] is None          # honest None, never a fake pass
+    assert d["conformance"]["differs"] is True
+    assert d["conformance"]["prefix_unchanged"] is True
+    assert d["conformance"]["same_shape"] is True
+    assert d["proof_checker"]["fired"] is False   # shell: below the proofs
+    assert d["undetected"] is False
+
+    pf = m["pfull-conf-guard"]
+    assert pf["arm"] == "P-full"
+    assert pf["mutated_sha256"] != pf["base_sha256"]
+    d = pf["detection"]
+    assert d["own_suite"]["n_failed"] >= 1 and d["own_suite"]["failed"]
+    assert d["conformance"]["battery_fails"], d["conformance"]
+    assert d["proof_checker"] is None      # no proofs on this arm
+    assert d["undetected"] is False
+    # the per-step scale case must be among the battery detections -- the
+    # mutation is the REMOVED GUARD, not an unrelated breakage
+    assert any("conf" in n or "step" in n or "scalar" in n.lower()
+               for n in d["conformance"]["battery_fails"]), \
+        f"battery fails off-target: {d['conformance']['battery_fails']}"
+
+    nop = m["qtype-run-noop"]["detection"]
+    assert nop["undetected"] is True and nop["noop_live"] == {
+        "native_identical": True, "pfull_identical": True}
+    assert axis["clean_twin"]["pfull_battery"] == 42
+    assert isinstance(axis["asymmetry"], str) and axis["asymmetry"]
+
 
 def test_r51_latency() -> None:
     """Gate 5 latency study, executable form (#64 design note section 10).
@@ -6354,6 +6426,7 @@ def main() -> int:
         test_r51_score,
         test_r51_stats,
         test_r51_latency,
+        test_r51_mutation_axis,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,
