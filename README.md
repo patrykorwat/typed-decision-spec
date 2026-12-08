@@ -847,6 +847,22 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.89** (2026-12-08, #64 Gate 6 prep — deterministic experiment report):
+  NEW `conformance/eval_r51/build_report_r51.py` + frozen raw layer
+  `conformance/eval_r51/run_record_r51.json` (sha-pinned) + committed report
+  `docs/reports/r51-verified-control-2026-12-08/report.md`. The record freezes
+  the RAW layer only (paired run manifest with per-item wall times, cold-start
+  samples, mutation-axis outcome, cost/LOC inventory); the renderer is a PURE
+  function of record + committed corpora — every derived table (Part I/II,
+  exact-fraction statistics, latency percentiles) recomputed by the pinned
+  modules, zero transcribed numbers, no render-time clock. `render --check`
+  regenerates byte-identically; tooth `test_r51_report` pins record identity
+  (sha256), record-vs-repo drift guards (corpus/work-item/arm hashes),
+  byte-identical regeneration, non-vacuous content anchors and the tamper
+  path. Realized outcome: arms indistinguishable on the corpus (identical
+  streams; all paired statistics degenerate by agreement, MDD tables state
+  the detectable sizes); latency native faster 183/184 persistent items.
+  Suite 309 PASS.
 * **v2.88** (2026-12-07, #64 Gate 4 — R51 paired-experiment runner):
   NEW `conformance/eval_r51/run_r51.py` — the Gate 4 runner per design note
   section 10. Every work item (24 Part-I verifies + 160 Part-II episodes) is

@@ -6268,6 +6268,89 @@ def test_r51_mutation_axis() -> None:
     assert isinstance(axis["asymmetry"], str) and axis["asymmetry"]
 
 
+_R51_RECORD_PATH = (Path(__file__).resolve().parent / "eval_r51"
+                    / "run_record_r51.json")
+_R51_RECORD_SHA256 = (
+    "573bdd308e874a9247bacdc98f28b9a41afebabfcf6379bf469702ff09e16e94")
+
+
+def _r51_sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def test_r51_report() -> None:
+    """Deterministic experiment report (#64 design note section 12).
+    The frozen run record is the single raw layer (paired run + cold
+    start + mutation axis outcome + cost inventory, captured once);
+    `build_report_r51.py` renders the report as a PURE function of that
+    record and the committed corpora -- every number recomputed by the
+    pinned modules, none transcribed.  Pins: (a) record identity
+    (kind/version, canonical sha256) and internal coherence (seed, item
+    coverage); (b) record-vs-repo drift guards (corpus, work-item and
+    arm hashes re-derived -- a stale record cannot enter the report);
+    (c) byte-identical regeneration: the rendered markdown EQUALS the
+    committed `docs/reports/r51-verified-control-<date>/report.md`;
+    (d) non-vacuous content (the realized totals, the exact MDD anchor,
+    all three mutation ids and the N = 0 tier statement appear);
+    (e) loud failure on a tampered record (the renderer reflects the
+    change instead of silently agreeing)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r51"))
+    import build_report_r51 as _br  # noqa: E402  (the builder under test)
+    import run_r51 as _rr  # noqa: E402
+
+    raw = _R51_RECORD_PATH.read_bytes()
+    assert _r51_sha(_R51_RECORD_PATH) == _R51_RECORD_SHA256, \
+        "run record drifted from the pinned sha256 -- re-freeze via capture"
+    rec = json.loads(raw.decode("utf-8"))
+    assert rec["kind"] == _br.RECORD_KIND
+    assert rec["record_version"] == 1
+    m = rec["runner_manifest"]
+    assert m["seed"] == rec["seed"] == _rr.SEED_DEFAULT
+    assert len(m["results"]) == m["inputs"]["items"] == 184
+    assert len(m["order"]) == 184
+
+    # drift guards: the record must describe THIS tree
+    assert m["inputs"]["trap_sha256"] == _r51_sha(_TRAP_CORPUS_PATH)
+    assert m["inputs"]["episodes_sha256"] == \
+        _r51_sha(_EPISODE_CORPUS_PATH)
+    assert m["arms"]["pfull"]["pfull_sha256"] == \
+        _r51_sha(_IMPL_DIR / "pfull.py")
+    req_sha = {i["id"]: hashlib.sha256(i["req"].encode()).hexdigest()
+               for i in _rr.work()}
+    assert m["inputs"]["request_sha256"] == req_sha
+
+    # frozen sections sane: axis complete, cold start real samples
+    assert {x["id"] for x in rec["axis"]["mutations"]} == \
+        {"native-conf-guard", "pfull-conf-guard", "qtype-run-noop"}
+    assert rec["axis"]["clean_twin"]["pfull_battery"] == 42
+    cold = rec["cold"]
+    assert cold["reps"] >= 1
+    for arm in ("native", "pfull"):
+        assert len(cold["samples"][arm]) == cold["reps"]
+    loc = rec["loc"]
+    assert loc["lean_total_loc"] == sum(loc["lean_modules_loc"].values())
+    assert loc["pfull_loc"] > 0 and loc["proved_theorem_lines"] > 0
+
+    # byte-identical regeneration of the committed report
+    md = _br.render_markdown(rec)
+    committed = (_br.report_dir(rec) / "report.md").read_text(
+        encoding="utf-8")
+    assert md == committed, "report drift: re-render != committed"
+
+    # non-vacuous content: realized numbers and structural anchors
+    for marker in ("389", "216", "142", "53", "1/2048", "37",
+                   "native-conf-guard", "pfull-conf-guard",
+                   "qtype-run-noop", "N = 0", "Holm", "183/184"):
+        assert marker in md, f"report lost the {marker!r} anchor"
+
+    # tamper path: the renderer reflects a changed record (no silent echo)
+    tam = json.loads(raw.decode("utf-8"))
+    tam["runner_manifest"]["seed"] += 1
+    tam["seed"] = tam["runner_manifest"]["seed"]
+    md2 = _br.render_markdown(tam)
+    assert md2 != md and str(tam["seed"]) in md2
+
+
 def test_r51_latency() -> None:
     """Gate 5 latency study, executable form (#64 design note section 10).
     Pins (a) the percentile convention on hand-checkable vectors
@@ -6427,6 +6510,7 @@ def main() -> int:
         test_r51_stats,
         test_r51_latency,
         test_r51_mutation_axis,
+        test_r51_report,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,
