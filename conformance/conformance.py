@@ -6547,6 +6547,52 @@ def test_r51_challenge_runner() -> None:
         f"field 7 without attempt entry must loud-fail: {problems}"
 
 
+def test_r51_chal_bundle() -> None:
+    """#66 Slice 3 step 3 (capture config, pre-capture): frozen prompt bundle.
+
+    The content bundle sent to every arm is DEFINED as spec||battery
+    byte-exact (D-R51C-2); this tooth pins the frozen artifact:
+    (a) the builder's own drift guard passes (committed bundle == fresh
+        derivation, sha == pinned constant);
+    (b) independent in-test re-derivation: sha256(spec+battery) equals the
+        pin and the committed bytes equal the exact concatenation (proves
+        the bundle is spec+battery and NOTHING else -- no hidden-release
+        contact, no boilerplate inside the hashed artifact);
+    (c) content anchors: spec header first, battery id present;
+    (d) the hash discriminates: a one-byte tampered copy has a different
+        sha256 (the manifest field-6 pin is a real equality, not vacuous).
+    """
+    chal = Path(__file__).resolve().parent / "eval_r51" / "chal"
+    builder = chal / "build_bundle_chal.py"
+    proc = subprocess.run([sys.executable, str(builder), "check"],
+                          capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, \
+        f"bundle drift guard failed: rc={proc.returncode} {proc.stderr!r}"
+
+    sys.path.insert(0, str(chal))
+    import build_bundle_chal as _bbc
+
+    spec = _bbc.SPEC.read_bytes()
+    battery = _bbc.BATTERY.read_bytes()
+    committed = _bbc.BUNDLE.read_bytes()
+    expected = spec + battery
+    assert committed == expected, \
+        "committed bundle is not the exact spec||battery concatenation"
+    pin = _bbc.BUNDLE_SHA256
+    import hashlib
+    assert hashlib.sha256(expected).hexdigest() == pin, \
+        "independent bundle sha256 != pinned constant"
+    # anchors: spec header first, battery payload last, battery id present
+    assert committed.startswith(b"# Blind specification"), "spec head missing"
+    assert b"pfull-eligibility-public" in committed, "battery id missing"
+    assert committed.endswith(battery[-64:]), "battery tail missing"
+    # tamper: one flipped byte -> different digest (pin is discriminative)
+    tampered = bytearray(committed)
+    tampered[len(tampered) // 2] ^= 0x01
+    assert hashlib.sha256(bytes(tampered)).hexdigest() != pin, \
+        "tampered bundle hash equal to pin -- vacuous equality"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -6608,6 +6654,7 @@ def main() -> int:
         test_r51_mutation_axis,
         test_r51_report,
         test_r51_challenge_runner,
+        test_r51_chal_bundle,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,
