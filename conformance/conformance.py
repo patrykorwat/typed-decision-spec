@@ -6456,6 +6456,97 @@ def test_r51_latency() -> None:
             f"{arm}: cold start does not dominate the persistent path"
 
 
+def test_r51_challenge_runner() -> None:
+    """#66 Slice 2 (F-R51C-2b): parameterized runner + manifest validator.
+
+    (a) live: the chal runner on the frozen #65 implementation and the
+        UNMODIFIED public battery must reproduce 42/42 exit 0 (behavior
+        identity of the parameterized variant, docstring-justified diff);
+    (b) validator positive: a synthetic manifest with all ten section-5
+        fields validates clean;
+    (c) validator negatives: removing ANY one of the ten fields (and each
+        shape rule) is a loud-fail -- the per-field removal matrix pins the
+        'loud-fail on missing fields' AC, not just the happy path.
+    """
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "eval_r51" / "chal"))
+    import validate_manifest_chal as _vmc
+
+    impl = (Path(__file__).resolve().parent / "eval_r51" / "pfull"
+            / "implementation" / "pfull.py")
+    battery = (Path(__file__).resolve().parent / "eval_r51" / "pfull"
+               / "implementation" / "eligibility_public.json")
+    # (a) live behavior identity: chal runner == 42/42 on frozen arm
+    proc = subprocess.run(
+        [sys.executable, str(Path(__file__).resolve().parent / "eval_r51"
+         / "chal" / "run_battery_chal.py"), str(impl), str(battery)],
+        capture_output=True, text=True, timeout=600)
+    last = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""
+    assert proc.returncode == 0 and last == "battery: 42/42 passed", \
+        f"chal runner on pfull/public: rc={proc.returncode} last={last!r}"
+
+    sha = "ab" * 32
+    sections = {
+        1: "family: testfamily\nprovider: testprov\nmodel: test-model-1\n"
+           "call date: 2026-12-08",
+        2: "harness: test-harness 1.0, endpoint: rest",
+        3: "v2026-01-01",
+        4: "none",
+        5: "You are a code generator (harness boilerplate, marked as such).",
+        6: f"bundle sha256 {sha}",
+        7: "- attempt 1: raw response raw1.txt sha256 %s, qualified" % sha,
+        8: f"impl.py sha256 {sha}",
+        9: f"battery 42/42 exit-0 log sha256 {sha}",
+        10: "operator: cron agent (disclosed per D-R51C-3)",
+    }
+
+    def manifest_text(skip=None, mutate=None):
+        parts = []
+        for num, title in _vmc.REQUIRED:
+            if skip == num:
+                continue
+            body = sections[num]
+            if mutate:
+                body = mutate(num, body)
+            parts.append("## %d. %s\n\n%s\n" % (num, title, body))
+        return "\n".join(parts)
+
+    # (b) positive: full manifest is clean
+    assert _vmc.validate_manifest(manifest_text()) == [], \
+        "complete synthetic manifest must validate clean"
+
+    # (c) negatives: per-field removal matrix + shape rules
+    for num, _title in _vmc.REQUIRED:
+        problems = _vmc.validate_manifest(manifest_text(skip=num))
+        assert problems, f"removing field {num} must loud-fail"
+        assert any(f"field {num} " in p for p in problems), \
+            f"field {num} removal not reported: {problems}"
+    # empty-body negative: heading present, body blank -> loud-fail
+    def blank3(n, body):
+        return "" if n == 3 else body
+
+    problems = _vmc.validate_manifest(manifest_text(mutate=blank3))
+    assert any("field 3 " in p and "body empty" in p for p in problems), \
+        f"empty field body must loud-fail: {problems}"
+
+    # shape rules: strip the sha from field 6 / 8 / 9; drop attempt line 7
+    for num in (6, 8, 9):
+        def drop_sha(n, body, target=num):
+            return body.replace("sha256 " + "ab" * 32, "sha") \
+                if n == target else body
+        problems = _vmc.validate_manifest(manifest_text(mutate=drop_sha))
+        assert any(f"field {num} " in p for p in problems), \
+            f"field {num} without sha256 must loud-fail: {problems}"
+
+    def no_attempt(n, body):
+        return "" if n == 7 else body
+
+    problems = _vmc.validate_manifest(
+        manifest_text(mutate=no_attempt).replace("## 7. Attempts\n\n\n",
+                                                 "## 7. Attempts\n\nnone\n"))
+    assert any("field 7 " in p for p in problems), \
+        f"field 7 without attempt entry must loud-fail: {problems}"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -6516,6 +6607,7 @@ def main() -> int:
         test_r51_latency,
         test_r51_mutation_axis,
         test_r51_report,
+        test_r51_challenge_runner,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,
