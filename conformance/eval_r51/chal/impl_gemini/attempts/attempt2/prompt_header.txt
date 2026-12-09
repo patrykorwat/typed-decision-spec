@@ -1,0 +1,13 @@
+You previously implemented a Python file for the blind specification below.
+Your file passes 33/42 battery cases; 9 cases crash with:
+
+    KeyError: 'c1'  (in mechanical_applicable: costs['c1'], costs['c2'], costs['cC'])
+
+The battery failure log follows. Diagnose the defect against the specification's
+cost-model requirements and return the COMPLETE CORRECTED file.
+
+OUTPUT FORMAT: the complete file content in a single fenced code block
+(```python ... ```) and NOTHING else.
+
+=== YOUR PREVIOUS FILE ===
+

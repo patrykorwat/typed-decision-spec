@@ -6593,6 +6593,73 @@ def test_r51_chal_bundle() -> None:
         "tampered bundle hash equal to pin -- vacuous equality"
 
 
+def test_r51_chal_gemini() -> None:
+    """#66 Slice 3 step c: arm `gemini` capture freeze (first qualified arm).
+
+    (a) the capture-log validator passes on the committed MANIFEST.md
+        (ten-field schema, loud-fail regime);
+    (b) freeze-hash pins: committed impl == MANIFEST/FROZEN sha, qualification
+        log sha == pinned, bundle pin == frozen constant (no drift since
+        363cd8f);
+    (c) live re-qualification: the UNMODIFIED public battery against the
+        committed implementation passes 42/42 with rc 0 (the freeze hash pins
+        bytes AND behavior; a stale or edited impl fails here loudly);
+    (d) arm-static hygiene re-run: spec denylist (arm-agnostic #65 pattern,
+        note section 6 pre-committed decision) vs the committed impl -- 0
+        findings;
+    (e) provenance anchors: reported snapshot id and temperature_controlled
+        marker present; exactly two `- attempt` entries (D-R51C-6 bound).
+    """
+    import hashlib
+    import re
+
+    chal = Path(__file__).resolve().parent / "eval_r51" / "chal"
+    arm = chal / "impl_gemini"
+
+    proc = subprocess.run(
+        [sys.executable, str(chal / "validate_manifest_chal.py"), str(arm)],
+        capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, \
+        f"manifest validator loud-fail: rc={proc.returncode} {proc.stdout!r}"
+
+    impl = (arm / "chal_impl.py").read_bytes()
+    assert hashlib.sha256(impl).hexdigest() == \
+        "138a2a3d33d96c403b330f7ecaa543f2d517e53223f4eb0f00989d0f389b8892", \
+        "committed impl sha != frozen pin (post-freeze edit?)"
+    qlog = (arm / "attempts" / "attempt2" / "qualification_log.txt").read_bytes()
+    assert hashlib.sha256(qlog).hexdigest() == \
+        "9aa63227a72d90d6ae39e7fe0cd5022949b55dc4ba8f47bb4d951b0545880457", \
+        "qualification log sha != pinned (evidence drift)"
+
+    # live re-qualification on the committed file (same runner, same battery)
+    battery = chal.parent / "pfull" / "implementation" / "eligibility_public.json"
+    proc = subprocess.run(
+        [sys.executable, str(chal / "run_battery_chal.py"),
+         str(arm / "chal_impl.py"), str(battery)],
+        capture_output=True, text=True, timeout=600)
+    assert proc.returncode == 0, \
+        f"live re-qualification failed: rc={proc.returncode} {proc.stdout!r}"
+    assert "battery: 42/42 passed" in proc.stdout, \
+        "live battery count != 42/42"
+
+    # arm-static hygiene: the #65 denylist, arm-agnostic per note section 6
+    sys.path.insert(0, str(chal.parent / "pfull"))
+    import check_spec_static as _css
+
+    text = impl.decode("utf-8")
+    hits = [m.group(0) for pat in _css.DENY for m in re.finditer(pat, text)]
+    assert not hits, f"denylist findings in committed impl: {hits}"
+
+    manifest = (arm / "MANIFEST.md").read_text(encoding="utf-8")
+    assert "gemini-3.5-flash-lite" in manifest, "reported snapshot id missing"
+    assert "temperature_controlled`: **true**" in manifest, \
+        "temperature_controlled marker missing"
+    sec7 = manifest.split("## 7. Attempts")[1].split("## 8.")[0]
+    attempts = re.findall(r"^- attempt\b", sec7, re.M)
+    assert len(attempts) == 2, \
+        f"expected exactly 2 generation-call entries in section 7, found {len(attempts)}"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -6655,6 +6722,7 @@ def main() -> int:
         test_r51_report,
         test_r51_challenge_runner,
         test_r51_chal_bundle,
+        test_r51_chal_gemini,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,

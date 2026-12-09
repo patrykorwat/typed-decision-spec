@@ -1,0 +1,88 @@
+PASS verify_ok
+PASS verify_err_v1_cc0
+PASS verify_err_v1_dup_allowlist
+PASS verify_err_v1_s0_invariant
+PASS verify_err_v1_initial_mismatch
+PASS verify_err_v1_s0_not_fresh
+PASS verify_err_v2_no_confirm_allowlisted
+PASS verify_err_v3_horizon_boundary
+PASS verify_err_v4_deadlock
+PASS verify_err_v4_level0_singleton_path
+PASS verify_short_circuit_v1_first
+PASS verify_wire_empty_object
+PASS verify_wire_non_object
+PASS verify_wire_cfg_policy_no_s0
+PASS verify_wire_missing_s0_one_key
+PASS verify_wire_extra_key
+PASS verify_wire_cfg_policy_s0_extra
+PASS verify_wire_grammar_order_cfg_first
+PASS verify_row_short
+PASS verify_row_not_array
+PASS verify_scalar_bool_as_int
+PASS verify_scalar_float_as_int
+PASS verify_scalar_negative
+PASS verify_scalar_num_where_bool
+PASS verify_scalar_status_range
+PASS verify_scalar_allowlist_range
+FAIL run_tree_mixed_outcomes -- exit code 1 (stderr: Traceback (most recent call last):
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 583, in <module>
+    main()
+    ~~~~^^
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 577, in main
+    responses =)
+FAIL run_gate_causes_and_boundary -- exit code 1 (stderr: Traceback (most recent call last):
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 583, in <module>
+    main()
+    ~~~~^^
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 577, in main
+    responses =)
+PASS run_gate_ineligible_basis
+PASS run_gate_uncertified
+FAIL run_escalation_then_replay -- exit code 1 (stderr: Traceback (most recent call last):
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 583, in <module>
+    main()
+    ~~~~^^
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 577, in main
+    responses =)
+FAIL run_halt_absorbs_tail -- exit code 1 (stderr: Traceback (most recent call last):
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 583, in <module>
+    main()
+    ~~~~^^
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 577, in main
+    responses =)
+FAIL run_fixed_cost_execution -- exit code 1 (stderr: Traceback (most recent call last):
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 583, in <module>
+    main()
+    ~~~~^^
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 577, in main
+    responses =)
+PASS run_controlled_reject_binding
+PASS run_empty_steps
+FAIL run_step_errors_continue -- exit code 1 (stderr: Traceback (most recent call last):
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 583, in <module>
+    main()
+    ~~~~^^
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 577, in main
+    responses =)
+FAIL run_step_enum_and_negative -- exit code 1 (stderr: Traceback (most recent call last):
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 583, in <module>
+    main()
+    ~~~~^^
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 577, in main
+    responses =)
+PASS run_calib_extra_key
+PASS run_calib_tau_after_later_field
+PASS run_calib_qtype_enum
+FAIL session_lockstep_mixed -- exit code 1 (stderr: Traceback (most recent call last):
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 583, in <module>
+    main()
+    ~~~~^^
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 577, in main
+    responses =)
+FAIL session_stateless_repeat -- exit code 1 (stderr: Traceback (most recent call last):
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 583, in <module>
+    main()
+    ~~~~^^
+  File "/opt/data/workspace/tds-cron/scratch/chal66_s3/capture_gemini/attempt1/chal_impl.py", line 577, in main
+    responses =)
+battery: 33/42 passed

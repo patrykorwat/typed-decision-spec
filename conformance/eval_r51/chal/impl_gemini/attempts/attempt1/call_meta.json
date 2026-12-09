@@ -1,0 +1,19 @@
+{
+ "sha_response": "6b1b61aa66957ab1c4ec33543f134b17f5b0da16fc3707dadc24de5f58918689",
+ "sha_impl": "26c88dff33b066076b8f0500279537ff01b9e619494005d8e22f38773528e9b0",
+ "impl_bytes": 24935,
+ "model_version_reported": "gemini-3.5-flash-lite",
+ "finish_reason": "STOP",
+ "usage": {
+  "promptTokenCount": 20624,
+  "candidatesTokenCount": 7728,
+  "totalTokenCount": 28352,
+  "promptTokensDetails": [
+   {
+    "modality": "TEXT",
+    "tokenCount": 20624
+   }
+  ],
+  "serviceTier": "standard"
+ }
+}
