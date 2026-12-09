@@ -6791,6 +6791,164 @@ def test_r51_chal_claude() -> None:
         f"expected exactly 1 generation-call entry in section 7, found {len(attempts)}"
 
 
+def test_r51_challenge() -> None:
+    """#66 stage-e (F-R51C-2e): cross-arm stage invariants + taxonomy teeth.
+
+    Per the design note section 8 this is THE stage tooth; the per-arm teeth
+    (`test_r51_chal_*`) pin each arm's freeze, this one pins the stage:
+    (a) manifest schema completeness -- the committed MANIFEST.md of every
+        arm validates clean under the ten-field loud-fail regime;
+    (b) freeze-hash stability -- every FROZEN.md sha re-hashed against the
+        tree (impl + shared bundle), and every eval-result record's
+        `impl_sha256` equal to the frozen implementation hash;
+    (c) prompt-bundle identity across arms -- one bundle hash, equal in all
+        three freeze records and equal to the builder pin (D-R51C-2, single
+        definition sha256(spec||battery));
+    (d) hidden-after-freeze ordering from the IMMUTABLE git commit DAG --
+        every arm-freeze commit and the eval commit are ancestors of HEAD
+        (primary evidence; file mtimes are mutable, ledger entries
+        self-attested -- section 8);
+    (e) taxonomy non-vacuity and coverage -- every failing (battery, case,
+        arm) triple of the eval records appears in the taxonomy and every
+        taxonomy row is backed by a recorded failure; contested rows carry
+        two distinct classes; per-arm full-agreement flags agree with the
+        counts; the degenerate zero-divergence outcome is expressible (the
+        schema has an explicit statement field) and is NOT the case here;
+    (f) report consistency -- tier label matches the qualified-arm count,
+        every arm appears, the independence caveat and the per-arm
+        attempt-cap disclosure are present (section 8 report duties).
+    """
+    import hashlib
+    import json
+    import re
+
+    root = Path(__file__).resolve().parents[1]
+    chal = Path(__file__).resolve().parent / "eval_r51" / "chal"
+    arms = ["gemini", "mistral", "claude"]
+
+    # (a) committed manifests validate clean (schema completeness, live data)
+    sys.path.insert(0, str(chal))
+    import validate_manifest_chal as _vmc
+
+    for arm in arms:
+        problems = _vmc.validate_manifest(
+            (chal / ("impl_%s" % arm) / "MANIFEST.md").read_text("utf-8"))
+        assert not problems, f"manifest {arm}: {problems}"
+
+    # (b) freeze-hash stability + eval-record impl identity
+    frozen = {}
+    for arm in arms:
+        text = (chal / ("impl_%s" % arm) / "FROZEN.md").read_text("utf-8")
+        pins = dict(re.findall(r"^    ([0-9a-f]{64})  (.+)$", text, re.M))
+        assert pins, f"FROZEN.md {arm}: no sha pins parsed"
+        impl = chal / ("impl_%s" % arm) / "chal_impl.py"
+        got = hashlib.sha256(impl.read_bytes()).hexdigest()
+        assert got in pins, f"impl sha missing from FROZEN pins ({arm})"
+        pin = got
+        bundle_pin = next(p for p, name in pins.items()
+                          if "prompt_bundle_chal.txt" in name)
+        frozen[arm] = {"impl": pin, "bundle": bundle_pin, "pins": pins}
+        for kind in ("hidden", "corpus"):
+            rec = json.loads((chal / ("impl_%s" % arm)
+                              / ("eval_%s_results.json" % kind)).read_text())
+            assert rec["arm"] == arm, f"eval record arm mismatch ({arm})"
+            assert rec["impl_sha256"] == pin, \
+                f"eval {kind} {arm}: record impl sha != frozen pin"
+
+    # (c) one bundle hash across arms == builder pin
+    import build_bundle_chal as _bbc
+
+    bundle_pins = {frozen[a]["bundle"] for a in arms}
+    assert len(bundle_pins) == 1, \
+        f"bundle hashes differ across arms: {bundle_pins}"
+    assert bundle_pins == {_bbc.BUNDLE_SHA256}, \
+        "arm bundle pin != builder pin (D-R51C-2 single definition)"
+
+    # (d) hidden-after-freeze: commit-DAG ancestry (primary evidence)
+    FREEZE_COMMITS = {
+        "gemini": "a27aab2fee3c5458070010fbe651ed8959ef5351",
+        "mistral": "4cb841d3cfeb877ba8b08a900911ac85478c5bf3",
+        "claude": "ce1af4e6215131efb660569bcbaa95d49b81b28e",
+    }
+    EVAL_COMMIT = "a87f73bca888625750dd91ef132f552f7b8574cd"
+    for label, sha in sorted(FREEZE_COMMITS.items()) + [("eval", EVAL_COMMIT)]:
+        proc = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", sha, "HEAD"],
+            cwd=root, capture_output=True, text=True, timeout=60)
+        assert proc.returncode == 0, \
+            f"DAG: {label} commit {sha[:7]} not an ancestor of HEAD " \
+            f"(shallow clone? full history required)"
+
+    # (e) taxonomy: coverage both ways + non-vacuity + contested dual records
+    tax = json.loads((chal / "taxonomy_chal.json").read_text("utf-8"))
+    assert tax["record"] == "r51c-divergence-taxonomy"
+    classes = tax["classes"]
+    assert sorted(classes) == ["1", "2", "3", "4", "5"], \
+        "taxonomy must carry exactly the five issue classes"
+
+    fails = set()   # (battery, case, arm) with ok == false
+    counts = {}
+    for arm in arms:
+        for kind in ("hidden", "corpus"):
+            rec = json.loads((chal / ("impl_%s" % arm)
+                              / ("eval_%s_results.json" % kind)).read_text())
+            passed = sum(1 for r in rec["results"] if r["ok"])
+            assert passed == rec["summary"]["passed"], \
+                f"summary mismatch ({arm} {kind})"
+            counts[(arm, kind)] = (passed, len(rec["results"]))
+            for r in rec["results"]:
+                if not r["ok"]:
+                    fails.add((kind, r["id"], arm))
+
+    covered = set()
+    for row in tax["divergences"]:
+        cls, alt = str(row["class_primary"]), str(row["class_contested_alt"])
+        assert cls in classes and alt in classes, \
+            f"{row['id']}: class out of the five-class taxonomy"
+        assert cls != alt, \
+            f"{row['id']}: contested dual record needs two distinct classes"
+        ids = row["covers"] if "covers" in row else [row["id"]]
+        battery = "hidden" if row["battery"].startswith("hidden") \
+            else "corpus"
+        for arm in row["arms_failed"]:
+            for cid in ids:
+                covered.add((battery, cid, arm))
+    assert covered == fails, (
+        "taxonomy coverage gap: eval-failures-not-covered=%s "
+        "covered-not-failing=%s"
+        % (sorted(fails - covered), sorted(covered - fails)))
+    assert tax["divergences"], "empty taxonomy: non-vacuity guard"
+    # per-arm full-agreement flags agree with the recorded counts
+    for arm, meta in tax["arm_results"].items():
+        for kind in ("hidden", "corpus"):
+            passed, total = counts[(arm, kind)]
+            flag = meta["full_agreement_%s" % kind]
+            assert flag == (passed == total), \
+                f"full_agreement flag mismatch ({arm} {kind})"
+    # the explicit statement exists and matches the actual outcome
+    stmt = tax["full_agreement_statement"]
+    assert ("did NOT show full behavioral agreement" in stmt)
+    assert "184/184" in stmt, "per-arm agreement result not recorded"
+
+    # (f) report: tier label, arms, caveat, attempt-cap disclosure
+    report = (root / "docs" / "reports" / "r51-challenge-2026-12-09"
+              / "report.md").read_text("utf-8")
+    n = len(arms)
+    assert re.search(r"TIER 1 — full challenge, N = %d" % n, report), \
+        "tier label missing/inconsistent with the qualified-arm count"
+    for arm in arms:
+        assert arm in report, f"arm {arm} absent from the stage report"
+        assert tax["arm_results"][arm]["record_label"] in report, \
+            f"record label for {arm} absent (section 7 labeling duty)"
+    assert "NEVER as independent statistical" in report, \
+        "section-2 independence caveat not quoted in limitations"
+    for arm, used in (("gemini", 2), ("mistral", 2), ("claude", 1)):
+        assert re.search(r"%s %d[,.)]" % (arm, used), report), \
+            f"attempt-cap disclosure missing for {arm}"
+    assert "F-R51C-5" in report and "commit-DAG" in report, \
+        "hidden-after-freeze evidence statement missing from the report"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -6856,6 +7014,7 @@ def main() -> int:
         test_r51_chal_gemini,
         test_r51_chal_mistral,
         test_r51_chal_claude,
+        test_r51_challenge,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,

@@ -847,6 +847,26 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.91** (2026-12-09, #66 stage-e — divergence taxonomy + stage report + stage tooth):
+  NEW `conformance/eval_r51/chal/taxonomy_chal.json` — the machine-readable
+  divergence taxonomy over the stage-d eval records (5 case-level divergences;
+  every row carries the primary class, the contested alternative class (dual
+  record per the self-review-bias mitigation), the spec + impl evidence and the
+  touched `REQ-*` ids; per-arm/battery full-agreement flags incl. the explicit
+  mistral/claude corpus 184/184 result). NEW
+  `docs/reports/r51-challenge-2026-12-09/report.md` — stage report: TIER 1
+  (full challenge, N = 3), freeze chain, per-arm summary, results, taxonomy,
+  limitations (section-2 independence caveat verbatim; per-arm attempt-cap
+  disclosure 2/2/1 of ≤ 5). Suite tooth `test_r51_challenge` (conformance.py):
+  cross-arm stage invariants — committed manifests validate clean, freeze-hash
+  stability incl. eval-record `impl_sha256` == frozen pin, single bundle hash
+  across arms == builder pin, hidden-after-freeze ordering from the git commit
+  DAG (arm-freeze + eval commits are ancestors of HEAD; conformance CI job now
+  checks out with `fetch-depth: 0`), taxonomy↔eval-record coverage both ways +
+  contested-class + full-agreement-flag consistency, report tier/label/caveat/
+  cap anchors. Suite 314 → 315 PASS; no Lean/frozen/adapter-contract/dataset
+  changes.
+
 * **v2.90** (2026-12-08, #64 closure audit fixes — judge FIX-FIRST addressed):
   Runner `r51-runner-v2` adds `container-net-none` isolation detection
   (loopback-only interface enumeration); the paired run RE-EXECUTED under
@@ -3578,3 +3598,13 @@ longer holds fails the build loudly instead of silently drifting.
   on dry-run dirs, artifact-hash drift, sample mismatch, foreign
   model/revision, missing gold; INVALID kept as a class) — kappa stays
   outside the gold-blind runner (#54, v2.31)
+* `conformance/eval_r51/chal/` — the R51-C challenge stage (#66, v2.87–
+  v2.91): frozen prompt bundle `prompt_bundle_chal.txt` +
+  `build_bundle_chal.py` (bundle := spec||battery byte-exact, D-R51C-2),
+  per-arm capture freezes `impl_{gemini,mistral,claude}/`
+  (MANIFEST/FROZEN/attempts/`chal_impl.py`, qualified 42/42 each),
+  `run_battery_chal.py` + `validate_manifest_chal.py` (slice 2),
+  `run_eval_chal.py` + per-arm `eval_{hidden,corpus}_results.json`
+  (stage-d, hidden-after-freeze), `taxonomy_chal.json` (stage-e divergence
+  taxonomy, contested dual records); stage tooth `test_r51_challenge`;
+  stage report `docs/reports/r51-challenge-2026-12-09/report.md`

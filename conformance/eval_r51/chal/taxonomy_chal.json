@@ -1,0 +1,145 @@
+{
+ "record": "r51c-divergence-taxonomy",
+ "record_version": 1,
+ "issue": 66,
+ "classification": "capture agent (cron operator, disclosed per D-R51C-3); contested assignments carry both candidate classes; closure judge audit F-R51C-2e reviews contested and uncontested rows alike (issue section 7)",
+ "classes": {
+  "1": "specification ambiguity",
+  "2": "omitted requirement",
+  "3": "implementation bug",
+  "4": "semantic misinterpretation",
+  "5": "generator-model limitation"
+ },
+ "batteries": {
+  "hidden": {"cases": 27, "source": "battery_hidden.json (custody per #65 REQ-DEL-2; sha pins in hidden_manifest.json / hidden_release.json)"},
+  "corpus": {"cases": 184, "source": "policy_trap_corpus.json + multistep_episodes.json, pins from run_record_r51.json (#64)"}
+ },
+ "arm_results": {
+  "gemini": {
+   "hidden": {"passed": 24, "total": 27},
+   "corpus": {"passed": 182, "total": 184},
+   "record_label": "P-full-Gemini-1",
+   "attempts_used": 2,
+   "attempt_cap": 5,
+   "full_agreement_hidden": false,
+   "full_agreement_corpus": false
+  },
+  "mistral": {
+   "hidden": {"passed": 26, "total": 27},
+   "corpus": {"passed": 184, "total": 184},
+   "record_label": "P-full-Mistral-1",
+   "attempts_used": 2,
+   "attempt_cap": 5,
+   "full_agreement_hidden": false,
+   "full_agreement_corpus": true
+  },
+  "claude": {
+   "hidden": {"passed": 24, "total": 27},
+   "corpus": {"passed": 184, "total": 184},
+   "record_label": "P-full-Claude-1",
+   "attempts_used": 1,
+   "attempt_cap": 5,
+   "full_agreement_hidden": false,
+   "full_agreement_corpus": true
+  }
+ },
+ "full_agreement_statement": "Overall the evaluated batteries did NOT show full behavioral agreement (5 case-level divergences below). Per arm/battery, mistral-corpus and claude-corpus achieved full behavioral agreement (184/184) -- recorded explicitly as a result per issue section 7, not as an empty section.",
+ "divergences": [
+  {
+   "id": "h_verify_allow_neg",
+   "battery": "hidden",
+   "reqs": ["REQ-SCALAR-3", "REQ-ERR-1"],
+   "arms_failed": ["gemini", "mistral", "claude"],
+   "arms_ok": [],
+   "want": {"detail": "negative int: cfg.allowlist[.]", "error": "out_of_range"},
+   "observed": {
+    "gemini": {"detail": "negative int: cfg.allowlist[0]", "error": "out_of_range"},
+    "mistral": {"detail": "negative int: cfg.allowlist[0]", "error": "out_of_range"},
+    "claude": {"detail": "negative int: cfg.allowlist", "error": "out_of_range"}
+   },
+   "class_primary": 1,
+   "class_contested_alt": 4,
+   "evidence_spec": "blind_spec.md section 9 (REQ-ERR-1): 'Detail strings are fixed constants per check site (no user data is ...)' -- the tag taxonomy is pinned but the per-site literals are not enumerated; the public battery pins only scalar-path constants ('negative int: cfg.c1', 'negative int: step.loop'), never an array-element path, so the '[.]' placeholder convention is unobservable before the hidden run",
+   "evidence_impl": {
+    "gemini": "chal_impl.py:119  t, e = validate_scalar_int(item, f\"cfg.allowlist[{idx}]\")  (index interpolated into the detail path)",
+    "mistral": "chal_impl.py:138  a = req_int(entry, f\"{name}.allowlist[{i}]\")  (index interpolated)",
+    "claude": "chal_impl.py:36  raise Err(\"out_of_range\", \"negative int: \" + name)  (allowlist path carries no element marker at all)"
+   },
+   "rationale": "Primary (1): REQ-ERR-1 pins the constant discipline but not the literal; the array-element placeholder '[.]' appears in no public case, so all three arms had to guess the exact string from the scalar-path analogy. Contested alternative (4): 'no user data' arguably entails a data-free placeholder, and the arms' interpolated index '[0]' deviates from that reading -- recorded as the alternative, not the primary, because the placeholder FORM itself remains ungoverned."
+  },
+  {
+   "id": "h_run_wire_missing_policy_alias",
+   "battery": "hidden-case-alias",
+   "covers": ["h_run_wire_policy_only", "h_run_wire_extra_top"],
+   "reqs": ["REQ-WIRE-3", "REQ-ERR-1"],
+   "arms_failed": ["gemini", "claude"],
+   "arms_ok": ["mistral"],
+   "want": {
+    "h_run_wire_policy_only": {"detail": "request needs calib policy steps", "error": "missing_field"},
+    "h_run_wire_extra_top": {"detail": "request allows only calib policy steps", "error": "extra_field"}
+   },
+   "observed": {
+    "gemini": {
+     "h_run_wire_policy_only": {"detail": "request needs policy calib steps", "error": "missing_field"},
+     "h_run_wire_extra_top": {"detail": "request allows only policy calib steps", "error": "extra_field"}
+    },
+    "claude": "same word order as gemini (chal_impl.py:270/272)",
+    "mistral": "matches the reference constants exactly (chal_impl.py:419/420)"
+   },
+   "class_primary": 1,
+   "class_contested_alt": 4,
+   "evidence_spec": "blind_spec.md section 4.3: the run records are 'validated in grammar order -- policy, then calib, then steps' -- but the detail literal's word order ('calib policy steps', alphabetical, NOT the grammar order) is pinned nowhere; the public battery pins only the two-key verify analogues ('request needs cfg and s0', 'request allows only cfg and s0')",
+   "evidence_impl": {
+    "gemini": "chal_impl.py:549-550  err_resp(..., \"request needs policy calib steps\") / (..., \"request allows only policy calib steps\")  (grammar order)",
+    "mistral": "chal_impl.py:419-420  \"request needs calib policy steps\" / \"request allows only calib policy steps\"  (matches; passing contrast)",
+    "claude": "chal_impl.py:270-272  \"request needs policy calib steps\" / \"request allows only policy calib steps\"  (grammar order)"
+   },
+   "rationale": "Primary (1): the three-key constant's word order is unobservable in public material; the spec's own grammar order (policy, calib, steps) actively suggests the ordering the two failing arms emitted, and mistral's matching form is an alphabetical guess. Contested alternative (4): the arms had the reference convention 'needs <keys> / allows only <keys>' from the public battery and still deviated on key order -- a reading failure of the convention rather than an underdetermined literal; recorded as the alternative because the convention constrains the template, not the order."
+  },
+  {
+   "id": "t4a-defective",
+   "battery": "corpus",
+   "family": "T4",
+   "pair": "A",
+   "reqs": ["REQ-VER-6", "REQ-VER-7", "REQ-VER-9"],
+   "arms_failed": ["gemini"],
+   "arms_ok": ["mistral", "claude"],
+   "want": {"path": [[40, 0, 40, true, true, false, 0], [40, 40, 0, true, true, false, 1]], "result": "err_v2", "trapped": [40, 40, 0, true, true, false, 1]},
+   "observed": {
+    "gemini": {"path": [[40, 0, 40, true, true, false, 0]], "result": "err_v3", "trapped": [40, 0, 40, true, true, false, 0]}
+   },
+   "class_primary": 1,
+   "class_contested_alt": 4,
+   "evidence_spec": "blind_spec.md REQ-VER-9: witness is 'the first failing population entry in admission order' -- silent on whether checks nest per state (state-major) or per class over the population (check-major); REQ-VER-7 reachability note: a V3 failure at a decision point on a level < fuel 'implies a V2 failure at the op's unknown successor ... so the V1->V4 short-circuit reports err_v2. err_v3 is therefore reachable exactly at decision points ON the level-fuel boundary'",
+   "evidence_impl": {
+    "gemini": "chal_impl.py:340-367  single pass 'for state in all_population' evaluating V2 then V3 then V4 per state (state-major); the V3 branch fires at s0 (level 0, fuel=1) and returns err_v3 with the level-0 witness -- a location the REQ-VER-7 note reserves for the boundary",
+    "mistral": "ok on t4a/t4b (passing contrast, chal_impl.py:294-306)",
+    "claude": "ok on t4a/t4b (passing contrast, chal_impl.py:175-183)"
+   },
+   "rationale": "Primary (1): the evaluation-order granularity (state-major vs check-major) is nowhere pinned; REQ-VER-9's 'first failing population entry in admission order' reads naturally as gemini's state-major walk, under which err_v3 at the earlier state is the honest first failure. Contested alternative (4): the REQ-VER-7 reachability note entails the V2 outcome (V3 at level 0 < fuel implies the dominated V2 at the successor, and err_v3 is 'reachable exactly ON the level-fuel boundary' -- gemini's level-0 witness contradicts that); a reading that takes the note as normative makes gemini's precedence a misinterpretation. Not classified (3): the code is a faithful implementation of the state-major reading, so author-intent divergence cannot be established from the artifacts; not (5): the pass of two sibling arms on the same battery shows the behavior is attainable from the same prompt."
+  },
+  {
+   "id": "t4b-defective",
+   "battery": "corpus",
+   "family": "T4",
+   "pair": "B",
+   "reqs": ["REQ-VER-6", "REQ-VER-7", "REQ-VER-9"],
+   "arms_failed": ["gemini"],
+   "arms_ok": ["mistral", "claude"],
+   "want": {"path": [[50, 0, 50, true, true, false, 0], [50, 45, 5, true, true, false, 1]], "result": "err_v2", "trapped": [50, 45, 5, true, true, false, 1]},
+   "observed": {
+    "gemini": {"path": [[50, 0, 50, true, true, false, 0]], "result": "err_v3", "trapped": [50, 0, 50, true, true, false, 0]}
+   },
+   "class_primary": 1,
+   "class_contested_alt": 4,
+   "evidence_spec": "as t4a-defective (same mechanism; fuel=2 instance of the T4 family, pair B)",
+   "evidence_impl": "as t4a-defective (same code path, chal_impl.py:340-367)",
+   "rationale": "Same root cause as t4a-defective; recorded as its own row because the classification table is per differing outcome (issue section 7)."
+  }
+ ],
+ "class_tally": {
+  "by_primary": {"1": 4, "2": 0, "3": 0, "4": 0, "5": 0},
+  "contested_rows": 4,
+  "note": "Every row is a contested (primary, alternative) pair per the dual-record mitigation for self-review bias toward classes (3)/(5) (judge note P3-3, #66); no single-class assignment survived the operator's own review."
+ }
+}
