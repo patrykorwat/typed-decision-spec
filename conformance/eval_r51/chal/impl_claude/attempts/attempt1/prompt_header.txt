@@ -1,0 +1,23 @@
+You are given a blind specification, followed by a public eligibility battery (JSON).
+
+TASK: implement the specification as ONE complete, self-contained Python 3 file.
+
+Hard constraints:
+- Single file, Python 3 standard library only, no third-party imports.
+- The program reads the JSON line protocol of specification section 4 on stdin
+  (configuration-verifier and episode-supervisor requests, one JSON object per
+  line, exactly as the battery `lines` fields provide them) and writes the
+  response lines to stdout (one JSON object per line, parseable, matching the
+  semantics the specification requires). It must exit 0 on end of input.
+- The battery at the end of this message maps each case name to input `lines`
+  and the expected parsed-JSON output lines (`expect`). Your implementation
+  must reproduce the expected outputs for every case.
+- Follow every MUST in the specification. Declare the REQ check list and the
+  per-REQ behavioral evidence inside the file's docstring or comments, as the
+  specification requires.
+
+OUTPUT FORMAT: reply with the complete file content in a single fenced code
+block (```python ... ```) and NOTHING else - no prose, no explanation.
+
+=== BUNDLE (blind specification, then eligibility battery) ===
+

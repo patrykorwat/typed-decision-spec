@@ -6723,6 +6723,74 @@ def test_r51_chal_mistral() -> None:
         f"expected exactly 2 generation-call entries in section 7, found {len(attempts)}"
 
 
+def test_r51_chal_claude() -> None:
+    """#66 Slice 3 step c: arm `claude` capture freeze (third qualified arm).
+
+    Mirror of `test_r51_chal_mistral` with the claude pins (scope amendment
+    comment 7531045450: agy wrapper, temperature_controlled=false):
+    (a) capture-log validator on the committed MANIFEST.md;
+    (b) freeze-hash pins: committed impl == MANIFEST/FROZEN sha, qualification
+        log sha == pinned (== gemini/mistral log hash by construction);
+    (c) live re-qualification 42/42 rc 0 on the committed file;
+    (d) arm-static hygiene re-run (spec denylist) -- 0 findings;
+    (e) provenance anchors: requested model id and the wrapper deviation
+        marker (`temperature_controlled`: **false**) present; exactly one
+        `- attempt` entry (single-shot qualified, D-R51C-6 cap not reached).
+    """
+    import hashlib
+    import re
+
+    chal = Path(__file__).resolve().parent / "eval_r51" / "chal"
+    arm = chal / "impl_claude"
+
+    proc = subprocess.run(
+        [sys.executable, str(chal / "validate_manifest_chal.py"), str(arm)],
+        capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, \
+        f"manifest validator loud-fail: rc={proc.returncode} {proc.stdout!r}"
+
+    impl = (arm / "chal_impl.py").read_bytes()
+    assert hashlib.sha256(impl).hexdigest() == \
+        "203e44590ca2cffc853fb7abf06e1d868c6a3bd0864e9177496e28067f08fc19", \
+        "committed impl sha != frozen pin (post-freeze edit?)"
+    qlog = (arm / "attempts" / "attempt1" / "qualification_log.txt").read_bytes()
+    assert hashlib.sha256(qlog).hexdigest() == \
+        "9aa63227a72d90d6ae39e7fe0cd5022949b55dc4ba8f47bb4d951b0545880457", \
+        "qualification log sha != pinned (evidence drift)"
+    raw = (arm / "attempts" / "attempt1" / "response_raw.json").read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == \
+        "02e705160d325ed60d1fb88c4299085d4e5891c084d562e7a83a214c74cb075a", \
+        "archived harness stdout sha != pinned (verbatim-response drift)"
+
+    # live re-qualification on the committed file (same runner, same battery)
+    battery = chal.parent / "pfull" / "implementation" / "eligibility_public.json"
+    proc = subprocess.run(
+        [sys.executable, str(chal / "run_battery_chal.py"),
+         str(arm / "chal_impl.py"), str(battery)],
+        capture_output=True, text=True, timeout=600)
+    assert proc.returncode == 0, \
+        f"live re-qualification failed: rc={proc.returncode} {proc.stdout!r}"
+    assert "battery: 42/42 passed" in proc.stdout, \
+        "live battery count != 42/42"
+
+    # arm-static hygiene: the #65 denylist, arm-agnostic per note section 6
+    sys.path.insert(0, str(chal.parent / "pfull"))
+    import check_spec_static as _css
+
+    text = impl.decode("utf-8")
+    hits = [m.group(0) for pat in _css.DENY for m in re.finditer(pat, text)]
+    assert not hits, f"denylist findings in committed impl: {hits}"
+
+    manifest = (arm / "MANIFEST.md").read_text(encoding="utf-8")
+    assert "claude-sonnet-5-5-medium" in manifest, "requested model id missing"
+    assert "temperature_controlled`: **false**" in manifest, \
+        "wrapper deviation marker (temperature_controlled false) missing"
+    sec7 = manifest.split("## 7. Attempts")[1].split("## 8.")[0]
+    attempts = re.findall(r"^- attempt\b", sec7, re.M)
+    assert len(attempts) == 1, \
+        f"expected exactly 1 generation-call entry in section 7, found {len(attempts)}"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -6787,6 +6855,7 @@ def main() -> int:
         test_r51_chal_bundle,
         test_r51_chal_gemini,
         test_r51_chal_mistral,
+        test_r51_chal_claude,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,

@@ -1,0 +1,17 @@
+{
+ "sha_response": "02e705160d325ed60d1fb88c4299085d4e5891c084d562e7a83a214c74cb075a",
+ "sha_impl": "203e44590ca2cffc853fb7abf06e1d868c6a3bd0864e9177496e28067f08fc19",
+ "impl_bytes": 12173,
+ "agy_status": "SUCCESS",
+ "usage": {
+  "input_tokens": 32111,
+  "output_tokens": 7464,
+  "thinking_tokens": 0,
+  "cache_read_tokens": 8688,
+  "total_tokens": 39575
+ },
+ "conversation_id": "2d4a5007-d169-4753-ac81-f3ff23c080b9",
+ "duration_seconds": 43.906846692,
+ "response_bytes_verbatim": 13364,
+ "note": "response_raw.json = verbatim agy stdout (--output-format json); envelope fields: status/response/usage/conversation_id/duration_seconds; no provider model-id field exposed (recorded as observed)"
+}
