@@ -1,0 +1,1 @@
+attempt 1: no fenced python block in response (finish_reason=length, thinking-only content truncated at max_tokens=16384); extraction rc 2; qualification not runnable - attempt retired, harness budget raised to max_tokens=65536 for attempt 2 (same prompt, provider-side parameter)

@@ -1,0 +1,18 @@
+{
+ "sha_response": "92f384dbe702fcdbece2f1114a0b40cd06e553b312ca4c56a0d4abf21a3fddab",
+ "model_reported": "mistral-large-latest",
+ "finish_reason": "length",
+ "usage": {
+  "prompt_tokens": 18325,
+  "total_tokens": 34709,
+  "completion_tokens": 16384,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 16383
+  },
+  "service_tier": "standard"
+ },
+ "note": "length-truncated: max_tokens 16384 exhausted by reasoning tokens (completion_tokens_details.reasoning_tokens); message.content carries a single truncated thinking block, no text block -> no fenced code block extractable; qualification not runnable"
+}

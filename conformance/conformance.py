@@ -6660,6 +6660,69 @@ def test_r51_chal_gemini() -> None:
         f"expected exactly 2 generation-call entries in section 7, found {len(attempts)}"
 
 
+def test_r51_chal_mistral() -> None:
+    """#66 Slice 3 step c: arm `mistral` capture freeze (second qualified arm).
+
+    Mirror of `test_r51_chal_gemini` with the mistral pins:
+    (a) capture-log validator on the committed MANIFEST.md;
+    (b) freeze-hash pins: committed impl == MANIFEST/FROZEN sha, qualification
+        log sha == pinned (== the gemini log hash by construction: the runner
+        output for any fully-passing run is the same deterministic text);
+    (c) live re-qualification 42/42 rc 0 on the committed file;
+    (d) arm-static hygiene re-run (spec denylist) -- 0 findings;
+    (e) provenance anchors: reported model id and temperature_controlled
+        marker present; exactly two `- attempt` entries (D-R51C-6 bound).
+    """
+    import hashlib
+    import re
+
+    chal = Path(__file__).resolve().parent / "eval_r51" / "chal"
+    arm = chal / "impl_mistral"
+
+    proc = subprocess.run(
+        [sys.executable, str(chal / "validate_manifest_chal.py"), str(arm)],
+        capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, \
+        f"manifest validator loud-fail: rc={proc.returncode} {proc.stdout!r}"
+
+    impl = (arm / "chal_impl.py").read_bytes()
+    assert hashlib.sha256(impl).hexdigest() == \
+        "95b691226361f878cdf12a07f37faf1e92e626edb6d79fc80df23a6c01af7711", \
+        "committed impl sha != frozen pin (post-freeze edit?)"
+    qlog = (arm / "attempts" / "attempt2" / "qualification_log.txt").read_bytes()
+    assert hashlib.sha256(qlog).hexdigest() == \
+        "9aa63227a72d90d6ae39e7fe0cd5022949b55dc4ba8f47bb4d951b0545880457", \
+        "qualification log sha != pinned (evidence drift)"
+
+    # live re-qualification on the committed file (same runner, same battery)
+    battery = chal.parent / "pfull" / "implementation" / "eligibility_public.json"
+    proc = subprocess.run(
+        [sys.executable, str(chal / "run_battery_chal.py"),
+         str(arm / "chal_impl.py"), str(battery)],
+        capture_output=True, text=True, timeout=600)
+    assert proc.returncode == 0, \
+        f"live re-qualification failed: rc={proc.returncode} {proc.stdout!r}"
+    assert "battery: 42/42 passed" in proc.stdout, \
+        "live battery count != 42/42"
+
+    # arm-static hygiene: the #65 denylist, arm-agnostic per note section 6
+    sys.path.insert(0, str(chal.parent / "pfull"))
+    import check_spec_static as _css
+
+    text = impl.decode("utf-8")
+    hits = [m.group(0) for pat in _css.DENY for m in re.finditer(pat, text)]
+    assert not hits, f"denylist findings in committed impl: {hits}"
+
+    manifest = (arm / "MANIFEST.md").read_text(encoding="utf-8")
+    assert "mistral-large-latest" in manifest, "reported model id missing"
+    assert "temperature_controlled`: **true**" in manifest, \
+        "temperature_controlled marker missing"
+    sec7 = manifest.split("## 7. Attempts")[1].split("## 8.")[0]
+    attempts = re.findall(r"^- attempt\b", sec7, re.M)
+    assert len(attempts) == 2, \
+        f"expected exactly 2 generation-call entries in section 7, found {len(attempts)}"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="three-way conformance suite")
     parser.add_argument("--fast", action="store_true",
@@ -6723,6 +6786,7 @@ def main() -> int:
         test_r51_challenge_runner,
         test_r51_chal_bundle,
         test_r51_chal_gemini,
+        test_r51_chal_mistral,
         test_provenance_golden,
         test_provenance_teeth,
         test_reference_matches_frozen_trace,

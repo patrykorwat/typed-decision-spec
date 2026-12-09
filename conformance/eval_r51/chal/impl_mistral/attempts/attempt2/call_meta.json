@@ -1,0 +1,20 @@
+{
+ "sha_response": "c3a5412ff7fc154a22849d6f3c7858c881c1dd084f884bf5b84b98842e2ee188",
+ "sha_impl": "95b691226361f878cdf12a07f37faf1e92e626edb6d79fc80df23a6c01af7711",
+ "impl_bytes": 18445,
+ "model_reported": "mistral-large-latest",
+ "finish_reason": "stop",
+ "usage": {
+  "prompt_tokens": 18325,
+  "total_tokens": 65044,
+  "completion_tokens": 46719,
+  "prompt_tokens_details": {
+   "cached_tokens": 17920
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 41388
+  },
+  "service_tier": "standard"
+ },
+ "thinking_chars": 158652
+}
