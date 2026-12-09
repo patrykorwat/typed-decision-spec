@@ -1,0 +1,151 @@
+{
+ "arm": "claude",
+ "impl_sha256": "203e44590ca2cffc853fb7abf06e1d868c6a3bd0864e9177496e28067f08fc19",
+ "inputs": {
+  "battery_sha256": "0f79ebdb103e8914c6b04275675db15d584598ed8c6fbcb181689186abb25702",
+  "cases": 27
+ },
+ "record": "r51c-eval-hidden",
+ "record_version": 1,
+ "results": [
+  {
+   "id": "h_verify_ok_min_costs",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_verify_ok_key_order_free",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_verify_err_v1_cc0_alt",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_verify_err_v1_dup_mid",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_verify_err_v1_two_defects",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_verify_row_long",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_verify_allow_neg",
+   "note": "response 0 differs\n  want: {\"detail\": \"negative int: cfg.allowlist[.]\", \"error\": \"out_of_range\"}\n  got:  {\"detail\": \"negative int: cfg.allowlist\", \"error\": \"out_of_range\"}",
+   "ok": false
+  },
+  {
+   "id": "h_verify_budget_bool",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_verify_cost_float",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_verify_flag_num",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_run_two_authorized",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_run_escalate_twice_then_ok",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_run_boundary_above",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_run_precedence_uncert",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_run_halt_first_poor",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_run_reject_v2",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_run_wrong_model_then_ok",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_run_conf100_tau100",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_run_empty_esc",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_run_wire_missing_policy",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_run_wire_policy_only",
+   "note": "response 0 differs\n  want: {\"detail\": \"request needs calib policy steps\", \"error\": \"missing_field\"}\n  got:  {\"detail\": \"request needs policy calib steps\", \"error\": \"missing_field\"}",
+   "ok": false
+  },
+  {
+   "id": "h_run_wire_extra_top",
+   "note": "response 0 differs\n  want: {\"detail\": \"request allows only calib policy steps\", \"error\": \"extra_field\"}\n  got:  {\"detail\": \"request allows only policy calib steps\", \"error\": \"extra_field\"}",
+   "ok": false
+  },
+  {
+   "id": "h_run_steps_not_array",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_run_calib_missing",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_run_obs_enum",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_session_malformed_first",
+   "note": "",
+   "ok": true
+  },
+  {
+   "id": "h_run_repeat_between_verifies",
+   "note": "",
+   "ok": true
+  }
+ ],
+ "summary": {
+  "passed": 24,
+  "total": 27
+ }
+}
