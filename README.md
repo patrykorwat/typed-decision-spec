@@ -847,6 +847,18 @@ the committed records (`build_report.py --check`).
 
 ## Version history
 
+* **v2.92** (2026-12-10, #68 VALUE-AUDIT closure): NEW
+  `docs/reports/value-audit-2026-12-10/report.md` — the value audit demanded by
+  the #67 direction decision (phase 1): pre-registered methodology (judge
+  APPROVE-WITH-FIXES, fixes applied pre-execution), frozen 11-entry population
+  (9 live operator decision points + 2 designed Basal flows), per-candidate
+  verdicts against named conventional comparators, judge pass on the verdict
+  table (ACCEPT-WITH-FIXES 2×P1/3×P2 — S1-A9 downgraded to no-case, enum labels,
+  per-source yield explicit). FINAL VERDICT: «no case found» (11/11 no-case;
+  S1 → 0, S2 → 0 candidates) → pre-registered zero-case disposition:
+  maintenance-only + publication, no phase-2 integration tickets. Docs-only; no
+  Lean/Python/frozen changes; suite unchanged (315 PASS at `59b7d04`).
+
 * **v2.91** (2026-12-09, #66 stage-e — divergence taxonomy + stage report + stage tooth):
   NEW `conformance/eval_r51/chal/taxonomy_chal.json` — the machine-readable
   divergence taxonomy over the stage-d eval records (5 case-level divergences;
@@ -3608,3 +3620,6 @@ longer holds fails the build loudly instead of silently drifting.
   (stage-d, hidden-after-freeze), `taxonomy_chal.json` (stage-e divergence
   taxonomy, contested dual records); stage tooth `test_r51_challenge`;
   stage report `docs/reports/r51-challenge-2026-12-09/report.md`
+* `docs/reports/value-audit-2026-12-10/report.md` — VALUE-AUDIT final report
+  (#68, phase 1 of #67): frozen 11-entry population, per-candidate verdicts,
+  judge rounds, final verdict «no case found» → maintenance-only + publication
