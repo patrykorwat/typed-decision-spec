@@ -96,9 +96,45 @@ condition. Condensed deltas; the flip line states what would have changed the ve
   failure possible; hypothetical error-prevention claims are excluded by the
   methodology.
 
+## Supplement S4 — sejmbench gates (post-closure disclosure amendment)
+
+Added 2026-12-11 after the closure commit `d2fc0ca`, per the user directive of
+2026-12-10 (~14:55 UTC): the real, live `radoskoppl/sejmbench` gates were
+enumerated as an additional source **S4** and run through the SAME per-candidate
+template (§3) and verdict rules (§4). This is an amendment of SOURCES ONLY —
+no re-run of the S1/S2 classification, no change to any per-candidate verdict
+above. The zero-case branch (pre-registered in #67) is untouched.
+
+Pins: sejmbench audited at `bf3a5c5c3d9e0f412662cf2a6836103d8009c9c3`
+(origin/main, 2026-12-10T13:26:27Z); candidates are issues #1, #3, #6, #13, #15
+(states read from the live API 2026-12-10 ~21:40Z). Honesty note on «running»:
+#1 is closed/landed, #15 partially executed (preview artifact
+`results/counterfactual-m3-preview.{md,jsonl}`), #3/#6/#13 designed-not-started —
+recorded per candidate, not inherited from any general claim.
+
+| id | sejmbench issue | state @`bf3a5c5` | verdict | one-line reason |
+|----|-----------------|------------------|---------|-----------------|
+| S4-1 | #1 fixture provenance | closed/landed | no-case | data-provenance gate, no model response and no TDS-guarantee consumption point; already machine-checked (sha256 re-fetch + CI) |
+| S4-2 | #3 registry claims | designed, 0 runs | no-case | pre-instantiation: no exhibited failure possible; **would-be** conforming-gate only — mirrors the S2-B «designed, 0 running» class |
+| S4-3 | #6 release gate | open, not started | no-case | human process + CI; no machine response contract in the loop |
+| S4-4 | #13 private holdout | open, not started | no-case | procedural secrecy / log hygiene; single-shot calls, no loop-provenance counterparty |
+| S4-5 | #15 counterfactual | partially executed (preview) | no-case | total post-hoc scorer (`scoring.py`, refusal/abstain/parse classification per item) + the repo's own Lean layer (#24, `c307f3d`) cover the gap; no runtime single-response consumer |
+
+Supplement result: **0 / 5 cases.** Final tally across the extended source set:
+**16 candidates inspected — S1 (9) + S2 (2) + S4 (5) — all no-case; the
+«no case found» verdict is CONFIRMED on the extended set.**
+
+Per-candidate flip conditions (what would have changed the verdict):
+
+- S4-1: a runtime consumer deciding from fixture metadata with sampled-only tests (none in the repo).
+- S4-2: #3 lands with a runtime decision consumer (not batch scoring) AND an exhibited misclassification the conventional scorer misses.
+- S4-3: a machine-decision item in the release checklist (none; owner approval is by design).
+- S4-4: a holdout scoring path consuming gated per-item decisions at runtime (the build spec publishes aggregates only).
+- S4-5: a consumer acting on a SINGLE model response at runtime with only sampled validation, plus a replayed misclassification.
+
 ## Independent judge review
 
-Two judge passes (Mistral Vibe, single-shot, no tools; ATX wrapper), per the
+Three judge passes (Mistral Vibe, single-shot, no tools; ATX wrapper), per the
 pre-registration:
 
 1. **Methodology audit (before any evidence collection): APPROVE-WITH-FIXES —
@@ -118,6 +154,21 @@ pre-registration:
 | P2-1 | per-source yield implicit | ACCEPTED — stated: S1 → 0, S2 → 0 |
 | P2-2 | A9 row drops W1/W3 caveats | ACCEPTED — caveats in the row |
 | P2-3 | A9 field 3 mixes evidence classes | ACCEPTED — stage-e catch record labeled comparator context, not the exhibited-failure leg |
+3. **S4 supplement sanity pass (post-closure amendment): ACCEPT — 0 blocking
+   P1.** Per-candidate sanity 5/5 «no-case sound»; the unverified-claim rule
+   honored (S4-2/3/4 classified pre-instantiation, no exhibited failure claimed
+   where none can exist); S4-5 received the deepest treatment and meets the
+   same standard as the main audit's strongest candidate (named coverage +
+   explicit, falsifiable flip condition). Dispositions of the remaining notes:
+
+| # | Finding | Disposition |
+|---|---------|-------------|
+| P1-note | S4-2 «guarantee consumed» is marked «(would-be)» — keep the hedge visible in the final one-liner | ACCEPTED — hedge retained verbatim in the S4-2 row above |
+| P2-1 | S4-5 treated at full standard — confirmation, no action | ACKNOWLEDGED |
+| P2-2 | single load-bearing claim: sejmbench-internal Lean layer (#24, `c307f3d`) covers the audit-reach niche — re-verify at execution | RE-VERIFIED — `c307f3d` is an ancestor of the pinned sejmbench HEAD `bf3a5c5` (`git merge-base --is-ancestor` OK); the MaskBridge/counterfactual section is present in the repo README at that pin (E6) |
+| P3-1 | «running vs designed» handled per candidate with an up-front honesty note | ACKNOWLEDGED (note reproduced in the S4 preamble) |
+| P3-2 | no confirmation pressure either direction | ACKNOWLEDGED |
+| P3-3 | tally phrasing garbled in the draft («5 sources S1-candidates… S4») | ACCEPTED — reworded: 16 candidates = S1 (9) + S2 (2) + S4 (5) |
 
 ## Final verdict and disposition
 
@@ -131,6 +182,13 @@ Disposition (pre-registered zero-case branch of #67): **maintenance-only +
 publication; phase-2 integration tickets are not created.** The formal guarantees
 remain real and maintained (kernel proofs, conformance suite, CI); no further
 integration work is justified by the audited evidence at this version.
+
+**Amendment note (post-closure).** The S4 supplement above extends the evidence
+base to 16 candidates (S1 9 + S2 2 + S4 5) without changing any verdict: the
+final verdict remains «no case found», and the disposition (maintenance-only +
+publication, no phase-2 tickets) is unchanged. This section and the
+administrative record on #68 are the entirety of the amendment; the zero-case
+branch executed at closure is not re-opened.
 
 ## Evidence appendix (version-pinned)
 
@@ -149,3 +207,13 @@ integration work is justified by the audited evidence at this version.
   methodology v2 judge APPROVE-WITH-FIXES, fixes applied pre-execution.
 - **E5.** R51 teeth catch record: stage-e divergence taxonomy +
   `test_r51_challenge`, commit `59b7d04` (comparator context per P2-3).
+- **E6.** sejmbench pin: `bf3a5c5c3d9e0f412662cf2a6836103d8009c9c3`
+  (origin/main, 2026-12-10T13:26:27Z). Re-verification of the S4-5 coverage
+  claim: sejmbench `c307f3d` (#24 L1 closure: proof-audit docs/lean README +
+  MaskBridge, counterfactual section) is an ancestor of the pin
+  (`git merge-base --is-ancestor` OK, checked 2026-12-10 ~23:55 UTC); the
+  MaskBridge/counterfactual material is present in the repo README at the pin.
+- **E7.** S4 judge sanity pass: ACCEPT, 0 blocking P1 (Mistral Vibe via the ATX
+  vibe-judge wrapper, single-shot, 2026-12-10 ~23:50 UTC; 14.3 kB prompt = draft
+  `analysis_supplement.md` + audit instructions); verdict recorded in the
+  implementation ledger and dispositioned in the judge-review section above.
